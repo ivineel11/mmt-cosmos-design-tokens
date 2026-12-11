@@ -42,6 +42,8 @@ The set is **Button** (`58:202`) on the Button page. It has 240 variants across 
 | Several related actions behind one control | A Button that opens a Menu |
 | Moving to another page inside running text | An inline link (`text-link`), not a Text button |
 | Telling the user an action happened, with Undo | Snackbar, whose action is its own control |
+| An action shown as a glyph alone, such as Share, Save or More options | [Icon button](icon-button.md) |
+| Going back to the previous screen | [Back button](back-button.md), not a Text button labelled Back |
 
 ### Composition
 
@@ -332,7 +334,7 @@ The brand blue and the myBiz and Goibibo primaries use the 3:1 floor of the azur
 - **`button/gap-xs`, `gap-md` and `gap-lg` are defined but unused.** The Figma component applies `gap-sm` (4) at every size, so the space between icon and label does not grow with the button. Decide whether Large should take `gap-md` (8) before using the other steps.
 - **Inverse Primary pressed is 2.72:1 against near-black.** Primary hover and pressed reuse the light fills, which get darker. The white label keeps the button readable (3.52:1 at rest, 5.53:1 or more on hover and press), and the fill is a momentary state. Accepted so Primary stays one button on every surface.
 - **No truncation rule.** A label longer than its container overflows rather than ending in an ellipsis. Keep labels short; there is no multi-line button.
-- **No icon-only button.** A glyph without a label (close, share, favourite) needs its own component with an accessible name and a 48 hit area.
+- **No icon-only button yet.** [Icon button](icon-button.md) and [Back button](back-button.md) are specified but not built in Figma or code.
 - **Loading does not block activation in code.** See Behaviour.
 
 ---
