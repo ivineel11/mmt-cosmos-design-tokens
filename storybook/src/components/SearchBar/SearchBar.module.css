@@ -1,0 +1,181 @@
+/*
+ * SearchBar: components/search-bar.md. Every value is a search-bar/* or semantic token.
+ * The bar is empty when its input shows the placeholder; Typing is focus with a value.
+ */
+
+.root {
+  display: flex;
+  align-items: center;
+  gap: var(--search-bar-cancel-gap);
+  margin: 0;
+  font-family: var(--body-large-regular-font-family), system-ui, sans-serif;
+  --_height: var(--search-bar-height-md);
+  --_icon-size: var(--search-bar-icon-size-md);
+  --_font-weight: var(--body-large-regular-font-weight);
+  --_font-size: var(--body-large-regular-font-size);
+  --_line-height: var(--body-large-regular-line-height);
+  --_cancel-weight: var(--label-large-bold-font-weight);
+  --_cancel-size: var(--label-large-bold-font-size);
+  --_cancel-line-height: var(--label-large-bold-line-height);
+  --_bg: var(--search-bar-bg-default);
+  --_bg-hover: var(--search-bar-bg-hover);
+  --_bg-pressed: var(--search-bar-bg-pressed);
+  --_bg-active: var(--search-bar-bg-active);
+  --_bg-disabled: var(--search-bar-bg-disabled);
+  --_placeholder-disabled: var(--search-bar-placeholder-disabled);
+  --_value-disabled: var(--search-bar-value-disabled);
+  --_icon-disabled: var(--search-bar-icon-disabled);
+  --_cancel: var(--search-bar-label-cancel-default);
+  --_cancel-hover: var(--search-bar-label-cancel-hover);
+  --_cancel-pressed: var(--search-bar-label-cancel-pressed);
+  --_cancel-ring: var(--search-bar-focus-ring);
+  --_border: transparent;
+  --_icon: var(--search-bar-icon-default);
+  --_back: var(--search-bar-icon-back);
+  --_placeholder: var(--search-bar-placeholder);
+  --_value: var(--search-bar-value-default);
+}
+
+.root[data-size="sm"] {
+  --_height: var(--search-bar-height-sm);
+  --_icon-size: var(--search-bar-icon-size-sm);
+  --_font-weight: var(--body-medium-regular-font-weight);
+  --_font-size: var(--body-medium-regular-font-size);
+  --_line-height: var(--body-medium-regular-line-height);
+  --_cancel-weight: var(--label-medium-bold-font-weight);
+  --_cancel-size: var(--label-medium-bold-font-size);
+  --_cancel-line-height: var(--label-medium-bold-line-height);
+}
+
+.root[data-surface="inverse"] {
+  --_bg: var(--search-bar-bg-inverse-default);
+  --_bg-hover: var(--search-bar-bg-inverse-hover);
+  --_bg-pressed: var(--search-bar-bg-inverse-pressed);
+  --_bg-active: var(--search-bar-bg-inverse-active);
+  --_bg-disabled: var(--search-bar-bg-inverse-disabled);
+  --_placeholder-disabled: var(--search-bar-placeholder-inverse-disabled);
+  --_value-disabled: var(--search-bar-value-inverse-disabled);
+  --_icon-disabled: var(--search-bar-icon-inverse-disabled);
+  --_cancel: var(--search-bar-label-cancel-inverse-default);
+  --_cancel-hover: var(--search-bar-label-cancel-inverse-hover);
+  --_cancel-pressed: var(--search-bar-label-cancel-inverse-pressed);
+  --_cancel-ring: var(--search-bar-focus-ring-inverse);
+}
+
+.bar {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--search-bar-gap);
+  min-width: 0;
+  height: var(--_height);
+  padding-inline: var(--search-bar-padding-x);
+  border-radius: var(--search-bar-radius);
+  background: var(--_bg);
+  /* The outline is drawn inside the pill, so Active never moves the content. */
+  box-shadow: inset 0 0 0 var(--search-bar-border-width-active) var(--_border);
+  cursor: text;
+}
+
+.icon { color: var(--_icon); }
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: var(--_line-height);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--_value);
+  caret-color: var(--search-bar-caret);
+  font: inherit;
+  font-weight: var(--_font-weight);
+  font-size: var(--_font-size);
+  line-height: var(--_line-height);
+  text-overflow: ellipsis;
+  outline: none;
+  appearance: none;
+}
+.input::placeholder { color: var(--_placeholder); opacity: 1; }
+/* The bar draws its own Clear button. */
+.input::-webkit-search-cancel-button,
+.input::-webkit-search-decoration { appearance: none; }
+
+/* Back, Clear and the trailing action keep the glyph size and reach a 48px hit area without moving it. */
+.action {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--_icon);
+  cursor: pointer;
+}
+.action::before {
+  content: "";
+  position: absolute;
+  inset: calc((var(--_icon-size) - var(--search-bar-touch-target)) / 2);
+}
+.back { color: var(--_back); }
+.action:focus-visible {
+  outline: var(--search-bar-focus-ring-width) solid var(--search-bar-focus-ring);
+  outline-offset: var(--search-bar-focus-ring-offset);
+  border-radius: var(--search-bar-focus-ring-radius);
+}
+
+/* Typing: Clear takes the trailing slot while the bar is active and holds a query. */
+.clear { display: none; }
+.bar:focus-within:has(.input:not(:placeholder-shown)) .clear { display: grid; }
+.bar:focus-within:has(.input:not(:placeholder-shown)) .trailing { display: none; }
+
+/* Cancel shows only while the bar is active. */
+.cancel {
+  display: none;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--_cancel);
+  font: inherit;
+  font-weight: var(--_cancel-weight);
+  font-size: var(--_cancel-size);
+  line-height: var(--_cancel-line-height);
+  cursor: pointer;
+}
+.root:focus-within .cancel { display: block; }
+.cancel:active { color: var(--_cancel-pressed); }
+.cancel:focus-visible {
+  outline: var(--search-bar-focus-ring-width) solid var(--_cancel-ring);
+  outline-offset: var(--search-bar-focus-ring-offset);
+  border-radius: var(--search-bar-focus-ring-radius);
+}
+
+/*
+ * States. Hover is pointer-only. Pressed shows while a finger or pointer is down and the
+ * bar is not yet active. Active (Typing too) is focus: the pill turns white with the outline.
+ */
+@media (hover: hover) {
+  .root:not([data-disabled="true"]) .bar:hover:not(:focus-within) { background: var(--_bg-hover); }
+  .cancel:hover { color: var(--_cancel-hover); }
+}
+.root:not([data-disabled="true"]) .bar:active:not(:focus-within) { background: var(--_bg-pressed); }
+.bar:focus-within { --_bg: var(--_bg-active); --_border: var(--search-bar-border-active); }
+
+.root[data-disabled="true"] {
+  --_bg: var(--_bg-disabled);
+  --_icon: var(--_icon-disabled);
+  --_back: var(--_icon-disabled);
+  --_placeholder: var(--_placeholder-disabled);
+  --_value: var(--_value-disabled);
+}
+.root[data-disabled="true"] .bar,
+.root[data-disabled="true"] .action,
+.root[data-disabled="true"] .input { cursor: not-allowed; }
+.root[data-disabled="true"] .input { -webkit-text-fill-color: var(--_value); }

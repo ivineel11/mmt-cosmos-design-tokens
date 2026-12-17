@@ -1,0 +1,42 @@
+import { ArgTypes, Canvas, Controls, Meta } from "@storybook/addon-docs/blocks";
+import * as Stories from "./SearchBar.stories";
+
+<Meta of={Stories} />
+
+# Search bar
+
+A grey pill that takes a search query: a search glyph, a placeholder that says what can be searched, and an optional action at the end such as voice search. It has no label above the text and no outline at rest. Figma set `3382:483`. Full spec: [components/search-bar.md](https://github.com/ivineel11/mmt-cosmos-design-tokens/blob/main/components/search-bar.md).
+
+<Canvas of={Stories.Playground} />
+<Controls of={Stories.Playground} />
+
+## States
+
+Figma draws State (Default, Hover, Pressed, Active, Typing, Filled, Disabled) as a variant. In code, Hover, Pressed and Active are `:hover`, `:active` before the bar takes focus, and `:focus-within`, where the pill turns white and takes the brand outline. Typing is focus with a query, and the Clear button replaces the trailing action. Filled is a query without focus. Disabled is the `disabled` attribute.
+
+<Canvas of={Stories.States} />
+
+## Inverse surface
+
+Over a dark header or a hero photo the bar is a solid white pill, so the placeholder keeps its contrast over any image. Cancel takes the light brand step of inverse Buttons.
+
+<Canvas of={Stories.Inverse} />
+
+## Back, Cancel and search
+
+`onBack` swaps the search glyph for a back arrow, the Android way out of search. `onCancel` adds a Cancel text button beside the bar while it is active, the iOS way: it empties the bar, blurs it and calls `onCancel`. Enter calls `onSearch` with the query. Every button inside the bar reaches `search-bar/touch-target` (48) without moving its glyph.
+
+<Canvas of={Stories.Slots} />
+
+## Examples
+
+<Canvas of={Stories.Examples} />
+
+## Accessibility
+
+- A `form role="search"` around an `input type="search"`, with `enterkeyhint="search"` so mobile keyboards show a search key.
+- The bar has no visible label, so pass `aria-label` naming what is searched, such as "Search hotels". It defaults to "Search". The placeholder is not the accessible name.
+- Back, Clear, the trailing action and Cancel are buttons with their own names. The search glyph is decorative.
+- The resting pill is 1.09:1 on white, below WCAG 1.4.11. This is accepted: the glyph and placeholder, at 7.16:1, identify the bar, and the active outline clears 3:1.
+
+<ArgTypes of={Stories} />
