@@ -518,6 +518,22 @@ data class CosmosBrand(
   val tooltipControlBgLightPressed: Color,
   /** Outline of the active field, the one that has focus and receives typing, in the Active and Typing states. Drawn at border-width-active. A field in the error state keeps border-error-active instead. */
   val inputBorderActive: Color,
+  /** Outline of the active bar in the Active and Typing states, on both surfaces, drawn inside the pill at border-width-active. The bar has no outline at rest, on hover, while pressed or when disabled. */
+  val searchBarBorderActive: Color,
+  /** Cancel text button beside the active bar, which ends the search and clears the query, on the Default surface at rest. Plain text with no fill. On the Inverse surface use label-cancel-inverse-default. */
+  val searchBarLabelCancelDefault: Color,
+  /** Cancel text button on hover, Default surface. One step darker, the same step as label-cancel-pressed, because the lighter text-brand-hover drops below 3 to 1 on the grey canvas. Not used on touch platforms. */
+  val searchBarLabelCancelHover: Color,
+  /** Cancel text button while it is pressed, Default surface. The same step as label-cancel-hover, so on touch screens the press reads as clearly as a hover does with a pointer. */
+  val searchBarLabelCancelPressed: Color,
+  /** Cancel text button beside the active bar on the Inverse surface, at rest. Sits on the dark backdrop, not on the bar, so it takes the light brand step that inverse Buttons use. */
+  val searchBarLabelCancelInverseDefault: Color,
+  /** Cancel text button on hover, Inverse surface. Not used on touch platforms. */
+  val searchBarLabelCancelInverseHover: Color,
+  /** Cancel text button while it is pressed, Inverse surface. */
+  val searchBarLabelCancelInversePressed: Color,
+  /** Keyboard focus ring around Cancel on the Inverse surface, where it sits on the dark backdrop. Buttons inside the white bar keep focus-ring. */
+  val searchBarFocusRingInverse: Color,
 ) {
   companion object {
     val MakeMyTrip = CosmosBrand(
@@ -772,6 +788,14 @@ data class CosmosBrand(
       tooltipControlBgLightHover = Color(0xFFEDFAFF),
       tooltipControlBgLightPressed = Color(0xFFD6F3FF),
       inputBorderActive = Color(0xFF0088FF),
+      searchBarBorderActive = Color(0xFF0088FF),
+      searchBarLabelCancelDefault = Color(0xFF0088FF),
+      searchBarLabelCancelHover = Color(0xFF0868C5),
+      searchBarLabelCancelPressed = Color(0xFF0868C5),
+      searchBarLabelCancelInverseDefault = Color(0xFF83DFFF),
+      searchBarLabelCancelInverseHover = Color(0xFFB5EAFF),
+      searchBarLabelCancelInversePressed = Color(0xFFD6F3FF),
+      searchBarFocusRingInverse = Color(0xFF48BBFF),
     )
 
     val MyBiz = CosmosBrand(
@@ -1026,6 +1050,14 @@ data class CosmosBrand(
       tooltipControlBgLightHover = Color(0xFFFFF2ED),
       tooltipControlBgLightPressed = Color(0xFFFFE0D4),
       inputBorderActive = Color(0xFFFF4929),
+      searchBarBorderActive = Color(0xFFFF4929),
+      searchBarLabelCancelDefault = Color(0xFFFF4929),
+      searchBarLabelCancelHover = Color(0xFFEF1107),
+      searchBarLabelCancelPressed = Color(0xFFEF1107),
+      searchBarLabelCancelInverseDefault = Color(0xFFFFBCA8),
+      searchBarLabelCancelInverseHover = Color(0xFFFFE0D4),
+      searchBarLabelCancelInversePressed = Color(0xFFFFF2ED),
+      searchBarFocusRingInverse = Color(0xFFFF8F71),
     )
 
     val Goibibo = CosmosBrand(
@@ -1280,6 +1312,14 @@ data class CosmosBrand(
       tooltipControlBgLightHover = Color(0xFFFFF7EC),
       tooltipControlBgLightPressed = Color(0xFFFFEDD3),
       inputBorderActive = Color(0xFFF45900),
+      searchBarBorderActive = Color(0xFFF45900),
+      searchBarLabelCancelDefault = Color(0xFFF45900),
+      searchBarLabelCancelHover = Color(0xFFA1340B),
+      searchBarLabelCancelPressed = Color(0xFFA1340B),
+      searchBarLabelCancelInverseDefault = Color(0xFFFFBB6D),
+      searchBarLabelCancelInverseHover = Color(0xFFFFD7A5),
+      searchBarLabelCancelInversePressed = Color(0xFFFFEDD3),
+      searchBarFocusRingInverse = Color(0xFFFF9332),
     )
 
     val all = listOf(MakeMyTrip, MyBiz, Goibibo)

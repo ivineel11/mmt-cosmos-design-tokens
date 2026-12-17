@@ -765,6 +765,30 @@ public struct CosmosBrand: Identifiable, Sendable {
     /// Outline of the active field, the one that has focus and receives typing, in the Active and Typing states. Drawn at border-width-active. A field in the error state keeps border-error-active instead.
     public let inputBorderActive: Color
 
+    /// Outline of the active bar in the Active and Typing states, on both surfaces, drawn inside the pill at border-width-active. The bar has no outline at rest, on hover, while pressed or when disabled.
+    public let searchBarBorderActive: Color
+
+    /// Cancel text button beside the active bar, which ends the search and clears the query, on the Default surface at rest. Plain text with no fill. On the Inverse surface use label-cancel-inverse-default.
+    public let searchBarLabelCancelDefault: Color
+
+    /// Cancel text button on hover, Default surface. One step darker, the same step as label-cancel-pressed, because the lighter text-brand-hover drops below 3 to 1 on the grey canvas. Not used on touch platforms.
+    public let searchBarLabelCancelHover: Color
+
+    /// Cancel text button while it is pressed, Default surface. The same step as label-cancel-hover, so on touch screens the press reads as clearly as a hover does with a pointer.
+    public let searchBarLabelCancelPressed: Color
+
+    /// Cancel text button beside the active bar on the Inverse surface, at rest. Sits on the dark backdrop, not on the bar, so it takes the light brand step that inverse Buttons use.
+    public let searchBarLabelCancelInverseDefault: Color
+
+    /// Cancel text button on hover, Inverse surface. Not used on touch platforms.
+    public let searchBarLabelCancelInverseHover: Color
+
+    /// Cancel text button while it is pressed, Inverse surface.
+    public let searchBarLabelCancelInversePressed: Color
+
+    /// Keyboard focus ring around Cancel on the Inverse surface, where it sits on the dark backdrop. Buttons inside the white bar keep focus-ring.
+    public let searchBarFocusRingInverse: Color
+
     public static let makeMyTrip = CosmosBrand(
         id: "mmt",
         name: "MakeMyTrip",
@@ -1016,7 +1040,15 @@ public struct CosmosBrand: Identifiable, Sendable {
         tooltipPrimaryLabelLightPressed: Color(red: 0.05098, green: 0.345098, blue: 0.607843),
         tooltipControlBgLightHover: Color(red: 0.929412, green: 0.980392, blue: 1),
         tooltipControlBgLightPressed: Color(red: 0.839216, green: 0.952941, blue: 1),
-        inputBorderActive: Color(red: 0, green: 0.533333, blue: 1)
+        inputBorderActive: Color(red: 0, green: 0.533333, blue: 1),
+        searchBarBorderActive: Color(red: 0, green: 0.533333, blue: 1),
+        searchBarLabelCancelDefault: Color(red: 0, green: 0.533333, blue: 1),
+        searchBarLabelCancelHover: Color(red: 0.031373, green: 0.407843, blue: 0.772549),
+        searchBarLabelCancelPressed: Color(red: 0.031373, green: 0.407843, blue: 0.772549),
+        searchBarLabelCancelInverseDefault: Color(red: 0.513725, green: 0.87451, blue: 1),
+        searchBarLabelCancelInverseHover: Color(red: 0.709804, green: 0.917647, blue: 1),
+        searchBarLabelCancelInversePressed: Color(red: 0.839216, green: 0.952941, blue: 1),
+        searchBarFocusRingInverse: Color(red: 0.282353, green: 0.733333, blue: 1)
     )
 
     public static let myBiz = CosmosBrand(
@@ -1270,7 +1302,15 @@ public struct CosmosBrand: Identifiable, Sendable {
         tooltipPrimaryLabelLightPressed: Color(red: 0.776471, green: 0.031373, blue: 0.039216),
         tooltipControlBgLightHover: Color(red: 1, green: 0.94902, blue: 0.929412),
         tooltipControlBgLightPressed: Color(red: 1, green: 0.878431, blue: 0.831373),
-        inputBorderActive: Color(red: 1, green: 0.286275, blue: 0.160784)
+        inputBorderActive: Color(red: 1, green: 0.286275, blue: 0.160784),
+        searchBarBorderActive: Color(red: 1, green: 0.286275, blue: 0.160784),
+        searchBarLabelCancelDefault: Color(red: 1, green: 0.286275, blue: 0.160784),
+        searchBarLabelCancelHover: Color(red: 0.937255, green: 0.066667, blue: 0.027451),
+        searchBarLabelCancelPressed: Color(red: 0.937255, green: 0.066667, blue: 0.027451),
+        searchBarLabelCancelInverseDefault: Color(red: 1, green: 0.737255, blue: 0.658824),
+        searchBarLabelCancelInverseHover: Color(red: 1, green: 0.878431, blue: 0.831373),
+        searchBarLabelCancelInversePressed: Color(red: 1, green: 0.94902, blue: 0.929412),
+        searchBarFocusRingInverse: Color(red: 1, green: 0.560784, blue: 0.443137)
     )
 
     public static let goibibo = CosmosBrand(
@@ -1524,7 +1564,15 @@ public struct CosmosBrand: Identifiable, Sendable {
         tooltipPrimaryLabelLightPressed: Color(red: 0.509804, green: 0.176471, blue: 0.047059),
         tooltipControlBgLightHover: Color(red: 1, green: 0.968627, blue: 0.92549),
         tooltipControlBgLightPressed: Color(red: 1, green: 0.929412, blue: 0.827451),
-        inputBorderActive: Color(red: 0.956863, green: 0.34902, blue: 0)
+        inputBorderActive: Color(red: 0.956863, green: 0.34902, blue: 0),
+        searchBarBorderActive: Color(red: 0.956863, green: 0.34902, blue: 0),
+        searchBarLabelCancelDefault: Color(red: 0.956863, green: 0.34902, blue: 0),
+        searchBarLabelCancelHover: Color(red: 0.631373, green: 0.203922, blue: 0.043137),
+        searchBarLabelCancelPressed: Color(red: 0.631373, green: 0.203922, blue: 0.043137),
+        searchBarLabelCancelInverseDefault: Color(red: 1, green: 0.733333, blue: 0.427451),
+        searchBarLabelCancelInverseHover: Color(red: 1, green: 0.843137, blue: 0.647059),
+        searchBarLabelCancelInversePressed: Color(red: 1, green: 0.929412, blue: 0.827451),
+        searchBarFocusRingInverse: Color(red: 1, green: 0.576471, blue: 0.196078)
     )
 
     public static let all: [CosmosBrand] = [.makeMyTrip, .myBiz, .goibibo]

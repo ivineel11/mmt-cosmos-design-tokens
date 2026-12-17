@@ -48,6 +48,7 @@ const FIGMA_ICONS = {
   calendar: "1009:31",
   visibility: "1009:34",
   "visibility-off": "1009:37",
+  mic: "3381:72",
 };
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");

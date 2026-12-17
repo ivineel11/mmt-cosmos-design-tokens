@@ -3752,10 +3752,98 @@
   --input-country-divider-width: 1px;
   /** Height of the rule between the country segment and the number, centred in the field. */
   --input-country-divider-height: 24px;
+  /** Fill of the bar at rest on the Default surface, a light grey pill on the white page, a white sheet or a white top app bar. Not for the grey canvas, where it disappears; put the bar in a white container there. On a dark or photo backdrop use bg-inverse-default. */
+  --search-bar-bg-default: #F5F5F5;
+  /** Fill of the bar on hover, Default surface. One grey step darker than bg-default. Not used on touch platforms. */
+  --search-bar-bg-hover: #E5E5E5;
+  /** Fill of the bar while a finger or pointer is down on it, before it becomes active, Default surface. One step darker than bg-hover. */
+  --search-bar-bg-pressed: #D4D4D4;
+  /** Fill of the active bar, the one that has focus and receives typing, in the Active and Typing states of the Default surface. Turns white so the brand outline at border-active reads as a field taking input. */
+  --search-bar-bg-active: #FFFFFF;
+  /** Fill of a disabled bar on the Default surface. The lightest disabled grey, so the inert bar recedes. On the Inverse surface use bg-inverse-disabled. */
+  --search-bar-bg-disabled: #FAFAFA;
+  /** Fill of the bar at rest on the Inverse surface, a solid white pill over a dark header or a hero photo. Solid, not a tint, so the placeholder keeps its contrast over any image. On light pages use bg-default. */
+  --search-bar-bg-inverse-default: #FFFFFF;
+  /** Fill of the bar on hover, Inverse surface. One grey step below white. Not used on touch platforms. */
+  --search-bar-bg-inverse-hover: #F5F5F5;
+  /** Fill of the bar while it is pressed, Inverse surface, before it becomes active. One step darker than bg-inverse-hover. */
+  --search-bar-bg-inverse-pressed: #E5E5E5;
+  /** Fill of the active bar on the Inverse surface, in the Active and Typing states. Stays white; the outline at border-active marks the active bar. */
+  --search-bar-bg-inverse-active: #FFFFFF;
+  /** Fill of a disabled bar on the Inverse surface. A dark grey that sits back on the dark backdrop, the same as a disabled inverse Button. On light pages use bg-disabled. */
+  --search-bar-bg-inverse-disabled: #262626;
+  /** Outline of the active bar in the Active and Typing states, on both surfaces, drawn inside the pill at border-width-active. The bar has no outline at rest, on hover, while pressed or when disabled. */
+  --search-bar-border-active: #0088FF;
+  /** Placeholder text of an empty bar, such as Search hotels, in every enabled state and on both surfaces. Uses text-secondary, not text-placeholder, because the grey fills at rest, hover and pressed need the darker step to keep 4.5 to 1. Use placeholder-disabled or placeholder-inverse-disabled when the bar is disabled. */
+  --search-bar-placeholder: #525252;
+  /** Placeholder text of a disabled bar on the Default surface. */
+  --search-bar-placeholder-disabled: #A1A1A1;
+  /** Placeholder text of a disabled bar on the Inverse surface, on the dark bg-inverse-disabled fill. */
+  --search-bar-placeholder-inverse-disabled: #737373;
+  /** The query the user has typed, in every enabled state and on both surfaces. Regular weight, unlike the bold Input value, because a query is read as it is typed rather than checked. Use value-disabled or value-inverse-disabled when the bar is disabled. */
+  --search-bar-value-default: #0A0A0A;
+  /** A query shown in a disabled bar on the Default surface. */
+  --search-bar-value-disabled: #A1A1A1;
+  /** A query shown in a disabled bar on the Inverse surface. */
+  --search-bar-value-inverse-disabled: #737373;
+  /** Text insertion caret in the Active and Typing states, on both surfaces. */
+  --search-bar-caret: #0A0A0A;
+  /** Leading search glyph, the clear button while typing and the trailing action such as mic or filter, in every enabled state and on both surfaces. The back arrow uses icon-back. Use icon-disabled or icon-inverse-disabled when the bar is disabled. */
+  --search-bar-icon-default: #525252;
+  /** Back arrow that replaces the search glyph when the screen offers a way back out of search, such as a search screen or a results header, in every enabled state and on both surfaces. Darker than icon-default because it is an action, not a hint. A disabled bar uses icon-disabled or icon-inverse-disabled. */
+  --search-bar-icon-back: #0A0A0A;
+  /** Search glyph, back arrow and trailing action of a disabled bar on the Default surface. */
+  --search-bar-icon-disabled: #A1A1A1;
+  /** Search glyph, back arrow and trailing action of a disabled bar on the Inverse surface, on the dark bg-inverse-disabled fill. */
+  --search-bar-icon-inverse-disabled: #737373;
+  /** Cancel text button beside the active bar, which ends the search and clears the query, on the Default surface at rest. Plain text with no fill. On the Inverse surface use label-cancel-inverse-default. */
+  --search-bar-label-cancel-default: #0088FF;
+  /** Cancel text button on hover, Default surface. One step darker, the same step as label-cancel-pressed, because the lighter text-brand-hover drops below 3 to 1 on the grey canvas. Not used on touch platforms. */
+  --search-bar-label-cancel-hover: #0868C5;
+  /** Cancel text button while it is pressed, Default surface. The same step as label-cancel-hover, so on touch screens the press reads as clearly as a hover does with a pointer. */
+  --search-bar-label-cancel-pressed: #0868C5;
+  /** Cancel text button beside the active bar on the Inverse surface, at rest. Sits on the dark backdrop, not on the bar, so it takes the light brand step that inverse Buttons use. */
+  --search-bar-label-cancel-inverse-default: #83DFFF;
+  /** Cancel text button on hover, Inverse surface. Not used on touch platforms. */
+  --search-bar-label-cancel-inverse-hover: #B5EAFF;
+  /** Cancel text button while it is pressed, Inverse surface. */
+  --search-bar-label-cancel-inverse-pressed: #D6F3FF;
+  /** Keyboard focus ring around the back, clear and trailing icon buttons inside the bar, and around Cancel on the Default surface. Apply on focus-visible only; the bar itself shows focus with border-active. Cancel on the Inverse surface uses focus-ring-inverse. */
+  --search-bar-focus-ring: #0088FF;
+  /** Keyboard focus ring around Cancel on the Inverse surface, where it sits on the dark backdrop. Buttons inside the white bar keep focus-ring. */
+  --search-bar-focus-ring-inverse: #48BBFF;
+  /** Height of the Medium bar, for page-level search such as a home screen or a search screen. Clears the 48px touch target. Use height-sm inside sheets, lists and top app bars. */
+  --search-bar-height-md: 48px;
+  /** Height of the Small bar, for search inside a sheet, a list header or a top app bar. The whole bar is the hit area, and its icon buttons still get touch-target. */
+  --search-bar-height-sm: 40px;
+  /** Horizontal padding inside the pill, on both sides and in both sizes. The leading glyph and the trailing button start this far from the ends. */
+  --search-bar-padding-x: 12px;
+  /** Horizontal gap between the leading glyph and the text, and between the text and the clear or trailing button. */
+  --search-bar-gap: 8px;
+  /** Size of the search glyph, back arrow, clear button and trailing action in the Medium bar. */
+  --search-bar-icon-size-md: 24px;
+  /** Size of the search glyph, back arrow, clear button and trailing action in the Small bar, one step down so the glyphs keep their weight against the shorter pill. */
+  --search-bar-icon-size-sm: 20px;
+  /** Corner radius of the bar, a full pill in both sizes. Use input/radius for form fields. */
+  --search-bar-radius: 999px;
+  /** Thickness of the outline in the Active and Typing states. Drawn inside the pill so the content never shifts. */
+  --search-bar-border-width-active: 1px;
+  /** Width of the text insertion caret drawn in Figma. Platforms draw their own caret in code. */
+  --search-bar-caret-width: 2px;
+  /** Minimum hit area of the back, clear and trailing icon buttons. The glyph keeps its size and the hit area overhangs it. */
+  --search-bar-touch-target: 48px;
+  /** Gap between the active bar and the Cancel text button beside it. The bar shrinks to make room, so Cancel never overlaps the query. */
+  --search-bar-cancel-gap: 12px;
+  /** Thickness of the keyboard focus ring around the buttons inside the bar and around Cancel. */
+  --search-bar-focus-ring-width: 2px;
+  /** Gap between a focused button and its focus ring. */
+  --search-bar-focus-ring-offset: 2px;
+  /** Corner radius of the focus ring, a circle around an icon button and a pill around Cancel. */
+  --search-bar-focus-ring-radius: 999px;
 }
 
 /**
- * MakeMyTrip: the 249 tokens that change with the brand. Set data-brand="mmt"
+ * MakeMyTrip: the 257 tokens that change with the brand. Set data-brand="mmt"
  * on any element to switch it and everything inside it.
  */
 [data-brand="mmt"] {
@@ -4008,10 +4096,18 @@
   --tooltip-control-bg-light-hover: #EDFAFF;
   --tooltip-control-bg-light-pressed: #D6F3FF;
   --input-border-active: #0088FF;
+  --search-bar-border-active: #0088FF;
+  --search-bar-label-cancel-default: #0088FF;
+  --search-bar-label-cancel-hover: #0868C5;
+  --search-bar-label-cancel-pressed: #0868C5;
+  --search-bar-label-cancel-inverse-default: #83DFFF;
+  --search-bar-label-cancel-inverse-hover: #B5EAFF;
+  --search-bar-label-cancel-inverse-pressed: #D6F3FF;
+  --search-bar-focus-ring-inverse: #48BBFF;
 }
 
 /**
- * myBiz: the 249 tokens that change with the brand. Set data-brand="mybiz"
+ * myBiz: the 257 tokens that change with the brand. Set data-brand="mybiz"
  * on any element to switch it and everything inside it.
  */
 [data-brand="mybiz"] {
@@ -4264,10 +4360,18 @@
   --tooltip-control-bg-light-hover: #FFF2ED;
   --tooltip-control-bg-light-pressed: #FFE0D4;
   --input-border-active: #FF4929;
+  --search-bar-border-active: #FF4929;
+  --search-bar-label-cancel-default: #FF4929;
+  --search-bar-label-cancel-hover: #EF1107;
+  --search-bar-label-cancel-pressed: #EF1107;
+  --search-bar-label-cancel-inverse-default: #FFBCA8;
+  --search-bar-label-cancel-inverse-hover: #FFE0D4;
+  --search-bar-label-cancel-inverse-pressed: #FFF2ED;
+  --search-bar-focus-ring-inverse: #FF8F71;
 }
 
 /**
- * Goibibo: the 249 tokens that change with the brand. Set data-brand="goibibo"
+ * Goibibo: the 257 tokens that change with the brand. Set data-brand="goibibo"
  * on any element to switch it and everything inside it.
  */
 [data-brand="goibibo"] {
@@ -4520,4 +4624,12 @@
   --tooltip-control-bg-light-hover: #FFF7EC;
   --tooltip-control-bg-light-pressed: #FFEDD3;
   --input-border-active: #F45900;
+  --search-bar-border-active: #F45900;
+  --search-bar-label-cancel-default: #F45900;
+  --search-bar-label-cancel-hover: #A1340B;
+  --search-bar-label-cancel-pressed: #A1340B;
+  --search-bar-label-cancel-inverse-default: #FFBB6D;
+  --search-bar-label-cancel-inverse-hover: #FFD7A5;
+  --search-bar-label-cancel-inverse-pressed: #FFEDD3;
+  --search-bar-focus-ring-inverse: #FF9332;
 }
