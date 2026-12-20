@@ -21,7 +21,7 @@ describe("the repository itself", () => {
 
 describe("strict lint", () => {
   it("fails on a missing type checker only when requested", () => {
-    const root = fixture({ copy: ["scripts"], linkModules: true });
+    const root = fixture({ copy: ["scripts/lib", "scripts/lint", "scripts/safety", "scripts/describe-primitives.mjs"], linkModules: true });
     const run = (...args) => spawnSync(process.execPath, ["scripts/lint/cli.mjs", "--only", "storybook/typecheck", ...args], {
       cwd: root,
       encoding: "utf8",
@@ -67,6 +67,15 @@ describe("docs rules", () => {
       "--color-text-nope",
       "tokens.colorNope",
     ]);
+  });
+
+  it("checks nested TypeScript examples separately from native members and flat brand overrides", async () => {
+    const root = readme([
+      'Valid: `tokens.color["text-primary"]`, `brands.mybiz.tokens.colorBgFillBrand`, `tokens.spacing.minus12`.',
+      'Invalid: `tokens.colorTextPrimary`, `tokens.spacing["-12"]`, `brands.mybiz.tokens.colorTextPrimary`.',
+    ].join("\n"));
+    const hits = await lint(root, "docs/unknown-token");
+    assert.deepEqual(hits.map((h) => h.subject), ["tokens.colorTextPrimary", 'tokens.spacing["-12"]', "brands.mybiz.tokens.colorTextPrimary"]);
   });
 
   it("docs/token-facts: stale aliases, values, palette hexes, typography and counts", async () => {

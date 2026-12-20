@@ -13,7 +13,9 @@
 import { readFileSync, readdirSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { backgroundFor } from "../../scripts/lib/color.mjs";
 import { contrastRatio } from "./contrast.mjs";
+import { jsAccessor, normalizeSegment } from "../../scripts/lib/accessors.mjs";
 import { brandsOf, tokensForBrand } from "../../scripts/lib/brands.mjs";
 
 const CHECK = process.argv.includes("--check");
@@ -71,10 +73,6 @@ const referenceOf = (value) =>
 
 // ---------------------------------------------------------------- naming ----
 
-/** `-12` collides with the kebab separator, so the build renames it. */
-const normalizeSegment = (segment) =>
-  segment.startsWith("-") ? `minus${segment.slice(1)}` : segment;
-
 const kebab = (segment) =>
   normalizeSegment(segment)
     .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
@@ -90,13 +88,6 @@ function camel(parts) {
     })
     .join("");
 }
-
-const IDENTIFIER = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
-const jsAccessor = (parts) =>
-  parts.reduce(
-    (acc, part) => (IDENTIFIER.test(part) ? `${acc}.${part}` : `${acc}[${JSON.stringify(part)}]`),
-    "tokens",
-  );
 
 const cssVar = (parts) => `--${parts.map(kebab).join("-")}`;
 
@@ -333,30 +324,12 @@ const flatten = (set, node, prefix = []) =>
 const flattenAll = (file) => baseSets.flatMap((set) => flatten(set, file[set]));
 data.all = flattenAll(source);
 
-// Contrast pairings: each text token against the surface it is designed for.
-function backgroundFor(key) {
-  // text-{intent}-on-{bg-fill|bg-surface}{-suffix} names its background, the same
-  // pairing the tokens/contrast lint rule checks: text-info-on-bg-fill-subtlest-hover
-  // sits on bg-fill-info-subtlest-hover, text-brand-on-bg-fill on bg-fill-brand.
-  const on = key.match(/^text-([a-z]+)-on-(bg-fill|bg-surface)(-[a-z-]+)?$/);
-  if (on) {
-    // A background split into -strong/-subtle keeps one on-* text role; measure the
-    // stronger variant, the harder of the two for the text to pass on.
-    const bg = `${on[2]}-${on[1]}${on[3] ?? ""}`;
-    return source.semantic.color[bg] || !source.semantic.color[`${bg}-strong`] ? bg : `${bg}-strong`;
-  }
-  // Any -inverse text role sits on the dark inverse surface, as in the tokens/contrast lint rule:
-  // text-inverse, text-link-inverse, text-brand-inverse-hover, text-warning-inverse.
-  if (/-inverse(-|$)/.test(key)) return "bg-surface-inverse";
-  return "bg";
-}
-
 const contrastPairsOf = (file) => {
   const colorValue = (key) => resolve(file.semantic.color[key]?.value);
   return roleEntries
     .filter(([key]) => key.startsWith("text-"))
     .map(([key]) => {
-      const backgroundKey = backgroundFor(key);
+      const backgroundKey = backgroundFor(key, file.semantic.color);
       const foreground = colorValue(key);
       const background = colorValue(backgroundKey);
       if (!foreground || !background) return null;

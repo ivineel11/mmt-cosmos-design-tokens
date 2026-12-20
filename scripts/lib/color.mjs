@@ -35,3 +35,21 @@ export function composite(fg, alpha, bg) {
   const mix = (x, y) => Math.round(alpha * x + (1 - alpha) * y).toString(16).padStart(2, "0").toUpperCase();
   return `#${mix(f.r, b.r)}${mix(f.g, b.g)}${mix(f.b, b.b)}`;
 }
+
+// Contrast pairings: each text token against the surface it is designed for.
+export function backgroundFor(key, colors) {
+  // text-{intent}-on-{bg-fill|bg-surface}{-suffix} names its background, the same
+  // pairing the tokens/contrast lint rule checks: text-info-on-bg-fill-subtlest-hover
+  // sits on bg-fill-info-subtlest-hover, text-brand-on-bg-fill on bg-fill-brand.
+  const on = key.match(/^text-([a-z]+)-on-(bg-fill|bg-surface)(-[a-z-]+)?$/);
+  if (on) {
+    // A background split into -strong/-subtle keeps one on-* text role; measure the
+    // stronger variant, the harder of the two for the text to pass on.
+    const bg = `${on[2]}-${on[1]}${on[3] ?? ""}`;
+    return colors[bg] || !colors[`${bg}-strong`] ? bg : `${bg}-strong`;
+  }
+  // Any -inverse text role sits on the dark inverse surface, as in the tokens/contrast lint rule:
+  // text-inverse, text-link-inverse, text-brand-inverse-hover, text-warning-inverse.
+  if (/-inverse(-|$)/.test(key)) return "bg-surface-inverse";
+  return "bg";
+}

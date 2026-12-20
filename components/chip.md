@@ -265,6 +265,6 @@ The secondary text joins the accessible name after the label ("Fri, 12 Dec, Rs 4
 | `focus-ring` (colour) | 1 |
 | dimensions (`min-height`, `padding-x`, `padding-y`, `gap-icon`, `gap-image`, `icon-size`, `image-size`, `radius`, `image-radius`, `image-radius-square`, `gap-text`, `border-width`, `focus-ring-width`, `focus-ring-offset`, `focus-ring-radius`, `min-touch-target`, `remove-min-touch-target`) | 33 |
 
-Platform names follow the standard pipeline: `chip/bg-selected-hover` → `--chip-bg-selected-hover` (CSS) → `CosmosTokens.chipBgSelectedHover` (Swift / Kotlin) → `tokens.chipBgSelectedHover` (TS).
+Platform names follow the standard pipeline: `chip/bg-selected-hover` → `--chip-bg-selected-hover` (CSS) → `CosmosTokens.chipBgSelectedHover` (Swift / Kotlin) → `tokens.chip["bg-selected-hover"]` (TS).
 
 This component also added semantic tokens: **`color.bg-fill-hover`** (`{color.neutral.100}`) and **`color.bg-fill-pressed-subtle`** (`{color.neutral.100}`) — the neutral hover and light pressed steps of `bg-fill` — and later **`color.bg-fill-pressed-strong`** (`{color.neutral.200}`) for presses that must read on either canvas, such as the remove button. Reuse them for Input fields and list rows rather than reaching for a disabled or canvas colour.

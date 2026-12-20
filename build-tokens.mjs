@@ -1097,13 +1097,29 @@ StyleDictionary.registerFormat({
   name: "mmt/android/brands",
   format: () => {
     const { typed, values } = typedBrandTokens("android");
-    const tokens = typed.map(({ token }) => token);
-    const properties = typed.map(({ token: t, type }) => `  /** ${oneLine(t.description).replaceAll("*/", "* /")} */\n  val ${t.name}: ${type},`);
+    // Compose Color occupies two JVM argument slots. A flat data class with
+    // every brandable token exceeds the method limit, including copy$default.
+    // Keep named constructor groups small and the public token reads flat.
+    const groups = Object.entries(Object.groupBy(typed, ({ token }) => token.path[0])).map(([key, members]) => {
+      const name = lowerCamel(key);
+      return { name, type: `${upperCamel(key)}Tokens`, members };
+    });
+    const parameters = groups.map(({ name, type }) => `  val ${name}: ${type},`);
+    const classes = groups.map(({ type, members }) => {
+      const fields = members.map(({ token, type }) => `    val ${token.name}: ${type},`);
+      return `  @Immutable\n  data class ${type}(\n${fields.join("\n")}\n  )`;
+    });
+    const properties = groups.flatMap(({ name, members }) => members.map(({ token, type }) =>
+      `  /** ${oneLine(token.description).replaceAll("*/", "* /")} */\n  val ${token.name}: ${type} get() = ${name}.${token.name}`,
+    ));
     const instances = BRANDS.map((brand) => {
       const args = [
         `id = ${JSON.stringify(brand.id)}`,
         `name = ${JSON.stringify(brand.name)}`,
-        ...tokens.map((t) => `${t.name} = ${values[brand.id][idOf(t)]}`),
+        ...groups.map(({ name, type, members }) => {
+          const fields = members.map(({ token }) => `        ${token.name} = ${values[brand.id][idOf(token)]},`);
+          return `${name} = ${type}(\n${fields.join("\n")}\n      )`;
+        }),
       ];
       return `    val ${upperCamel(brand.name)} = CosmosBrand(\n      ${args.join(",\n      ")},\n    )`;
     });
@@ -1129,8 +1145,12 @@ import androidx.compose.ui.graphics.Color
 data class CosmosBrand(
   val id: String,
   val name: String,
-${properties.join("\n")}
+${parameters.join("\n")}
 ) {
+${classes.join("\n\n")}
+
+${properties.join("\n\n")}
+
   companion object {
 ${instances.join("\n\n")}
 

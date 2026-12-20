@@ -5,6 +5,7 @@
  * these rules make the drift a lint error instead of a review comment.
  */
 import { dirname, join, normalize } from "node:path";
+import { webMembers } from "../../safety/outputs.mjs";
 import { HEX } from "../../lib/color.mjs";
 import { inlineCode, links, parseMarkdown } from "../lib/markdown.mjs";
 import { aliasTarget, isLeaf, isPlainObject } from "../lib/tokens.mjs";
@@ -82,6 +83,10 @@ const brokenLink = {
 
 // ---------------------------------------------------------- unknown tokens ---
 
+// A default export path can mix dot and bracket access. A brand path
+// includes the prefix so its flat key is checked against the right export.
+const webPath = /\b(?:brands\.\w+\.)?tokens(?:\.\w+|\["[\w-]+"\])+/g;
+
 function classify(code, idx) {
   if (/[*…\s]|\.\.\./.test(code)) return null;
   const ref = /^\{([^{}]+)\}$/.exec(code);
@@ -107,17 +112,24 @@ function classify(code, idx) {
 
 const unknownToken = {
   id: "docs/unknown-token",
-  description: "Every token the docs name in code — color.text-primary, button/bg-primary-default, {color.azure.700}, --space-md, CosmosTokens.colorBgFillBrand, tokens.colorBgFillBrand — exists, so a rename or removal cannot leave dead references behind.",
+  description: "Every token the docs name in code — color.text-primary, button/bg-primary-default, {color.azure.700}, --space-md, CosmosTokens.colorBgFillBrand, tokens.color — exists, so a rename or removal cannot leave dead references behind.",
   check(api) {
     const idx = tokenIndex(api);
     if (!idx) return;
+    const web = webMembers(api.read);
     for (const file of markdownFiles(api)) {
       const d = doc(api, file);
       for (const line of d.lines) {
         const report = (name, column) =>
           api.report({ file, line: line.n, column, subject: name, message: `${name} is not a token${name.startsWith("--") ? " in dist/web/tokens.css" : ""}. Was it renamed or removed?` });
+        const checkWeb = (code, column) => {
+          for (const match of code.matchAll(webPath)) {
+            if (!isFileName(match[0]) && !web.has(match[0])) report(match[0], column + match.index);
+          }
+        };
         if (!line.inFence) {
           for (const { code, column } of inlineCode(line.text)) {
+            if (/^(?:brands\.\w+\.)?tokens(?:\.|\[)/.test(code) && !code.includes("*")) checkWeb(code, column);
             const hit = classify(code, idx);
             if (hit && !hit.ok) report(hit.name, column);
           }
@@ -132,9 +144,7 @@ const unknownToken = {
           if (idx.platformNames && !idx.platformNames.has(m[1]) && !isFileName(m[0])) report(m[0], m.index + 1);
         }
         if (/^(ts|js|tsx|jsx|typescript|javascript)$/.test(line.lang ?? "")) {
-          for (const m of line.text.matchAll(/\btokens\.(\w+)/g)) {
-            if (idx.platformNames && !idx.platformNames.has(m[1]) && !isFileName(m[0])) report(m[0], m.index + 1);
-          }
+          checkWeb(line.text, 1);
         }
         if (line.lang === "json") {
           for (const m of line.text.matchAll(/"(\{[\w.-]+\})"/g)) {

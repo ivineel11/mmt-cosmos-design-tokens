@@ -128,14 +128,14 @@ Composite typography tokens expand into four custom properties that all inherit 
 - **iOS** — needs more than a transform: the stock `ios-swift/enum.swift` template emits no comments, so it would take a custom format.
 - **`tokens.ts`** — built with `minify: true`, which reduces each token to its bare value. Carrying descriptions means either dropping `minify` (changing the shape consumers import) or emitting a separate metadata file.
 
-All three sets land in a **flat output namespace** — there is no `primitives.`, `semantic.`, or `component.` prefix in generated code. Component tokens keep their group as part of the name, so `component.checkbox.bg-selected-default` emits as `--checkbox-bg-selected-default`.
+All three sets share one namespace without a tier prefix. The default TypeScript export preserves nested groups. The separate `brands.ts` export uses flat camelCase keys for values that vary by brand. Component tokens keep their group as part of the name, so `component.checkbox.bg-selected-default` emits as `--checkbox-bg-selected-default`.
 
 ### 4. Consume in product code
 
 | Platform | Import | Naming | Example |
 |----------|--------|--------|---------|
 | Web (CSS) | `@import "./dist/web/tokens.css"` | kebab-case CSS vars | `var(--color-text-primary)` |
-| Web (TS) | `import tokens from "./dist/web/tokens.ts"` | camelCase object keys | `tokens.colorTextPrimary` |
+| Web (TS) | `import tokens from "./dist/web/tokens.ts"` | nested object keys | `tokens.color["text-primary"]` |
 | iOS | Copy / link `CosmosTokens.swift` | camelCase static lets | `CosmosTokens.colorTextPrimary` (`Color`) |
 | Android | Copy / link `CosmosTokens.kt` | camelCase vals in `com.makemytrip.cosmos.tokens` | `CosmosTokens.colorTextPrimary` (`Color`) |
 
@@ -199,7 +199,7 @@ The token set order is fixed in `$metadata.tokenSetOrder`: **primitives first, s
 | Platform key | Transforms | Format | Output |
 |--------------|------------|--------|--------|
 | `web-css` | kebab-case names; hex / CSS gradients unchanged | `css/variables` | `dist/web/tokens.css` |
-| `web-js` | camelCase names; hex / CSS gradients unchanged | `javascript/esm` | `dist/web/tokens.ts` |
+| `web-js` | nested keys in `tokens.ts`, flat camelCase keys in `brands.ts`, hex / CSS gradients unchanged | `javascript/esm` | `dist/web/tokens.ts` |
 | `ios` | unitless dimensions, `Double` opacities, `TimeInterval` durations, quoted strings, native `Color` / `LinearGradient` / `Animation` | `ios-swift/enum.swift` | `dist/ios/CosmosTokens.swift` (+ `Motion.swift`) |
 | `android` | compose units, `Float` opacities, `Int` ms durations, quoted strings, native `Color` / `Brush` / `CubicBezierEasing` | `compose/object` | `dist/android/CosmosTokens.kt` (+ `CosmosMotion.kt`) |
 
@@ -405,12 +405,13 @@ Do not hand-write Swift or Kotlin gradient code in product apps.
 
 ### 10. Flat output namespace
 
-Primitives, semantics, and component tokens merge into a single flat namespace in generated outputs. There is no `primitives.`, `semantic.`, or `component.` prefix in CSS, JS, Swift, or Kotlin — all tokens are peers. Component tokens stay distinguishable because their group name leads the key (`checkbox-`, `button-`).
+Primitives, semantics, and component tokens share one namespace in generated outputs. The default JS export keeps the groups within each tier. There is no `primitives.`, `semantic.`, or `component.` prefix in CSS, JS, Swift, or Kotlin — all tokens are peers. Component tokens stay distinguishable because their group name leads the key (`checkbox-`, `button-`).
 
 | Platform | Naming convention | Example (semantic) | Example (component) |
 |----------|-------------------|--------------------|---------------------|
 | CSS | kebab-case with CTI prefix | `--color-bg-fill-brand` | `--checkbox-bg-selected-hover` |
-| JS / Swift / Kotlin | camelCase | `colorBgFillBrand` | `checkboxBgSelectedHover` |
+| JS default export | nested keys | `tokens.color["bg-fill-brand"]` | `tokens.checkbox["bg-selected-hover"]` |
+| Swift / Kotlin / JS brand overrides | camelCase | `colorBgFillBrand` | `checkboxBgSelectedHover` |
 
 Where a family spans both tiers, the primitive root carries the longer technical name and the semantic root the short one, so the two never collide in the flat namespace:
 
@@ -1853,7 +1854,7 @@ Primitive `spacing.*` remains available for leftover steps (`44`, `52`, `56`, `6
 ```ts
 import tokens from "./dist/web/tokens.ts";
 
-console.log(tokens.colorBgFillBrand); // "#0088FF"
+console.log(tokens.color["bg-fill-brand"]); // "#0088FF"
 ```
 
 ### iOS (SwiftUI)
@@ -2094,6 +2095,15 @@ CompositionLocalProvider(LocalCosmosBrand provides CosmosBrand.MyBiz) { MyBizHom
 Box(Modifier.background(LocalCosmosBrand.current.colorBgFillBrand))
 ```
 
+**Android migration.** Token reads such as `LocalCosmosBrand.current.colorBgFillBrand` and built-in instances such as `CosmosBrand.MyBiz` stay the same. The former flat data class exceeded the JVM method argument limit. If you construct, destructure or copy a custom brand, recompile against the grouped constructor. Pass each group as a named argument and prefer named properties to positional destructuring. For example, to override one colour, copy the colour group first.
+
+```kotlin
+val base = CosmosBrand.MyBiz
+val custom = base.copy(
+    color = base.color.copy(colorBgFillBrand = CosmosTokens.colorBgFillBrand)
+)
+```
+
 `CosmosTokens` still carries the brandable tokens as MakeMyTrip constants, so existing code keeps compiling. Code that should follow the brand must read them from `brand` (iOS), `LocalCosmosBrand` (Android) or the CSS custom property (web), never from `CosmosTokens`.
 
 ---
@@ -2130,6 +2140,22 @@ Box(Modifier.background(LocalCosmosBrand.current.colorBgFillBrand))
 | `.claude/skills/`, `.cursor/skills/`, `references/` | Vendored uSpec agent skills and reference instructions — do not hand-edit |
 
 ---
+
+## Token safety
+
+On pull requests that touch the token pipeline, open **Actions → Token safety → Summary** to review added, modified, removed and indirectly affected tokens. Download the **token-report** artifact for the full tables with colour swatches. The report compares the PR head with its merge base. It lists alias changes, component usage, resolved values and contrast by brand. The contrast floor follows the [documented exceptions](#15-azure-contrast-exception-31-following-apple). Plain text pairings from the docs guide have no lint floor.
+
+The report flags removed names, changed token types and changes to the Kotlin brand constructor. A rename appears as a removal and an addition. Document the replacement and migration in the pull request. A warning allows an intentional migration to be reviewed. Invalid examples, missing platform accessors, compiler errors and failed consumer tests fail the check.
+
+```sh
+npm run build:tokens
+npm run tokens:report                         # compare against origin/main
+npm run tokens:report -- main --html /tmp/cosmos.html
+npm run tokens:report -- --fail-on-breaking   # optional nonzero exit on a potential break
+npm run test:tokens                           # included in npm run check
+```
+
+The [workflow](.github/workflows/token-safety.yml) checks every copyable CSS, JS, Swift and Kotlin path, compiles the TypeScript examples above, and builds small [native consumers](scripts/contracts/). See [Contributing](CONTRIBUTING.md) for the native prerequisites.
 
 ## Linting
 

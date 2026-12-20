@@ -210,6 +210,6 @@ The unchecked border is why `color.border-strong` was added to the semantic tier
 | `focus-ring*` (colour) | 2 |
 | dimensions (`control-size`, `icon-size`, `radius`, `border-width`, `focus-ring-width`, `focus-ring-offset`, `gap-*`, `min-touch-target`) | 17 |
 
-Platform names follow the standard pipeline: `checkbox/bg-selected-hover` → `--checkbox-bg-selected-hover` (CSS) → `CosmosTokens.checkboxBgSelectedHover` (Swift / Kotlin) → `tokens.checkboxBgSelectedHover` (TS).
+Platform names follow the standard pipeline: `checkbox/bg-selected-hover` → `--checkbox-bg-selected-hover` (CSS) → `CosmosTokens.checkboxBgSelectedHover` (Swift / Kotlin) → `tokens.checkbox["bg-selected-hover"]` (TS).
 
 This component also added one semantic token: **`color.border-strong`** (`{color.neutral.500}`, see Contrast) — the interactive-control boundary colour. Reuse it for Radio, Switch and Input rather than reaching for `color.border`.
