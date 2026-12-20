@@ -523,7 +523,7 @@ export default function TokenExplorer({
           </div>
         )}
         {graph && <span className="ex-hint">Drag to pan · Scroll to zoom</span>}
-        <a href="#Tokens" aria-label="Tokens overview">
+        <a href="#Tokens">
           Design Tokens guide <ArrowUpRight size={15} />
         </a>
       </div>
@@ -634,7 +634,6 @@ export default function TokenExplorer({
                   data-selected={focused === item.path}
                 >
                   <a
-                    aria-label={item.path}
                     href={"#token/" + item.path}
                     aria-current={focused === item.path ? "true" : undefined}
                   >

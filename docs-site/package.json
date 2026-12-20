@@ -10,7 +10,8 @@
     "prebuild": "npm run tokens && node scripts/embed-timeless.mjs",
     "build": "next build",
     "start": "npx serve out",
-    "test:concepts": "playwright test"
+    "test:concepts": "playwright test",
+    "test:unit": "npm run tokens && vitest run"
   },
   "dependencies": {
     "@radix-ui/react-select": "^2.5.1",
@@ -24,6 +25,7 @@
     "world-atlas": "^2.0.2"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.0",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^26.2.0",
@@ -33,6 +35,7 @@
     "@types/topojson-client": "^3.1.5",
     "postcss": "^8.5.26",
     "tailwindcss": "^4.3.3",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.12"
   }
 }

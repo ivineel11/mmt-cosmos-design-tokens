@@ -526,7 +526,7 @@ test("Colour tokens group palettes, roles and component names, with scoped searc
   );
   await search.fill("button.bg-primary-default");
   await expect(component.locator(".cg-token-subgroup > h3")).toHaveCount(1);
-  await expect(componentTab).toHaveAccessibleDescription("1 token");
+  await expect(componentTab).toHaveAccessibleName("Component 1 token");
   await platform.click();
   await page.getByRole("option", { name: "Swift" }).click();
   await expect(platform).toBeFocused();

@@ -1,0 +1,58 @@
+name: Cosmos
+
+on: pull_request
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cosmos-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Cosmos · ${{ matrix.check }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - check: Unit
+          - check: Accessibility
+            args: accessibility.spec.ts
+          - check: Visual
+            args: visual.spec.ts --retries=0
+          - check: Browser-1
+            args: --grep-invert 'accessibility.spec.ts|visual.spec.ts' --shard=1/2
+          - check: Browser-2
+            args: --grep-invert 'accessibility.spec.ts|visual.spec.ts' --shard=2/2
+    defaults:
+      run:
+        working-directory: docs-site
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            docs-site/package-lock.json
+            storybook/package-lock.json
+      - run: npm ci
+      - if: matrix.check == 'Unit'
+        run: npm run test:unit
+      - if: matrix.check != 'Unit'
+        run: |
+          npm ci --prefix ../storybook
+          npx playwright install --with-deps chromium
+      - if: matrix.check != 'Unit'
+        run: npm run test:concepts -- --workers=2 ${{ matrix.args }}
+      - uses: actions/upload-artifact@v5
+        if: failure() && matrix.check != 'Unit'
+        with:
+          name: cosmos-${{ matrix.check }}
+          path: |
+            docs-site/test-results/
+            docs-site/tests/visual.spec.ts-snapshots/*-linux.png
+          retention-days: 7

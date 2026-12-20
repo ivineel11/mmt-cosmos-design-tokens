@@ -498,12 +498,12 @@ export default function Guide({
             )}
             <button
               className="cg-search"
-              aria-label="Search Cosmos"
+              aria-labelledby="guide-search-label guide-search-shortcut"
               onClick={show}
             >
               <Search size={16} />
-              <span>Search Cosmos</span>
-              <kbd>⌘ K</kbd>
+              <span id="guide-search-label">Search Cosmos</span>
+              <kbd id="guide-search-shortcut">⌘ K</kbd>
             </button>
             {theme}
             <button

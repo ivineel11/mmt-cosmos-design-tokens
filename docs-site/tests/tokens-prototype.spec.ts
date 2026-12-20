@@ -4,6 +4,20 @@ const base = "/cosmos/tokens-prototype";
 const url = base + "?round=2";
 const variants = "ABCD";
 
+async function filterTokens(page: Page, query: string) {
+  // The server renders the input before hydration. The adjacent platform
+  // picker populates its selected option only after the toolbar mounts.
+  await expect(page.getByRole("combobox", { name: "Platform" })).toHaveText(
+    "CSS",
+  );
+  const filter = page.getByRole("searchbox", { name: "Filter tokens" });
+  await filter.fill(query);
+  await expect(
+    page.locator("summary").getByText(query, { exact: true }),
+  ).toBeVisible();
+  return filter;
+}
+
 // Sample the drawing rather than the surrounding guide or comparison controls.
 function drawing(art: Locator) {
   return art.evaluate((button) => {
@@ -25,8 +39,7 @@ test("All four art directions share the explorer without changing its filter or 
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(url + "&variant=B");
-  const filter = page.getByRole("searchbox", { name: "Filter tokens" });
-  await filter.fill("button.radius-md");
+  const filter = await filterTokens(page, "button.radius-md");
   const art = page.getByRole("main").locator(".tp-art");
   await expect(art).toHaveAttribute("data-variant", "B");
   await filter.press("ArrowRight");
@@ -49,7 +62,7 @@ test("All four art directions share the explorer without changing its filter or 
   await page.keyboard.press("ArrowRight");
   await expect(art).toHaveAttribute("data-variant", "A");
   await page.locator("summary").click();
-  await page.getByRole("link", { name: "radius.md", exact: true }).click();
+  await page.getByRole("link", { name: /\bradius\.md(?=\s|$)/ }).click();
   await expect(page.locator("main h1")).toHaveText("radius.md");
   await expect(art).toHaveCount(0);
   await page.getByRole("link", { name: /All tokens/ }).click();
@@ -68,6 +81,7 @@ test("Each study settles, responds to touch, and has a still reduced-motion vers
     reducedMotion: "reduce",
   });
   const art = page.getByRole("main").locator(".tp-art");
+  await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
   await page.goto(url);
   await expect(
     page.getByRole("searchbox", { name: "Filter tokens" }),
@@ -81,15 +95,29 @@ test("Each study settles, responds to touch, and has a still reduced-motion vers
     await expect.poll(() => drawing(art)).toBeGreaterThan(0);
     const still = await drawing(art);
     stills.add(still);
+    // Blink can round a few channel values differently after redrawing.
+    // Freeze time while sampling so software WebGL cannot skip the entrance.
+    const change = () =>
+      expect.poll(async () => Math.abs((await drawing(art)) - still), {
+        intervals: [50, 100],
+      });
+    const minute = 2 * variants.indexOf(key) + 1;
+    await page.clock.pauseAt(new Date(Date.UTC(2026, 0, 1, 0, minute)));
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await expect(art).toBeEnabled();
-    await expect.poll(() => drawing(art)).not.toBe(still);
-    await expect.poll(() => drawing(art)).toBe(still);
+    await page.clock.runFor(48);
+    await page.clock.fastForward(160);
+    await change().toBeGreaterThan(8);
+    await page.clock.resume();
+    await change().toBeLessThanOrEqual(8);
+    await page.clock.pauseAt(new Date(Date.UTC(2026, 0, 1, 0, minute + 1)));
     await art.tap();
-    await expect.poll(() => drawing(art)).not.toBe(still);
-    await expect.poll(() => drawing(art)).toBe(still);
+    await page.clock.runFor(96);
+    await change().toBeGreaterThan(8);
+    await page.clock.resume();
+    await change().toBeLessThanOrEqual(8);
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await expect.poll(() => drawing(art)).toBe(still);
+    await change().toBeLessThanOrEqual(8);
     await expect(
       page.getByRole("button", { name: "Replay entrance" }),
     ).toHaveCount(0);
@@ -136,8 +164,7 @@ test("Dragging the sculptures bends the stack and turns the knot, then releases 
   await page.setViewportSize({ width: 1280, height: 860 });
   await page.goto(url + "&variant=B");
   const art = page.getByRole("main").locator(".tp-art");
-  const filter = page.getByRole("searchbox", { name: "Filter tokens" });
-  await filter.fill("color.azure.700");
+  const filter = await filterTokens(page, "color.azure.700");
   for (const key of ["B", "D"]) {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page
@@ -181,8 +208,7 @@ test("Six automatic mind maps keep the current explorer and have no gesture targ
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(base + "?round=3");
   const art = page.getByRole("main").locator(".tp-network");
-  const filter = page.getByRole("searchbox", { name: "Filter tokens" });
-  await filter.fill("button.radius-md");
+  const filter = await filterTokens(page, "button.radius-md");
   const platform = page.getByRole("combobox", { name: "Platform" });
   await platform.click();
   await page.getByRole("option", { name: "Swift" }).click();
@@ -291,8 +317,7 @@ test("Camera treatments keep playback position, including when paused", async ({
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(base);
   const art = page.getByRole("main").locator(".tc-reel");
-  const filter = page.getByRole("searchbox", { name: "Filter tokens" });
-  await filter.fill("button.radius-md");
+  const filter = await filterTokens(page, "button.radius-md");
   await expect(art).toHaveAttribute("data-study", "Dolly + focus");
   for (const name of cameraNames) {
     await page.locator(".tp-choice").filter({ hasText: name }).click();
@@ -718,6 +743,8 @@ test("A 24px node is in focus throughout the static phone view", async ({
   await page.goto(base + "?focus=dramatic");
   const art = page.getByRole("main").locator(".tc-reel");
   const select = page.getByRole("combobox", { name: "Choose a direction" });
+  // The initial server render precedes hydration of the direction picker.
+  await expect(art).toHaveAttribute("data-paused", "true");
   for (const [i, name] of cameraNames.entries()) {
     await select.selectOption(String(i));
     await expect(art).toHaveAttribute("data-study", name);
