@@ -4,6 +4,20 @@ const base = "/cosmos/tokens-prototype";
 const url = base + "?round=2";
 const variants = "ABCD";
 
+async function filterTokens(page: Page, query: string) {
+  // The server renders the input before hydration. The adjacent platform
+  // picker populates its selected option only after the toolbar mounts.
+  await expect(page.getByRole("combobox", { name: "Platform" })).toHaveText(
+    "CSS",
+  );
+  const filter = page.getByRole("searchbox", { name: "Filter tokens" });
+  await filter.fill(query);
+  await expect(
+    page.locator("summary").getByText(query, { exact: true }),
+  ).toBeVisible();
+  return filter;
+}
+
 // Sample the drawing rather than the surrounding guide or comparison controls.
 function drawing(art: Locator) {
   return art.evaluate((button) => {
@@ -25,8 +39,7 @@ test("All four art directions share the explorer without changing its filter or 
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(url + "&variant=B");
-  const filter = page.getByRole("searchbox", { name: "Filter tokens" });
-  await filter.fill("button.radius-md");
+  const filter = await filterTokens(page, "button.radius-md");
   const art = page.getByRole("main").locator(".tp-art");
   await expect(art).toHaveAttribute("data-variant", "B");
   await filter.press("ArrowRight");
@@ -68,6 +81,7 @@ test("Each study settles, responds to touch, and has a still reduced-motion vers
     reducedMotion: "reduce",
   });
   const art = page.getByRole("main").locator(".tp-art");
+  await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
   await page.goto(url);
   await expect(
     page.getByRole("searchbox", { name: "Filter tokens" }),
@@ -82,17 +96,25 @@ test("Each study settles, responds to touch, and has a still reduced-motion vers
     const still = await drawing(art);
     stills.add(still);
     // Blink can round a few channel values differently after redrawing.
-    // Sample often enough to catch the 850 ms gesture on slower runners.
+    // Freeze time while sampling so software WebGL cannot skip the entrance.
     const change = () =>
       expect.poll(async () => Math.abs((await drawing(art)) - still), {
         intervals: [50, 100],
       });
+    const minute = 2 * variants.indexOf(key) + 1;
+    await page.clock.pauseAt(new Date(Date.UTC(2026, 0, 1, 0, minute)));
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await expect(art).toBeEnabled();
+    await page.clock.runFor(48);
+    await page.clock.fastForward(160);
     await change().toBeGreaterThan(8);
+    await page.clock.resume();
     await change().toBeLessThanOrEqual(8);
+    await page.clock.pauseAt(new Date(Date.UTC(2026, 0, 1, 0, minute + 1)));
     await art.tap();
+    await page.clock.runFor(96);
     await change().toBeGreaterThan(8);
+    await page.clock.resume();
     await change().toBeLessThanOrEqual(8);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await change().toBeLessThanOrEqual(8);
@@ -142,8 +164,7 @@ test("Dragging the sculptures bends the stack and turns the knot, then releases 
   await page.setViewportSize({ width: 1280, height: 860 });
   await page.goto(url + "&variant=B");
   const art = page.getByRole("main").locator(".tp-art");
-  const filter = page.getByRole("searchbox", { name: "Filter tokens" });
-  await filter.fill("color.azure.700");
+  const filter = await filterTokens(page, "color.azure.700");
   for (const key of ["B", "D"]) {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page
@@ -187,8 +208,7 @@ test("Six automatic mind maps keep the current explorer and have no gesture targ
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(base + "?round=3");
   const art = page.getByRole("main").locator(".tp-network");
-  const filter = page.getByRole("searchbox", { name: "Filter tokens" });
-  await filter.fill("button.radius-md");
+  const filter = await filterTokens(page, "button.radius-md");
   const platform = page.getByRole("combobox", { name: "Platform" });
   await platform.click();
   await page.getByRole("option", { name: "Swift" }).click();
@@ -297,8 +317,7 @@ test("Camera treatments keep playback position, including when paused", async ({
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(base);
   const art = page.getByRole("main").locator(".tc-reel");
-  const filter = page.getByRole("searchbox", { name: "Filter tokens" });
-  await filter.fill("button.radius-md");
+  const filter = await filterTokens(page, "button.radius-md");
   await expect(art).toHaveAttribute("data-study", "Dolly + focus");
   for (const name of cameraNames) {
     await page.locator(".tp-choice").filter({ hasText: name }).click();
