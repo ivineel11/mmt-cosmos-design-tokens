@@ -115,8 +115,6 @@ export function ColourTokens({
               key={name}
               role="tab"
               id={"tier-" + name}
-              aria-label={name}
-              aria-describedby={"count-" + name}
               aria-controls={"tokens-" + name}
               aria-selected={active === index}
               tabIndex={active === index ? 0 : -1}
@@ -139,7 +137,7 @@ export function ColourTokens({
               }}
             >
               {name}
-              <span id={"count-" + name} className="cg-token-count">
+              <span className="cg-token-count">
                 {count}
                 <span className="sr-only">
                   {" "}
