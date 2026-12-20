@@ -1,0 +1,534 @@
+.tg {
+  --graph-paper: color-mix(in srgb, var(--cg-face) 72%, var(--cg-page));
+  --graph-ink: color-mix(in srgb, var(--cg-ink) 15%, transparent);
+  --graph-border: var(--cg-hair) solid var(--graph-ink);
+  --graph-shadow:
+    0 0.125rem 0.375rem var(--cg-fine), 0 0.0625rem 0.125rem var(--cg-fine);
+  min-width: 0;
+  min-height: 0;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+}
+.tg-frame {
+  position: relative;
+  min-height: 0;
+  flex: 1;
+}
+.tg-stage {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  background-color: var(--graph-paper);
+  background-image: radial-gradient(
+    circle,
+    var(--graph-ink) 0.0625rem,
+    transparent 0.075rem
+  );
+  outline-offset: -0.1875rem;
+}
+.ex-layout:has(.tg-stage[data-reframing]) {
+  overflow: clip;
+}
+.tg:has(.tg-stage[data-reframing]) {
+  z-index: 1;
+}
+.tg-stage[data-reframing] {
+  overflow: visible;
+  clip-path: inset(0);
+}
+.tg-stage[data-reframing]::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(-1 * var(--panel)) 0 0;
+  background: inherit;
+  pointer-events: none;
+}
+.tg-stage[data-dragging="true"],
+.tg-stage[data-dragging="true"] .tg-node button {
+  cursor: grabbing;
+}
+.tg-world {
+  position: absolute;
+}
+.tg-world,
+.tg-heading,
+.tg-node {
+  transform-origin: 0 0;
+}
+.tg-exits {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.tg-wires {
+  position: absolute;
+  overflow: visible;
+  max-width: none;
+  pointer-events: none;
+  fill: none;
+}
+.tg-wires path {
+  stroke-width: 1.6;
+  opacity: 0.64;
+  vector-effect: non-scaling-stroke;
+}
+.tg-wires path[data-bundle="true"] {
+  opacity: 0.23;
+  stroke-width: 1.1;
+}
+.tg[data-mode="group"] .tg-wires path:not([data-hot]) {
+  opacity: 0.14;
+  stroke-width: 1.1;
+}
+.tg .tg-wires path[data-kind="usage"]:not([data-hot]) {
+  opacity: 0.85;
+  stroke-width: 1.7;
+}
+.tg:not([data-mode="focus"]) .tg-wires path[data-kind="usage"]:not([data-hot]) {
+  opacity: 0.47;
+  stroke-width: 1.35;
+}
+.tg-wires path[data-hot="false"] {
+  opacity: 0.04;
+}
+.tg-wires path[data-hot="true"] {
+  opacity: 0.94;
+  stroke-width: 2;
+}
+.tg-heading {
+  position: absolute;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-weight: 610;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+.tg-heading span {
+  color: var(--cg-faint);
+  font-size: 0.875rem;
+  font-weight: 460;
+  border-radius: 0.25rem;
+  background: var(--cg-picked);
+  padding-inline: 0.4rem;
+}
+.tg-node {
+  --tone: var(--cg-faint);
+  position: absolute;
+  line-height: 1.25;
+}
+.tg-node[data-muted="true"] {
+  opacity: 0.42;
+}
+.tg-plug {
+  pointer-events: none;
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  width: 0.52rem;
+  height: 0.52rem;
+  border-radius: 50%;
+  translate: -50% -50%;
+  background: var(--tone);
+  box-shadow: 0 0 0 0.09rem var(--cg-page);
+}
+.tg-left {
+  left: 0;
+}
+.tg-right {
+  left: 100%;
+}
+.tg-card,
+.tg-more {
+  border: var(--graph-border);
+  background: var(--cg-page);
+  color: var(--cg-ink);
+  box-shadow: 0 0.0625rem 0.15rem var(--cg-fine);
+}
+.tg-card {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  text-align: start;
+  gap: 0.875rem;
+  border-radius: 0.625rem;
+  padding-inline: 1.125rem;
+  font-size: 1.06rem;
+  font-weight: 540;
+}
+.tg-node[data-lit="true"] .tg-card,
+.tg-card:focus-visible {
+  border-color: var(--tone);
+  box-shadow:
+    0 0 0 0.2rem color-mix(in srgb, var(--tone) 12%, transparent),
+    var(--graph-shadow);
+}
+.tg-group svg:first-child {
+  width: 1.375rem;
+  height: 1.375rem;
+  color: var(--tone);
+  stroke-width: 1.85;
+}
+.tg-group small {
+  color: var(--cg-faint);
+  font-variant-numeric: tabular-nums;
+  font-weight: 460;
+  font-size: 0.9rem;
+  margin-left: auto;
+}
+.tg-group > span {
+  transform-origin: left center;
+}
+.tg-group .tg-arrow {
+  margin-left: -0.5rem;
+  color: var(--cg-faint);
+}
+.tg-group[aria-expanded="true"] .tg-arrow {
+  transform: rotate(90deg);
+}
+.tg-node[data-small="true"] .tg-group {
+  font-size: 0.975rem;
+  gap: 0.575rem;
+  padding-inline: 0.875rem;
+  border-radius: 0.4rem;
+}
+.tg-node[data-small="true"] .tg-group svg:first-child {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+.tg-node[data-small="true"] .tg-plug {
+  width: 0.4rem;
+  height: 0.4rem;
+}
+.tg-node[data-kind="token"] .tg-plug {
+  background: var(--cg-accent);
+}
+.tg-implementation {
+  padding-inline: 1rem;
+  gap: 0.75rem;
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+.tg-implementation svg:first-child {
+  color: var(--tg-usage);
+}
+.tg-implementation svg:last-child {
+  margin-inline-start: auto;
+  color: var(--cg-faint);
+}
+.tg-implementation small {
+  display: block;
+  color: var(--cg-faint);
+  font-size: 0.8125rem;
+  font-weight: 450;
+}
+.tg-token {
+  gap: 0.875rem;
+  padding-inline: 1rem;
+}
+.tg-token > span:last-child {
+  display: grid;
+  min-width: 0;
+  gap: 0.25rem;
+}
+.tg-token small {
+  color: var(--cg-faint);
+  font-size: 0.8125rem;
+  font-weight: 510;
+}
+.tg-token code {
+  font-size: 0.875rem;
+  line-height: 1.28;
+  font-weight: 540;
+  overflow-wrap: anywhere;
+}
+.tg-node[data-compact="true"] .tg-token > span:last-child {
+  flex: 1;
+  grid-template-columns: auto minmax(0, 1fr);
+  row-gap: 0.125rem;
+}
+.tg-node[data-compact="true"] code {
+  grid-column: 1 / -1;
+}
+.tg-node[data-compact="true"] .tg-value {
+  grid-area: 1 / 2;
+  text-align: end;
+}
+.tg-value {
+  font: 420 0.775rem/1.2 var(--font-geist-mono);
+  color: var(--cg-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tg-node[data-active="true"] .tg-token {
+  border-color: var(--cg-accent);
+  box-shadow:
+    0 0 0 var(--cg-hair) var(--cg-accent),
+    0 0 0 0.4rem color-mix(in srgb, var(--cg-accent) 9%, transparent);
+}
+.tg-node[data-active="true"] .tg-token small {
+  color: var(--cg-accent);
+}
+.tg-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  position: absolute;
+  inset: 0.5rem 0.625rem auto auto;
+  color: var(--cg-accent);
+  background: var(--cg-on);
+  border-color: transparent;
+  font-size: 0.815rem;
+  font-weight: 520;
+  min-height: 1.6rem;
+  padding-inline: 0.45rem;
+  border-radius: 0.375rem;
+}
+.tg-more:hover {
+  border-color: currentColor;
+}
+.tg-controls,
+.tg-map {
+  position: absolute;
+  bottom: 0.875rem;
+  background: var(--cg-page);
+  border: var(--graph-border);
+  box-shadow: var(--graph-shadow);
+  border-radius: 0.625rem;
+}
+.tg-controls {
+  inset-inline-start: 0.875rem;
+  display: flex;
+  align-items: center;
+  padding: 0.16rem;
+}
+.tg-controls button,
+.tg-browse button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.55rem;
+  min-width: 2.55rem;
+  border-radius: 0.4rem;
+  gap: 0.45rem;
+  padding-inline: 0.4rem;
+  font-weight: 520;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.tg-controls button:nth-child(2) {
+  min-width: 3.45rem;
+}
+.tg-controls button:nth-child(4) {
+  margin-inline-start: 0.55rem;
+  position: relative;
+}
+.tg-controls button:nth-child(4)::before {
+  content: "";
+  display: block;
+  position: absolute;
+  inset-inline-start: -0.3rem;
+  height: 1.42rem;
+  width: var(--cg-hair);
+  background: var(--cg-line);
+}
+.tg-controls svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.tg button:disabled {
+  opacity: 0.45;
+}
+.tg-controls button:hover:not(:disabled),
+.tg-browse button:hover:not(:disabled) {
+  background: var(--cg-picked);
+}
+.tg .tg-map {
+  inset-inline-end: 0.875rem;
+  transform-origin: bottom right;
+  transform: scale(0.72);
+  overflow: hidden;
+  cursor: crosshair;
+  color: color-mix(in srgb, var(--cg-faint) 45%, transparent);
+}
+.tg-window {
+  stroke: var(--cg-accent);
+  fill: color-mix(in srgb, var(--cg-accent) 8%, transparent);
+}
+.tg-browse {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.625rem;
+  background: var(--cg-page);
+  border-bottom: var(--rule);
+  font-size: 0.875rem;
+  padding: 0.25rem 0.5rem;
+}
+.tg-browse button:first-child {
+  color: var(--cg-accent);
+}
+.tg-browse [role="status"],
+.tg-browse [role="status"] span {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.tg-browse [role="status"] strong {
+  font-weight: 510;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  padding: 0.175rem 0.45rem;
+  border-radius: 0.375rem;
+  background: var(--cg-face);
+  color: var(--cg-faint);
+}
+.tg-browse [role="status"] svg {
+  color: var(--cg-faint);
+}
+.tg-browse button:first-child:after {
+  content: "";
+  height: 1.1rem;
+  width: var(--cg-hair);
+  background: var(--cg-line);
+  margin-left: 0.7rem;
+}
+.tg-node[data-nested="true"] .tg-group {
+  font-weight: 490;
+  font-size: 0.94rem;
+  gap: 0.625rem;
+}
+.tg-node[data-nested="true"] .tg-group .ex-preview {
+  width: 1.45rem;
+  height: 1.45rem;
+  font-size: 0.875rem;
+}
+.tg-group[aria-expanded="true"] {
+  background: var(--cg-on);
+  border-color: color-mix(in srgb, var(--cg-accent) 40%, var(--cg-line));
+  color: var(--cg-accent);
+}
+@media (max-width: 46rem) {
+  .tg-browse {
+    gap: 0;
+    justify-content: start;
+    flex-wrap: nowrap;
+    overflow: auto;
+    white-space: nowrap;
+  }
+  .tg-browse button:first-child span,
+  .tg-browse [role="status"] span:first-child {
+    display: none;
+  }
+  .tg-browse button:first-child:after {
+    display: none;
+  }
+  .tg-browse [role="status"] {
+    font-size: 0.8rem;
+    gap: 0.2rem;
+  }
+  .tg-controls {
+    inset-inline-start: 0.625rem;
+    bottom: 0.625rem;
+  }
+  .tg-controls button {
+    min-width: 2.75rem;
+    height: 2.75rem;
+  }
+  .tg .tg-map {
+    bottom: 0.625rem;
+    inset-inline-end: 0.625rem;
+    transform: scale(0.57);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* The global short transition can still defer a pan by one frame. */
+  .tg-stage,
+  .tg-world,
+  .tg-node,
+  .tg-card {
+    transition-property: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cg-surface:not([data-input="keyboard"]) .tg-world[data-animate="true"] {
+    transition: transform var(--duration-md) var(--cg-out);
+  }
+  .cg-surface:not([data-input="keyboard"]) .tg-arrow {
+    transition: transform var(--duration-sm) var(--cg-out);
+  }
+  .tg-controls button,
+  .tg-browse button,
+  .ex-views button,
+  .tg-more {
+    transition:
+      transform var(--duration-sm) var(--cg-press),
+      background-color var(--cg-speed);
+  }
+  .cg-surface:not([data-input="keyboard"])
+    :is(
+      .tg-controls button,
+      .tg-browse button,
+      .ex-views button,
+      .tg-more
+    ):active {
+    transform: scale(0.97);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .cg-surface:not([data-input="keyboard"]) .tg-card {
+      transition:
+        transform var(--duration-sm) var(--cg-press),
+        background-color var(--cg-speed),
+        border-color var(--cg-speed),
+        box-shadow var(--cg-speed);
+    }
+    .cg-surface:not([data-input="keyboard"]) .tg-card:active {
+      transform: scale(0.985);
+    }
+  }
+}
+.tg[data-vertical="true"] .tg-left {
+  top: 0;
+  left: 50%;
+}
+.tg[data-vertical="true"] .tg-right {
+  top: 100%;
+  left: 50%;
+}
+.tg-reveal {
+  width: 100%;
+  height: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cg-surface:not([data-input="keyboard"]) .tg-reveal {
+    transition: opacity var(--duration-sm) ease;
+    @starting-style {
+      opacity: 0;
+    }
+  }
+  .cg-surface:not([data-input="keyboard"]) .tg-browse,
+  .cg-surface:not([data-input="keyboard"]) .ex[data-graph="true"] .ex-details {
+    transition:
+      opacity var(--duration-sm) ease,
+      transform var(--duration-md) var(--cg-out);
+    @starting-style {
+      opacity: 0;
+      transform: translateX(10px);
+    }
+  }
+}
+@media (max-width: 22rem) {
+  .tg .tg-map {
+    display: none;
+  }
+}

@@ -1,0 +1,926 @@
+/* Fallbacks while the two next/font classes initialise. */
+:root {
+  --font-geist-sans: system-ui;
+  --font-geist-mono: monospace;
+}
+.cx {
+  --white: var(--color-neutral-0);
+  --black: var(--color-neutral-950);
+  --settle: cubic-bezier(0.19, 1, 0.22, 1);
+  --inset: clamp(1.25rem, 4.7vw, 5rem);
+  --hair: 1px;
+  --touch: 2.75rem;
+  --rule: color-mix(in srgb, currentColor 16%, transparent);
+  font-family: var(--font-geist-sans), sans-serif;
+  letter-spacing: -0.018em;
+  color: var(--black);
+}
+.cx :is(a, button) {
+  touch-action: manipulation;
+  cursor: pointer;
+}
+.cx :is(button, a):focus-visible {
+  outline: solid 0.16rem currentColor;
+  outline-offset: 0.23rem;
+}
+.cx :is(button, a):not([data-hierarchy]) {
+  transition:
+    transform 0.15s var(--settle),
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+.cx :is(button, a):not([data-hierarchy]):active {
+  transform: scale(0.97);
+}
+.cx .tools,
+.cx .switcher,
+.cx .tools > * {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cx .tools > * {
+  height: var(--touch);
+  width: var(--touch);
+  border-radius: 50%;
+}
+.cx .tools svg {
+  width: 1.28rem;
+  height: 1.28rem;
+  stroke-width: 1.8;
+}
+.cx .tools > *:hover,
+.cx .tools > [aria-pressed="true"] {
+  background: var(--rule);
+}
+.cx .review {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100dvh;
+  background: var(--color-neutral-800);
+  color: var(--white);
+}
+.cx .review-bar {
+  background: var(--color-neutral-950);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.45rem 1.25rem;
+  gap: 1rem;
+  font-size: 0.82rem;
+}
+.cx .review-bar b {
+  font-weight: 600;
+  font-size: 1rem;
+}
+.cx .review-bar b span {
+  color: var(--color-neutral-400);
+  font-weight: 400;
+}
+.cx .switcher {
+  gap: 0.2rem;
+}
+.cx .switcher button {
+  padding: 0.65rem 1rem;
+  border-radius: 2rem;
+  color: var(--color-neutral-300);
+}
+.cx .switcher button:hover {
+  background: var(--color-neutral-800);
+}
+.cx .switcher [aria-pressed="true"],
+.cx .switcher [aria-pressed="true"]:hover {
+  background: var(--white);
+  color: var(--black);
+}
+.cx .review .tools svg {
+  width: 1.06rem;
+}
+.cx iframe {
+  background: var(--white);
+  min-height: 0;
+  flex: 1;
+  max-width: 100%;
+  transition: width 0.42s var(--settle);
+}
+@media (max-width: 69rem) {
+  .cx .switcher span {
+    display: none;
+  }
+}
+@media (max-width: 39rem) {
+  .cx .review-bar b,
+  .cx .review .tools [aria-pressed] {
+    display: none;
+  }
+  .cx .review-bar {
+    padding: 0.25rem 0.7rem;
+  }
+}
+.cx .site {
+  --paper: var(--white);
+  --ink: var(--black);
+  --soft: var(--color-neutral-600);
+  --mark: var(--color-blue-600);
+  --surface: var(--color-neutral-100);
+  --intro: var(--paper);
+  color: var(--ink);
+  background: var(--paper);
+  overflow: clip;
+  transition:
+    background-color 0.4s ease,
+    color 0.35s ease;
+}
+.cx .concept-0 {
+  --intro: var(--color-blue-50);
+  --ink: color-mix(in srgb, var(--color-blue-950) 60%, var(--black));
+  --soft: var(--color-blue-950);
+}
+.cx .concept-1 {
+  --intro: var(--color-orange-50);
+  --mark: var(--color-pomegranate-600);
+  --ink: color-mix(in srgb, var(--color-orange-950) 33%, var(--black));
+}
+.cx .concept-2 {
+  --mark: var(--color-orange-600);
+}
+.cx .site.night {
+  --paper: var(--color-neutral-950);
+  --ink: var(--color-neutral-50);
+  --soft: var(--color-neutral-300);
+  --surface: var(--color-neutral-800);
+  --mark: var(--color-azure-300);
+  --intro: color-mix(in srgb, var(--color-blue-950) 44%, var(--black));
+  color-scheme: dark;
+}
+.cx .concept-1.night {
+  --intro: color-mix(in srgb, var(--color-orange-950) 34%, var(--black));
+  --mark: var(--color-orange-300);
+}
+.cx .concept-2.night {
+  --intro: var(--paper);
+  --mark: var(--color-amber-400);
+}
+.cx .skip {
+  position: fixed;
+  top: -8rem;
+  z-index: 10;
+  background: var(--paper);
+  padding: 1rem;
+}
+.cx .skip:focus {
+  top: 1rem;
+  left: 1rem;
+}
+.cx header {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--intro);
+  padding: 1.3rem var(--inset);
+  transition: background 0.4s ease;
+}
+.cx .wordmark {
+  display: flex;
+  align-items: center;
+  gap: 0.48rem;
+}
+.cx .wordmark strong {
+  font-size: 1.68rem;
+  font-weight: 660;
+  letter-spacing: -0.064em;
+}
+.cx .wordmark span {
+  border-left: var(--hair) solid var(--rule);
+  padding: 0.2rem 0 0.2rem 0.8rem;
+  margin-left: 0.35rem;
+  font-size: 0.8rem;
+  letter-spacing: -0.035em;
+  font-weight: 510;
+}
+.cx .wordmark svg {
+  color: var(--mark);
+  transition: transform 0.6s var(--settle);
+}
+.cx .wordmark:hover svg {
+  transform: rotate(60deg);
+}
+.cx nav {
+  display: flex;
+  gap: clamp(1rem, 2.5vw, 3rem);
+  font-size: 0.94rem;
+  font-weight: 510;
+}
+.cx nav a {
+  position: relative;
+  padding: 0.8rem 0;
+}
+.cx nav a:after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0.53rem;
+  border-bottom: 0.11rem solid;
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 0.3s var(--settle);
+}
+.cx nav a:hover:after,
+.cx nav a:focus-visible:after {
+  transform: scaleX(1);
+}
+.cx .tools .menu-btn {
+  display: none;
+}
+.cx .hero {
+  position: relative;
+  padding: clamp(3rem, 6.6vw, 8rem) var(--inset) clamp(4rem, 7.5vw, 10rem);
+  background: var(--intro);
+  transition: background 0.4s ease;
+}
+.cx .hero-copy {
+  position: relative;
+  z-index: 1;
+  width: fit-content;
+  animation: cx-arrive 0.64s var(--settle) both;
+}
+.cx h1,
+.cx h2 {
+  font-weight: 600;
+  text-wrap: balance;
+  letter-spacing: -0.066em;
+  line-height: 0.94;
+}
+.cx h1 {
+  font-size: clamp(4rem, 8.7vw, 10rem);
+}
+.cx h2 {
+  font-size: clamp(2.75rem, 5.6vw, 6.3rem);
+  letter-spacing: -0.065em;
+  line-height: 1;
+}
+.cx p {
+  font-size: clamp(1.08rem, 1.49vw, 1.5rem);
+  line-height: 1.45;
+  color: var(--soft);
+  letter-spacing: -0.027em;
+  margin-top: 1.7rem;
+  max-width: 38ch;
+  text-wrap: pretty;
+}
+.cx .action {
+  display: inline-flex;
+  gap: 1.3rem;
+  align-items: center;
+  margin-top: 2rem;
+  border-radius: 5rem;
+  padding: 1.1rem 1.55rem;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 1rem;
+  font-weight: 550;
+}
+.cx .action:focus-visible {
+  outline-color: var(--ink);
+}
+.cx .action svg,
+.cx footer svg,
+.cx .covers strong svg {
+  transition: transform 0.35s var(--settle);
+}
+.cx .action:hover svg {
+  transform: translateY(0.22rem);
+}
+.cx .concept-0 .hero {
+  background:
+    radial-gradient(
+      ellipse at 77% 68%,
+      color-mix(in srgb, var(--color-azure-400) 23%, var(--intro)),
+      transparent 58%
+    ),
+    var(--intro);
+}
+.cx .globe {
+  position: absolute;
+  right: 1vw;
+  top: 48%;
+  transform: translateY(-50%);
+  width: min(52vw, 58rem);
+}
+.cx .globe canvas {
+  animation: cx-arrive 0.85s var(--settle);
+  width: 100%;
+  aspect-ratio: 1;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.cx .globe canvas:active {
+  cursor: grabbing;
+}
+.cx .route {
+  position: absolute;
+  bottom: 0.1rem;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 1.3rem;
+  font-size: 0.87rem;
+  font-weight: 560;
+}
+.cx .route button {
+  border-radius: 50%;
+  border: var(--hair) solid var(--rule);
+  width: var(--touch);
+  height: var(--touch);
+  display: grid;
+  place-items: center;
+}
+.cx .route button:hover {
+  background: var(--paper);
+}
+.cx .route span {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  white-space: nowrap;
+  min-width: 8.8rem;
+}
+.cx .route span svg {
+  transform: rotate(45deg);
+}
+.cx .concept-1 .hero {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding-top: clamp(4rem, 6vw, 8rem);
+  padding-bottom: clamp(6rem, 8vw, 10rem);
+}
+.cx .concept-1 h1 {
+  font-size: clamp(3.6rem, 8vw, 9.2rem);
+}
+.cx .concept-1 p {
+  margin-inline: auto;
+  max-width: 44ch;
+}
+.cx .objects {
+  position: absolute;
+  inset: 0;
+  animation: cx-arrive 0.7s var(--settle);
+}
+.cx .objects canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: drop-shadow(
+    0 1.3rem 1rem color-mix(in srgb, var(--color-orange-950) 14%, transparent)
+  );
+}
+.cx .object {
+  width: min(24vw, 26rem);
+  aspect-ratio: 1;
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border-radius: 40%;
+}
+.cx .object svg {
+  width: 72%;
+  height: 72%;
+  color: var(--color-amber-500);
+  rotate: -16deg;
+}
+.cx .loaded .object svg {
+  display: none;
+}
+.cx .item-0 {
+  top: 0;
+  left: 2%;
+}
+.cx .item-1 {
+  right: 3%;
+  bottom: 1%;
+  width: min(22vw, 25rem);
+}
+.cx .item-1 svg {
+  color: var(--color-blue-600);
+  rotate: 19deg;
+}
+.cx .item-2 {
+  right: 3%;
+  top: -3%;
+}
+.cx .item-2 svg {
+  color: var(--color-blue-500);
+}
+.cx .item-3 {
+  left: 9%;
+  bottom: 0;
+  width: min(20vw, 23rem);
+}
+.cx .item-3 svg {
+  color: var(--color-red-600);
+  rotate: 14deg;
+}
+.cx .concept-2 .hero {
+  padding: 4vw var(--inset) 0;
+}
+.cx .concept-2 .hero-copy {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 2rem;
+  width: 100%;
+}
+.cx .concept-2 h1 {
+  font-size: clamp(3.8rem, 8vw, 10rem);
+  grid-column: 1/-1;
+}
+.cx .concept-2 p {
+  margin: 0;
+  max-width: 52ch;
+}
+.cx .concept-2 .action {
+  margin: 0;
+}
+.cx .landscape {
+  --near: 0px;
+  --distant: 0px;
+  --far: var(--color-azure-300);
+  --mount: var(--color-blue-400);
+  --shade: var(--color-blue-700);
+  --hill: var(--color-azure-600);
+  --snow: var(--color-orange-50);
+  --trees: var(--color-azure-800);
+  --front: var(--color-blue-950);
+  --viaduct: var(--color-pomegranate-800);
+  width: 100%;
+  aspect-ratio: 1440/580;
+  margin-top: 3rem;
+  border-radius: 1.75rem;
+  animation: cx-arrive 0.74s var(--settle);
+}
+.cx .night .landscape {
+  --far: var(--color-violet-500);
+  --mount: var(--color-indigo-600);
+  --shade: var(--color-indigo-900);
+  --hill: var(--color-indigo-700);
+  --snow: var(--color-violet-200);
+  --trees: var(--color-blue-950);
+  --front: var(--black);
+  --viaduct: var(--color-indigo-950);
+}
+.cx .landscape :is(path, rect, circle, g, stop, use) {
+  transition:
+    fill 0.45s ease,
+    stop-color 0.5s ease,
+    opacity 0.4s ease;
+}
+.cx .train {
+  animation: cx-rail 28s linear infinite -9s;
+}
+.cx .clouds {
+  animation: cx-drift 21s ease-in-out infinite alternate;
+}
+@keyframes cx-rail {
+  from {
+    transform: translateX(-210px);
+  }
+  to {
+    transform: translateX(2430px);
+  }
+}
+@keyframes cx-drift {
+  to {
+    transform: translateX(125px);
+  }
+}
+@keyframes cx-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(1.2rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.cx .paused :is(.clouds, .train) {
+  animation-play-state: paused;
+}
+.cx :is(.library, .lab, .demo) {
+  margin: 0 var(--inset);
+  padding: clamp(4.5rem, 9vw, 11rem) 0;
+}
+.cx .covers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.6rem;
+  margin-top: 3rem;
+}
+.cx .cover {
+  width: 100%;
+  border-radius: 1.6rem;
+  background: var(--tile);
+  color: var(--art);
+  margin-bottom: 1.2rem;
+}
+.cx .tile-0 {
+  --tile: var(--color-lime-300);
+  --art: var(--color-lime-950);
+}
+.cx .tile-1 {
+  --tile: var(--color-amber-400);
+  --art: var(--color-amber-950);
+}
+.cx .tile-2 {
+  --tile: var(--color-violet-400);
+  --art: var(--color-violet-950);
+}
+.cx .cover > g {
+  transform-origin: center;
+  transition: transform 0.5s var(--settle);
+}
+.cx .covers a:hover .cover > g {
+  transform: translateY(-0.5rem) scale(1.04);
+}
+.cx .covers strong {
+  font-size: clamp(1.5rem, 2.3vw, 2.6rem);
+  font-weight: 560;
+  letter-spacing: -0.046em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cx .covers a:hover strong svg,
+.cx footer a:hover svg {
+  transform: translate(0.16rem, -0.16rem);
+}
+.cx .covers span {
+  font-size: 1rem;
+  color: var(--soft);
+}
+.cx :is(.lab, .demo) {
+  border-top: var(--hair) solid var(--rule);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 7vw;
+}
+.cx .brand-switch {
+  display: flex;
+  align-items: center;
+  margin-top: 2rem;
+  padding: 0.28rem;
+  width: fit-content;
+  max-width: 100%;
+  border-radius: 5rem;
+  background: var(--surface);
+}
+.cx .brand-switch button {
+  min-height: var(--touch);
+  font-size: clamp(0.8rem, 1.1vw, 1rem);
+  font-weight: 520;
+  padding: 0 clamp(0.65rem, 1.4vw, 1.6rem);
+  border-radius: 5rem;
+}
+.cx .brand-switch button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+  outline-color: var(--ink);
+}
+.cx .paint,
+.cx .button-stage {
+  height: clamp(12rem, 20vw, 24rem);
+  border-radius: 1.5rem;
+  display: grid;
+  place-items: center;
+  transition: background-color 0.32s ease;
+}
+.cx .button-stage {
+  --label-medium-bold-font-family: var(--font-lato);
+  background: var(--color-blue-50);
+}
+.cx .paint button {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font: 500 1rem var(--font-geist-mono);
+  color: var(--black);
+  background: var(--white);
+  border-radius: 5rem;
+  padding: 0.72rem 1.2rem;
+}
+.cx .paint svg {
+  width: 1rem;
+}
+.cx .chain-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.4rem;
+  border-bottom: var(--hair) solid var(--rule);
+  padding: 1rem 0;
+  align-items: center;
+}
+.cx code {
+  font: 400 clamp(0.7rem, 1.05vw, 1rem) var(--font-geist-mono);
+  overflow-wrap: anywhere;
+}
+.cx footer {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  padding: 4rem var(--inset);
+  background: var(--surface);
+  flex-wrap: wrap;
+}
+.cx footer b {
+  margin-right: auto;
+  font-size: 1.65rem;
+  font-weight: 580;
+  letter-spacing: -0.05em;
+}
+.cx footer a,
+.cx dialog a {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+.cx footer svg,
+.cx dialog svg {
+  width: 1.15rem;
+}
+.cx dialog {
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 1.6rem;
+  margin: auto;
+  width: min(36rem, 92vw);
+  max-height: 75dvh;
+  padding: 1.35rem;
+}
+.cx dialog::backdrop {
+  background: color-mix(in srgb, var(--black) 50%, transparent);
+}
+.cx dialog div,
+.cx dialog > a {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  border-bottom: var(--hair) solid var(--rule);
+  padding: 0.9rem 0.45rem;
+}
+.cx dialog input {
+  min-width: 0;
+  flex: 1;
+  font-size: 1.1rem;
+}
+.cx dialog button {
+  margin-left: auto;
+}
+.cx dialog a {
+  justify-content: space-between;
+}
+.cx dialog a:hover {
+  background: var(--surface);
+}
+.cx .inspect h2 {
+  font-size: 3rem;
+  margin-top: 2rem;
+}
+.cx .inspect p {
+  margin: 1rem 0;
+}
+.cx .inspect a {
+  border: none;
+}
+@media (max-width: 65rem) {
+  .cx .wordmark span {
+    display: none;
+  }
+  .cx .tools .menu-btn {
+    display: grid;
+    place-items: center;
+  }
+  .cx nav {
+    display: none;
+  }
+  .cx nav.opened {
+    position: absolute;
+    top: 97%;
+    inset-inline: 0;
+    background: var(--intro);
+    display: grid;
+    gap: 0;
+    padding: 1rem var(--inset) 2rem;
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .cx .globe {
+    right: 0;
+    top: 49%;
+  }
+  .cx .hero p {
+    max-width: 34ch;
+  }
+  .cx .concept-1 p {
+    max-width: 40ch;
+  }
+  .cx .concept-2 p {
+    max-width: 45ch;
+  }
+  .cx .covers {
+    gap: 1rem;
+  }
+}
+@media (max-width: 47rem) {
+  .cx header {
+    padding-block: 1rem;
+  }
+  .cx .tools > * {
+    width: 2.5rem;
+  }
+  .cx .wordmark {
+    gap: 0.26rem;
+  }
+  .cx .wordmark svg {
+    width: 1.9rem;
+  }
+  .cx .wordmark strong {
+    font-size: 1.36rem;
+  }
+  .cx .hero {
+    padding-top: 2.3rem;
+    padding-bottom: 2rem;
+  }
+  .cx .concept-0 .hero {
+    background: linear-gradient(
+      var(--intro) 36%,
+      color-mix(in srgb, var(--color-azure-300) 26%, var(--intro))
+    );
+  }
+  .cx .globe {
+    position: relative;
+    inset: auto;
+    translate: none;
+    width: min(100vw, 32rem);
+    left: 50%;
+    transform: translateX(-50%);
+    margin-top: 0.9rem;
+    animation: none;
+    padding-bottom: 2.5rem;
+  }
+  .cx h1 {
+    font-size: clamp(3.3rem, 15vw, 6rem);
+  }
+  .cx p {
+    margin-top: 1.2rem;
+  }
+  .cx .action {
+    margin-top: 1.4rem;
+    padding: 0.85rem 1.35rem;
+    font-size: 0.92rem;
+  }
+  .cx .concept-1 .hero {
+    padding: 39vw var(--inset) 40vw;
+  }
+  .cx .concept-1 h1 {
+    font-size: 14vw;
+  }
+  .cx .object {
+    width: 40vw;
+  }
+  .cx .item-0 {
+    top: -1%;
+    left: 7%;
+  }
+  .cx .item-2 {
+    top: 0;
+    right: 6%;
+  }
+  .cx .item-1 {
+    bottom: 1%;
+    right: 7%;
+  }
+  .cx .item-3 {
+    bottom: 1%;
+    left: 7%;
+    width: 34vw;
+  }
+  .cx .concept-2 .hero-copy {
+    display: block;
+  }
+  .cx .concept-2 h1 {
+    font-size: 13vw;
+  }
+  .cx .concept-2 p {
+    margin-block: 1.4rem;
+  }
+  .cx .landscape {
+    aspect-ratio: 1.08;
+    margin-top: 2rem;
+    border-radius: 1rem;
+  }
+  .cx .covers,
+  .cx .lab,
+  .cx .demo {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.2rem;
+  }
+  .cx .covers {
+    margin-top: 1.8rem;
+  }
+  .cx .cover {
+    margin-bottom: 0.8rem;
+    border-radius: 1rem;
+  }
+  .cx .chain-row {
+    font-size: 0.85rem;
+  }
+  .cx footer {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cx *:not(.train, .clouds),
+  .cx .paused :is(.train, .clouds) {
+    animation: none !important;
+    transition: none !important;
+  }
+  .cx .train {
+    transform: translateX(900px);
+  }
+  html:has(.cx) {
+    scroll-behavior: auto;
+  }
+}
+.cx .paused :is(.hero-copy, .objects, .globe canvas, .landscape) {
+  animation: none;
+}
+.cx .paused * {
+  transition: none !important;
+}
+html:has(.cx .paused) {
+  scroll-behavior: auto;
+}
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root) {
+  animation: cx-exit 0.16s ease both;
+}
+::view-transition-new(root) {
+  animation: cx-in 0.32s cubic-bezier(0.19, 1, 0.22, 1) both;
+}
+@keyframes cx-exit {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes cx-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*) {
+    animation: none;
+  }
+}
+
+.cx .paused .cover > g,
+.cx .paused .action:hover svg,
+.cx .paused .wordmark:hover svg {
+  transform: none;
+}
+.cx .site.paused .train,
+.cx .site.paused .clouds {
+  animation-play-state: paused;
+}
+html:has(.cx .paused)::view-transition-old(root),
+html:has(.cx .paused)::view-transition-new(root) {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
+@media (max-width: 24rem) {
+  .cx .tools > * {
+    width: 2.25rem;
+  }
+  .cx .brand-switch button {
+    padding-inline: 0.55rem;
+  }
+  .cx .chain-row {
+    flex-wrap: wrap;
+  }
+}

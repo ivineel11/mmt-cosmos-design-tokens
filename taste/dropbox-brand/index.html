@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taste · Moving colour fields</title>
+<style>
+@font-face{font-family:Allo;src:url(AlloVariable.woff2) format("woff2");font-weight:100 900}
+:root{
+ --taste-ground:#fff; --taste-ink:#1e1919; --taste-ink-soft:#736c64; --taste-line:#bfd8ff;
+ --taste-accent:#0061fe; --taste-sans:Allo,system-ui,sans-serif; --taste-radius:20px;
+ --taste-ease:cubic-bezier(.15,.5,.05,1); --taste-mint:#b4dc19; --taste-forest:#061e16;
+ --taste-sun:#fad24b; --taste-iris:#c8aff0;
+}
+</style>
+<script src="canvas.js"></script></head><body>
+<!--
+TASTE · Moving colour fields
+Source: https://brand.dropbox.com/ and /color · 18 December 2026 · 1440 × 900
+Feels: Large, direct type and paper-like colour fields that unfold as you move.
+Rules:
+ - Use #1e1919 ink on white with 1px pale blue registration lines and flat, paired accent colours.
+ - Set headings at 700 with 1.2 line height and 0 tracking in Allo. Keep text at 14/22 and colour values at 12/20.
+ - Keep the useful grid near 83% of the width. Let a large title occupy one half while the other half holds a small mark.
+ - Fan the deck with 20px top corners and a 70px exposed edge. Lift the active card about 94px and rotate up to 1.5deg.
+ - Use 400ms cubic-bezier(.15,.5,.05,1) for transforms. Change the entire surface as outlined words fill in.
+Swaps: Allo replaces Sharp Grotesk Variable and Atlas Grotesk. The reference uses −.02em on display text, here set to 0 by request.
+Avoid: Shadows, gradients, small decorative labels on every surface, negative heading tracking.
+source.png is the reference: not committed, remove it before sharing. Shown whole at half size. The strip normalizes sampled flat colours across nine views.
+-->
+<template id="source" data-name="Source · Colour cover at 1440 × 900 · brand.dropbox.com/color" data-w="720">
+<style>:host{display:block;background:var(--taste-ground);color:var(--taste-ink);font:400 14px/22px var(--taste-sans)}
+*{box-sizing:border-box} button,a{font:inherit;color:inherit;cursor:pointer} :focus-visible{outline:3px solid currentColor;outline-offset:3px}
+img{display:block;width:100%}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<img src="source.png" alt="Original colour page for local comparison" width="720" height="450">
+</template>
+
+<template id="palette" data-name="Palette · page, chapters and accents" data-w="720">
+<style>:host{display:block;background:var(--taste-ground);color:var(--taste-ink);font:400 14px/22px var(--taste-sans)}
+*{box-sizing:border-box} button,a{font:inherit;color:inherit;cursor:pointer} :focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.board{padding:26px}.bar{display:flex;height:104px;outline:1px solid var(--taste-line)}.legend{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:22px;font-size:12px;line-height:20px}.legend b{display:block;height:14px}.legend span{display:block;color:var(--taste-ink-soft)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<div class="board"><div class="bar"><i style="flex:312;background:#ffffff"></i><i style="flex:152;background:#1e1919"></i><i style="flex:92;background:#061e16"></i><i style="flex:90;background:#2d1202"></i><i style="flex:77;background:#2b0e28"></i><i style="flex:24;background:#3dd3ee"></i><i style="flex:22;background:#0061fe"></i><i style="flex:20;background:#ff8c19"></i><i style="flex:18;background:#f7f5f2"></i><i style="flex:18;background:#c8aff0"></i><i style="flex:15;background:#fad24b"></i><i style="flex:12;background:#b4dc19"></i><i style="flex:12;background:#892055"></i><i style="flex:12;background:#283750"></i><i style="flex:10;background:#2d2b29"></i><i style="flex:9;background:#44403d"></i><i style="flex:8;background:#fa551e"></i><i style="flex:4;background:#f9a34b"></i><i style="flex:4;background:#cd2f7b"></i><i style="flex:3;background:#007891"></i><i style="flex:2;background:#ffafa5"></i><i style="flex:2;background:#9b0032"></i><i style="flex:2;background:#0f503c"></i><i style="flex:2;background:#14c8eb"></i><i style="flex:1;background:#b4c8e1"></i><i style="flex:1;background:#78286e"></i><i style="flex:1;background:#be4b0a"></i><i style="flex:1;background:#9b6400"></i><i style="flex:1;background:#736c64"></i><i style="flex:1;background:#bfd8ff"></i></div><div class="legend"><div><b style="background:#ffffff"></b>#FFFFFF<span>Page · 31.2%</span></div>
+<div><b style="background:#1e1919"></b>#1E1919<span>Cover · 15.2%</span></div>
+<div><b style="background:#061e16"></b>#061E16<span>Forest · 9.2%</span></div>
+<div><b style="background:#2d1202"></b>#2D1202<span>Ochre · 9%</span></div>
+<div><b style="background:#2b0e28"></b>#2B0E28<span>Plum · 7.7%</span></div>
+<div><b style="background:#3dd3ee"></b>#3DD3EE<span>Sky · 2.4%</span></div>
+<div><b style="background:#0061fe"></b>#0061FE<span>Navigation · 2.2%</span></div>
+<div><b style="background:#ff8c19"></b>#FF8C19<span>Citrus · 2%</span></div>
+<div><b style="background:#f7f5f2"></b>#F7F5F2<span>Paper · 1.8%</span></div>
+<div><b style="background:#c8aff0"></b>#C8AFF0<span>Iris · 1.8%</span></div>
+<div><b style="background:#fad24b"></b>#FAD24B<span>Sun · 1.5%</span></div>
+<div><b style="background:#b4dc19"></b>#B4DC19<span>Sprout · 1.2%</span></div>
+<div><b style="background:#892055"></b>#892055<span>Berry · 1.2%</span></div>
+<div><b style="background:#283750"></b>#283750<span>Navy · 1.2%</span></div>
+<div><b style="background:#2d2b29"></b>#2D2B29<span>Preview · 1%</span></div>
+<div><b style="background:#44403d"></b>#44403D<span>Backdrop · 0.9%</span></div>
+<div><b style="background:#fa551e"></b>#FA551E<span>Signal · 0.8%</span></div>
+<div><b style="background:#f9a34b"></b>#F9A34B<span>Lettering · 0.4%</span></div>
+<div><b style="background:#cd2f7b"></b>#CD2F7B<span>Berry · 0.4%</span></div>
+<div><b style="background:#007891"></b>#007891<span>Lagoon · 0.3%</span></div>
+<div><b style="background:#ffafa5"></b>#FFAFA5<span>Blush · 0.2%</span></div>
+<div><b style="background:#9b0032"></b>#9B0032<span>Wine · 0.2%</span></div>
+<div><b style="background:#0f503c"></b>#0F503C<span>Pine · 0.2%</span></div>
+<div><b style="background:#14c8eb"></b>#14C8EB<span>Pool · 0.2%</span></div>
+<div><b style="background:#b4c8e1"></b>#B4C8E1<span>Mist · 0.1%</span></div>
+<div><b style="background:#78286e"></b>#78286E<span>Grape · 0.1%</span></div>
+<div><b style="background:#be4b0a"></b>#BE4B0A<span>Rust · 0.1%</span></div>
+<div><b style="background:#9b6400"></b>#9B6400<span>Gold · 0.1%</span></div>
+<div><b style="background:#736c64"></b>#736C64<span>Caption · 0.1%</span></div>
+<div><b style="background:#bfd8ff"></b>#BFD8FF<span>Grid · 0.1%</span></div></div></div>
+</template>
+
+<template id="fonts" data-name="Fonts · Allo, display and text" data-w="620">
+<style>:host{display:block;background:var(--taste-ground);color:var(--taste-ink);font:400 14px/22px var(--taste-sans)}
+*{box-sizing:border-box} button,a{font:inherit;color:inherit;cursor:pointer} :focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.sample{padding:28px}.sample+div{border-top:1px solid var(--taste-line)}strong{font-size:100px;line-height:1}span{display:block;color:var(--taste-ink-soft)}p{font-size:21px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<div class="sample"><strong style="font-weight:700">Aa</strong><span>Sharp Grotesk Variable → Allo Display</span>ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz 0123456789<p style="font-weight:500">Waterside · 500 navigation</p><p style="font-weight:700">Northbound · 700 headlines</p></div><div class="sample"><strong style="font-weight:400">Aa</strong><span>Atlas Grotesk → Allo Text</span>ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz 0123456789<p style="font-weight:500">Waterside · 500 numeric details</p><p style="font-weight:400">Daylight · 400 body</p></div>
+</template>
+
+<template id="sizes" data-name="Type scale · editorial to utility" data-w="720">
+<style>:host{display:block;background:var(--taste-ground);color:var(--taste-ink);font:400 14px/22px var(--taste-sans)}
+*{box-sizing:border-box} button,a{font:inherit;color:inherit;cursor:pointer} :focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.list{padding:24px}div div{display:flex;align-items:baseline;justify-content:space-between;gap:8px;border-bottom:1px solid var(--taste-line);padding:10px 0}small{color:var(--taste-ink-soft);font:500 12px/20px var(--taste-sans)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<div class="list"><div><span style="font:700 75px/90px var(--taste-sans)">Across the bay</span><small>Display · 700 · 75/90 · 0</small></div>
+<div><span style="font:700 60px/72px var(--taste-sans)">Along the ridge</span><small>Chapter · 700 · 60/72 · 0</small></div>
+<div><span style="font:700 40px/48px var(--taste-sans)">A change of light</span><small>Section · 700 · 40/48 · 0</small></div>
+<div><span style="font:700 36px/43.2px var(--taste-sans)">The morning ferry</span><small>Opening · 700 · 36/43.2 · 0</small></div>
+<div><span style="font:500 33.6px/26.88px var(--taste-sans)">Landmarks</span><small>Index · 500 · 33.6/26.88 · 0</small></div>
+<div><span style="font:700 30px/36px var(--taste-sans)">“Look up.”</span><small>Quotation · 700 · 30/36 · 0</small></div>
+<div><span style="font:500 16px/24px var(--taste-sans)">Sea glass</span><small>Swatch · 500 · 16/24 · 0</small></div>
+<div><span style="font:400 16px/24px var(--taste-sans)">Cool combinations</span><small>Subhead · 400 · 16/24 · 0</small></div>
+<div><span style="font:400 14px/22px var(--taste-sans)">Light shifts as the train pulls away.</span><small>Paragraph · 400 · 14/22 · 0</small></div>
+<div><span style="font:400 14px/20px var(--taste-sans)">See the map ↗</span><small>Link · 400 · 14/20 · 0</small></div>
+<div><span style="font:500 12px/20px var(--taste-sans)">Departure 06.15</span><small>Value · 500 · 12/20 · 0</small></div></div>
+</template>
+
+<template id="stack" data-name="Signature · overlapping swatches" data-w="960">
+<style>:host{display:block;background:var(--taste-ground);color:var(--taste-ink);font:400 14px/22px var(--taste-sans)}
+*{box-sizing:border-box} button,a{font:inherit;color:inherit;cursor:pointer} :focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.wrap{padding:34px}.line{height:180px;overflow:hidden;position:relative;border-bottom:1px solid var(--taste-line);display:flex;align-items:end}.slot{position:relative;flex:1;height:70px;cursor:pointer;border:0;padding:0;background:transparent}.slot:last-child{flex-basis:240px;flex-grow:0}.slot:focus-visible{outline:none}.slot:focus-visible span{outline:3px solid;outline-offset:-6px}.slot span{position:absolute;inset:0 auto auto 0;width:240px;height:188px;border-radius:var(--taste-radius) var(--taste-radius) 0 0;padding:24px;display:flex;justify-content:space-between;font:500 16px/24px var(--taste-sans);transition:transform 400ms var(--taste-ease);transform:translateY(var(--rise,0px)) rotate(var(--tilt,0deg))}.slot b,.slot small{opacity:0;font-weight:500}.slot small{font-size:12px}.slot.front span{z-index:1}.front b,.front small{opacity:1}.slot:active span{filter:brightness(.92)}h2{margin:0;font:700 40px/48px var(--taste-sans)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<div class="wrap"><h2>Colours for the coast</h2><div class="line"><button class="slot" style="color:var(--taste-ink)"><span style="background:#ff8c19"><b>Citrus</b><small>#FF8C19</small></span></button><button class="slot" style="color:var(--taste-ink)"><span style="background:#c8aff0"><b>Iris</b><small>#C8AFF0</small></span></button><button class="slot" style="color:var(--taste-ink)"><span style="background:#b4dc19"><b>Sprout</b><small>#B4DC19</small></span></button><button class="slot" style="color:white"><span style="background:#892055"><b>Berry</b><small>#892055</small></span></button><button class="slot" style="color:white"><span style="background:#283750"><b>Navy</b><small>#283750</small></span></button><button class="slot" style="color:var(--taste-ink)"><span style="background:#fa551e"><b>Signal</b><small>#FA551E</small></span></button><button class="slot" style="color:white"><span style="background:#007891"><b>Lagoon</b><small>#007891</small></span></button><button class="slot" style="color:var(--taste-ink)"><span style="background:#ffafa5"><b>Blush</b><small>#FFAFA5</small></span></button><button class="slot" style="color:white"><span style="background:#0f503c"><b>Pine</b><small>#0F503C</small></span></button><button class="slot" style="color:var(--taste-ink)"><span style="background:#b4c8e1"><b>Mist</b><small>#B4C8E1</small></span></button></div></div>
+</template>
+
+<script>
+taste.setup('stack',root=>{
+ const els=[...root.querySelectorAll('button')];
+ function lift(i){els.forEach((b,j)=>{let d=Math.abs(i-j);b.classList.toggle('front',d===0);b.style.setProperty('--rise',([-94,-45,-14,-3][d]||0)+'px');b.style.setProperty('--tilt',(d?0:-1.5)+'deg')})}
+ els.forEach((e,i)=>{e.onmouseenter=e.onfocus=e.onclick=()=>lift(i);e.onblur=()=>lift(-9)});
+ root.querySelector('.line').onmouseleave=()=>lift(-9);lift(5)
+})
+</script>
+<template id="navi" data-name="Button · chapter rail and states" data-w="460">
+<style>:host{display:block;background:var(--taste-ground);color:var(--taste-ink);font:400 14px/22px var(--taste-sans)}
+*{box-sizing:border-box} button,a{font:inherit;color:inherit;cursor:pointer} :focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.rail{display:flex;gap:24px;padding:32px;background:var(--taste-ink)}button{width:60px;height:60px;position:relative;border:0;background:var(--taste-accent);color:white}i{display:block;margin:5px auto;width:24px;height:3px;background:white;transition:transform 400ms var(--taste-ease)}button:hover i:first-child,.hover i:first-child{transform:translateY(-3px)}button:hover i:last-child,.hover i:last-child{transform:translateY(3px)}button[aria-pressed=true] i:first-child{transform:translateY(8px) rotate(45deg)}button[aria-pressed=true] i:nth-child(2){visibility:hidden}button[aria-pressed=true] i:last-child{transform:translateY(-8px) rotate(-45deg)}button:active{filter:brightness(.8)}button:disabled{opacity:.5;cursor:default}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<div class="rail"><button  aria-label="Toggle chapters"><i></i><i></i><i></i></button><button class="hover" aria-label="Toggle chapters"><i></i><i></i><i></i></button><button aria-pressed="true" aria-label="Toggle chapters"><i></i><i></i><i></i></button><button disabled aria-label="Toggle chapters"><i></i><i></i><i></i></button></div>
+</template>
+
+<script>taste.setup('navi',r=>r.querySelectorAll('button').forEach(b=>b.onclick=()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')))</script>
+<template id="tile" data-name="Link · contents tile" data-w="380">
+<style>:host{display:block;background:var(--taste-ground);color:var(--taste-ink);font:400 14px/22px var(--taste-sans)}
+*{box-sizing:border-box} button,a{font:inherit;color:inherit;cursor:pointer} :focus-visible{outline:3px solid currentColor;outline-offset:3px}
+a{background:var(--taste-sun);color:#684505;text-decoration:none;display:flex;flex-direction:column;gap:52px;font:500 33.6px/1 var(--taste-sans);padding:24px}a:focus-visible{outline-offset:-8px}a:hover svg{transform:rotate(16deg)}a:active svg{transform:scale(.95)}svg{transition:transform 400ms var(--taste-ease);align-self:end}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<a href="?solo=opening">Wayfinding<svg viewBox="0 0 120 120" width="160"><circle cx="60" cy="60" r="58" stroke="currentColor" stroke-width="2" fill="none"/><path d="M13 60L60 48L105 16L72 61L60 110L48 72Z" fill="currentColor"/></svg></a>
+</template>
+
+<template id="opening" data-name="Motion · chapter grid resolves around a centre" data-w="640">
+<style>:host{display:block;background:var(--taste-ground);color:var(--taste-ink);font:400 14px/22px var(--taste-sans)}
+*{box-sizing:border-box} button,a{font:inherit;color:inherit;cursor:pointer} :focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.map{height:408px;position:relative;overflow:hidden;background:linear-gradient(90deg,var(--taste-line) 1px,transparent 1px),linear-gradient(var(--taste-line) 1px,transparent 1px);background-size:25% 50%}.map div{font:500 30px/1 var(--taste-sans);padding:20px;position:absolute;width:49.35%;height:49%;animation:enter 6s var(--taste-ease) infinite}.map div:nth-child(1){background:var(--taste-sun);--from:inset(0 97% 0 0)}.map div:nth-child(2){right:0;background:var(--taste-iris);--from:inset(0 0 97% 0)}.map div:nth-child(3){bottom:0;background:var(--taste-mint);--from:inset(97% 0 0 0)}.map div:nth-child(4){bottom:0;right:0;background:#3dd3ee;--from:inset(0 0 0 97%)}.map b{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);padding:18px;background:var(--taste-accent);color:white;animation:shrink 6s var(--taste-ease) infinite;font:700 30px/1 var(--taste-sans)}@keyframes enter{0%,18%,100%{clip-path:var(--from)}55%,80%{clip-path:inset(0)}}@keyframes shrink{0%,18%,100%{transform:translate(-50%,-50%) scale(3)}55%,80%{transform:translate(-50%,-50%)}}button{position:absolute;bottom:16px;right:22px;background:none;border:none}button:hover{text-decoration:underline}button:active{opacity:.7}@media(prefers-reduced-motion:reduce){button{display:none}.copy span{-webkit-text-fill-color:currentColor}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<div class="map"><div>Sea</div><div>Air</div><div>Land</div><div>Rail</div><b>✳</b><button>Pause</button></div>
+</template>
+
+<script>taste.setup('opening',root=>{const btn=root.querySelector('button');btn.onclick=()=>{let p=btn.textContent==='Pause';btn.textContent=p?'Play':'Pause';root.querySelectorAll('*').forEach(el=>el.style.animationPlayState=p?'paused':'running')}})</script>
+<template id="ink" data-name="Motion · outlined words fill across a colour change" data-w="720">
+<style>:host{display:block;background:var(--taste-ground);color:var(--taste-ink);font:400 14px/22px var(--taste-sans)}
+*{box-sizing:border-box} button,a{font:inherit;color:inherit;cursor:pointer} :focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.copy{position:relative;background:#2b0e28;color:var(--taste-iris);font:700 75px/90px var(--taste-sans);padding:50px 50px 80px;animation:ground 7s ease infinite}.copy span{-webkit-text-fill-color:transparent;animation:paint 7s linear infinite;-webkit-text-stroke:1px currentColor}.copy i{display:inline-block;width:.7em;height:.7em;background:var(--taste-mint);vertical-align:baseline;border:10px solid #0f503c}@keyframes ground{0%,28%,100%{background:var(--taste-forest);color:var(--taste-mint)}45%,88%{background:#2b0e28;color:var(--taste-iris)}}@keyframes paint{0%,14%,100%{-webkit-text-fill-color:transparent}18%,70%{-webkit-text-fill-color:currentColor}}button{position:absolute;bottom:16px;right:22px;background:none;border:none}button:hover{text-decoration:underline}button:active{opacity:.7}@media(prefers-reduced-motion:reduce){button{display:none}.copy span{-webkit-text-fill-color:currentColor}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<div class="copy"><span style="animation-delay:0s">Follow</span> <span style="animation-delay:0.3s">the</span> <span style="animation-delay:0.6s">light</span> <i></i> <span style="animation-delay:1s">all</span> <span style="animation-delay:1.25s">the</span> <span style="animation-delay:1.5s">way</span> <span style="animation-delay:1.75s">home.</span><button style="font:500 14px var(--taste-sans)">Pause</button></div>
+</template>
+
+<script>taste.setup('ink',root=>{const btn=root.querySelector('button');btn.onclick=()=>{let p=btn.textContent==='Pause';btn.textContent=p?'Play':'Pause';root.querySelectorAll('*').forEach(el=>el.style.animationPlayState=p?'paused':'running')}})</script>
+<template id="pass" data-name="Application · boarding pass" data-w="620">
+<style>:host{display:block;background:var(--taste-ground);color:var(--taste-ink);font:400 14px/22px var(--taste-sans)}
+*{box-sizing:border-box} button,a{font:inherit;color:inherit;cursor:pointer} :focus-visible{outline:3px solid currentColor;outline-offset:3px}
+section{background:var(--taste-forest);color:var(--taste-mint);padding:32px}div{display:flex;align-items:center;justify-content:space-between}h2{font-size:75px;line-height:1.2;margin:28px 0}footer{padding:18px 32px;background:var(--taste-mint);color:var(--taste-forest);font:500 16px/24px var(--taste-sans)}svg{width:110px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<section><div>Konkan Express<span>18 Dec</span></div><div><h2>BOM</h2><svg viewBox="0 0 120 60" fill="none" stroke="currentColor" stroke-width="4"><path d="M0 30H112M86 4L112 30L86 56"/></svg><h2>GOI</h2></div><div>Mumbai<span>Goa</span></div></section><footer><div>Boarding 10.45<span>Gate 12</span><span>Seat 4A</span></div></footer>
+</template>
+
+</body></html>

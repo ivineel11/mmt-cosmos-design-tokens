@@ -1,0 +1,238 @@
+/* The shared switch and slider keep their Cosmos measurements at each zoom. */
+.reel-alert {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 1.2rem;
+  line-height: 1.4;
+  font-weight: 700;
+  padding: 0.625rem;
+}
+.reel-alert [role="switch"] {
+  margin-left: auto;
+  background: var(--cg-page);
+  box-shadow:
+    inset 0 0 0 1px var(--reel-pencil),
+    var(--edge, 0 0 transparent);
+}
+.reel-alert [role="switch"][aria-checked="true"] {
+  background: var(--reel-screen) var(--cg-page);
+}
+.reel-alert [role="switch"] > span {
+  background: var(--cg-page);
+  box-shadow: inset 0 0 0 1px var(--cg-ink);
+  color: var(--cg-ink);
+  transition: transform 360ms cubic-bezier(0.22, 0.7, 0.16, 1);
+}
+.reel-alert [aria-checked="true"] svg {
+  animation: reel-check 200ms 130ms var(--cg-ease) backwards;
+}
+@keyframes reel-check {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+[data-study="range"] .reel-wire {
+  --slider-label-text: var(--cg-ink);
+  --slider-value-text: var(--cg-ink);
+  --slider-track-inactive: var(--cg-page);
+  --slider-track-active: var(--cg-ink);
+  --slider-tick-inactive: var(--reel-rule);
+  --slider-tick-active: var(--cg-page);
+  --slider-thumb-default: var(--cg-page);
+  --slider-thumb-shadow:
+    inset 0 0 0 1.2px var(--cg-ink), var(--edge, 0 0 transparent);
+  padding: 0.5rem 0.6rem 0.1rem;
+  font-variant-numeric: tabular-nums;
+}
+.reel-wire [data-tooltip] > div > span:first-child {
+  box-shadow: inset 0 0 0 1px var(--reel-pencil);
+}
+.reel-wire [data-tooltip] > div > span:nth-child(2) {
+  transform-origin: left center;
+}
+.reel-wire [role="slider"]::before {
+  content: "";
+  position: absolute;
+  inset: 0.3rem;
+  border-radius: inherit;
+  background: var(--reel-screen);
+}
+
+/* The field and menu share a silhouette so the outline can open vertically. */
+[data-study="input"] .reel-face,
+[data-study="menu"] .reel-face {
+  --field-zoom: min(var(--wire-zoom), var(--field-limit, 3.5));
+}
+[data-study="input"] .reel-wire,
+[data-study="menu"] .reel-wire {
+  zoom: var(--field-zoom);
+}
+[data-study="input"] .reel-face {
+  border-radius: calc(var(--input-radius) * var(--field-zoom));
+}
+[data-study="menu"] .reel-face {
+  border-radius: calc(var(--menu-radius-compact) * var(--field-zoom));
+}
+.reel-field,
+.reel-menu {
+  color: var(--cg-ink);
+  background: var(--cg-page);
+  box-shadow:
+    inset 0 0 0 1px var(--reel-pencil),
+    var(--edge, 0 0 transparent);
+}
+.reel-field {
+  display: flex;
+  align-items: center;
+  height: var(--input-height);
+  padding-inline: var(--input-padding-x);
+  gap: var(--input-gap);
+  border-radius: var(--input-radius);
+  font-size: var(--body-large-regular-font-size);
+}
+.reel-field > div {
+  display: grid;
+  flex: 1;
+  align-items: center;
+}
+.reel-field :is(span, strong) {
+  grid-area: 1/1;
+  line-height: 1.25;
+  font-weight: 400;
+}
+.reel-field span {
+  transform-origin: left center;
+  color: var(--cg-faint);
+  transition: transform 230ms var(--cg-ease);
+}
+.reel-field[data-focused="true"] span {
+  transform: translateY(-0.68rem) scale(0.75);
+}
+.reel-field strong {
+  transform: translateY(0.5rem);
+}
+.reel-field[data-focused="true"] strong::after {
+  content: "";
+  display: inline-block;
+  width: 1px;
+  height: 1em;
+  background: currentColor;
+  vertical-align: -0.12em;
+  margin-left: 1px;
+}
+.reel-menu {
+  position: relative;
+  padding: var(--menu-padding-compact);
+  border-radius: var(--menu-radius-compact);
+}
+.reel-menu > i {
+  position: absolute;
+  inset-inline: var(--menu-padding-compact);
+  background: var(--reel-screen)
+    light-dark(var(--color-neutral-50), var(--cg-picked));
+  height: var(--menu-item-min-height-compact);
+  border-radius: var(--menu-item-radius-compact);
+  transition: transform 320ms cubic-bezier(0.32, 0, 0.2, 1);
+}
+.reel-menu > div {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--menu-item-min-height-compact);
+  padding-inline: var(--menu-item-padding-x-compact);
+  gap: var(--menu-gap-compact);
+  border-radius: var(--menu-item-radius-compact);
+  transition: box-shadow 100ms ease-out;
+  font-size: var(--body-medium-regular-font-size);
+  line-height: 1.25;
+}
+.reel-menu [data-active="true"] {
+  box-shadow: inset 0 0 0 1px var(--color-neutral-400);
+  transition-delay: 110ms;
+  font-weight: 700;
+}
+.reel-menu small {
+  margin-left: auto;
+  color: var(--cg-faint);
+  font-weight: 400;
+  font-size: var(--body-small-regular-font-size);
+}
+
+/* Use the ten original 24-unit paths. The drawing runtime measures each SVG
+   before the grid dissolves, so cap the magnified icons at its scan size. */
+[data-study="icons"] .reel-wire {
+  width: auto;
+  zoom: 1;
+}
+.reel-icons {
+  --cell: min(16.5cqi, 18svh, 10rem);
+  --glyph-size: calc(var(--cell) * 0.6);
+  display: grid;
+  grid-template-columns: repeat(5, var(--cell));
+  background: var(--cg-page);
+  box-shadow: var(--edge, none);
+}
+.reel-icons > div {
+  display: grid;
+  place-items: center;
+  height: var(--cell);
+  box-shadow: inset 0 0 0 0.5px var(--cg-line);
+}
+.reel-icons svg {
+  color: var(--cg-ink);
+}
+[data-layout="split"] .reel-icons svg {
+  filter: drop-shadow(0 0.035em 0 var(--depth-ink));
+}
+
+/* The type target shares the exact opening layout, including the space
+   reserved for the weight row. Only its sampled contours are painted. */
+.reel-destination {
+  opacity: 0;
+}
+.reel-return {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  color: var(--reel-trace);
+}
+.cosmos-reel[data-layout="split"] > .t-tig {
+  --tig-dot: clamp(1px, 0.11vw, 1.6px);
+}
+.reel-return[data-wrapped="true"] {
+  animation: reel-vanish 540ms ease-in-out forwards;
+}
+@keyframes reel-vanish {
+  to {
+    opacity: 0;
+  }
+}
+@container (max-width: 28rem) {
+  [data-study="menu"] .reel-note {
+    gap: 0.32rem;
+    font-size: 0.67rem;
+  }
+}
+/* Centre the drawing with its token caption in short windows. Keep the
+   outgoing and incoming drawings on the same axis throughout a morph. */
+@media (max-height: 52rem) {
+  .reel-sample:not([data-study="type"]) {
+    position: relative;
+    bottom: 1.75rem;
+    --field-limit: 2.6;
+  }
+}
+@media (max-height: 46rem) and (min-width: 36rem) {
+  .reel-stage {
+    min-height: 29rem;
+  }
+  .reel-sample:not([data-study="type"]) {
+    --field-limit: 2.2;
+  }
+}

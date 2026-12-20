@@ -1,0 +1,531 @@
+.cg-tokens-guide {
+  --tab-height: 2.875rem;
+  --rule: var(--cg-hair) solid var(--cg-line);
+}
+.cg-tokens-guide:not([data-brand="goibibo"]) {
+  --label-small-bold-font-family: var(--font-lato);
+  --label-medium-regular-font-family: var(--font-lato);
+  --label-medium-bold-font-family: var(--font-lato);
+  --body-large-regular-font-family: var(--font-lato);
+}
+.cg-tokens-guide section + section {
+  border-block-start: var(--rule);
+}
+/* Unlike the long list of colour roles, these short groups fit on phones. */
+.cg-tokens-guide .cg-role-options {
+  display: flex;
+}
+.cg-tokens-guide h2 {
+  scroll-margin-top: calc(var(--cg-header) + 1.5rem);
+  font-size: clamp(1.75rem, 4.5cqi, 3rem);
+  line-height: 1.13;
+  font-weight: 620;
+  text-wrap: balance;
+}
+.cg-tokens-guide h2:focus-visible {
+  outline: 2px solid var(--cg-accent);
+  outline-offset: 0.25rem;
+}
+.cg-tokens-guide :is(h3, dt) {
+  font-size: 1.25rem;
+  font-weight: 560;
+  line-height: 1.3;
+}
+.cg-tokens-guide
+  :where(p, dd, .cg-token-benefits, .cg-token-instructions ol):not(
+    :where(.cg-token-stage *)
+  ) {
+  max-width: 68ch;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  text-wrap: pretty;
+  color: var(--cg-faint);
+}
+.cg-tokens-guide p:not(:where(.cg-token-stage *)) {
+  margin-top: 0.875rem;
+}
+.cg-tokens-guide
+  :where(p, dd, .cg-token-benefits, .cg-token-instructions ol)
+  code {
+  display: inline-block;
+  max-inline-size: 100%;
+  font-size: 0.875em;
+  color: var(--cg-ink);
+}
+.cg-tokens-guide strong {
+  color: var(--cg-ink);
+  font-weight: 600;
+}
+.cg-ink-example {
+  white-space: nowrap;
+}
+.cg-ink-example i {
+  display: inline-block;
+  width: 0.875em;
+  height: 0.875em;
+  border-radius: 50%;
+  vertical-align: -0.0625em;
+  margin-inline-end: 0.375em;
+  outline: 1px solid var(--cg-line);
+}
+.cg-token-benefits,
+.cg-token-instructions ol {
+  margin-top: 0.875rem;
+  padding-left: 1.3em;
+  list-style: disc;
+}
+.cg-token-instructions ol {
+  list-style: decimal;
+}
+.cg-token-benefits li + li,
+.cg-token-instructions li + li {
+  margin-top: 0.5rem;
+}
+.cg-token-benefits + .cg-palette-head,
+.cg-token-comparison + h3 {
+  margin-top: 2.5rem;
+}
+.cg-tokens-guide a {
+  color: var(--cg-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.cg-tokens-guide a code {
+  color: inherit;
+}
+.cg-tokens-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1.5rem;
+  padding-block: 1.25rem 2rem;
+}
+.cg-tokens-guide .cg-jump {
+  padding: 0;
+}
+.cg-tokens-links a {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  font-weight: 540;
+  min-height: 2.5rem;
+  text-decoration: none;
+}
+.cg-tokens-links a:hover {
+  text-decoration: underline;
+}
+.cg-tier-flow,
+.cg-token-comparison,
+.cg-token-pair {
+  display: grid;
+  gap: 4cqi;
+  margin-top: 2rem;
+}
+.cg-tier-flow {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.cg-tier-flow li {
+  position: relative;
+  text-align: center;
+}
+.cg-tier-flow li + li::before {
+  content: "";
+  position: absolute;
+  top: 4.25rem;
+  right: calc(100% + 2cqi);
+  width: calc(100% - 10rem + 4cqi);
+  translate: 50% 0;
+  border-top: var(--cg-hair) dashed var(--cg-faint);
+}
+.cg-tier-visual {
+  display: grid;
+  height: 8.5rem;
+  place-items: center;
+}
+.cg-tier-ramp {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+}
+.cg-tier-ramp i {
+  width: 1.5rem;
+  height: 2.5rem;
+  border-radius: 0.25rem;
+}
+.cg-tier-ramp i[data-selected="true"] {
+  height: 3.25rem;
+}
+.cg-tier-fill {
+  height: 3rem;
+  width: 3rem;
+  border-radius: 50%;
+  background: var(--color-bg-fill-brand);
+  outline: var(--cg-hair) solid var(--color-bg-fill-brand);
+  outline-offset: 0.375rem;
+}
+.cg-tier-flow code {
+  display: inline-block;
+  margin-top: 0.5rem;
+}
+.cg-tier-flow p {
+  font-size: 1rem;
+  margin: 0.75rem auto 0;
+  max-width: 33ch;
+  text-wrap: balance;
+}
+.cg-tier-flow p code {
+  margin: 0;
+}
+.cg-tokens-guide .cg-tier-flow + p {
+  margin-top: 2rem;
+}
+.cg-token-pair {
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+  align-items: center;
+}
+.cg-token-stage {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  align-self: stretch;
+  gap: 1.5rem;
+  min-height: 15rem;
+  padding: 2rem 1.25rem;
+  border: var(--rule);
+  border-radius: var(--cg-radius);
+  background: var(--color-neutral-50);
+  color: var(--color-neutral-900);
+  color-scheme: light;
+}
+.cg-flight-controls {
+  display: grid;
+  gap: var(--space-lg);
+  width: min(100%, 15rem);
+  justify-items: start;
+}
+.cg-flight-controls button {
+  width: 100%;
+}
+/* Show the keyboard state in the inert specimen, independently of page focus. */
+.cg-flight-controls input + span {
+  outline: var(--checkbox-focus-ring-width) solid var(--checkbox-focus-ring);
+  outline-offset: var(--checkbox-focus-ring-offset);
+}
+.cg-token-roles > div {
+  padding-block: 1.5rem;
+}
+.cg-token-roles > div + div,
+.cg-token-choices > div + div {
+  border-top: var(--rule);
+}
+.cg-token-roles dd,
+.cg-token-roles dd span,
+.cg-name-result,
+.cg-snippet {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+.cg-token-roles dd {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-top: 0.625rem;
+  font-size: 1rem;
+}
+.cg-token-roles i {
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+}
+.cg-tokens-guide .cg-token-pair + p {
+  margin-top: 1.5rem;
+}
+.cg-name-example {
+  margin-top: 1.75rem;
+}
+.cg-name-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  gap: 2rem;
+  padding: clamp(2rem, 4cqi, 4rem) 0;
+  background: var(--cg-face);
+}
+.cg-name-parts {
+  display: flex;
+  text-align: center;
+  font-size: clamp(0.875rem, 3.1cqi, 2.25rem);
+}
+.cg-name-parts div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.7rem;
+  position: relative;
+}
+.cg-name-parts div + div {
+  margin-left: 1em;
+}
+.cg-name-parts div:last-child {
+  min-width: 4.2em;
+}
+.cg-name-parts dt {
+  font-size: clamp(0.7rem, 1.6cqi, 0.9375rem);
+  color: var(--cg-faint);
+  font-weight: 460;
+}
+.cg-name-parts dd {
+  font-size: inherit;
+  border-bottom: var(--cg-hair) solid;
+  padding-bottom: 0.45em;
+}
+.cg-name-parts dd code {
+  display: block;
+  font-size: inherit;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.cg-name-parts div + div dd::before {
+  content: "-";
+  font: 400 1em/1.25 var(--font-geist-mono);
+  width: 1em;
+  position: absolute;
+  left: -1em;
+}
+.cg-name-parts div:nth-child(2) dd::before {
+  content: ".";
+}
+.cg-name-parts div:last-child :is(dt, dd, code) {
+  color: var(--cg-accent);
+}
+.cg-name-result {
+  flex-wrap: wrap;
+  padding-block: 1rem;
+  border-bottom: var(--rule);
+}
+.cg-name-result span {
+  color: var(--cg-faint);
+  margin-inline-start: auto;
+}
+.cg-tokens-guide .cg-token-choices + p {
+  margin-top: 1.5rem;
+}
+.cg-token-choices > div {
+  display: grid;
+  grid-template-columns: 28% minmax(0, 1fr);
+  gap: 1rem;
+  align-items: baseline;
+  padding-block: 1.5rem;
+}
+.cg-token-choices > div:last-child {
+  padding-bottom: 0;
+}
+.cg-token-comparison {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.cg-token-comparison .cg-token-stage {
+  min-height: 10rem;
+  background: var(--color-neutral-0);
+  border-color: var(--color-neutral-200);
+}
+.cg-token-comparison h3 {
+  margin-top: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.cg-token-comparison > div > p {
+  margin-top: 0.5rem;
+}
+.cg-confirmation {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface-success);
+  color: var(--color-text-success);
+  font:
+    700 1rem/1.5 var(--label-medium-bold-font-family),
+    sans-serif;
+}
+.cg-confirmation svg {
+  color: var(--color-icon-success);
+}
+.cg-stay-dates {
+  width: min(100%, 26rem);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+  align-items: start;
+  gap: var(--space-md);
+}
+/* Only the Don’t example gives an ordinary hint the advisory colour. */
+.cg-date-advisory {
+  --input-supporting-default: var(--color-text-caution);
+}
+.cg-error-tokens dd {
+  display: grid;
+  grid-template-columns: 16.5rem auto minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+}
+.cg-error-tokens a {
+  justify-self: start;
+}
+.cg-token-do svg {
+  color: light-dark(
+    var(--color-icon-success),
+    var(--color-icon-success-inverse)
+  );
+}
+.cg-token-dont svg {
+  color: light-dark(
+    var(--color-icon-warning),
+    var(--color-icon-warning-inverse)
+  );
+}
+.cg-route-fields {
+  width: min(100%, 20rem);
+  display: grid;
+  gap: var(--space-md);
+  position: relative;
+}
+.cg-route-fields::after {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: var(--space-md);
+  top: 50%;
+  translate: 0 -50%;
+  background: repeating-linear-gradient(
+    135deg,
+    var(--color-violet-100) 0 3px,
+    var(--color-violet-300) 3px 4px
+  );
+  border-inline: 1px solid var(--color-violet-700);
+}
+.cg-token-instructions h3:not(:first-child) {
+  margin-top: 1.5rem;
+}
+.cg-token-instructions .cg-role-options {
+  margin-top: 0.5rem;
+}
+.cg-snippet {
+  margin-top: 1rem;
+  align-items: start;
+  justify-content: space-between;
+  padding: 1rem;
+  background: var(--cg-face);
+}
+.cg-snippet pre {
+  min-width: 0;
+  overflow-x: auto;
+  white-space: pre;
+  line-height: 1.5;
+}
+.cg-snippet .cg-copy {
+  flex: none;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  margin: -0.5rem;
+}
+@container (max-width: 52rem) {
+  .cg-token-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cg-token-stage {
+    min-height: 12rem;
+  }
+  .cg-tokens-guide .cg-role-options {
+    column-gap: 1rem;
+  }
+  .cg-token-choices > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+  .cg-name-result span {
+    margin-inline-start: 0;
+    flex-basis: 100%;
+  }
+}
+@container (max-width: 44rem) {
+  .cg-tier-flow,
+  .cg-token-comparison {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+  .cg-tier-flow li {
+    text-align: left;
+    padding-left: 10rem;
+  }
+  .cg-tier-visual {
+    position: absolute;
+    inset: 0 auto 0 0;
+    height: auto;
+    width: 9rem;
+  }
+  .cg-tier-flow li + li::before {
+    display: none;
+  }
+  .cg-tier-flow p {
+    margin-inline: 0;
+    max-width: none;
+    text-wrap: pretty;
+  }
+  .cg-name-content {
+    flex-direction: column;
+  }
+}
+@container (max-width: 36rem) {
+  .cg-error-tokens dd {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.375rem;
+  }
+  .cg-error-tokens svg {
+    rotate: 90deg;
+  }
+}
+@container (max-width: 32rem) {
+  .cg-tokens-links {
+    display: block;
+    padding-block: 0.75rem;
+  }
+  .cg-tier-flow li {
+    padding-left: 0;
+    text-align: center;
+  }
+  .cg-tier-visual {
+    position: static;
+    width: auto;
+    height: 6rem;
+  }
+  .cg-tier-flow p {
+    margin-inline: auto;
+    max-width: 33ch;
+    text-wrap: balance;
+  }
+  .cg-name-result {
+    flex-direction: column;
+    gap: 0.375rem;
+    text-align: center;
+  }
+  .cg-name-result svg {
+    rotate: 90deg;
+  }
+  .cg-name-parts {
+    font-size: clamp(0.75rem, 4.5cqi, 1rem);
+  }
+  .cg-tokens-guide .cg-role-options {
+    justify-content: space-between;
+    font-size: 0.875rem;
+    column-gap: 0.5rem;
+  }
+  .cg-tokens-guide
+    :is(p, dd, .cg-token-benefits, .cg-token-instructions ol):not(
+      .cg-name-parts dd,
+      .cg-token-stage *
+    ) {
+    font-size: 1rem;
+  }
+}

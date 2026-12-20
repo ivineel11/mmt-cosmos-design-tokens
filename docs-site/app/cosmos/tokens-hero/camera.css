@@ -1,0 +1,89 @@
+.tc-frame,
+.tc-journey,
+.tc-journey svg,
+.tc-map,
+.tc-map svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.tc-frame {
+  overflow: hidden;
+  mask-image:
+    linear-gradient(to right, transparent, #000 2%, #000 98%, transparent),
+    linear-gradient(transparent, #000 4%, #000 96%, transparent);
+  mask-composite: intersect;
+}
+.tc-reel .tn-caption {
+  animation: none;
+}
+.tc-journey .tn-caption {
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--cg-page);
+  box-shadow: 0 0 5px 3px var(--cg-page);
+}
+.tc-journey .tn-caption code {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (width > 46rem) {
+  .cg-surface .cg-tokens-hero .tp-art.tc-reel[data-view] {
+    top: 3%;
+    height: 106%;
+  }
+}
+.tc-map svg {
+  overflow: visible;
+  display: block;
+}
+.tc-ring {
+  color: var(--color-neutral-300);
+}
+.tc-wire,
+.tc-bridge,
+.tc-head,
+.tc-trace {
+  fill: none;
+  stroke-linecap: round;
+  stroke-width: 1.55px;
+}
+.tc-wire {
+  stroke: light-dark(var(--color-neutral-300), var(--color-neutral-500));
+}
+.tc-bridge {
+  stroke: light-dark(var(--color-neutral-400), var(--color-neutral-500));
+  stroke-width: 2.3;
+}
+.tc-head,
+.tc-trace {
+  stroke: var(--accent);
+}
+.tc-head {
+  stroke-width: 2.65px;
+}
+.tc-glow {
+  fill: none;
+  stroke: var(--accent);
+  stroke-linecap: round;
+}
+.tc-halo {
+  filter: blur(4px);
+  opacity: 0.58;
+}
+.tc-plane {
+  stroke: var(--cg-ink);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  fill: none;
+}
+@media (width <= 46rem) and (height < 720px) {
+  .cg-surface .cg-tokens-hero .tp-art.tc-reel[data-layout] {
+    height: 16.8rem;
+    margin-top: 0.85rem;
+  }
+  .cg-frame[data-cover="true"] .cg-tokens-hero:has(.tc-reel) ~ .cg-data {
+    padding-block-start: 1.125rem;
+  }
+}

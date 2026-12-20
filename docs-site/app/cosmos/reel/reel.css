@@ -1,0 +1,872 @@
+/* Both stages stay the same size through every cut. Only the framing changes. */
+.cosmos-reel {
+  position: relative;
+  --reel-rail: clamp(1.5rem, 5.6vw, 6.5rem);
+  --reel-bottom: clamp(1.25rem, 5.25svh, 4rem);
+  --reel-tray: 0rem;
+  display: grid;
+  grid-template-columns: 40% minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  align-items: center;
+  min-height: clamp(
+    38rem,
+    calc(100svh - var(--cg-header) - var(--reel-tray)),
+    69rem
+  );
+  padding: var(--reel-bottom) var(--reel-rail);
+  gap: 1rem 0;
+  border-bottom: var(--cg-hair) solid var(--cg-line);
+}
+.cg-surface:has(+ .cg-comparison) .cosmos-reel {
+  --reel-tray: 3.9rem;
+}
+.reel-intro {
+  grid-area: 1 / 1;
+}
+.reel-intro h1 {
+  font-size: min(9.2vw, 10.1rem);
+  font-weight: 655;
+  line-height: 1;
+}
+.reel-intro p {
+  font-weight: 440;
+  font-size: clamp(1.4rem, 2.1vw, 2.35rem);
+  max-width: 20ch;
+  line-height: 1.22;
+  margin-top: 1.5rem;
+  text-wrap: balance;
+}
+.reel-intro .cg-explore {
+  margin-top: clamp(1.6rem, 4.2vh, 3.5rem);
+}
+.reel-stage {
+  grid-area: 1 / 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  container-type: inline-size;
+  place-items: center;
+  align-self: stretch;
+  min-height: 30rem;
+  font-family: var(--font-lato), sans-serif;
+}
+.reel-stage[data-waiting="true"] {
+  opacity: 0;
+}
+.reel-sample {
+  grid-area: 1/1;
+  min-width: 0;
+  max-width: 100%;
+}
+.reel-stage[inert] {
+  pointer-events: none;
+}
+.cosmos-reel[data-layout="immersive"] {
+  grid-template-columns: minmax(0, 1fr) min(58%, 43rem);
+}
+.cosmos-reel[data-layout="immersive"] .reel-stage {
+  grid-column: 1/-1;
+}
+.cosmos-reel[data-layout="immersive"] .reel-intro {
+  position: absolute;
+  width: var(--cg-hair);
+  height: var(--cg-hair);
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.cosmos-reel > .cg-explore {
+  grid-area: 2/1;
+  justify-self: start;
+}
+.reel-controls {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.4rem, 1.25vw, 1.6rem);
+  grid-area: 2/2;
+  width: 100%;
+}
+.reel-icon {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  height: 2.75rem;
+  width: 2.75rem;
+  flex-shrink: 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  .reel-icon:hover {
+    background: var(--cg-picked);
+  }
+}
+.reel-icon svg {
+  transition: transform 150ms var(--cg-press);
+}
+.reel-icon:active svg {
+  transform: scale(0.96);
+}
+.reel-scene {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  min-width: 12rem;
+  font: 510 1.0625rem/1.25 var(--font-guide);
+}
+.reel-scene span,
+.reel-note,
+.reel-type-meta [role="group"],
+.reel-ramp span {
+  font:
+    450 0.825rem/1.4 var(--font-geist-mono),
+    monospace;
+  color: var(--cg-faint);
+}
+.reel-timeline {
+  display: flex;
+  flex: 1;
+  align-items: center;
+}
+.reel-timeline button {
+  position: relative;
+  height: 2.75rem;
+  flex: 1;
+  padding: 0.35rem 0.16rem;
+  display: grid;
+  align-items: center;
+}
+.reel-timeline button > span {
+  position: relative;
+  display: block;
+  height: 0.1875rem;
+  background: var(--cg-line);
+  transition: transform 180ms var(--cg-ease);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .reel-timeline button:hover > span {
+    transform: scaleY(1.6);
+  }
+}
+.reel-timeline button:not([aria-current])::before {
+  content: attr(data-label);
+  position: absolute;
+  left: 50%;
+  bottom: 90%;
+  transform: translate(-50%, 0.25rem);
+  opacity: 0;
+  white-space: nowrap;
+  pointer-events: none;
+  font: 500 0.8125rem/1.3 var(--font-guide);
+  transition:
+    opacity 120ms ease,
+    transform 175ms var(--cg-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .reel-timeline button:not([aria-current]):hover::before {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+.reel-timeline button:not([aria-current]):focus-visible::before {
+  transition: none;
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.reel-timeline button[data-complete="true"] span {
+  background: var(--cg-ink);
+}
+.reel-timeline button[aria-current] span {
+  background: var(--reel-rule);
+}
+.reel-timeline button[aria-current] i {
+  display: block;
+  height: 100%;
+  background: var(--cg-accent);
+  transform-origin: left;
+  animation: reel-progress linear both;
+}
+.cosmos-reel[data-playing="false"] button[aria-current] span {
+  background: var(--cg-accent);
+}
+@keyframes reel-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* A variable subset of the product's Lato files, just for the Immersive study. */
+@font-face {
+  font-family: "Cosmos Reel";
+  src: url("/fonts/cosmos-reel.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+}
+.reel-sample[data-study="type"] {
+  width: 100%;
+}
+.reel-type {
+  --fill-time: 0ms;
+  --beat: 150ms;
+  --slide-time: 360ms;
+  display: grid;
+  justify-items: center;
+  gap: clamp(1.5rem, 4cqi, 3.5rem);
+}
+[data-playing="false"] .reel-type {
+  --slide-time: 220ms;
+}
+.reel-glyph {
+  font-size: min(55cqi, 43svh, 27rem);
+  font-optical-sizing: none;
+  line-height: 1.05;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+[data-layout="immersive"] .reel-type {
+  --fill-time: 340ms;
+  --slide-time: 520ms;
+  --weight-ease: cubic-bezier(0.44, 0, 0.24, 1);
+  --word-ink: light-dark(black, var(--color-neutral-0));
+}
+.t-tig-outline .t-tig-wire {
+  stroke: light-dark(black, var(--color-neutral-0));
+}
+.t-tig-outline .t-tig-paper {
+  fill: var(--tig-surface);
+}
+[data-layout="immersive"] .reel-glyph {
+  font-size: min(26.6cqi, 39svh);
+  line-height: 1.1;
+  color: var(--word-ink);
+  -webkit-text-stroke-color: var(--word-ink);
+}
+/* Match the traced letters' paper while the SVG hands off to live type. */
+[data-layout="immersive"] [data-reveal="waiting"] .reel-glyph {
+  color: var(--cg-page);
+}
+[data-layout="immersive"] [data-reveal="playing"] .reel-glyph {
+  animation: reel-fill var(--fill-time) ease-out;
+}
+@keyframes reel-fill {
+  from {
+    color: var(--cg-page);
+  }
+}
+.reel-type-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(76%, 33rem);
+  gap: 1rem;
+}
+.reel-route {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  font-size: clamp(1.4rem, 4.8cqi, 2.2rem);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.reel-route svg {
+  width: 1em;
+  height: 1em;
+}
+/* Reserve the whole row while the title draws. The arrow gets a separate
+   left-to-right reveal between the two cities, including on narrow screens. */
+.reel-type[data-reveal="waiting"] .reel-type-meta {
+  visibility: hidden;
+}
+.reel-type[data-reveal="playing"] :is(.reel-route > *, [role="group"]) {
+  animation: reel-caption var(--beat) var(--cg-ease) var(--fill-time) backwards;
+}
+.reel-type[data-reveal="playing"] .reel-route svg {
+  animation-name: reel-arrow;
+  animation-delay: calc(var(--fill-time) + var(--beat));
+}
+.reel-type[data-reveal="playing"] .reel-route > :last-child {
+  animation-delay: calc(var(--fill-time) + 2 * var(--beat));
+}
+.reel-type[data-reveal="playing"] [role="group"] {
+  animation-delay: calc(var(--fill-time) + 3 * var(--beat));
+}
+@keyframes reel-caption {
+  from {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(0.2rem);
+  }
+}
+@keyframes reel-arrow {
+  from {
+    visibility: hidden;
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.reel-type-meta [role="group"] {
+  display: flex;
+  gap: 0.55rem;
+  align-items: center;
+}
+.reel-weights {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+}
+/* Size the highlight from one grid cell, so a step is exactly its own width. */
+.reel-weight-highlight {
+  position: absolute;
+  grid-column: 1 / 2;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--cg-picked);
+  border-radius: 0.35rem;
+  transition: transform var(--slide-time) cubic-bezier(0.32, 0, 0.2, 1);
+}
+/* The stroke weight follows the same curve and clock as the sliding marker. */
+[data-layout="immersive"] .reel-weight-highlight {
+  transition-timing-function: var(--weight-ease);
+}
+[data-layout="immersive"] :is(.reel-glyph, .reel-route) {
+  font-family: "Cosmos Reel", var(--font-lato), sans-serif;
+  font-synthesis: none;
+  transition: font-weight var(--slide-time) var(--weight-ease);
+}
+/* Split uses static Lato files and changes at the midpoint of its slide. */
+[data-layout="split"] .reel-route,
+[data-layout="split"] .reel-glyph {
+  transition: font-weight 0s calc(var(--slide-time) * 0.32);
+}
+.reel-weights [data-active] {
+  padding: 0.65rem 0.41rem;
+  border-radius: 0.35rem;
+}
+.reel-weights [data-active="true"] {
+  color: var(--cg-ink);
+}
+
+/* The reel is a pencil study. Leave the rest of the documentation in colour. */
+.cg-frame:has(.cosmos-reel) header,
+.cosmos-reel {
+  --cg-accent: var(--cg-ink);
+  --reel-rule: color-mix(in srgb, var(--cg-ink) 32%, var(--cg-page));
+  --reel-pencil: color-mix(in srgb, var(--cg-ink) 76%, var(--cg-page));
+}
+/* Colour is confined to the palette. Dots share a lighter pencil than outlines. */
+.cosmos-reel,
+body:has(.cosmos-reel) :is(.t-gen, .t-tig) {
+  --reel-dot: light-dark(var(--color-neutral-200), var(--color-neutral-800));
+  --reel-trace: color-mix(
+    in srgb,
+    light-dark(var(--color-neutral-400), var(--color-neutral-500)) 80%,
+    var(--reel-dot)
+  );
+  --tig-strong: var(--reel-trace);
+  --gen-strong: var(--reel-trace);
+  --gen-dot: 1.6px;
+  --gen-guide-dot: 1.2px;
+  --tig-line: color-mix(in srgb, var(--reel-dot) 55%, var(--reel-trace));
+  --gen-line: var(--tig-line);
+  --gen-ink: color-mix(in srgb, var(--reel-dot) 74%, transparent);
+  --tig-ink: var(--gen-ink);
+  --gen-surface: light-dark(var(--color-neutral-0), var(--color-neutral-950));
+  --tig-surface: var(--gen-surface);
+}
+body:has(.cosmos-reel) .t-tig-guide {
+  stroke-width: 1.2px;
+}
+/* Keep measurements legible independently of the lighter construction dots. */
+body:has(.cosmos-reel) :is(.t-gen-label, .t-tig-label) {
+  font-size: 0.625rem;
+  font-variant-numeric: tabular-nums;
+  fill: light-dark(var(--color-neutral-500), var(--color-neutral-400));
+}
+body:has(.cosmos-reel) .t-gen--transform .t-gen-head {
+  r: 1.8px;
+}
+body:has(.cosmos-reel) :is(.t-gen-guide--dashed, .t-gen-guide--scan) {
+  stroke-dasharray: 0 7;
+}
+.cg-surface .cosmos-reel :is(button, a):focus-visible {
+  outline-color: var(--cg-ink);
+}
+:where([data-layout="split"]) .reel-glyph,
+.reel-ramp > div::before {
+  background: radial-gradient(
+      circle,
+      var(--reel-dot) 0 0.04375rem,
+      transparent 0.06rem
+    )
+    0 0 / 0.4375rem 0.4375rem;
+}
+.reel-glyph {
+  padding-inline: 0.03em;
+  -webkit-text-stroke: clamp(0.0625rem, 0.21cqi, 0.115rem) var(--cg-ink);
+}
+[data-layout="split"] .reel-glyph {
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.reel-sample[data-study="colours"] {
+  width: min(88%, 61rem);
+}
+.reel-palette,
+.reel-face,
+.reel-blueprint {
+  position: relative;
+}
+.reel-ramp {
+  display: flex;
+  gap: clamp(0.18rem, 0.6cqi, 0.55rem);
+  height: clamp(9rem, 34cqi, min(36svh, 21rem));
+}
+.cg-surface .reel-ramp > div {
+  display: grid;
+  place-items: end center;
+  flex: 1 1 0;
+  min-width: 0;
+  position: relative;
+  outline: var(--cg-hair) solid var(--reel-rule);
+  outline-offset: calc(-1 * var(--cg-hair));
+  overflow: hidden;
+  transform-origin: left center;
+  transition: transform 220ms var(--cg-ease);
+}
+.reel-ramp > div::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.2;
+  /* Bring the dot texture back once the outgoing strip has contracted. */
+  transition: opacity 90ms ease 230ms;
+}
+.reel-ramp > div[data-active="true"] {
+  flex-grow: 4.6;
+}
+.reel-ramp > div[data-active="true"]::before {
+  opacity: 0;
+  transition: none;
+}
+.reel-ramp span {
+  position: relative;
+  color: inherit;
+  font-size: clamp(1rem, 4.5cqi, 3rem);
+  margin-bottom: 1.7cqi;
+  /* Let the selected strip widen enough for all three digits. */
+  animation: reel-shade 120ms ease 190ms backwards;
+}
+@keyframes reel-shade {
+  from {
+    opacity: 0;
+  }
+}
+/* Corner handles align with the bounds of the live control. Keep the token
+   readout at guide size, independent of the specimen's magnification. */
+.reel-note {
+  position: absolute;
+  top: calc(100% + clamp(2.2rem, 6cqi, 4.7rem));
+  left: 50%;
+  transform: translateX(-50%);
+  min-height: 2.75rem;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+.reel-note i {
+  width: clamp(1rem, 4cqi, 3rem);
+  height: var(--cg-hair);
+  background: var(--reel-rule);
+}
+.reel-note strong {
+  color: var(--cg-ink);
+  font-weight: 500;
+}
+.reel-marks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  --overshoot: clamp(0.5rem, 4cqi, 3.75rem);
+  --guide: radial-gradient(
+    circle,
+    var(--reel-dot) 0.02rem,
+    transparent 0.035rem
+  );
+}
+.reel-marks::before,
+.reel-marks::after {
+  content: "";
+  position: absolute;
+}
+.reel-marks::before {
+  inset: 0 calc(-1 * var(--overshoot));
+  background:
+    var(--guide) left top / 0.25rem var(--cg-hair) repeat-x,
+    var(--guide) left bottom / 0.25rem var(--cg-hair) repeat-x;
+}
+.reel-marks::after {
+  inset: calc(-1 * var(--overshoot)) 0;
+  background:
+    var(--guide) left top / var(--cg-hair) 0.25rem repeat-y,
+    var(--guide) right top / var(--cg-hair) 0.25rem repeat-y;
+}
+.reel-marks i {
+  z-index: 1;
+  position: absolute;
+  width: 0.48rem;
+  height: 0.48rem;
+  background: var(--cg-page);
+  border: var(--cg-hair) solid var(--cg-faint);
+}
+.reel-marks i:nth-child(odd) {
+  left: -0.24rem;
+}
+.reel-marks i:nth-child(even) {
+  right: -0.24rem;
+}
+.reel-marks i:nth-child(-n + 2) {
+  top: -0.24rem;
+}
+.reel-marks i:nth-child(n + 3) {
+  bottom: -0.24rem;
+}
+
+/* Keep the Cosmos components’ type,
+   radius and spacing while substituting strokes and screened fills. */
+.reel-face {
+  --wire-zoom: 1;
+}
+.reel-wire {
+  /* Centre on a pixel at 1× so the fine screen still shows on small controls. */
+  --reel-screen: radial-gradient(
+      circle at 0.5px 0.5px,
+      var(--reel-dot) 0 0.01875rem,
+      transparent 0.028rem
+    )
+    0 0 / 0.22rem 0.22rem;
+  --tab-indicator-default: var(--cg-ink);
+  --tab-track: var(--reel-rule);
+  width: 17rem;
+  zoom: var(--wire-zoom);
+}
+[data-study="button"] .reel-wire {
+  width: 12rem;
+  zoom: 1.15;
+}
+[data-study="chips"] .reel-wire {
+  width: auto;
+}
+/* The generator reads the unzoomed face's radius in screen pixels. */
+[data-study="snackbar"] .reel-face {
+  border-radius: calc(var(--snackbar-radius) * var(--wire-zoom));
+}
+/* The reel owns the reveal. Measure the snackbar in its resting pose from
+   the first frame, before its usual slide-in could offset the drawing. */
+@starting-style {
+  .reel-wire > [data-appearance] {
+    opacity: 1;
+    transform: none;
+  }
+}
+.reel-wire button svg,
+.reel-wire [data-appearance] svg {
+  color: inherit;
+}
+.reel-wire > [data-hierarchy],
+.reel-wire [role="radiogroup"],
+.reel-wire .reel-chips > span,
+.reel-wire [data-appearance] {
+  background: var(--cg-page);
+  color: var(--cg-ink);
+  box-shadow: inset 0 0 0 0.065rem var(--reel-pencil);
+}
+.reel-wire > button[data-hierarchy] {
+  width: 100%;
+}
+.reel-wire [role="radiogroup"] > span,
+.reel-wire .reel-chips > span[data-selected="true"],
+.reel-wire > button[data-hierarchy][aria-pressed="true"] {
+  background: var(--reel-screen);
+  box-shadow: inset 0 0 0 0.075rem var(--cg-ink);
+  color: var(--cg-ink);
+}
+.reel-wire [role="radiogroup"] > button[role="radio"],
+.reel-wire [role="tablist"] button[role="tab"],
+.reel-wire [data-appearance] button[data-action] {
+  background: transparent;
+  color: var(--reel-pencil);
+}
+.reel-wire [role="tablist"] button + button::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--cg-hair);
+  background: var(--reel-screen);
+  background-size: 100% 0.22rem;
+}
+.reel-wire [role="tablist"] button[aria-selected="true"],
+.reel-wire [role="radiogroup"] button[aria-checked="true"] {
+  color: var(--cg-ink);
+}
+.reel-wire [role="tablist"] button[aria-selected="true"] {
+  background: var(--reel-screen);
+}
+.reel-wire [role="tablist"] button span {
+  color: inherit;
+}
+.reel-wire [data-appearance] button[data-action] {
+  text-decoration: underline;
+  text-underline-offset: 0.16rem;
+}
+.reel-wire .reel-chips {
+  display: flex;
+  gap: 0.44rem;
+}
+.reel-wire .reel-chips button {
+  border-radius: inherit;
+}
+@container (min-width:25rem) {
+  .reel-face {
+    --wire-zoom: 1.22;
+  }
+  [data-study="button"] .reel-wire {
+    zoom: 1.56;
+  }
+}
+@container (min-width:32rem) {
+  .reel-face {
+    --wire-zoom: 1.56;
+  }
+  [data-study="button"] .reel-wire {
+    zoom: 1.96;
+  }
+}
+@container (min-width:40rem) {
+  .reel-face {
+    --wire-zoom: 1.94;
+  }
+  [data-study="button"] .reel-wire {
+    zoom: 2.48;
+  }
+}
+@container (min-width:48rem) {
+  .reel-face {
+    --wire-zoom: 2.35;
+  }
+  [data-study="button"] .reel-wire {
+    zoom: 3;
+  }
+}
+@container (min-width:60rem) {
+  .reel-face {
+    --wire-zoom: 2.95;
+  }
+  [data-study="button"] .reel-wire {
+    zoom: 3.65;
+  }
+}
+@container (min-width:75rem) {
+  .reel-face {
+    --wire-zoom: 3.5;
+  }
+  [data-study="button"] .reel-wire {
+    zoom: 4.5;
+  }
+}
+@container (max-width:35rem) {
+  .reel-type-meta {
+    width: 94%;
+  }
+}
+@container (max-width:28rem) {
+  .reel-type-meta {
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .reel-note {
+    font-size: 0.72rem;
+    gap: 0.45rem;
+  }
+  .reel-ramp > div:nth-child(2):not([data-active="true"]),
+  .reel-ramp > div:nth-child(5):not([data-active="true"]),
+  .reel-ramp > div:nth-child(7):not([data-active="true"]),
+  .reel-ramp > div:nth-child(10):not([data-active="true"]) {
+    display: none;
+  }
+  .reel-glyph {
+    background-size: 0.3125rem 0.3125rem;
+  }
+  .reel-marks {
+    --overshoot: 0.65rem;
+  }
+}
+
+/* The generator appends overlays to the body. Keep their guides behind navigation. */
+html:has(.cosmos-reel) {
+  overflow-x: clip;
+}
+body:has(.cosmos-reel) :is(.t-tig, .t-gen) {
+  color-scheme: light dark;
+  z-index: 1;
+  user-select: none;
+  --gen-font: var(--font-mono);
+  --tig-font: var(--font-mono);
+}
+body:has(.cg-surface[data-mode="light"] .cosmos-reel) :is(.t-tig, .t-gen) {
+  color-scheme: light;
+}
+body:has(.cg-surface[data-mode="dark"] .cosmos-reel) :is(.t-tig, .t-gen) {
+  color-scheme: dark;
+}
+
+/* Twelve timeline targets need at least 18rem, even on a small laptop. */
+@media (54rem < width <= 75rem) {
+  .reel-controls {
+    grid-column: 1 / -1;
+    justify-self: end;
+    width: 36rem;
+    gap: 0.5rem;
+  }
+  .reel-scene {
+    min-width: 10.75rem;
+    font-size: 1rem;
+  }
+}
+@media (max-width: 54rem) {
+  .cosmos-reel,
+  .cosmos-reel[data-layout="immersive"] {
+    --reel-bottom: 1.125rem;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    gap: 0.75rem;
+    min-height: calc(100svh - var(--cg-header) - var(--reel-tray));
+  }
+  .reel-intro {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .reel-intro h1 {
+    font-size: min(12.25vw, 5.75rem);
+  }
+  .reel-intro p {
+    margin: 0;
+    font-size: clamp(1rem, 3.2vw, 1.4rem);
+    max-width: none;
+    grid-column: 1/-1;
+  }
+  .reel-intro .cg-explore {
+    grid-area: 1/2;
+    margin: 0;
+  }
+  .cosmos-reel .cg-explore {
+    gap: 0.35rem;
+  }
+  .cosmos-reel .cg-explore svg {
+    width: 1rem;
+  }
+  .reel-stage {
+    grid-area: 2/1;
+    min-height: 23rem;
+  }
+  .reel-controls {
+    grid-area: 3/1;
+    gap: 0.2rem;
+  }
+  .reel-scene {
+    font-size: 0.93rem;
+    min-width: 9.8rem;
+    gap: 0.4rem;
+  }
+  .reel-scene span {
+    font-size: 0.72rem;
+  }
+  .cosmos-reel[data-layout="immersive"] .reel-stage {
+    grid-area: 1/1;
+  }
+  .cosmos-reel[data-layout="immersive"] {
+    grid-template-rows: 1fr auto auto;
+  }
+  .reel-icon:first-child {
+    margin-left: -0.5rem;
+  }
+  .reel-icon:last-child {
+    margin-right: -0.5rem;
+  }
+}
+@media (max-width: 39rem) {
+  .reel-controls {
+    display: grid;
+    grid-template-columns: 2.65rem minmax(0, 1fr) 2.65rem;
+    gap: 0;
+  }
+  .reel-icon:first-child {
+    grid-area: 1/1;
+  }
+  .reel-icon:last-child {
+    grid-area: 1/3;
+    justify-self: end;
+  }
+  .reel-scene {
+    grid-area: 1/2;
+    justify-self: center;
+    min-width: 0;
+  }
+  .reel-timeline {
+    grid-area: 2/1/3/-1;
+  }
+
+  .reel-timeline button:not([aria-current])::before {
+    display: none;
+  }
+}
+@media (max-width: 24rem) {
+  .cosmos-reel {
+    --reel-rail: 1rem;
+  }
+  .reel-intro h1 {
+    font-size: 11.5vw;
+  }
+  .reel-intro p {
+    font-size: min(4.6vw, 1rem);
+  }
+  .reel-intro .cg-explore {
+    font-size: 0.9rem;
+  }
+  .reel-stage {
+    min-height: 20rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cosmos-reel *,
+  .reel-ramp > div::before,
+  .reel-timeline button:not([aria-current])::before {
+    transition: none !important;
+    animation: none !important;
+  }
+  .reel-icon:active svg,
+  .reel-ramp > div {
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cg-surface:not([data-input="keyboard"]) .reel-scene {
+    transition:
+      opacity 130ms ease,
+      transform 180ms var(--cg-out);
+    @starting-style {
+      opacity: 0;
+      transform: translateY(0.25rem);
+    }
+  }
+}
+.reel-icon:disabled {
+  visibility: hidden;
+}

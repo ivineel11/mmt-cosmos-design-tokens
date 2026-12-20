@@ -1,8 +1,9 @@
+import "flag-icons/css/flag-icons.min.css";
 import { useLayoutEffect, useRef, useState, type ChangeEvent } from "react";
 import { AsYouType, getCountryCallingCode, parsePhoneNumberFromString, validatePhoneNumberLength } from "libphonenumber-js";
 import { Icon } from "../Icon/Icon";
 import { Input, type InputProps } from "../Input/Input";
-import { ALL_COUNTRIES, POPULAR_COUNTRIES, countryOf, flagUrl, type CountryCode } from "./countries";
+import { ALL_COUNTRIES, POPULAR_COUNTRIES, countryOf, type CountryCode } from "./countries";
 import styles from "./PhoneInput.module.css";
 
 export type PhoneValue = {
@@ -149,12 +150,11 @@ export function PhoneInput({
     report(next, digits);
   };
 
-  const flag = flagUrl(country);
   const segment = (
     <div className={styles.country} data-disabled={disabled}>
       <span className={styles.selector}>
         <span className={styles.flagBox}>
-          <span className={styles.flag}>{flag && <img src={flag} alt="" />}</span>
+          <span className={`${styles.flag} fi fi-${country.toLowerCase()}`} aria-hidden="true" />
         </span>
         <span className={styles.codeRow}>
           <span className={styles.code}>{current.dialCode}</span>

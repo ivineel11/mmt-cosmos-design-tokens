@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taste · Playbook design system index</title>
+<style>
+@font-face{font-family:"DM Sans";src:url(dms.woff2) format("woff2");font-weight:100 900}
+:root {
+ --canvas:#141414; --canvas-ink:#8a8a8a; --canvas-ink-strong:#ededed;
+ --canvas-panel:rgba(28,28,28,.92); --canvas-line:rgba(255,255,255,.1);
+ --taste-ground:#000000;
+ --taste-ink:#f7f7f7;
+ --taste-ink-soft:#8f8f8f;
+ --taste-line:#363636;
+ --taste-panel:#191919;
+ --taste-accent:#4d93fc;
+ --taste-lime:#e3f13c;
+ --taste-mint:#1dd49e;
+ --taste-sans:"DM Sans",sans-serif;
+ --taste-radius:24px;
+ --taste-ease:400ms ease;
+}
+</style>
+<script src="canvas.js"></script>
+</head>
+<body>
+<!--
+TASTE · Playbook design system index
+Source: https://playbook.ebay.com/design-system · captured 2026-12-18 in dark mode
+source.png is the reference: not committed, remove it before sharing. Displayed at 1:2.
+Feels: A quiet black directory with bright, diagram-like covers.
+Rules:
+ - Use #f7f7f7 on black, #8f8f8f for the introduction and #363636 for its 1px divider.
+ - Set the page title at 600 72/72 with zero tracking and the introduction at 400 20/28 across half the row.
+ - Divide the grid into 3 equal columns with 24px gaps and 32px margins. On phones use 2 columns with 16px margins.
+ - Give each square a 24px radius and a tonal drawing across about ⅔ of its width. Place the 600 24/32 label below.
+ - Use 14/20 navigation with a 700 current item. Grow the underline over 400ms ease.
+ - Pair 40px round tools with a #191919 switch track. Fade content in over 300ms ease-in-out.
+Swaps: Market Sans → open-license DM Sans. Original SVG diagrams replace the thumbnail images.
+Avoid: tinted page backgrounds, raised card shells, captions over artwork and accent-coloured navigation.
+-->
+
+<template id="source" data-name="Source · eBay Playbook · 1440 × 900 · playbook.ebay.com/design-system" data-w="720">
+<style>
+:host{display:block;background:var(--taste-ground);color:var(--taste-ink);font:400 14px/20px var(--taste-sans);padding:32px;box-sizing:border-box}
+*{box-sizing:border-box}
+:host{padding:0}img{display:block;width:100%}
+</style>
+<img src="source.png" width="720" height="450" alt="Desktop reference for the category index">
+</template>
+
+<template id="palette" data-name="Palette · dark interface and six covers" data-w="720">
+<style>
+:host{display:block;background:var(--taste-ground);color:var(--taste-ink);font:400 14px/20px var(--taste-sans);padding:32px;box-sizing:border-box}
+*{box-sizing:border-box}
+section{display:flex;height:104px;border-radius:12px;overflow:hidden;outline:1px solid var(--taste-line)}
+main{display:grid;grid-template-columns:1fr 1fr;gap:20px 32px;margin-top:32px}
+div{display:grid;grid-template-columns:44px 1fr 76px;align-items:center;gap:0 12px}
+i{grid-row:span 2;height:44px;border-radius:12px;border:1px solid #ffffff26}
+span{grid-column:2/4;color:var(--taste-ink-soft)}
+</style>
+<section><b style="background:#000000;flex:40"></b><b style="background:#191919;flex:19.2"></b><b style="background:#363636;flex:0.1"></b><b style="background:#8f8f8f;flex:0.2"></b><b style="background:#f7f7f7;flex:1.3"></b><b style="background:#e3f13c;flex:6.54"></b><b style="background:#fea800;flex:6.54"></b><b style="background:#1dd49e;flex:6.54"></b><b style="background:#b56bf0;flex:6.54"></b><b style="background:#4d93fd;flex:6.54"></b><b style="background:#ff5c5c;flex:6.54"></b><b style="background:#4d93fc;flex:0.01"></b></section><main><div><i style="background:#000000"></i><strong>Page</strong>#000000<span>Main canvas</span></div><div><i style="background:#191919"></i><strong>Surface</strong>#191919<span>Footer and tools</span></div><div><i style="background:#363636"></i><strong>Line</strong>#363636<span>Title divider</span></div><div><i style="background:#8f8f8f"></i><strong>Secondary</strong>#8f8f8f<span>Introductory copy</span></div><div><i style="background:#f7f7f7"></i><strong>Ink</strong>#f7f7f7<span>Headings and labels</span></div><div><i style="background:#e3f13c"></i><strong>Lime</strong>#e3f13c<span>First cover</span></div><div><i style="background:#fea800"></i><strong>Amber</strong>#fea800<span>Second cover</span></div><div><i style="background:#1dd49e"></i><strong>Mint</strong>#1dd49e<span>Third cover</span></div><div><i style="background:#b56bf0"></i><strong>Orchid</strong>#b56bf0<span>Fourth cover</span></div><div><i style="background:#4d93fd"></i><strong>Blue</strong>#4d93fd<span>Fifth cover</span></div><div><i style="background:#ff5c5c"></i><strong>Coral</strong>#ff5c5c<span>Sixth cover</span></div><div><i style="background:#4d93fc"></i><strong>Link</strong>#4d93fc<span>Footer link</span></div></main>
+</template>
+
+<template id="font" data-name="Fonts · Market Sans → DM Sans" data-w="600">
+<style>
+:host{display:block;background:var(--taste-ground);color:var(--taste-ink);font:400 14px/20px var(--taste-sans);padding:32px;box-sizing:border-box}
+*{box-sizing:border-box}
+h1{font:600 112px/1 var(--taste-sans);margin:24px 0}
+article{font-size:24px;line-height:32px;margin-bottom:32px}
+div{border-top:1px solid var(--taste-line);padding:16px 0;font-size:20px;line-height:28px}
+</style>
+Market Sans · Set here in DM Sans<h1>Aa</h1>
+<article>ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789</article>
+<div>400 &nbsp; Body and controls</div><div style="font-weight:600">600 &nbsp; Section titles and captions</div><div style="font-weight:700">700 &nbsp; Current destination</div>
+</template>
+
+<template id="scale" data-name="Type scale · index hierarchy" data-w="572">
+<style>
+:host{display:block;background:var(--taste-ground);color:var(--taste-ink);font:400 14px/20px var(--taste-sans);padding:32px;box-sizing:border-box}
+*{box-sizing:border-box}
+div{color:var(--taste-ink-soft);margin:18px 0 4px}div:first-child{margin-top:0}
+</style>
+<div>Page title · 600 · 72/72 · 0em</div><section style="font:600 72px/72px var(--taste-sans);letter-spacing:0em">Travel library</section>
+<div>Footer · 600 · 46/40.94 · -0.03em</div><section style="font:600 46px/40.94px var(--taste-sans);letter-spacing:-0.03em">Find your way.</section>
+<div>Card · 600 · 24/32 · 0em</div><section style="font:600 24px/32px var(--taste-sans);letter-spacing:0em">Trip details</section>
+<div>Masthead · 600 · 24/32 · -0.027em</div><section style="font:600 24px/32px var(--taste-sans);letter-spacing:-0.027em">Field guide</section>
+<div>Introduction · 400 · 20/28 · 0em</div><section style="font:400 20px/28px var(--taste-sans);letter-spacing:0em">Tools for planning a journey together.</section>
+<div>Active link · 700 · 14/20 · 0em</div><section style="font:700 14px/20px var(--taste-sans);letter-spacing:0em">Destinations</section>
+<div>Skip link · 600 · 14/20 · 0em</div><section style="font:600 14px/20px var(--taste-sans);letter-spacing:0em">Jump to guide</section>
+<div>Navigation · 400 · 14/20 · 0em</div><section style="font:400 14px/20px var(--taste-sans);letter-spacing:0em">Collections</section>
+<div>Switch · 400 · 14/16.8 · 0em</div><section style="font:400 14px/16.8px var(--taste-sans);letter-spacing:0em">Rows</section>
+
+</template>
+
+<template id="covers" data-name="Signature · paired category covers" data-w="948">
+<style>
+:host{display:block;background:var(--taste-ground);color:var(--taste-ink);font:400 14px/20px var(--taste-sans);padding:32px;box-sizing:border-box}
+*{box-sizing:border-box}
+ :host{padding:20px;display:grid;gap:24px;grid-template-columns:1fr 1fr}
+svg{display:block;width:100%;border-radius:var(--taste-radius);margin-bottom:16px}
+section{font:600 24px/32px var(--taste-sans)}
+</style>
+<section><svg viewBox="0 0 442 442" style="background:var(--taste-lime);color:#4e4e0c" aria-label="Linked concentric rings">
+<defs><g id="orbit" fill="none" stroke="currentColor" stroke-width="3"><circle r="72"/><circle r="48"/><circle r="24" fill="currentColor"/></g></defs>
+<use href="#orbit" x="157" y="157"/><use href="#orbit" x="285" y="157"/><use href="#orbit" x="157" y="285"/><use href="#orbit" x="285" y="285"/>
+<path fill="currentColor" d="M221 192Q221 221 250 221Q221 221 221 250Q221 221 192 221Q221 221 221 192"/></svg>Geometry</section>
+<section><svg viewBox="0 0 442 442" style="background:var(--taste-mint);color:#002b1f" aria-label="Three alignment controls">
+<g fill="none" stroke="currentColor" stroke-width="4"><rect x="70" y="94" width="302" height="68" rx="34"/><path d="M70 221H372M70 314H372"/></g>
+<g fill="currentColor"><rect x="82" y="106" width="116" height="44" rx="22"/><circle cx="300" cy="221" r="34"/><rect x="119" y="280" width="76" height="68" rx="20"/></g>
+<path d="M142 298v32m15-32v32m15-32v32M283 221h34m-17-17v34" stroke="var(--taste-mint)" stroke-width="5" stroke-linecap="round"/></svg>Adjustments</section>
+</template>
+
+<template id="intro" data-name="Layout · title and view switch" data-w="1440">
+<style>
+:host{display:block;background:var(--taste-ground);color:var(--taste-ink);font:400 14px/20px var(--taste-sans);padding:32px;box-sizing:border-box}
+*{box-sizing:border-box}
+button,a{color:inherit;font:inherit;border:none;background:none;cursor:pointer;text-decoration:none}
+:focus-visible{outline:2px solid var(--taste-ink);outline-offset:4px}
+button:active,a:active{opacity:.78}
+@media(prefers-reduced-motion:reduce){button,a{transition:none!important}}
+h1{font:600 72px/72px var(--taste-sans);margin:0 0 24px;padding-bottom:32px;border-bottom:1px solid var(--taste-line)}
+main{display:flex;justify-content:space-between;align-items:start}
+p{margin:0;font:400 20px/28px var(--taste-sans);max-width:49%;color:var(--taste-ink-soft)}
+div{background:var(--taste-panel);border-radius:28px;padding:4px;display:flex;width:224px}
+button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:37px;border-radius:32px;line-height:1.2;transition:background-color var(--taste-ease)}
+button:hover{background:#2a2a2a}
+button[aria-pressed=true]{background:var(--taste-ink);color:var(--taste-panel)}
+button[aria-pressed=true]:hover{background:#e7e7e7}
+@container (max-width:650px){main{display:grid;gap:16px}p{max-width:none;font:400 16px/24px var(--taste-sans)}div{width:100%}h1{font-size:46px;line-height:48px}}
+:host{container-type:inline-size}
+</style>
+<h1>Interface library</h1>
+<main><p>Explore the building blocks behind our travel experiences, from the first search to the journey home.</p>
+<div role="group" aria-label="View"><button aria-pressed="true"><svg width="16" height="16" fill="currentColor"><path d="M1 1h6v6H1zm8 0h6v6H9zM1 9h6v6H1zm8 0h6v6H9z"/></svg>Tiles</button>
+<button aria-pressed="false"><svg width="16" height="16" stroke="currentColor" stroke-width="1.8"><path d="M1 3h2m3 0h9M1 8h2m3 0h9M1 13h2m3 0h9"/></svg>Rows</button></div></main>
+</template>
+<script>taste.setup('intro',root=>{const buttons=root.querySelectorAll('button')
+buttons.forEach(b=>b.onclick=()=>buttons.forEach(v=>v.setAttribute('aria-pressed',v===b)))})</script>
+
+<template id="nav" data-name="Navigation · current and hover" data-w="576">
+<style>
+:host{display:block;background:var(--taste-ground);color:var(--taste-ink);font:400 14px/20px var(--taste-sans);padding:32px;box-sizing:border-box}
+*{box-sizing:border-box}
+button,a{color:inherit;font:inherit;border:none;background:none;cursor:pointer;text-decoration:none}
+:focus-visible{outline:2px solid var(--taste-ink);outline-offset:4px}
+button:active,a:active{opacity:.78}
+@media(prefers-reduced-motion:reduce){button,a{transition:none!important}}
+nav{display:flex;gap:32px;align-items:center}
+button{position:relative;padding:6px 4px}
+button:after{position:absolute;content:"";height:2px;background:currentColor;bottom:0;left:0;width:0;transition:width var(--taste-ease)}
+button[aria-current]{font-weight:700}
+button:hover:after,button[aria-current]:after,button:focus-visible:after{width:100%}
+@media(prefers-reduced-motion:reduce){button:after{transition:none}}
+</style>
+<nav><button>Start here</button><button aria-current="page">Library</button><button>Guidelines</button><button>Downloads</button></nav>
+</template>
+<script>taste.setup('nav',root=>{root.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+ root.querySelector('[aria-current]').removeAttribute('aria-current')
+ b.setAttribute('aria-current','page')
+})})</script>
+
+<template id="tools" data-name="Button · round tool states" data-w="344">
+<style>
+:host{display:block;background:var(--taste-ground);color:var(--taste-ink);font:400 14px/20px var(--taste-sans);padding:32px;box-sizing:border-box}
+*{box-sizing:border-box}
+button,a{color:inherit;font:inherit;border:none;background:none;cursor:pointer;text-decoration:none}
+:focus-visible{outline:2px solid var(--taste-ink);outline-offset:4px}
+button:active,a:active{opacity:.78}
+@media(prefers-reduced-motion:reduce){button,a{transition:none!important}}
+:host{display:flex;gap:16px}
+button{width:40px;height:40px;border-radius:50%;background:var(--taste-panel);display:grid;place-items:center;transition:background-color var(--taste-ease)}
+button:hover,.hover{background:#2a2a2a}
+button:active,.pressed{background:var(--taste-line)}
+.focus{outline:2px solid var(--taste-ink);outline-offset:4px}
+button:disabled{opacity:.4;cursor:default}
+</style>
+<button  aria-label="Magnify · rest"><svg width="18" height="18" stroke="currentColor" fill="none" stroke-width="2"><circle cx="7.5" cy="7.5" r="5.5"/><path d="M12 12l5 5"/></svg></button><button class="hover" aria-label="Magnify · hover"><svg width="18" height="18" stroke="currentColor" fill="none" stroke-width="2"><circle cx="7.5" cy="7.5" r="5.5"/><path d="M12 12l5 5"/></svg></button><button class="pressed" aria-label="Magnify · pressed"><svg width="18" height="18" stroke="currentColor" fill="none" stroke-width="2"><circle cx="7.5" cy="7.5" r="5.5"/><path d="M12 12l5 5"/></svg></button><button class="focus" aria-label="Magnify · focus"><svg width="18" height="18" stroke="currentColor" fill="none" stroke-width="2"><circle cx="7.5" cy="7.5" r="5.5"/><path d="M12 12l5 5"/></svg></button><button disabled aria-label="Magnify · disabled"><svg width="18" height="18" stroke="currentColor" fill="none" stroke-width="2"><circle cx="7.5" cy="7.5" r="5.5"/><path d="M12 12l5 5"/></svg></button>
+</template>
+
+<template id="motion" data-name="Motion · cover reveal" data-w="420">
+<style>
+:host{display:block;background:var(--taste-ground);color:var(--taste-ink);font:400 14px/20px var(--taste-sans);padding:32px;box-sizing:border-box}
+*{box-sizing:border-box}
+button,a{color:inherit;font:inherit;border:none;background:none;cursor:pointer;text-decoration:none}
+:focus-visible{outline:2px solid var(--taste-ink);outline-offset:4px}
+button:active,a:active{opacity:.78}
+@media(prefers-reduced-motion:reduce){button,a{transition:none!important}}
+:host{position:relative}
+svg{display:block;border-radius:var(--taste-radius);background:#fea800;animation:enter 5s infinite}
+@keyframes enter{0%{opacity:0;animation-timing-function:ease-in-out}6%,92%{opacity:1}100%{opacity:0}}
+button{position:absolute;bottom:48px;right:48px;border-radius:32px;padding:8px 16px;background:var(--taste-panel)}
+@media(prefers-reduced-motion:reduce){svg{animation:none}button{display:none}}
+</style>
+<svg viewBox="0 0 356 356" aria-label="Three overlapping colour chips"><g transform="translate(178 243)">
+<rect x="-38" y="-181" width="76" height="219" rx="38" fill="#b37100" transform="rotate(-44)"/>
+<rect x="-38" y="-181" width="76" height="219" rx="38" fill="#915a00"/>
+<rect x="-38" y="-181" width="76" height="219" rx="38" fill="#6f4101" transform="rotate(44)"/>
+<circle r="12" fill="#fea800"/></g></svg><button>Pause</button>
+</template>
+<script>taste.setup('motion',root=>{const b=root.querySelector('button'),art=root.querySelector('svg')
+b.onclick=()=>{const paused=b.textContent==='Pause'
+ art.style.animationPlayState=paused?'paused':'running'
+ b.textContent=paused?'Play':'Pause'}})</script>
+
+<template id="export" data-name="Application · token export" data-w="560">
+<style>
+:host{display:block;background:var(--taste-ground);color:var(--taste-ink);font:400 14px/20px var(--taste-sans);padding:32px;box-sizing:border-box}
+*{box-sizing:border-box}
+button,a{color:inherit;font:inherit;border:none;background:none;cursor:pointer;text-decoration:none}
+:focus-visible{outline:2px solid var(--taste-ink);outline-offset:4px}
+button:active,a:active{opacity:.78}
+@media(prefers-reduced-motion:reduce){button,a{transition:none!important}}
+h2{font:600 24px/32px var(--taste-sans);margin:0 0 16px}
+p{font:400 20px/28px var(--taste-sans);color:var(--taste-ink-soft);margin:0 0 32px}
+summary{cursor:pointer;padding:16px 0;border-block:1px solid var(--taste-line)}
+pre{white-space:pre;padding:16px;border-radius:12px;background:var(--taste-panel)}
+a{display:inline-block;border-radius:32px;background:var(--taste-ink);color:var(--taste-panel);padding:12px 24px;margin-top:24px;transition:background-color var(--taste-ease)}
+a:hover{background:#e7e7e7}
+</style>
+<h2>Export theme</h2><p>Save the dark palette as CSS variables for your next prototype.</p>
+<details><summary>Preview colours</summary><pre></pre></details>
+<a download="dark-theme.css">Download CSS</a>
+</template>
+<script>taste.setup('export',root=>{const style=getComputedStyle(root.host)
+const css=':root {\n'+['ground','ink','ink-soft','line','panel','accent','lime','mint'].map(k=>'  --taste-'+k+': '+style.getPropertyValue('--taste-'+k).trim()+';').join('\n')+'\n}'
+root.querySelector('pre').textContent=css
+root.querySelector('a').href='data:text/css;charset=utf-8,'+encodeURIComponent(css)})</script>
+</body>
+</html>

@@ -1,0 +1,308 @@
+import { test, expect } from "@playwright/test";
+
+test("The Cosmos homepage opens the Colours guide and restores Immersive on return", async ({
+  page,
+}) => {
+  await page.goto("/cosmos");
+  const reel = page.locator('.cosmos-reel[data-layout="immersive"]');
+  await expect(reel.getByRole("button", { name: "Pause reel" })).toBeVisible();
+  const header = page.locator("header");
+  await header.getByRole("link", { name: "Colours" }).click();
+  await expect(page).toHaveURL(/\/cosmos#Colours$/);
+  await expect(reel).toHaveCount(0);
+  await expect(page.locator(".t-tig, .t-gen")).toHaveCount(0);
+  await expect(page.locator(".cg-colour-hero h1")).toHaveText("Colours");
+  const brand = page.getByRole("combobox", { name: "Colour brand" });
+  await brand.click();
+  await page.getByRole("option", { name: "myBiz" }).click();
+  await header.getByRole("link", { name: "Cosmos" }).click();
+  await expect(reel.locator(".reel-glyph")).toHaveText("Cosmos");
+  await reel.getByRole("button", { name: "Explore Cosmos" }).click();
+  await page
+    .locator("#cg-index")
+    .getByRole("link", { name: /Colours/ })
+    .click();
+  await expect(brand).toHaveText("myBiz");
+});
+
+test("Geist direction · token lookup, aliases and platform switch", async ({
+  page,
+}) => {
+  await page.goto("/cosmos");
+  await expect(page.locator(".cg-cell")).toHaveCount(4);
+  await page.getByRole("button", { name: "Dark theme" }).click();
+  await expect(page.locator(".cg-surface")).toHaveCSS("color-scheme", "dark");
+  await page.keyboard.press("Control+k");
+  await page.getByRole("searchbox").fill("button.bg-primary-default");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("article h2")).toHaveText(
+    "button.bg-primary-default",
+  );
+  await page.getByRole("combobox", { name: "Platform" }).click();
+  await page.getByRole("option", { name: "Swift" }).click();
+  await expect(page.locator("article code")).toHaveText(
+    "CosmosTokens.buttonBgPrimaryDefault",
+  );
+  await page.getByRole("link", { name: "color.bg-fill-brand" }).click();
+  await expect(page.locator("article")).toContainText("color.azure.700");
+  await expect(page.locator("article code")).toHaveText(
+    "CosmosTokens.colorBgFillBrand",
+  );
+  await page.getByRole("link", { name: "color.azure.700" }).click();
+  await expect(page.locator("article code")).toHaveText(
+    "CosmosTokens.colorAzure700",
+  );
+  await page.goBack();
+  await expect(page.locator("article code")).toHaveText(
+    "CosmosTokens.colorBgFillBrand",
+  );
+  await page.reload();
+  await expect(page.locator("article h2")).toHaveText("color.bg-fill-brand");
+  await expect(page.locator(".cg-surface")).toHaveCSS("color-scheme", "dark");
+});
+
+test.describe("Before the guide JavaScript loads", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("Direct guide links show the requested introduction without the reel", async ({
+    page,
+  }) => {
+    for (const topic of ["Colours", "Typography", "Tokens"]) {
+      await page.goto("/cosmos#" + topic);
+      await expect(
+        page.getByRole("heading", {
+          level: 1,
+          name: topic === "Tokens" ? "Design Tokens" : topic,
+          exact: true,
+        }),
+      ).toBeVisible();
+      await expect(page.locator(".cosmos-reel")).toBeHidden();
+    }
+  });
+});
+
+test("Tokens opens the guide and links to the separate Token Explorer", async ({
+  page,
+}) => {
+  await page.goto("/cosmos");
+  await page.locator('header a[href="#Tokens"]').click();
+  await expect(page).toHaveURL(/\/cosmos#Tokens$/);
+  const hero = page.locator("main .cg-tokens-hero");
+  await expect(hero.getByRole("heading", { level: 1 })).toHaveText(
+    "Design Tokens",
+  );
+  await expect(
+    page.getByRole("region", { name: "What are design tokens?" }),
+  ).toHaveCSS("border-top-width", "0px");
+  await expect(page.getByRole("region", { name: "The three tiers" })).toHaveCSS(
+    "border-top-width",
+    "1px",
+  );
+  const reel = hero.locator(".tc-reel");
+  await expect(reel).toHaveAttribute("data-view", "front");
+  await expect(reel).toHaveAttribute("data-lens", "readable");
+  await expect(reel).toHaveAttribute("data-paused", "false");
+  await expect(reel.locator(".tc-journey")).toBeVisible();
+  await expect(page.locator(".tp-switch, .tc-switch")).toHaveCount(0);
+  const filter = page.getByLabel("Filter tokens");
+  await expect(filter).toHaveCount(0);
+  await expect(page.locator("main h2")).toHaveText([
+    "What are design tokens?",
+    "The three tiers",
+    "Why use tokens?",
+    "How to read token names",
+    "Choosing the right token",
+    "Using tokens in Figma and code",
+    "Best practices",
+  ]);
+  await page.getByRole("link", { name: "Token Explorer", exact: true }).click();
+  await expect(page).toHaveURL(/\/cosmos#TokenExplorer$/);
+  await expect(page.locator("main h1")).toHaveText("Token Explorer");
+  await expect(hero).toHaveCount(0);
+  await filter.fill("button.bg-primary-default");
+  await page
+    .getByRole("link", { name: "button.bg-primary-default", exact: true })
+    .click();
+  await page.getByRole("link", { name: "color.bg-fill-brand" }).click();
+  await expect(page.locator("article h2")).toHaveText("color.bg-fill-brand");
+  await expect(hero).toHaveCount(0);
+  await page.getByRole("button", { name: "Close token details" }).click();
+  await expect(page).toHaveURL(/#TokenExplorer$/);
+  await expect(filter).toBeVisible();
+  await page.getByRole("link", { name: "Tokens overview" }).click();
+  await expect(reel).toBeVisible();
+});
+
+test("Tokens respects reduced motion on direct visits and preference changes", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 680 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/cosmos#Tokens");
+  const reel = page.locator("main .tc-reel");
+  await expect(reel).toHaveAttribute("data-paused", "true");
+  await expect(reel.locator(".tc-map")).toHaveAttribute(
+    "data-source",
+    "color.azure.700",
+  );
+  await expect(reel.locator(".tc-journey")).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "What are tokens?" }),
+  ).toBeInViewport();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(reel.locator(".tc-journey")).toBeVisible();
+  await expect(reel).toHaveAttribute("data-paused", "false");
+});
+
+test("Geist direction · narrow navigation and product preview", async ({
+  page,
+}) => {
+  await page.goto("/cosmos");
+  for (const width of [320, 390, 768, 1152, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    expect(
+      await page.evaluate(() => document.body.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByTitle("Browse documentation").click();
+  const drawer = page.getByRole("navigation", { name: "Documentation" });
+  await expect(drawer).toBeVisible();
+  await drawer.getByRole("link", { name: "Introduction" }).focus();
+  await page.keyboard.press("Escape");
+  await expect(drawer).toBeHidden();
+  await expect(page.getByTitle("Browse documentation")).toBeFocused();
+  await page.getByTitle("Browse documentation").click();
+  await page.getByRole("link", { name: "Button", exact: true }).click();
+  await expect(page.locator("h1")).toHaveText("Button");
+  await page.getByLabel("Hierarchy").selectOption("secondary");
+  await page.getByRole("checkbox", { name: "Inverse" }).check();
+  await page.getByRole("checkbox", { name: "Disabled" }).check();
+  const preview = page.getByRole("button", { name: "Search flights" });
+  await expect(preview).toHaveAttribute("data-hierarchy", "secondary");
+  await expect(preview).toBeDisabled();
+  await expect(preview).toHaveAttribute("data-surface", "inverse");
+  await page.getByLabel("Filter tokens").fill("bg-primary-default");
+  await expect(page.locator("summary")).toHaveCount(1);
+  await page.locator("summary").click();
+  await expect(page.locator("article")).toContainText(
+    "Background of the primary",
+  );
+  expect(
+    await page.evaluate(() => document.body.scrollWidth),
+  ).toBeLessThanOrEqual(390);
+});
+
+for (const denied of ["read", "write"]) {
+  test(`Guide navigation and theme survive a blocked storage ${denied}`, async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.addInitScript((operation) => {
+      const fail = () => {
+        throw new DOMException("Storage denied", "SecurityError");
+      };
+      if (operation === "read")
+        Object.defineProperty(window, "localStorage", { get: fail });
+      else Storage.prototype.setItem = fail;
+    }, denied);
+    await page.goto("/cosmos#Colours");
+    await expect(page.locator(".cg-colour-hero h1")).toHaveText("Colours");
+    await page.getByRole("button", { name: "Dark theme" }).click();
+    await page
+      .locator("header")
+      .getByRole("link", { name: "Typography" })
+      .click();
+    await expect(page.locator("h1")).toHaveText("Typography");
+    await expect(page.locator(".cg-surface")).toHaveAttribute(
+      "data-mode",
+      "dark",
+    );
+    await page.goBack();
+    await expect(page.locator("h1")).toHaveText("Colours");
+    expect(errors).toEqual([]);
+  });
+}
+
+test("The drawer isolates the article and releases it on navigation or resize", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/cosmos#Typography");
+  await expect(page.locator(".cg-curve-editor")).toBeVisible();
+  const menu = page.getByTitle("Browse documentation");
+  const article = page.locator("main");
+  await menu.press("Enter");
+  await expect(page.locator("aside a[aria-current]")).toBeFocused();
+  await expect(article).toHaveAttribute("inert", "");
+  await page.locator("aside button:visible").last().focus();
+  await page.keyboard.press("Tab");
+  await expect(page.locator("main :focus")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeFocused();
+  await menu.click();
+  await page.locator('aside a[href="#Tokens"]').click();
+  await expect(page.locator("main h1")).toBeFocused();
+  await expect(page).toHaveTitle("Tokens · Cosmos");
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("button", { name: "What are tokens?" }),
+  ).toBeFocused();
+  await menu.click();
+  // The Tokens cover keeps its drawer at every width. A token list switches
+  // to the permanent sidebar when the viewport grows.
+  await page.locator('aside a[href="#primitives"]').click();
+  await expect(page.locator("main h1")).toHaveText("Primitives");
+  await menu.click();
+  await page.setViewportSize({ width: 1280, height: 840 });
+  await expect(article).not.toHaveAttribute("inert", "");
+  await expect(page.locator("aside")).toBeVisible();
+});
+
+test("Skip navigation keeps the fragment and bypasses the sidebar", async ({
+  page,
+}) => {
+  await page.goto("/cosmos#TokenExplorer");
+  await expect(page.getByLabel("Filter tokens")).toBeVisible();
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("button", { name: "Skip to content" }),
+  ).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("h1")).toBeFocused();
+  for (const name of ["Table", "Graph"]) {
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name, exact: true })).toBeFocused();
+  }
+  await page.keyboard.press("Tab");
+  await expect(page.getByLabel("Filter tokens")).toBeFocused();
+  await expect(page).toHaveURL(/#TokenExplorer$/);
+});
+
+test("Search waits for composition and follows the first result on ordinary Enter", async ({
+  page,
+}) => {
+  await page.goto("/cosmos");
+  await page.getByRole("button", { name: "Search Cosmos" }).click();
+  const input = page.getByRole("searchbox");
+  await input.fill("Typography");
+  for (const props of [{ isComposing: true }, { keyCode: 229 }]) {
+    await input.dispatchEvent("keydown", { key: "Enter", ...props });
+    await expect(input).toBeFocused();
+    await expect(page).toHaveURL(/\/cosmos$/);
+  }
+  await input.press("Enter");
+  await expect(page.locator("main h1")).toHaveText("Typography");
+});
+
+test("Dark documentation styles preserve the product's helper and error colours", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  await page.goto("/cosmos#phone-input");
+  const hint = page.locator(".cg-demo p");
+  await expect(hint).toHaveCSS("color", "rgb(82, 82, 82)");
+  await page.getByLabel("Invalid", { exact: true }).check();
+  await expect(hint).toHaveCSS("color", "rgb(193, 0, 7)");
+});

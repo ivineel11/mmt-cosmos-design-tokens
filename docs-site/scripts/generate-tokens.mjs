@@ -10,7 +10,7 @@
  * `--check` runs the same validation without writing anything and exits non-zero
  * on drift; the repository linter uses it.
  */
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { brandsOf, tokensForBrand } from "../../scripts/lib/brands.mjs";
@@ -477,6 +477,96 @@ if (CHECK) process.exit();
 
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, "tokens.json"), `${JSON.stringify(data, null, 2)}\n`);
+
+// The covers only show swatches and measurements. Keep the full Storybook
+// contract above, and let each guide load its own slice of the reference.
+const guideDir = join(outDir, "cosmos");
+mkdirSync(guideDir, { recursive: true });
+function writeGuide(name, value) {
+  writeFileSync(join(guideDir, name + ".json"), JSON.stringify(value) + "\n");
+}
+
+writeGuide("cover", {
+  brands: data.brands.map(({ name }) => name),
+  tokens: data.all
+    .filter((t) => (t.type === "color" && t.set === "primitives") ||
+      t.type === "sizing" || t.type === "borderRadius")
+    .map(({ path, key, value }) => ({ path, key, value })),
+});
+writeGuide("brands", data.brands);
+
+// Preserve source order when search or the explorer combines the slices.
+const byKind = { colours: [], typography: [], other: [] };
+const typeKinds = new Set(["typography", "fontFamilies", "fontWeights", "fontSizes", "lineHeights"]);
+data.all.forEach((token, order) => {
+  const kind = token.type === "color" ? "colours" : typeKinds.has(token.type) ? "typography" : "other";
+  byKind[kind].push({ ...token, order });
+});
+for (const [kind, tokens] of Object.entries(byKind)) writeGuide(kind, tokens);
+
+// Preserve each property of a composite. The component can point at a
+// semantic shadow, which in turn uses several offsets, blurs and colours.
+const compositeRefs = {};
+for (const { path, type, reference } of data.all) {
+  if (reference || !["typography", "boxShadow", "spring"].includes(type)) continue;
+  const raw = lookup(path).value;
+  const layers = Array.isArray(raw) ? raw : [raw];
+  compositeRefs[path] = layers.flatMap((layer, index) =>
+    Object.entries(layer).flatMap(([property, value]) => {
+      const target = referenceOf(value);
+      return target ? [{ property, target, layer: Array.isArray(raw) ? index + 1 : null }] : [];
+    }),
+  );
+}
+writeGuide("compositeRefs", compositeRefs);
+
+// Map the CSS variables actually read by web components back to source tokens.
+// The four properties of a typography style all count as one use. Keep these
+// separate from aliases so a matching resolved value never creates a link.
+const cssTokens = new Map();
+for (const token of data.all) {
+  for (const [, name] of token.copy.css.matchAll(/var\((--[\w-]+)/g)) {
+    cssTokens.set(name, token.path);
+  }
+}
+const componentDir = join(repoRoot, "storybook", "src", "components");
+const componentUsage = new Map();
+for (const folder of readdirSync(componentDir, { withFileTypes: true })) {
+  if (!folder.isDirectory()) continue;
+  const dir = join(componentDir, folder.name);
+  for (const file of readdirSync(dir)) {
+    // Only implementation files, excluding stories, examples and Figma bindings.
+    const match = /^([A-Z][\w]*)(?:\.module\.css|\.tsx)$/.exec(file);
+    if (!match) continue;
+    const component = match[1] === "Tabs" ? "tab" : kebab(match[1]);
+    const code = readFileSync(join(dir, file), "utf8")
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .replace(/^\s*\/\/.*$/gm, "");
+    // JS also passes literal variable names to getPropertyValue and its helpers.
+    for (const [, name] of code.matchAll(/(?:var\(\s*|["'])(--[\w-]+)(?=[\s,)"'])/g)) {
+      const path = cssTokens.get(name);
+      if (!path) continue;
+      if (!componentUsage.has(path)) componentUsage.set(path, new Set());
+      componentUsage.get(path).add(component);
+    }
+  }
+}
+writeGuide("componentUsage", Object.fromEntries(
+  Array.from(componentUsage, ([path, components]) => [path, [...components].sort()]),
+));
+
+const paths = (tokens) => tokens.map(({ path, key }) => ({ path, key }));
+writeGuide("colourGroups", {
+  palettes: palettes.map(({ name, steps }) => ({ name, steps: paths(steps) })),
+  expressive: paths(expressive.flatMap(({ steps }) => steps)),
+  roles: semanticColorGroups.map(({ tokens, ...group }) => ({ ...group, tokens: paths(tokens) })),
+});
+writeGuide("typeGroups", typography.map(({ id, title, sizes }) => ({
+  id, title,
+  sizes: sizes.map(({ size, variants }) => ({
+    size, variants: variants.map(({ path, weightKey }) => ({ path, weightKey })),
+  })),
+})));
 
 const total =
   countTokens(palettes) +

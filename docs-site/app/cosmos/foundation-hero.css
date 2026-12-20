@@ -1,0 +1,138 @@
+.cg-foundation-hero {
+  --hero-top: clamp(3rem, 8vw, 8rem);
+  --hero-bottom: clamp(0.5rem, 1.75vw, 2rem);
+  position: relative;
+  isolation: isolate;
+  padding: var(--hero-top) var(--cg-space) var(--hero-bottom);
+}
+.cg-foundation-guide .cg-jump {
+  padding-block-start: 1.25rem;
+}
+@container (max-width: 32rem) {
+  .cg-foundation-guide .cg-jump {
+    padding-block-start: 0.75rem;
+  }
+}
+.cg-foundation-hero :is(h1, [role="heading"]) {
+  font-size: clamp(3.25rem, 6.25vw, 6.5rem);
+  line-height: 1;
+  font-weight: 660;
+}
+@media (width > 46rem) {
+  .cg-tokens-hero :is(h1, [role="heading"]) {
+    max-width: 36%;
+  }
+}
+.cg-foundation-hero p {
+  max-width: min(47ch, 49%);
+  text-wrap: balance;
+  font-size: 1.375rem;
+  line-height: 1.35;
+  color: var(--cg-faint);
+  margin-block-start: 1.5rem;
+}
+@media (width > 40rem) {
+  .cg-typography-hero p {
+    margin-block-start: 2.5rem;
+  }
+}
+@media (min-width: 40rem) {
+  .cg-typography-hero p span {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 40rem) {
+  .cg-foundation-hero :is(h1, [role="heading"]) {
+    font-size: clamp(2.625rem, 12vw, 3.25rem);
+  }
+  .cg-foundation-hero p {
+    max-width: 66%;
+    font-size: 1rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cg-surface:not([data-input="keyboard"])
+    main:not([data-continued])
+    .cg-foundation-hero {
+    transition:
+      opacity 160ms ease,
+      transform 220ms var(--cg-out);
+    @starting-style {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+  }
+}
+
+.cg-curve-editor {
+  position: absolute;
+  inset: 0 1% 0 auto;
+  width: 49%;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  color: light-dark(var(--color-violet-600), var(--color-violet-300));
+}
+@media (width > 34rem) {
+  /* Centre the artwork on the text block, excluding the asymmetric hero padding. */
+  .cg-curve-editor {
+    translate: 0 calc((var(--hero-top) - var(--hero-bottom)) / 2);
+  }
+  /* Keep the links clickable where the edge of the grid extends below the hero. */
+  .cg-typography-guide .cg-jump button {
+    position: relative;
+  }
+}
+.cg-curve-editor canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  color: light-dark(var(--color-violet-700), var(--color-violet-300));
+}
+/* Limit gesture capture to the letter. The surrounding grid scrolls normally. */
+.cg-surface .cg-curve-editor button {
+  position: absolute;
+  height: 92%;
+  aspect-ratio: 0.84;
+  max-width: 100%;
+  color: var(--cg-ink);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: pinch-zoom;
+}
+.cg-surface .cg-curve-editor button:not(:disabled) {
+  cursor: grab;
+}
+.cg-surface .cg-curve-editor button:not(:disabled):active {
+  cursor: grabbing;
+}
+.cg-curve-editor button:disabled {
+  pointer-events: none;
+}
+@media (max-width: 40rem) {
+  .cg-curve-editor {
+    right: 0;
+    width: 36%;
+  }
+}
+@media (max-width: 34rem) {
+  /* The full-size heading gets its own line. Align the drawing with the lead. */
+  .cg-typography-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+  }
+  .cg-curve-editor {
+    grid-row: 2 / 3;
+    top: 0.25rem;
+    bottom: -0.5rem;
+  }
+}
+@media (forced-colors: active) {
+  .cg-curve-editor {
+    display: none;
+  }
+}

@@ -1,0 +1,76 @@
+.cg-comparison {
+  position: sticky;
+  z-index: 2;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: clamp(0.75rem, 2vw, 2.5rem);
+  padding: 0.6rem 3vw calc(0.6rem + env(safe-area-inset-bottom));
+  background: var(--color-neutral-0);
+  border-top: 1px solid var(--color-neutral-200);
+  color: var(--color-neutral-950);
+  font: 530 0.9375rem/1.2 var(--font-guide);
+}
+.cg-comparison :is(nav, .compare-options, a, button) {
+  display: flex;
+  align-items: center;
+  gap: 0.32rem;
+}
+.cg-comparison :is(a, button, select) {
+  cursor: pointer;
+  min-height: 2.6rem;
+  padding-inline: 0.8rem;
+  border-radius: 0.4rem;
+}
+.cg-comparison select {
+  display: none;
+}
+.cg-comparison nav {
+  margin-left: auto;
+}
+.cg-comparison :is(a, button):hover {
+  background: var(--color-neutral-100);
+}
+.cg-comparison button[aria-pressed="true"] {
+  background: var(--color-neutral-900);
+  color: var(--color-neutral-0);
+}
+.cg-comparison a[aria-current] {
+  background: var(--color-blue-50);
+  color: var(--color-blue-700);
+}
+.cg-comparison :focus-visible {
+  outline: 2px solid var(--color-blue-700);
+  outline-offset: 2px;
+}
+@media (max-width: 76rem) {
+  .cg-comparison {
+    gap: 0.35rem;
+    padding-inline: 0.65rem;
+  }
+  .cg-comparison .compare-options {
+    display: none;
+  }
+  .cg-comparison select {
+    display: block;
+    border: 1px solid var(--color-neutral-300);
+    background: var(--color-neutral-0);
+    min-width: 0;
+    text-overflow: ellipsis;
+  }
+}
+@media (max-width: 32rem) {
+  .cg-comparison {
+    font-size: 0.875rem;
+  }
+  .cg-comparison :is(a, select) {
+    padding-inline: 0.45rem;
+  }
+  .cg-comparison a span {
+    display: none;
+  }
+  .cg-comparison > a {
+    min-width: 2.5rem;
+    justify-content: center;
+  }
+}
