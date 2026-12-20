@@ -36,7 +36,8 @@ export function formatStylish(diagnostics, summary) {
 
 export function summaryLine({ errors, warnings, fixable, skipped, rulesRun }) {
   const parts = [];
-  if (errors === 0 && warnings === 0) parts.push(bold(`✓ ${rulesRun} rules passed`));
+  if (errors === 0 && warnings === 0 && skipped.length) parts.push(yellow(`${rulesRun - skipped.length} rules passed, ${skipped.length} skipped`));
+  else if (errors === 0 && warnings === 0) parts.push(bold(`✓ ${rulesRun} rules passed`));
   else {
     const text = `✖ ${errors + warnings} problem${errors + warnings === 1 ? "" : "s"} (${errors} error${errors === 1 ? "" : "s"}, ${warnings} warning${warnings === 1 ? "" : "s"})`;
     parts.push(errors ? red(bold(text)) : yellow(bold(text)));

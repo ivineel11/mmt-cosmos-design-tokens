@@ -27,13 +27,13 @@ For [brand changes](README.md#14-brands-makemytrip-mybiz-and-goibibo), keep bran
 
 ## Verification
 
-Use Node.js 22 to match CI. On a fresh checkout, run `npm ci` in the root, `docs-site/` and `storybook/`. Root lint can skip type checks if either subproject lacks dependencies.
+Use Node.js 22 to match CI. On a fresh checkout, run `npm run setup` to install all three projects. [Root commands](CONTRIBUTING.md) include `npm run check` for strict lint, linter tests, Code Connect and site unit tests.
 
 Run these checks from the repository root before committing. Confirm lint reports zero warnings and no skipped checks.
 
 ```sh
 npm run build:tokens
-npm run lint -- --max-warnings 0
+npm run lint -- --max-warnings 0 --fail-on-skip
 npm run test:lint
 ```
 

@@ -1,0 +1,17 @@
+## Summary
+
+<!-- What changes for designers, engineers or users? Explain why. -->
+
+## Evidence
+
+<!-- List checks run and attach before/after screenshots for visible changes.
+For tokens, give names, old → new values, affected brands, contrast ratios
+and any migration steps. Include regenerated dist/ files in the same commit. -->
+
+- [ ] Ran `npm run check` or documented any missing checks below.
+- [ ] Ran relevant builds and browser tests for site or component changes.
+
+## Figma follow-up
+
+<!-- List variables to add, rename, rebind or retire. Note any manual Code Connect
+publish from main after merge. Write None if no follow-up is needed. -->

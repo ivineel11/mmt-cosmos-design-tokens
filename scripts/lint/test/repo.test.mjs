@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
@@ -15,6 +16,22 @@ describe("the repository itself", () => {
   it("passes every rule", async () => {
     const diagnostics = await lint(REPO, [], { config: await loadConfig(REPO) });
     assert.deepEqual(diagnostics.map((d) => `${d.rule} ${d.file}:${d.line} ${d.message}`), []);
+  });
+});
+
+describe("strict lint", () => {
+  it("fails on a missing type checker only when requested", () => {
+    const root = fixture({ copy: ["scripts"], linkModules: true });
+    const run = (...args) => spawnSync(process.execPath, ["scripts/lint/cli.mjs", "--only", "storybook/typecheck", ...args], {
+      cwd: root,
+      encoding: "utf8",
+    });
+    const normal = run();
+    assert.equal(normal.status, 0, normal.stderr);
+    const strict = run("--fail-on-skip");
+    assert.equal(strict.status, 1);
+    assert.match(strict.stdout, /0 rules passed, 1 skipped/);
+    assert.match(strict.stdout, /skipped storybook\/typecheck/);
   });
 });
 

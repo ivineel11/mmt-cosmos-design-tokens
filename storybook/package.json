@@ -12,6 +12,7 @@
     "build-storybook": "storybook build",
     "typecheck": "tsc --noEmit",
     "connect:icons": "node scripts/generate-icon-code-connect.mjs",
+    "connect:check": "node scripts/generate-icon-code-connect.mjs --check && figma connect parse --skip-update-check --exit-on-unreadable-files --outFile node_modules/cosmos-code-connect.json",
     "connect:publish": "figma connect publish"
   },
   "dependencies": {
