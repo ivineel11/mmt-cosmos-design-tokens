@@ -45,10 +45,17 @@ export function compareVariables(source, retired, { variableCollections, variabl
   for (const { tier, id, value, type } of model.leaves) {
     if (type === "typography" || type === "boxShadow") continue; // Figma styles
     const name = tiers[tier] + "/" + path(id);
-    if (type === "spring" && aliasTarget(value)) continue; // Motion preset, no single Figma variable
-    if (type === "spring") {
-      for (const [field, alias] of Object.entries(value)) add(name + "/" + field, alias);
-    } else add(name, value, type);
+    if (type !== "spring") {
+      add(name, value, type);
+      continue;
+    }
+    // Both spring presets and aliases to them are pairs of Figma variables.
+    const target = aliasTarget(value);
+    for (const field of ["duration", "bounce"]) {
+      const key = name + "/" + field;
+      if (target) expected.set(key, "→ " + tiers[model.byId.get(target).tier] + "/" + path(target) + "/" + field);
+      else add(key, value[field]);
+    }
   }
   for (const { name, set } of brands.filter(b => b.set)) {
     for (const [keys, node] of overridesIn(source[set])) add(name + "/" + keys.join("/"), leafValue(node));

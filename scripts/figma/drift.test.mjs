@@ -17,11 +17,12 @@ function fixture() {
       color: { white: leaf("#FFFFFF"), black: leaf("#00000080") },
       opacityScale: { 32: leaf("0.32", "opacity") },
       easingCurve: { linear: leaf([0, 0, 1, 1], "cubicBezier") },
+      bounceScale: { 10: leaf(0.1, "number") },
       durationScale: { 300: leaf("300ms", "duration") },
     },
     semantic: {
       color: { bg: leaf("{color.white}") },
-      spring: { fast: leaf({ duration: "{durationScale.300}" }, "spring") },
+      spring: { fast: leaf({ duration: "{durationScale.300}", bounce: "{bounceScale.10}" }, "spring") },
       shadow: { card: leaf([], "boxShadow") },
     },
     component: { button: { bg: leaf("{color.bg}"), motion: leaf("{spring.fast}", "spring") } },
@@ -44,8 +45,12 @@ function fixture() {
     black: variable("p", "color/black", { r: 0, g: 0, b: 0, a: 0.5 }),
     opacity: variable("p", "opacityScale/32", 32),
     easing: variable("p", "easingCurve/linear", "cubic-bezier(0, 0, 1, 1)"),
+    bounce: variable("p", "bounceScale/10", 0.10000000149),
     duration: variable("p", "durationScale/300", 300),
     bg: variable("s", "color/bg", alias("white")),
+    springBounce: variable("s", "spring/fast/bounce", alias("bounce")),
+    motionDuration: variable("c", "button/motion/duration", alias("spring")),
+    motionBounce: variable("c", "button/motion/bounce", alias("springBounce")),
     spring: variable("s", "spring/fast/duration", alias("duration")),
     button: variable("c", "button/bg", alias("bg")),
   };
@@ -54,7 +59,13 @@ function fixture() {
 }
 
 test("units, style exclusions, sparse overrides and aliases match", () => {
-  assert.deepEqual(fixture().compare(), { errors: [], notes: [], checked: 9 });
+  assert.deepEqual(fixture().compare(), { errors: [], notes: [], checked: 13 });
+});
+
+test("a component spring must preserve the semantic preset on both fields", () => {
+  const { variables, compare } = fixture();
+  variables.motionBounce.valuesByMode.base = alias("bounce");
+  assert.match(compare().errors[0], /motion\/bounce expected → MakeMyTrip\/spring\/fast\/bounce/);
 });
 
 test("missing, unexpected, rebound and retired variables are distinguished", () => {
