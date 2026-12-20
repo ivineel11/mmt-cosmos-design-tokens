@@ -3,11 +3,11 @@
 Single source of truth for the MakeMyTrip Cosmos Design System. Tokens are authored in [Tokens Studio](https://tokens.studio/) format, stored in `tokens/tokens.json`, and compiled to web, iOS, and Android outputs via [Style Dictionary](https://styledictionary.com/).
 
 ```bash
-npm install
+npm ci
 npm run build:tokens
 ```
 
-Working on the Cosmos website? See [Website tests](#website-tests) for setup, coverage and pull request checks.
+For local development, use Node.js 22 and run `npm run setup` once, then `npm run dev` to start both sites. See [Contributing](CONTRIBUTING.md) for root commands and [Website tests](#website-tests) for browser coverage.
 
 | Output | Path |
 |--------|------|
@@ -97,7 +97,7 @@ They reach `dist/web/tokens.css` as comments above each custom property; the oth
 ### 3. Build platform outputs
 
 ```bash
-npm install        # once
+npm ci             # once
 npm run build:tokens
 ```
 
@@ -2217,7 +2217,7 @@ Open the failed job under **Checks** on the PR. For browser failures, download t
 ```bash
 npm run build:tokens   # in the repo root, first
 cd storybook
-npm install
+npm ci
 npm run storybook      # http://localhost:6006
 ```
 

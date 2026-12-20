@@ -5,15 +5,18 @@ MakeMyTrip Cosmos design tokens: one Tokens Studio JSON source compiled by Style
 ## Commands
 
 ```bash
-npm install && npm run build:tokens     # regenerate dist/ from tokens/tokens.json
+npm run setup                           # Node 22, install all three projects
+npm run dev                             # docs site and Storybook together
+npm run check                           # strict lint, linter tests, Code Connect and site unit tests
+npm run build:tokens                    # regenerate dist/ from tokens/tokens.json
 npm run lint                            # every repo rule: tokens, dist, docs, skills, js, docs-site
 npm run test:lint                       # the linter's own tests
 node scripts/describe-primitives.mjs    # recompute primitive colour descriptions (contrast ratios)
-cd docs-site && npm install && npm run dev   # docs site; needs build:tokens to have run first
-cd storybook && npm install && npm run storybook   # Storybook on :6006; also needs build:tokens
-cd storybook && npx figma connect parse     # check the Code Connect templates offline
-cd storybook && npm run connect:icons       # regenerate the Icon templates from Icon/paths.ts
-cd storybook && npm run connect:publish     # upload every Code Connect template to Figma Dev Mode
+npm run dev --prefix docs-site          # docs site; needs build:tokens to have run first
+npm run storybook --prefix storybook    # Storybook on :6006; also needs build:tokens
+npm run check:connect                   # check the Code Connect templates offline
+cd storybook && npm run connect:icons   # regenerate the Icon templates from Icon/paths.ts
+cd storybook && npm run connect:publish # upload every Code Connect template to Figma Dev Mode
 ```
 
 Before every commit, run `npm run build:tokens`, then `npm run lint` and `npm run test:lint`. CI runs both lint steps on every pull request, and both must pass. `npm run lint -- --only tokens` checks a single category while iterating. It does not replace the full run, and the linter tests catch things the lint does not, such as a test pinned to a token count. The build resolves every reference and runs the opacity validator. A `git diff` of `dist/` shows what a change emits.

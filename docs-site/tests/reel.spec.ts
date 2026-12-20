@@ -277,7 +277,17 @@ for (const mode of ["split", "immersive"]) {
       // Direct navigation draws every specimen from scratch, including the
       // scenes that normally morph from another component without labels.
       for (const width of [1356, mode === "split" ? 320 : 480]) {
-        await page.setViewportSize({ width, height: 900 });
+        // A native resize cancels the current drawing. The simulated clock
+        // cannot flush that event, so wait for it before replaying the reel.
+        await Promise.all([
+          page.evaluate(
+            () =>
+              new Promise<void>((resolve) =>
+                window.addEventListener("resize", () => resolve(), { once: true }),
+              ),
+          ),
+          page.setViewportSize({ width, height: 900 }),
+        ]);
         await page.clock.runFor(64);
         for (const chapter of chapters) {
           const name =

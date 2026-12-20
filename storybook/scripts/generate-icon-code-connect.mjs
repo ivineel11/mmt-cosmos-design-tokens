@@ -2,7 +2,7 @@
 // The Button template reads each icon's `metadata.props.name` to fill leadingIcon and trailingIcon.
 // Re-run after adding a glyph to Icon/paths.ts or a component to the Figma Icons page (645:2):
 //   node scripts/generate-icon-code-connect.mjs
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -58,14 +58,11 @@ const outDir = join(iconDir, "code-connect");
 const paths = readFileSync(process.env.ICON_PATHS_FILE ?? join(iconDir, "paths.ts"), "utf8");
 const codeNames = new Set([...paths.matchAll(/^ {2}"?([a-z0-9-]+)"?:/gm)].map((m) => m[1]));
 
-mkdirSync(outDir, { recursive: true });
-for (const f of readdirSync(outDir)) if (f.endsWith(".figma.ts")) rmSync(join(outDir, f));
-
-const connected = [];
+const templates = new Map();
 for (const [name, nodeId] of Object.entries(FIGMA_ICONS)) {
   if (!codeNames.has(name)) continue;
-  writeFileSync(
-    join(outDir, `${name}.figma.ts`),
+  templates.set(
+    `${name}.figma.ts`,
     `// url=${FILE_URL}?node-id=${nodeId.replace(":", "-")}
 // source=https://github.com/ivineel11/mmt-cosmos-design-tokens/blob/main/storybook/src/components/Icon/Icon.tsx
 // component=Icon
@@ -80,9 +77,27 @@ export default {
 };
 `,
   );
-  connected.push(name);
 }
 
-const skipped = Object.keys(FIGMA_ICONS).filter((n) => !codeNames.has(n));
-console.log(`Wrote ${connected.length} icon templates to ${outDir}`);
-if (skipped.length) console.log(`Not in Icon/paths.ts yet, skipped: ${skipped.join(", ")}`);
+const existing = existsSync(outDir) ? readdirSync(outDir).filter((file) => file.endsWith(".figma.ts")) : [];
+const stale = existing.filter((file) => !templates.has(file));
+if (process.argv.includes("--check")) {
+  const unmapped = [...codeNames].filter((name) => !Object.hasOwn(FIGMA_ICONS, name));
+  const changed = [...templates].filter(([file, text]) => !existing.includes(file) || readFileSync(join(outDir, file), "utf8") !== text);
+  if (unmapped.length || stale.length || changed.length) {
+    if (unmapped.length) console.error(`Add Figma node IDs for: ${unmapped.join(", ")}`);
+    if (stale.length) console.error(`Obsolete icon templates: ${stale.join(", ")}`);
+    if (changed.length) console.error(`Missing or outdated icon templates: ${changed.map(([file]) => file).join(", ")}`);
+    console.error("Run npm run connect:icons in storybook/ and commit the result.");
+    process.exitCode = 1;
+  } else {
+    console.log(`Checked ${templates.size} icon templates.`);
+  }
+} else {
+  mkdirSync(outDir, { recursive: true });
+  for (const file of stale) rmSync(join(outDir, file));
+  for (const [file, text] of templates) writeFileSync(join(outDir, file), text);
+  console.log(`Wrote ${templates.size} icon templates to ${outDir}`);
+  const skipped = Object.keys(FIGMA_ICONS).filter((name) => !codeNames.has(name));
+  if (skipped.length) console.log(`Not in Icon/paths.ts yet, skipped: ${skipped.join(", ")}`);
+}
