@@ -1,0 +1,74 @@
+import { isDeepStrictEqual } from "node:util";
+
+export const fileKey = "byPBTSedTYOO0AYwmIlncH";
+const propName = key => key.split("#")[0];
+
+// REST groups dimensions and edge weights. The contract uses Plugin API names.
+function bindingsOf(node, variables) {
+  const { size, individualStrokeWeights, rectangleCornerRadii, ...bindings } = node.boundVariables ?? {};
+  if (size?.x) bindings.width = size.x;
+  if (size?.y) bindings.height = size.y;
+  for (const [edge, value] of Object.entries(individualStrokeWeights ?? {})) {
+    bindings["stroke" + edge[0].toUpperCase() + edge.slice(1) + "Weight"] = value;
+  }
+  for (const [corner, value] of Object.entries(rectangleCornerRadii ?? {})) {
+    const [, side, edge] = corner.split("_");
+    bindings[side.toLowerCase() + edge[0] + edge.slice(1).toLowerCase() + "Radius"] = value;
+  }
+  const result = {};
+  for (const [key, value] of Object.entries(bindings)) {
+    if (key === "effects" || key === "componentProperties") continue;
+    const aliases = Array.isArray(value) ? value : [value];
+    if (aliases.length) result[key] = aliases.map(v => variables[v.id]?.name ?? v.id).join(", ");
+  }
+  return result;
+}
+
+function referencesOf(root) {
+  const refs = {};
+  function visit(node) {
+    for (const [field, prop] of Object.entries(node.componentPropertyReferences ?? {})) {
+      refs[node.id + " " + (field === "componentId" ? "mainComponent" : field)] = propName(prop);
+    }
+    if (node.type !== "INSTANCE") node.children?.forEach(visit);
+  }
+  visit(root);
+  return refs;
+}
+
+export function compareComponents(contracts, nodes, variables) {
+  const errors = [];
+  for (const [name, contract] of Object.entries(contracts)) {
+    const owner = nodes[contract.id]?.document;
+    if (!owner || !["COMPONENT", "COMPONENT_SET"].includes(owner.type)) {
+      errors.push(name + " missing owner " + contract.id);
+      continue;
+    }
+    function compare(group, expected, found) {
+      for (const key of new Set([...Object.keys(expected), ...Object.keys(found)])) {
+        if (!isDeepStrictEqual(expected[key], found[key])) {
+          errors.push(name + " " + group + " " + key + " expected " + JSON.stringify(expected[key]) +
+            ", found " + JSON.stringify(found[key]));
+        }
+      }
+    }
+    const properties = {};
+    for (const [key, prop] of Object.entries(owner.componentPropertyDefinitions ?? {})) {
+      if (Object.hasOwn(properties, propName(key))) errors.push(name + " ambiguous property " + key);
+      properties[propName(key)] = prop.type === "VARIANT"
+        ? { default: prop.defaultValue, options: [...(prop.variantOptions ?? [])].sort() }
+        : prop.type;
+    }
+    compare("property", contract.properties, properties);
+    const variants = owner.type === "COMPONENT" ? [owner] : owner.children.filter(n => n.type === "COMPONENT");
+    if (variants.length !== contract.count) errors.push(name + " expected " + contract.count + " variants, found " + variants.length);
+    const sample = nodes[contract.sample]?.document;
+    if (!sample || !variants.some(v => v.id === contract.sample)) {
+      errors.push(name + " missing sample " + contract.sample);
+      continue;
+    }
+    compare("binding", contract.bindings, bindingsOf(sample, variables));
+    compare("layer", contract.references, referencesOf(sample));
+  }
+  return errors;
+}

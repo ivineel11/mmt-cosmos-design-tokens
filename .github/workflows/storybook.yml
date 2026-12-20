@@ -19,7 +19,8 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
 
@@ -44,6 +45,31 @@ jobs:
       - name: Build Storybook
         run: npm run build-storybook
         working-directory: storybook
+
+      - name: Install Chromium
+        if: github.event_name == 'pull_request'
+        working-directory: storybook
+        run: npx playwright install --with-deps chromium
+
+      - name: Compare component screenshots
+        if: github.event_name == 'pull_request'
+        working-directory: storybook
+        run: |
+          npm run test:visual -- --update-snapshots=missing
+          if [ -n "$(git status --porcelain --untracked-files=all -- visual/snapshots/linux)" ]; then
+            echo "::error::Review missing Linux references in the storybook-visual artifact and commit approved screenshots."
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@v6
+        if: failure() && github.event_name == 'pull_request'
+        with:
+          name: storybook-visual
+          path: |
+            storybook/playwright-report/
+            storybook/test-results/
+            storybook/visual/snapshots/linux/
+          retention-days: 7
 
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main'

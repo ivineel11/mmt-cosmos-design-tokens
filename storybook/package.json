@@ -13,7 +13,8 @@
     "typecheck": "tsc --noEmit",
     "connect:icons": "node scripts/generate-icon-code-connect.mjs",
     "connect:check": "node scripts/generate-icon-code-connect.mjs --check && figma connect parse --skip-update-check --exit-on-unreadable-files --outFile node_modules/cosmos-code-connect.json",
-    "connect:publish": "figma connect publish"
+    "connect:publish": "figma connect publish",
+    "test:visual": "playwright test"
   },
   "dependencies": {
     "flag-icons": "^7.5.0",
@@ -23,6 +24,8 @@
   },
   "devDependencies": {
     "@figma/code-connect": "^2.0.1",
+    "@fontsource-variable/rubik": "5.3.1",
+    "@playwright/test": "1.66.0",
     "@storybook/addon-a11y": "^10.6.1",
     "@storybook/addon-docs": "^10.6.1",
     "@storybook/react-vite": "^10.6.1",

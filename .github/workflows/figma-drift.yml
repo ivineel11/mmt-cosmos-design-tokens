@@ -1,0 +1,49 @@
+name: Figma drift
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Compare Cosmos with Figma
+        env:
+          FIGMA_READ_TOKEN: ${{ secrets.FIGMA_READ_TOKEN }}
+        run: |
+          if [ -z "$FIGMA_READ_TOKEN" ]; then
+            echo "::error::Set the FIGMA_READ_TOKEN Actions secret to enable the read-only Figma audit. See CONTRIBUTING.md."
+            exit 2
+          fi
+          status=0
+          node scripts/figma/cli.mjs > figma-drift.json || status=$?
+          if [ -s figma-drift.json ]; then
+            node -e '
+              const { checked, components, errors, notes } = require("./figma-drift.json");
+              console.log("## Cosmos and Figma");
+              console.log(checked + " variables and overrides, " + components + " components");
+              console.log("\n**" + errors.length + " differences** and " + notes.length + " notes. See the figma-drift artifact.");
+            ' >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$status"
+        shell: bash
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: figma-drift
+          path: figma-drift.json
+          if-no-files-found: ignore
+          retention-days: 14

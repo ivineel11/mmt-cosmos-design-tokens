@@ -11,5 +11,5 @@
     "skipLibCheck": true,
     "types": ["vite/client", "node", "@figma/code-connect/figma-types-no-require"]
   },
-  "include": ["src", ".storybook"]
+  "include": ["src", ".storybook", "visual", "playwright.config.ts"]
 }

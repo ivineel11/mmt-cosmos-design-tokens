@@ -1,0 +1,149 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { audit } from "./audit.mjs";
+import { compareVariables } from "./variables.mjs";
+import { compareComponents, fileKey } from "./components.mjs";
+import { checkTemplate } from "./templates.mjs";
+import contracts from "./components.json" with { type: "json" };
+import tokens from "../../tokens/tokens.json" with { type: "json" };
+
+const alias = id => ({ type: "VARIABLE_ALIAS", id });
+const leaf = (value, type = "color") => ({ value, type });
+
+function fixture() {
+  const source = {
+    $themes: tokens.$themes,
+    primitives: {
+      color: { white: leaf("#FFFFFF"), black: leaf("#00000080") },
+      opacityScale: { 32: leaf("0.32", "opacity") },
+      easingCurve: { linear: leaf([0, 0, 1, 1], "cubicBezier") },
+      bounceScale: { 10: leaf(0.1, "number") },
+      durationScale: { 300: leaf("300ms", "duration") },
+    },
+    semantic: {
+      color: { bg: leaf("{color.white}") },
+      spring: { fast: leaf({ duration: "{durationScale.300}", bounce: "{bounceScale.10}" }, "spring") },
+      shadow: { card: leaf([], "boxShadow") },
+    },
+    component: { button: { bg: leaf("{color.bg}"), motion: leaf("{spring.fast}", "spring") } },
+    "brands/mybiz": { color: { bg: leaf("{color.black}") } },
+    "brands/goibibo": {},
+  };
+  const base = (id, name) => ({ id, name, modes: [{ modeId: "base" }] });
+  const extension = (id, name) => ({
+    id, name, isExtension: true, parentVariableCollectionId: "s",
+    modes: [{ modeId: "ext", parentModeId: "base" }], variableOverrides: {},
+  });
+  const variableCollections = {
+    p: base("p", "primitives"), s: base("s", "MakeMyTrip"), c: base("c", "component"),
+    b: extension("b", "myBiz"), g: extension("g", "Goibibo"),
+  };
+  variableCollections.b.variableOverrides.bg = { ext: alias("black") };
+  const variable = (variableCollectionId, name, value) => ({ variableCollectionId, name, valuesByMode: { base: value } });
+  const variables = {
+    white: variable("p", "color/white", { r: 1, g: 1, b: 1 }),
+    black: variable("p", "color/black", { r: 0, g: 0, b: 0, a: 0.5 }),
+    opacity: variable("p", "opacityScale/32", 32),
+    easing: variable("p", "easingCurve/linear", "cubic-bezier(0, 0, 1, 1)"),
+    bounce: variable("p", "bounceScale/10", 0.10000000149),
+    duration: variable("p", "durationScale/300", 300),
+    bg: variable("s", "color/bg", alias("white")),
+    springBounce: variable("s", "spring/fast/bounce", alias("bounce")),
+    motionDuration: variable("c", "button/motion/duration", alias("spring")),
+    motionBounce: variable("c", "button/motion/bounce", alias("springBounce")),
+    spring: variable("s", "spring/fast/duration", alias("duration")),
+    button: variable("c", "button/bg", alias("bg")),
+  };
+  const compare = () => compareVariables(source, { semantic: { color: { old: {} } } }, { variableCollections, variables });
+  return { compare, variables, variableCollections };
+}
+
+test("units, style exclusions, sparse overrides and aliases match", () => {
+  assert.deepEqual(fixture().compare(), { errors: [], notes: [], checked: 13 });
+});
+
+test("a component spring must preserve the semantic preset on both fields", () => {
+  const { variables, compare } = fixture();
+  variables.motionBounce.valuesByMode.base = alias("bounce");
+  assert.match(compare().errors[0], /motion\/bounce expected → MakeMyTrip\/spring\/fast\/bounce/);
+});
+
+test("missing, unexpected, rebound and retired variables are distinguished", () => {
+  const { compare, variables } = fixture();
+  delete variables.duration;
+  variables.button.valuesByMode.base = alias("white"); // same resolved color, wrong tier
+  variables.old = { ...variables.bg, name: "color/old" };
+  variables.extra = { ...variables.bg, name: "color/extra" };
+  variables.opacity.valuesByMode.base = 0.32;
+  const { errors, notes } = compare();
+  assert.match(errors.join("\n"), /Missing primitives\/durationScale/);
+  assert.match(errors.join("\n"), /Unexpected MakeMyTrip\/color\/extra/);
+  assert.match(errors.join("\n"), /button\/bg expected → MakeMyTrip\/color\/bg/);
+  assert.match(errors.join("\n"), /expected 32, found 0.32/);
+  assert.deepEqual(notes, ["Retired MakeMyTrip/color/old"]);
+});
+
+test("lost, redundant and misparented overrides fail", () => {
+  const { compare, variableCollections: { b, g } } = fixture();
+  delete b.variableOverrides.bg;
+  g.variableOverrides.bg = { ext: alias("white") };
+  assert.deepEqual(compare().errors, ["Missing myBiz/color/bg", "Unexpected Goibibo/color/bg"]);
+  g.modes[0].parentModeId = "other";
+  assert.match(compare().errors[0], /must extend/);
+});
+
+test("property types, defaults, variant matrix, token and layer bindings", () => {
+  const contract = {
+    Sample: {
+      id: "set", count: 1, sample: "variant",
+      properties: { Label: "TEXT", Size: { default: "M", options: ["M"] } },
+      bindings: { height: "button/height", fills: "button/bg", strokeTopWeight: "button/stroke" },
+      references: { "layer characters": "Label" },
+    },
+  };
+  const owner = {
+    type: "COMPONENT_SET", children: [{ id: "variant", type: "COMPONENT" }],
+    componentPropertyDefinitions: {
+      "Label#1:2": { type: "TEXT" }, Size: { type: "VARIANT", defaultValue: "M", variantOptions: ["M"] },
+    },
+  };
+  const variant = {
+    boundVariables: { size: { y: alias("h") }, fills: [alias("b")], individualStrokeWeights: { top: alias("s") } },
+    children: [{ id: "layer", componentPropertyReferences: { characters: "Label#1:2" } }],
+  };
+  const check = () => compareComponents(contract, { set: { document: owner }, variant: { document: variant } }, {
+    h: { name: "button/height" }, b: { name: "button/bg" }, s: { name: "button/stroke" },
+  });
+  assert.deepEqual(check(), []);
+  owner.componentPropertyDefinitions.Size.defaultValue = "S";
+  owner.children.push({ id: "new", type: "COMPONENT" });
+  variant.children = [];
+  variant.boundVariables.fills = [alias("missing")];
+  assert.equal(check().length, 4);
+  assert.match(check().join("\n"), /layer characters/);
+});
+
+test("template checks inspect selected instance getters and swap helpers", () => {
+  const source = "// url=https://www.figma.com/design/" + fileKey + "/Cosmos?node-id=58-202\n";
+  const sample = { id: contracts.Button.id, properties: { Label: "TEXT", Size: contracts.Button.properties.Size } };
+  const check = body => checkTemplate(source + body, sample, new Set(["label"]));
+  assert.deepEqual(check('instance.getString("Label"); child.getEnum("Other", {}); instance.getEnum("Size", { Small: 1, Medium: 2, Large: 3 });'), []);
+  assert.match(check('str("labl", label)')[0], /unknown React prop/);
+  assert.ok(checkTemplate(source, contracts.Button).some(e => e.includes("missing variant mapping for Size")));
+  assert.equal(check('instance.getBoolean("Label"); swapIcon(instance, "Missing"); instance.getEnum("Size", { Small: 1 });').length, 3);
+});
+
+test("REST access is read-only and incomplete reads fail", async () => {
+  await assert.rejects(audit(""), /FIGMA_READ_TOKEN/);
+  await assert.rejects(audit("test", async () => ({ ok: false, status: 403 })), /HTTP 403/);
+  const requests = [];
+  const result = await audit("test", async (url, options) => {
+    assert.equal(options.method, "GET");
+    assert.equal(new URL(url).origin, "https://api.figma.com");
+    requests.push(url);
+    return { ok: true, json: () => ({ meta: { variableCollections: {}, variables: {} }, nodes: {} }) };
+  });
+  assert.equal(requests.length, 3);
+  assert.ok(result.errors.some(e => e.includes("Button missing owner")));
+  assert.ok(result.errors.some(e => e.includes("Missing MakeMyTrip/color/bg")));
+});
