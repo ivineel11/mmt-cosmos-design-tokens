@@ -8,7 +8,9 @@ function bindingsOf(node, variables) {
   const { size, individualStrokeWeights, rectangleCornerRadii, ...bindings } = node.boundVariables ?? {};
   if (size?.x) bindings.width = size.x;
   if (size?.y) bindings.height = size.y;
-  for (const [edge, value] of Object.entries(individualStrokeWeights ?? {})) {
+  for (const [key, value] of Object.entries(individualStrokeWeights ?? {})) {
+    // Figma returns BORDER_TOP_WEIGHT on live nodes and top in the REST schema.
+    const edge = key.match(/^BORDER_(TOP|RIGHT|BOTTOM|LEFT)_WEIGHT$/)?.[1].toLowerCase() ?? key;
     bindings["stroke" + edge[0].toUpperCase() + edge.slice(1) + "Weight"] = value;
   }
   for (const [corner, value] of Object.entries(rectangleCornerRadii ?? {})) {

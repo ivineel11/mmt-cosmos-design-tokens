@@ -123,6 +123,28 @@ test("property types, defaults, variant matrix, token and layer bindings", () =>
   assert.match(check().join("\n"), /layer characters/);
 });
 
+test("REST border weights map to their own edges and still report a changed or missing binding", () => {
+  const bindings = {
+    strokeTopWeight: "border/top", strokeRightWeight: "border/right",
+    strokeBottomWeight: "border/bottom", strokeLeftWeight: "border/left",
+  };
+  const weights = {
+    BORDER_TOP_WEIGHT: alias("top"), BORDER_RIGHT_WEIGHT: alias("right"),
+    BORDER_BOTTOM_WEIGHT: alias("bottom"), BORDER_LEFT_WEIGHT: alias("left"),
+  };
+  const contract = { Sample: { id: "one", sample: "one", count: 1, properties: {}, references: {}, bindings } };
+  const node = { id: "one", type: "COMPONENT", boundVariables: { individualStrokeWeights: weights } };
+  const variables = Object.fromEntries(["top", "right", "bottom", "left"].map(id => [id, { name: "border/" + id }]));
+  const check = () => compareComponents(contract, { one: { document: node } }, variables);
+  assert.deepEqual(check(), []);
+  weights.BORDER_RIGHT_WEIGHT = alias("left");
+  delete weights.BORDER_BOTTOM_WEIGHT;
+  assert.deepEqual(check(), [
+    'Sample binding strokeRightWeight expected "border/right", found "border/left"',
+    'Sample binding strokeBottomWeight expected "border/bottom", found undefined',
+  ]);
+});
+
 test("template checks inspect selected instance getters and swap helpers", () => {
   const source = "// url=https://www.figma.com/design/" + fileKey + "/Cosmos?node-id=58-202\n";
   const sample = { id: contracts.Button.id, properties: { Label: "TEXT", Size: contracts.Button.properties.Size } };
