@@ -7,6 +7,8 @@ npm install
 npm run build:tokens
 ```
 
+Working on the Cosmos website? See [Website tests](#website-tests) for setup, coverage and pull request checks.
+
 | Output | Path |
 |--------|------|
 | CSS custom properties | `dist/web/tokens.css` |
@@ -2163,9 +2165,10 @@ To accept a specific finding, add an entry to `ignores` in `lint.config.mjs` nam
 `docs-site/` is a Next.js app that renders every token in `tokens/tokens.json` as a browsable reference: primitive palettes, semantic roles, expressive ramps, WCAG contrast pairs, type specimens, and the spacing, radius, and sizing scales. Each token can be copied as a CSS variable, JS accessor, Swift, or Kotlin symbol.
 
 ```bash
+npm ci --prefix storybook
 cd docs-site
-npm install
-npm run dev      # http://localhost:3000
+npm ci
+npm run dev      # http://localhost:3000/cosmos
 ```
 
 The site does not maintain its own copy of the tokens. A pre-step (`npm run tokens`, run automatically before `dev` and `build`) reads `tokens/tokens.json`, resolves every `{reference}`, derives the platform names, computes contrast ratios, and writes `docs-site/data/tokens.json`. It also copies `dist/web/tokens.css` into the site so the documentation is styled with the tokens it documents. Run `npm run build:tokens` in the repo root first so that CSS exists.
@@ -2173,6 +2176,37 @@ The site does not maintain its own copy of the tokens. A pre-step (`npm run toke
 The generated platform names are checked against `dist/web/tokens.css` on every run; if the naming rules in `build-tokens.mjs` change, the generator prints a warning listing the names that no longer match.
 
 `npm run build` produces a static export in `docs-site/out/` that can be hosted anywhere.
+
+### Website tests
+
+The [Cosmos workflow](.github/workflows/cosmos.yml) runs **151 tests** on every pull request, including drafts. Pushing another commit cancels the previous run for that PR. The five jobs run independently, so a failure in one suite still lets the others finish.
+
+| GitHub check | Tests | What it checks |
+| --- | ---: | --- |
+| [Unit](docs-site/unit/) | 5 | Vitest checks brand overrides, token references, search ranking, filtering and WCAG contrast calculations. |
+| [Browser-1 and Browser-2](docs-site/tests/) | 133 | Playwright splits the functional tests across two jobs. They cover navigation, components, colours, typography, token exploration, animations, touch and keyboard interaction. |
+| [Visual](docs-site/tests/visual.spec.ts) | 8 | Home and Typography at 1440 × 900 and 390 × 844, each in light and dark mode. |
+| [Accessibility](docs-site/tests/accessibility.spec.ts) | 5 | Axe scans Home, Colours, Typography, Tokens and Token Explorer for WCAG A and AA violations. |
+
+#### Run all website tests
+
+Start at the repository root with Node.js 22. The site imports shared Storybook components. The commands below use Chrome on macOS. If you changed the token source, run `npm run build:tokens` first to refresh the platform outputs.
+
+```bash
+npm ci --prefix storybook
+npm ci --prefix docs-site
+cd docs-site
+npm run test:unit
+npm run test:concepts
+```
+
+On Ubuntu 24.04, run `npx playwright install --with-deps chromium` from `docs-site/` and use `CI=true npm run test:concepts` to match the Linux screenshots. Other platforms can run the [functional tests and accessibility audits](docs-site/README.md#run-a-specific-check) separately.
+
+`test:concepts` runs all 146 Playwright tests, including the visual and accessibility suites. Playwright starts the development server on port 3077. The repository's separate `npm run test:lint` command tests the linter itself.
+
+#### Investigate a failure
+
+Open the failed job under **Checks** on the PR. For browser failures, download the matching `cosmos-<job>` artifact from the workflow run within seven days. It contains Playwright traces and any screenshot differences. The [website testing guide](docs-site/README.md#pull-request-checks) explains how to rerun a single test, inspect traces and review platform-specific screenshots.
 
 ---
 

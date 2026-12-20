@@ -79,18 +79,54 @@ The live previews use the product colours. The contrast review found text pairs 
 
 ## Pull request checks
 
-The [Cosmos workflow](../.github/workflows/cosmos.yml) runs on every pull request. Run these commands from `docs-site` after installing the dependencies above.
+See the [website test overview](../README.md#website-tests) for setup and coverage. Run the commands below from `docs-site/`. The [Cosmos workflow](../.github/workflows/cosmos.yml) uses Node.js 22 and Playwright Chromium on Ubuntu 24.04. Local runs default to Chrome.
 
-| Command | Coverage |
+### Run a specific check
+
+| Scope | Command |
 | --- | --- |
-| `npm run test:unit` | Vitest checks brand resolution, search ranking, filtering and contrast ratios. |
-| `npm run test:concepts` | Playwright runs the full suite including the two checks below. |
-| `npm run test:concepts -- accessibility.spec.ts` | Axe checks WCAG A and AA rules on Home, Colours, Typography, Tokens and Token Explorer. Manual keyboard and screen reader testing still matters. |
-| `npm run test:concepts -- visual.spec.ts` | Playwright compares Home and Typography at desktop and phone widths in light and dark modes. |
+| All Vitest tests | `npm run test:unit` |
+| Contrast calculations only | `npm run test:unit -- unit/contrast.test.mjs` |
+| All Playwright tests | `npm run test:concepts` |
+| Functional tests only | `npm run test:concepts -- --grep-invert 'accessibility.spec.ts\|visual.spec.ts'` |
+| One browser file | `npm run test:concepts -- explorer.spec.ts` |
+| One test by title | `npm run test:concepts -- -g "Cosmos stays readable"` |
+| Accessibility audits | `npm run test:concepts -- accessibility.spec.ts` |
+| Screenshot comparisons | `npm run test:concepts -- visual.spec.ts --retries=0` |
 
-Playwright starts Next.js on port 3077. Local runs default to Chrome. GitHub uses Playwright Chromium on Ubuntu 24.04 and splits functional tests across two jobs. Failed browser jobs upload traces and screenshot differences for seven days.
+Vitest regenerates the token data before running. Playwright starts Next.js at `http://127.0.0.1:3077` and reuses an existing server there locally. Stop any stale server before switching branches. To see the current test inventory, run `npm run tokens` followed by `npm run test:concepts -- --list`.
 
-Screenshots depend on the browser and OS. Review the expected, actual and difference images before accepting a design change. For macOS Chrome, run `npm run test:concepts -- visual.spec.ts --update-snapshots`. For CI, use the reviewed Linux actual images from the Cosmos visual job or run the same command with `CI=true` on Ubuntu 24.04 after `npx playwright install --with-deps chromium`. Commit the matching images in `tests/visual.spec.ts-snapshots/` alongside the change.
+To reproduce a browser job on Ubuntu 24.04, install Chromium and its system dependencies, then select the shard that failed. Change `1/2` to `2/2` for Browser-2.
+
+```bash
+npx playwright install --with-deps chromium
+CI=true npm run test:concepts -- --workers=2 --grep-invert 'accessibility.spec.ts|visual.spec.ts' --shard=1/2
+```
+
+### Debug a failure
+
+- **Unit** — Read the expected and received values in the job log. Check the source tokens and selected brand before changing an expectation. The generated files in `data/` are overwritten on the next run.
+- **Browser** — CI retries a failed functional test or Axe scan once. Open the trace from `test-results/` or the downloaded GitHub artifact with `npx playwright show-trace path/to/trace.zip`. For a local interactive run, append `--debug` to a focused Playwright command.
+- **Accessibility** — The output lists the Axe rule ID, affected selectors and a suggested fix. Check the rendered element, correct the issue and rerun the audit. Automated scans cover the initial page states. Test keyboard navigation, focus order and screen reader announcements manually for changed interactions.
+- **Visual** — Compare the expected, actual and diff images. The tests wait for Timeless Sans, request reduced motion and disable animations during capture. A difference affecting more than 0.1% of pixels fails the comparison. If a font check times out, check the [font setup](#component-guide) and the server log before replacing screenshots.
+
+### Update screenshots after an intentional change
+
+The [baseline directory](tests/visual.spec.ts-snapshots/) contains separate macOS Chrome (`-darwin.png`) and Ubuntu Chromium (`-linux.png`) images. Each platform has eight comparisons. CI runs without visual retries and fails on missing baselines.
+
+1. Review each change at the affected viewport and theme. Confirm the correct font loaded and the page finished rendering.
+2. Regenerate only the affected images on the matching platform. For example, use the following commands for the dark mobile Typography page. Run each command on its indicated OS.
+
+   ```bash
+   # macOS with Chrome
+   npm run test:concepts -- visual.spec.ts -g "mobile dark.*Typography" --update-snapshots
+
+   # Ubuntu 24.04 with Playwright Chromium
+   CI=true npm run test:concepts -- visual.spec.ts -g "mobile dark.*Typography" --update-snapshots
+   ```
+
+3. If Linux is unavailable locally, review the actual PNG in the `cosmos-Visual` artifact and copy it over the corresponding `-linux.png` baseline. Keep the baseline filename. Leave diff images and traces out of Git.
+4. Rerun the visual check without `--update-snapshots`, review the Git diff and commit the intended images with the UI change. Confirm the Linux comparison passes on the PR.
 
 ## How data gets here
 
