@@ -25,16 +25,16 @@ test("search across tiers by purpose, variable name and exact value", async ({
     ["var(--color-text-primary)", "color.text-primary"],
   ]) {
     await filter.fill(query);
-    await expect(first, query).toHaveAttribute("aria-label", path);
+    await expect(first, query).toHaveAttribute("href", "#token/" + path);
   }
   await filter.fill("#C10007");
   await expect(
-    page.getByRole("link", { name: "color.text-warning", exact: true }),
+    page.getByRole("link", { name: /\bcolor\.text-warning(?=\s|$)/ }),
   ).toBeVisible();
   await filter.fill("nothing should match this");
   await expect(page.getByText("No matches")).toBeVisible();
   await page.getByRole("button", { name: "Clear search" }).first().click();
-  await expect(first).toHaveAttribute("aria-label", "color.text-primary");
+  await expect(first).toHaveAttribute("href", "#token/color.text-primary");
 });
 
 test("follow brand references, copy platform syntax, share a selection and return to results", async ({
@@ -48,7 +48,7 @@ test("follow brand references, copy platform syntax, share a selection and retur
   await filter.fill("button.bg-primary-default");
   await expect(page.locator(".ex-value").first()).toHaveText("#F45900");
   await page
-    .getByRole("link", { name: "button.bg-primary-default", exact: true })
+    .getByRole("link", { name: /\bbutton\.bg-primary-default(?=\s|$)/ })
     .click();
   const detail = page.locator("article");
   await expect(detail).toContainText("color.thunderbird.600");
@@ -95,7 +95,7 @@ test("trace a composite from its properties to the tokens that use them", async 
   page,
 }) => {
   await page.getByLabel("Filter tokens").fill("shadow.card");
-  await page.getByRole("link", { name: "shadow.card", exact: true }).click();
+  await page.getByRole("link", { name: /\bshadow\.card(?=\s|$)/ }).click();
   const panel = page.locator(".ex-details");
   await expect(panel.getByText("Layer 1 · Blur")).toBeVisible();
   await panel.getByRole("link", { name: "shadowOffset.0" }).first().click();
@@ -132,7 +132,7 @@ test("browse categories and type-specific previews in each tier", async ({
   await page.getByRole("button", { name: /Component 1,121/ }).click();
   await categories.getByRole("button", { name: /Button 299/ }).click();
   await expect(
-    page.getByRole("link", { name: "button.bg-primary-default", exact: true }),
+    page.getByRole("link", { name: /\bbutton\.bg-primary-default(?=\s|$)/ }),
   ).toBeVisible();
 });
 
@@ -140,7 +140,7 @@ for (const width of [320, 768, 1024, 1440]) {
   test("Token details are usable at " + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 780 });
     await page.getByLabel("Filter tokens").fill("space.md");
-    await page.getByRole("link", { name: "space.md", exact: true }).click();
+    await page.getByRole("link", { name: /\bspace\.md(?=\s|$)/ }).click();
     await expect(page.locator("article h2")).toHaveText("space.md");
     if (width <= 896) await expect(page.getByRole("dialog")).toBeVisible();
     await expect(page.locator("article code")).toHaveText("var(--space-md)");

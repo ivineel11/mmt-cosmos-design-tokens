@@ -121,7 +121,7 @@ test("Tokens opens the guide and links to the separate Token Explorer", async ({
   await expect(hero).toHaveCount(0);
   await filter.fill("button.bg-primary-default");
   await page
-    .getByRole("link", { name: "button.bg-primary-default", exact: true })
+    .getByRole("link", { name: /\bbutton\.bg-primary-default(?=\s|$)/ })
     .click();
   await page.getByRole("link", { name: "color.bg-fill-brand" }).click();
   await expect(page.locator("article h2")).toHaveText("color.bg-fill-brand");
@@ -129,7 +129,7 @@ test("Tokens opens the guide and links to the separate Token Explorer", async ({
   await page.getByRole("button", { name: "Close token details" }).click();
   await expect(page).toHaveURL(/#TokenExplorer$/);
   await expect(filter).toBeVisible();
-  await page.getByRole("link", { name: "Tokens overview" }).click();
+  await page.getByRole("link", { name: "Design Tokens guide" }).click();
   await expect(reel).toBeVisible();
 });
 

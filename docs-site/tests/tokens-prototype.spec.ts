@@ -49,7 +49,7 @@ test("All four art directions share the explorer without changing its filter or 
   await page.keyboard.press("ArrowRight");
   await expect(art).toHaveAttribute("data-variant", "A");
   await page.locator("summary").click();
-  await page.getByRole("link", { name: "radius.md", exact: true }).click();
+  await page.getByRole("link", { name: /\bradius\.md(?=\s|$)/ }).click();
   await expect(page.locator("main h1")).toHaveText("radius.md");
   await expect(art).toHaveCount(0);
   await page.getByRole("link", { name: /All tokens/ }).click();

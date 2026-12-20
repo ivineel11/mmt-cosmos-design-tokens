@@ -22,7 +22,7 @@ jobs:
           - check: Accessibility
             args: accessibility.spec.ts
           - check: Visual
-            args: visual.spec.ts --update-snapshots=missing --retries=0
+            args: visual.spec.ts --retries=0
           - check: Browser-1
             args: --grep-invert 'accessibility.spec.ts|visual.spec.ts' --shard=1/2
           - check: Browser-2

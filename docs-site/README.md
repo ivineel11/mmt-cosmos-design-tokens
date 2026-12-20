@@ -77,7 +77,20 @@ To add a playground, put its title and lead in `app/cosmos/directory.ts` and reg
 
 The live previews use the product colours. The contrast review found text pairs below 4.5:1 in Button, Menu, Segmented control and Tooltip (3.52:1) and Chip (3.30:1). Review these pairs with the component and brand owners before changing the shared tokens. Keep documentation text styles out of the examples so they show the shipped colours.
 
-Run `npm run test:concepts` from this directory with Chrome installed to test the guide and the earlier concepts. The tests use port 3077.
+## Pull request checks
+
+The [Cosmos workflow](../.github/workflows/cosmos.yml) runs on every pull request. Run these commands from `docs-site` after installing the dependencies above.
+
+| Command | Coverage |
+| --- | --- |
+| `npm run test:unit` | Vitest checks brand resolution, search ranking, filtering and contrast ratios. |
+| `npm run test:concepts` | Playwright runs the full suite including the two checks below. |
+| `npm run test:concepts -- accessibility.spec.ts` | Axe checks WCAG A and AA rules on Home, Colours, Typography, Tokens and Token Explorer. Manual keyboard and screen reader testing still matters. |
+| `npm run test:concepts -- visual.spec.ts` | Playwright compares Home and Typography at desktop and phone widths in light and dark modes. |
+
+Playwright starts Next.js on port 3077. Local runs default to Chrome. GitHub uses Playwright Chromium on Ubuntu 24.04 and splits functional tests across two jobs. Failed browser jobs upload traces and screenshot differences for seven days.
+
+Screenshots depend on the browser and OS. Review the expected, actual and difference images before accepting a design change. For macOS Chrome, run `npm run test:concepts -- visual.spec.ts --update-snapshots`. For CI, use the reviewed Linux actual images from the Cosmos visual job or run the same command with `CI=true` on Ubuntu 24.04 after `npx playwright install --with-deps chromium`. Commit the matching images in `tests/visual.spec.ts-snapshots/` alongside the change.
 
 ## How data gets here
 

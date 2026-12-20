@@ -13,6 +13,8 @@ for (const [topic, heading] of Object.entries({
   test(`WCAG A and AA · ${topic || "Home"}`, async ({ page }) => {
     await page.goto("/cosmos" + (topic ? "#" + topic : ""));
     await expect(page.locator("main h1")).toHaveText(heading);
+    if (topic === "TokenExplorer")
+      await expect(page.locator(".ex-row").first()).toBeVisible();
     await page.waitForFunction(
       () =>
         document.fonts.check('16px "Timeless Sans"') &&
