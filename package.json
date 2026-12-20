@@ -10,8 +10,8 @@
     "predev": "npm run doctor && npm run build:tokens && npm run predev --prefix docs-site",
     "dev": "concurrently --kill-others --names site,stories \"npm run dev --prefix docs-site --ignore-scripts\" \"npm run storybook --prefix storybook --ignore-scripts -- --no-open\"",
     "check": "npm run doctor && npm run lint -- --max-warnings 0 --fail-on-skip && npm run test:lint && npm run test:tokens && npm run check:connect && npm run test:unit --prefix docs-site",
-    "check:all": "npm run check && npm run build-storybook --prefix storybook && npm run build --prefix docs-site && npm run test:concepts --prefix docs-site -- --workers=2 --retries=0 --update-snapshots=none",
-    "check:connect": "npm run connect:check --prefix storybook",
+    "check:all": "npm run check && npm run test:components && npm run build --prefix docs-site && npm run test:concepts --prefix docs-site -- --workers=2 --retries=0 --update-snapshots=none",
+    "check:connect": "npm run connect:check --prefix storybook && node scripts/figma/check.mjs && node --test scripts/figma/drift.test.mjs",
     "test:tokens": "node docs-site/scripts/generate-tokens.mjs && node --experimental-strip-types --test \"scripts/safety/test/*.test.mjs\"",
     "test:ios": "bash scripts/contracts/check-ios.sh",
     "test:android": "gradle -p scripts/contracts/android testDebugUnitTest",
@@ -20,7 +20,9 @@
     "build:tokens": "node build-tokens.mjs",
     "lint": "node scripts/lint/cli.mjs",
     "lint:fix": "node scripts/lint/cli.mjs --fix",
-    "test:lint": "node --test \"scripts/lint/test/*.test.mjs\""
+    "test:lint": "node --test \"scripts/lint/test/*.test.mjs\"",
+    "figma:drift": "node scripts/figma/cli.mjs",
+    "test:components": "npm run build-storybook --prefix storybook && npm run test:visual --prefix storybook"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

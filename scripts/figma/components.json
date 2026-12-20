@@ -1,0 +1,760 @@
+{
+  "Badge": {
+    "id": "683:2823",
+    "properties": {
+      "Count": "TEXT",
+      "Label": "TEXT",
+      "Type": { "default": "Count", "options": ["Count", "Dot", "Text"] },
+      "Emphasis": { "default": "Strong", "options": ["Strong", "Subtle"] },
+      "Intent": { "default": "Neutral", "options": ["Brand", "Caution", "Info", "Neutral", "Success", "Warning"] },
+      "Size": { "default": "Small", "options": ["Medium", "Small"] }
+    },
+    "count": 60,
+    "sample": "683:3",
+    "bindings": {
+      "paddingLeft": "badge/padding-x-count",
+      "paddingRight": "badge/padding-x-count",
+      "paddingBottom": "badge/padding-bottom-sm",
+      "height": "badge/height-sm",
+      "topLeftRadius": "badge/radius",
+      "topRightRadius": "badge/radius",
+      "bottomLeftRadius": "badge/radius",
+      "bottomRightRadius": "badge/radius",
+      "minWidth": "badge/min-width-sm",
+      "fills": "badge/bg-strong-neutral"
+    },
+    "references": {
+      "683:4 characters": "Count"
+    }
+  },
+  "Button": {
+    "id": "58:202",
+    "properties": {
+      "Label": "TEXT",
+      "Show Loading": "BOOLEAN",
+      "Select Trailing Icon": "INSTANCE_SWAP",
+      "Show Leading Icon": "BOOLEAN",
+      "Select Leading Icon": "INSTANCE_SWAP",
+      "Show Trailing Icon": "BOOLEAN",
+      "Hierarchy": { "default": "Primary", "options": ["Primary", "Secondary", "Tertiary", "Text"] },
+      "State": { "default": "Default", "options": ["Default", "Disabled", "Focus", "Hover", "Pressed"] },
+      "Size": { "default": "Medium", "options": ["Large", "Medium", "Small"] },
+      "Intent": { "default": "Default", "options": ["Default", "Destructive"] },
+      "Surface": { "default": "Default", "options": ["Default", "Inverse"] }
+    },
+    "count": 240,
+    "sample": "57:2",
+    "bindings": {
+      "itemSpacing": "button/gap-sm",
+      "paddingLeft": "button/padding-x-md",
+      "paddingTop": "button/padding-y-md",
+      "paddingRight": "button/padding-x-md",
+      "paddingBottom": "button/padding-y-md",
+      "topLeftRadius": "button/radius-md",
+      "topRightRadius": "button/radius-md",
+      "bottomLeftRadius": "button/radius-md",
+      "bottomRightRadius": "button/radius-md",
+      "strokeTopWeight": "button/border-width",
+      "strokeBottomWeight": "button/border-width",
+      "strokeLeftWeight": "button/border-width",
+      "strokeRightWeight": "button/border-width",
+      "minWidth": "button/min-width",
+      "minHeight": "button/min-height-md",
+      "fills": "button/bg-primary-default",
+      "strokes": "button/border-primary-default"
+    },
+    "references": {
+      "57:4 visible": "Show Loading",
+      "57:5 visible": "Show Leading Icon",
+      "57:5 mainComponent": "Select Leading Icon",
+      "57:6 characters": "Label",
+      "57:7 visible": "Show Trailing Icon",
+      "57:7 mainComponent": "Select Trailing Icon"
+    }
+  },
+  "Checkbox": {
+    "id": "427:62",
+    "properties": {
+      "Label": "TEXT",
+      "Description": "TEXT",
+      "Show Label": "BOOLEAN",
+      "Show Description": "BOOLEAN",
+      "Selection": { "default": "Unchecked", "options": ["Checked", "Indeterminate", "Unchecked"] },
+      "State": { "default": "Default", "options": ["Default", "Disabled", "Focus", "Hover", "Pressed"] },
+      "Size": { "default": "Medium", "options": ["Large", "Medium", "Small"] },
+      "Intent": { "default": "Default", "options": ["Default", "Error"] }
+    },
+    "count": 90,
+    "sample": "422:2",
+    "bindings": {
+      "itemSpacing": "checkbox/gap-md"
+    },
+    "references": {
+      "422:6 visible": "Show Label",
+      "422:7 characters": "Label",
+      "422:8 visible": "Show Description",
+      "422:8 characters": "Description"
+    }
+  },
+  "Chip": {
+    "id": "559:2943",
+    "properties": {
+      "Label": "TEXT",
+      "Show secondary text": "BOOLEAN",
+      "Secondary text": "TEXT",
+      "Show leading icon": "BOOLEAN",
+      "Leading icon": "INSTANCE_SWAP",
+      "Show leading image": "BOOLEAN",
+      "Leading image": "INSTANCE_SWAP",
+      "Show trailing icon": "BOOLEAN",
+      "Trailing icon": "INSTANCE_SWAP",
+      "Show border": "BOOLEAN",
+      "Size": { "default": "Small", "options": ["Large", "Medium", "Small"] },
+      "State": { "default": "Default", "options": ["Default", "Disabled", "Focus", "Hover", "Pressed"] },
+      "Selected": { "default": "False", "options": ["False", "True"] },
+      "Type": { "default": "Default", "options": ["Default", "Removable"] }
+    },
+    "count": 60,
+    "sample": "558:10",
+    "bindings": {
+      "itemSpacing": "chip/gap-icon-sm",
+      "paddingLeft": "chip/padding-x-sm",
+      "paddingTop": "chip/padding-y-sm",
+      "paddingRight": "chip/padding-x-sm",
+      "paddingBottom": "chip/padding-y-sm",
+      "topLeftRadius": "chip/radius-sm",
+      "topRightRadius": "chip/radius-sm",
+      "bottomLeftRadius": "chip/radius-sm",
+      "bottomRightRadius": "chip/radius-sm",
+      "minHeight": "chip/min-height-sm",
+      "fills": "chip/bg-unselected-default"
+    },
+    "references": {
+      "558:20 visible": "Show border",
+      "558:13 visible": "Show leading icon",
+      "558:13 mainComponent": "Leading icon",
+      "558:11 visible": "Show leading image",
+      "558:11 mainComponent": "Leading image",
+      "558:16 characters": "Label",
+      "558:17 visible": "Show secondary text",
+      "558:17 characters": "Secondary text",
+      "558:18 visible": "Show trailing icon",
+      "558:18 mainComponent": "Trailing icon"
+    }
+  },
+  "ChipVertical": {
+    "id": "592:327",
+    "properties": {
+      "Label": "TEXT",
+      "Show secondary text": "BOOLEAN",
+      "Secondary text": "TEXT",
+      "Leading icon": "INSTANCE_SWAP",
+      "Leading image": "INSTANCE_SWAP",
+      "Show label trailing icon": "BOOLEAN",
+      "Label trailing icon": "INSTANCE_SWAP",
+      "Show secondary trailing icon": "BOOLEAN",
+      "Secondary trailing icon": "INSTANCE_SWAP",
+      "Show border": "BOOLEAN",
+      "Size": { "default": "Small", "options": ["Medium", "Small"] },
+      "State": { "default": "Default", "options": ["Default", "Disabled", "Focus", "Hover", "Pressed"] },
+      "Selected": { "default": "False", "options": ["False", "True"] },
+      "Leading": { "default": "Icon", "options": ["Icon", "Image", "None"] }
+    },
+    "count": 60,
+    "sample": "591:325",
+    "bindings": {
+      "itemSpacing": "chip/vertical-gap-sm",
+      "paddingLeft": "chip/padding-x-sm",
+      "paddingTop": "chip/vertical-padding-y-sm",
+      "paddingRight": "chip/padding-x-sm",
+      "paddingBottom": "chip/vertical-padding-y-sm",
+      "topLeftRadius": "chip/radius-sm",
+      "topRightRadius": "chip/radius-sm",
+      "bottomLeftRadius": "chip/radius-sm",
+      "bottomRightRadius": "chip/radius-sm",
+      "fills": "chip/bg-unselected-default"
+    },
+    "references": {
+      "591:327 visible": "Show border",
+      "591:329 mainComponent": "Leading icon",
+      "591:331 characters": "Label",
+      "591:333 visible": "Show label trailing icon",
+      "591:333 mainComponent": "Label trailing icon",
+      "591:336 visible": "Show secondary text",
+      "591:332 characters": "Secondary text",
+      "591:337 visible": "Show secondary trailing icon",
+      "591:337 mainComponent": "Secondary trailing icon"
+    }
+  },
+  "Input": {
+    "id": "1011:900",
+    "properties": {
+      "Label": "TEXT",
+      "Input text": "TEXT",
+      "Placeholder": "TEXT",
+      "Prefix": "TEXT",
+      "Supporting text": "TEXT",
+      "Show Leading Icon": "BOOLEAN",
+      "Show Trailing Icon": "BOOLEAN",
+      "Show Prefix": "BOOLEAN",
+      "Show Supporting Text": "BOOLEAN",
+      "Leading Icon": "INSTANCE_SWAP",
+      "Trailing Icon": "INSTANCE_SWAP",
+      "Show Country": "BOOLEAN",
+      "Value": { "default": "Empty", "options": ["Empty", "Populated"] },
+      "State": { "default": "Default", "options": ["Active", "Default", "Disabled", "Hover", "Pressed", "Read-only", "Typing"] },
+      "Intent": { "default": "Default", "options": ["Default", "Error"] }
+    },
+    "count": 26,
+    "sample": "1011:1157",
+    "bindings": {},
+    "references": {
+      "1011:1159 visible": "Show Leading Icon",
+      "1011:1159 mainComponent": "Leading Icon",
+      "1026:481 visible": "Show Country",
+      "1011:1161 characters": "Label",
+      "1011:1162 characters": "Label",
+      "1011:1164 visible": "Show Prefix",
+      "1011:1165 characters": "Prefix",
+      "1011:1166 characters": "Input text",
+      "1011:1168 characters": "Placeholder",
+      "1011:1169 visible": "Show Trailing Icon",
+      "1011:1169 mainComponent": "Trailing Icon",
+      "1011:1170 visible": "Show Supporting Text",
+      "1011:1172 characters": "Supporting text"
+    }
+  },
+  "List": {
+    "id": "797:4533",
+    "properties": {
+      "More rows": "SLOT",
+      "Show section header": "BOOLEAN",
+      "Show item 1": "BOOLEAN",
+      "Show item 2": "BOOLEAN",
+      "Show item 3": "BOOLEAN",
+      "Show item 4": "BOOLEAN",
+      "Show item 5": "BOOLEAN",
+      "Show more rows": "BOOLEAN",
+      "Variant": { "default": "Plain", "options": ["Grouped", "Plain"] }
+    },
+    "count": 2,
+    "sample": "797:4461",
+    "bindings": {},
+    "references": {
+      "797:4462 visible": "Show section header",
+      "797:4464 visible": "Show item 1",
+      "797:4476 visible": "Show item 2",
+      "797:4488 visible": "Show item 3",
+      "797:4500 visible": "Show item 4",
+      "797:4512 visible": "Show item 5",
+      "797:4524 visible": "Show more rows",
+      "797:4524 slotContentId": "More rows"
+    }
+  },
+  "ListItem": {
+    "id": "710:474",
+    "properties": {
+      "Title": "TEXT",
+      "Supporting text": "TEXT",
+      "Third line": "TEXT",
+      "Show leading": "BOOLEAN",
+      "Show trailing": "BOOLEAN",
+      "Show divider": "BOOLEAN",
+      "Density": { "default": "Comfortable", "options": ["Comfortable", "Compact"] },
+      "Lines": { "default": "One", "options": ["One", "Three", "Two"] },
+      "State": { "default": "Default", "options": ["Default", "Disabled", "Focus", "Hover", "Pressed"] }
+    },
+    "count": 30,
+    "sample": "710:78",
+    "bindings": {
+      "itemSpacing": "list/gap-comfortable",
+      "paddingLeft": "list/padding-x-comfortable",
+      "minHeight": "list/min-height-comfortable",
+      "fills": "list/item-bg-default"
+    },
+    "references": {
+      "710:79 visible": "Show leading",
+      "710:85 characters": "Title",
+      "710:86 visible": "Show trailing",
+      "710:89 visible": "Show divider"
+    }
+  },
+  "ListLeading": {
+    "parentVariants": ["Density", "Disabled"],
+    "id": "709:119",
+    "properties": {
+      "Type": { "default": "Icon", "options": ["Avatar", "Checkbox", "Icon", "Icon container brand", "Icon container neutral", "Radio", "Thumbnail"] },
+      "Density": { "default": "Comfortable", "options": ["Comfortable", "Compact"] },
+      "Disabled": { "default": "False", "options": ["False", "True"] }
+    },
+    "count": 28,
+    "sample": "709:3",
+    "bindings": {},
+    "references": {}
+  },
+  "ListSectionHeader": {
+    "id": "710:479",
+    "properties": {
+      "Label": "TEXT",
+      "Density": { "default": "Comfortable", "options": ["Comfortable", "Compact"] }
+    },
+    "count": 2,
+    "sample": "710:475",
+    "bindings": {
+      "paddingLeft": "list/padding-x-comfortable",
+      "paddingTop": "list/section-header-padding-top-comfortable",
+      "paddingRight": "list/padding-x-comfortable",
+      "paddingBottom": "list/section-header-padding-bottom-comfortable"
+    },
+    "references": {
+      "710:476 characters": "Label"
+    }
+  },
+  "ListTrailing": {
+    "parentVariants": ["Density", "Disabled"],
+    "id": "709:2983",
+    "properties": {
+      "Meta": "TEXT",
+      "Type": { "default": "Chevron", "options": ["Badge", "Button", "Chevron", "Meta", "Meta and chevron", "Switch"] },
+      "Density": { "default": "Comfortable", "options": ["Comfortable", "Compact"] },
+      "Disabled": { "default": "False", "options": ["False", "True"] }
+    },
+    "count": 24,
+    "sample": "709:2889",
+    "bindings": {
+      "itemSpacing": "list/gap-trailing-comfortable"
+    },
+    "references": {}
+  },
+  "MenuComfortable": {
+    "id": "781:3973",
+    "properties": {
+      "More items": "SLOT",
+      "Show section header": "BOOLEAN",
+      "Show item 1": "BOOLEAN",
+      "Show item 2": "BOOLEAN",
+      "Show item 3": "BOOLEAN",
+      "Show item 4": "BOOLEAN",
+      "Show item 5": "BOOLEAN",
+      "Show divider": "BOOLEAN",
+      "Show destructive item": "BOOLEAN",
+      "Show more items": "BOOLEAN"
+    },
+    "count": 1,
+    "sample": "781:3973",
+    "bindings": {
+      "paddingLeft": "menu/padding-comfortable",
+      "paddingTop": "menu/padding-comfortable",
+      "paddingRight": "menu/padding-comfortable",
+      "paddingBottom": "menu/padding-comfortable",
+      "topLeftRadius": "menu/radius-comfortable",
+      "topRightRadius": "menu/radius-comfortable",
+      "bottomLeftRadius": "menu/radius-comfortable",
+      "bottomRightRadius": "menu/radius-comfortable",
+      "strokeTopWeight": "menu/border-width",
+      "strokeBottomWeight": "menu/border-width",
+      "strokeLeftWeight": "menu/border-width",
+      "strokeRightWeight": "menu/border-width",
+      "minWidth": "menu/min-width",
+      "maxWidth": "menu/max-width",
+      "fills": "menu/bg",
+      "strokes": "menu/border"
+    },
+    "references": {
+      "781:3974 visible": "Show section header",
+      "781:3976 visible": "Show item 1",
+      "781:3988 visible": "Show item 2",
+      "781:4000 visible": "Show item 3",
+      "792:315 visible": "Show item 4",
+      "792:327 visible": "Show item 5",
+      "788:4061 visible": "Show more items",
+      "788:4061 slotContentId": "More items",
+      "781:4036 visible": "Show divider",
+      "781:4038 visible": "Show destructive item"
+    }
+  },
+  "MenuCompact": {
+    "id": "781:4046",
+    "properties": {
+      "More items": "SLOT",
+      "Show section header": "BOOLEAN",
+      "Show item 1": "BOOLEAN",
+      "Show item 2": "BOOLEAN",
+      "Show item 3": "BOOLEAN",
+      "Show item 4": "BOOLEAN",
+      "Show item 5": "BOOLEAN",
+      "Show divider": "BOOLEAN",
+      "Show destructive item": "BOOLEAN",
+      "Show more items": "BOOLEAN"
+    },
+    "count": 1,
+    "sample": "781:4046",
+    "bindings": {
+      "paddingLeft": "menu/padding-compact",
+      "paddingTop": "menu/padding-compact",
+      "paddingRight": "menu/padding-compact",
+      "paddingBottom": "menu/padding-compact",
+      "topLeftRadius": "menu/radius-compact",
+      "topRightRadius": "menu/radius-compact",
+      "bottomLeftRadius": "menu/radius-compact",
+      "bottomRightRadius": "menu/radius-compact",
+      "strokeTopWeight": "menu/border-width",
+      "strokeBottomWeight": "menu/border-width",
+      "strokeLeftWeight": "menu/border-width",
+      "strokeRightWeight": "menu/border-width",
+      "minWidth": "menu/min-width",
+      "maxWidth": "menu/max-width",
+      "fills": "menu/bg",
+      "strokes": "menu/border"
+    },
+    "references": {
+      "781:4047 visible": "Show section header",
+      "781:4049 visible": "Show item 1",
+      "781:4061 visible": "Show item 2",
+      "781:4073 visible": "Show item 3",
+      "792:470 visible": "Show item 4",
+      "792:482 visible": "Show item 5",
+      "788:4166 visible": "Show more items",
+      "788:4166 slotContentId": "More items",
+      "781:4109 visible": "Show divider",
+      "781:4111 visible": "Show destructive item"
+    }
+  },
+  "MenuDivider": {
+    "parentVariants": ["Density"],
+    "id": "781:3972",
+    "properties": {
+      "Density": { "default": "Comfortable", "options": ["Comfortable", "Compact"] }
+    },
+    "count": 2,
+    "sample": "781:3965",
+    "bindings": {
+      "paddingTop": "menu/divider-spacing-comfortable",
+      "paddingBottom": "menu/divider-spacing-comfortable"
+    },
+    "references": {}
+  },
+  "MenuItem": {
+    "parentVariants": ["Density"],
+    "id": "781:231",
+    "properties": {
+      "Label": "TEXT",
+      "Supporting text": "TEXT",
+      "Meta": "TEXT",
+      "Show leading icon": "BOOLEAN",
+      "Show supporting text": "BOOLEAN",
+      "Show meta": "BOOLEAN",
+      "Show chevron": "BOOLEAN",
+      "Show check": "BOOLEAN",
+      "Leading icon": "INSTANCE_SWAP",
+      "Intent": { "default": "Neutral", "options": ["Destructive", "Neutral"] },
+      "Density": { "default": "Comfortable", "options": ["Comfortable", "Compact"] },
+      "State": { "default": "Default", "options": ["Default", "Disabled", "Focus", "Hover", "Open", "Pressed"] }
+    },
+    "count": 22,
+    "sample": "781:3",
+    "bindings": {
+      "itemSpacing": "menu/gap-comfortable",
+      "paddingLeft": "menu/item-padding-x-comfortable",
+      "paddingTop": "menu/item-padding-y-comfortable",
+      "paddingRight": "menu/item-padding-x-comfortable",
+      "paddingBottom": "menu/item-padding-y-comfortable",
+      "topLeftRadius": "menu/item-radius-comfortable",
+      "topRightRadius": "menu/item-radius-comfortable",
+      "bottomLeftRadius": "menu/item-radius-comfortable",
+      "bottomRightRadius": "menu/item-radius-comfortable",
+      "minHeight": "menu/item-min-height-comfortable",
+      "fills": "menu/item-bg-default"
+    },
+    "references": {
+      "781:4 visible": "Show leading icon",
+      "781:4 mainComponent": "Leading icon",
+      "781:8 characters": "Label",
+      "781:9 visible": "Show supporting text",
+      "781:9 characters": "Supporting text",
+      "781:10 visible": "Show meta",
+      "781:10 characters": "Meta",
+      "781:11 visible": "Show chevron",
+      "781:13 visible": "Show check"
+    }
+  },
+  "MenuSectionHeader": {
+    "parentVariants": ["Density"],
+    "id": "781:3971",
+    "properties": {
+      "Label": "TEXT",
+      "Density": { "default": "Comfortable", "options": ["Comfortable", "Compact"] }
+    },
+    "count": 2,
+    "sample": "781:3963",
+    "bindings": {
+      "paddingLeft": "menu/item-padding-x-comfortable",
+      "paddingTop": "menu/section-header-padding-top-comfortable",
+      "paddingRight": "menu/item-padding-x-comfortable",
+      "paddingBottom": "menu/section-header-padding-bottom-comfortable"
+    },
+    "references": {
+      "781:3964 characters": "Label"
+    }
+  },
+  "Radio": {
+    "id": "442:415",
+    "properties": {
+      "Label": "TEXT",
+      "Description": "TEXT",
+      "Show Label": "BOOLEAN",
+      "Show Description": "BOOLEAN",
+      "Selection": { "default": "Unselected", "options": ["Selected", "Unselected"] },
+      "State": { "default": "Default", "options": ["Default", "Disabled", "Focus", "Hover", "Pressed"] },
+      "Size": { "default": "Medium", "options": ["Large", "Medium", "Small"] },
+      "Intent": { "default": "Default", "options": ["Default", "Error"] }
+    },
+    "count": 60,
+    "sample": "439:2",
+    "bindings": {
+      "itemSpacing": "radio/gap-md"
+    },
+    "references": {
+      "439:6 visible": "Show Label",
+      "439:7 characters": "Label",
+      "439:8 visible": "Show Description",
+      "439:8 characters": "Description"
+    }
+  },
+  "Segment": {
+    "parentVariants": ["Style", "Shape", "State", "Size"],
+    "id": "764:131",
+    "properties": {
+      "Label": "TEXT",
+      "Show icon": "BOOLEAN",
+      "Icon": "INSTANCE_SWAP",
+      "Style": { "default": "Neutral", "options": ["Brand", "Neutral", "Tinted"] },
+      "Shape": { "default": "Rounded", "options": ["Pill", "Rounded"] },
+      "Selected": { "default": "False", "options": ["False", "True"] },
+      "State": { "default": "Default", "options": ["Default", "Disabled", "Focus", "Pressed"] },
+      "Size": { "default": "Medium", "options": ["Medium", "Small"] }
+    },
+    "count": 96,
+    "sample": "764:3",
+    "bindings": {
+      "itemSpacing": "segmented-control/gap-icon",
+      "paddingLeft": "segmented-control/segment-padding-x-md",
+      "paddingRight": "segmented-control/segment-padding-x-md",
+      "topLeftRadius": "segmented-control/thumb-radius-md",
+      "topRightRadius": "segmented-control/thumb-radius-md",
+      "bottomLeftRadius": "segmented-control/thumb-radius-md",
+      "bottomRightRadius": "segmented-control/thumb-radius-md",
+      "fills": "segmented-control/bg-unselected-default"
+    },
+    "references": {
+      "764:4 visible": "Show icon",
+      "764:4 mainComponent": "Icon",
+      "764:6 characters": "Label"
+    }
+  },
+  "SegmentedControl": {
+    "id": "765:186",
+    "properties": {
+      "Style": { "default": "Neutral", "options": ["Brand", "Neutral", "Tinted"] },
+      "Shape": { "default": "Rounded", "options": ["Pill", "Rounded"] },
+      "Size": { "default": "Medium", "options": ["Medium", "Small"] },
+      "Segments": { "default": "2", "options": ["2", "3", "4", "5"] }
+    },
+    "count": 48,
+    "sample": "765:2",
+    "bindings": {
+      "paddingLeft": "segmented-control/track-padding",
+      "paddingTop": "segmented-control/track-padding",
+      "paddingRight": "segmented-control/track-padding",
+      "paddingBottom": "segmented-control/track-padding",
+      "height": "segmented-control/height-md",
+      "topLeftRadius": "segmented-control/track-radius-md",
+      "topRightRadius": "segmented-control/track-radius-md",
+      "bottomLeftRadius": "segmented-control/track-radius-md",
+      "bottomRightRadius": "segmented-control/track-radius-md",
+      "fills": "segmented-control/track"
+    },
+    "references": {}
+  },
+  "Slider": {
+    "id": "811:1622",
+    "properties": {
+      "Show header": "BOOLEAN",
+      "Show limits": "BOOLEAN",
+      "Show tooltip": "BOOLEAN",
+      "Label": "TEXT",
+      "Value": "TEXT",
+      "Min": "TEXT",
+      "Max": "TEXT",
+      "Type": { "default": "Single", "options": ["Range", "Single"] },
+      "Steps": { "default": "Continuous", "options": ["Continuous", "Discrete"] },
+      "Size": { "default": "Medium", "options": ["Medium", "Small"] },
+      "State": { "default": "Default", "options": ["Default", "Disabled", "Focus", "Hover", "Pressed", "Pressed grow"] }
+    },
+    "count": 48,
+    "sample": "810:18",
+    "bindings": {
+      "itemSpacing": "slider/header-gap"
+    },
+    "references": {
+      "810:19 visible": "Show header",
+      "810:20 characters": "Label",
+      "810:21 characters": "Value",
+      "817:607 visible": "Show tooltip",
+      "862:291 visible": "Show tooltip",
+      "810:34 visible": "Show limits",
+      "810:35 characters": "Min",
+      "810:36 characters": "Max"
+    }
+  },
+  "Snackbar": {
+    "id": "637:3233",
+    "properties": {
+      "Show icon": "BOOLEAN",
+      "Show title": "BOOLEAN",
+      "Title": "TEXT",
+      "Show action": "BOOLEAN",
+      "Show close": "BOOLEAN",
+      "Message": "TEXT",
+      "Appearance": { "default": "Inverse", "options": ["Inverse", "Tinted"] },
+      "Intent": { "default": "Neutral", "options": ["Caution", "Info", "Neutral", "Success", "Warning"] },
+      "Layout": { "default": "Inline", "options": ["Inline", "Stacked"] }
+    },
+    "count": 20,
+    "sample": "637:26",
+    "bindings": {
+      "itemSpacing": "snackbar/gap-controls",
+      "paddingLeft": "snackbar/padding-x",
+      "paddingTop": "snackbar/padding-y",
+      "paddingRight": "snackbar/padding-end-control",
+      "paddingBottom": "snackbar/padding-y",
+      "topLeftRadius": "snackbar/radius",
+      "topRightRadius": "snackbar/radius",
+      "bottomLeftRadius": "snackbar/radius",
+      "bottomRightRadius": "snackbar/radius",
+      "minHeight": "snackbar/min-height",
+      "fills": "snackbar/bg-inverse-neutral"
+    },
+    "references": {
+      "637:27 visible": "Show icon",
+      "637:30 visible": "Show title",
+      "637:30 characters": "Title",
+      "637:31 characters": "Message",
+      "637:33 visible": "Show action",
+      "637:36 visible": "Show close"
+    }
+  },
+  "Switch": {
+    "id": "731:172",
+    "properties": {
+      "Selection": { "default": "Off", "options": ["Off", "On"] },
+      "State": { "default": "Default", "options": ["Default", "Disabled", "Focus", "Hover", "Pressed"] },
+      "Size": { "default": "Medium", "options": ["Medium", "Small"] },
+      "Icon": { "default": "False", "options": ["False", "True"] }
+    },
+    "count": 40,
+    "sample": "731:3",
+    "bindings": {
+      "paddingLeft": "switch/thumb-inset",
+      "paddingTop": "switch/thumb-inset",
+      "paddingRight": "switch/thumb-inset",
+      "paddingBottom": "switch/thumb-inset",
+      "width": "switch/track-width-md",
+      "height": "switch/track-height-md",
+      "topLeftRadius": "switch/radius",
+      "topRightRadius": "switch/radius",
+      "bottomLeftRadius": "switch/radius",
+      "bottomRightRadius": "switch/radius",
+      "fills": "switch/track-off-default"
+    },
+    "references": {}
+  },
+  "TabPrimary": {
+    "id": "694:2811",
+    "properties": {
+      "Label": "TEXT",
+      "Show icon": "BOOLEAN",
+      "Icon": "INSTANCE_SWAP",
+      "Show badge": "BOOLEAN",
+      "State": { "default": "Default", "options": ["Default", "Disabled", "Focus", "Hover", "Pressed"] },
+      "Selected": { "default": "False", "options": ["False", "True"] }
+    },
+    "count": 10,
+    "sample": "694:3",
+    "bindings": {
+      "itemSpacing": "tab/primary-gap",
+      "paddingLeft": "tab/primary-padding-x",
+      "paddingTop": "tab/primary-padding-y",
+      "paddingRight": "tab/primary-padding-x",
+      "paddingBottom": "tab/primary-padding-y",
+      "topLeftRadius": "tab/radius",
+      "topRightRadius": "tab/radius",
+      "bottomLeftRadius": "tab/radius",
+      "bottomRightRadius": "tab/radius",
+      "minHeight": "tab/primary-min-height",
+      "fills": "tab/bg-unselected-default"
+    },
+    "references": {
+      "700:54 visible": "Show icon",
+      "694:4 mainComponent": "Icon",
+      "694:8 visible": "Show badge",
+      "694:7 characters": "Label"
+    }
+  },
+  "TabSecondary": {
+    "id": "697:59",
+    "properties": {
+      "Label": "TEXT",
+      "Show badge": "BOOLEAN",
+      "State": { "default": "Default", "options": ["Default", "Disabled", "Focus", "Hover", "Pressed"] },
+      "Selected": { "default": "False", "options": ["False", "True"] }
+    },
+    "count": 10,
+    "sample": "697:12",
+    "bindings": {
+      "itemSpacing": "tab/secondary-gap-badge",
+      "paddingLeft": "tab/secondary-padding-x",
+      "paddingTop": "tab/secondary-padding-y",
+      "paddingRight": "tab/secondary-padding-x",
+      "paddingBottom": "tab/secondary-padding-y",
+      "topLeftRadius": "tab/radius",
+      "topRightRadius": "tab/radius",
+      "bottomLeftRadius": "tab/radius",
+      "bottomRightRadius": "tab/radius",
+      "minHeight": "tab/secondary-min-height",
+      "fills": "tab/bg-unselected-default"
+    },
+    "references": {
+      "697:13 characters": "Label",
+      "697:14 visible": "Show badge"
+    }
+  },
+  "Tooltip": {
+    "id": "881:362",
+    "properties": {
+      "Label": "TEXT",
+      "Title": "TEXT",
+      "Message": "TEXT",
+      "Step": "TEXT",
+      "Show media": "BOOLEAN",
+      "Show icon": "BOOLEAN",
+      "Icon": "INSTANCE_SWAP",
+      "Show title": "BOOLEAN",
+      "Show close": "BOOLEAN",
+      "Show footer": "BOOLEAN",
+      "Show step": "BOOLEAN",
+      "Show secondary action": "BOOLEAN",
+      "Show primary action": "BOOLEAN",
+      "Type": { "default": "Plain", "options": ["Plain", "Rich"] },
+      "Surface": { "default": "Dark", "options": ["Dark", "Info", "Light"] },
+      "Side": { "default": "Top", "options": ["Bottom", "Left", "Right", "Top"] },
+      "Caret": { "default": "Center", "options": ["Center", "End", "None", "Start"] }
+    },
+    "count": 96,
+    "sample": "878:10",
+    "bindings": {},
+    "references": {
+      "878:12 characters": "Label"
+    }
+  }
+}

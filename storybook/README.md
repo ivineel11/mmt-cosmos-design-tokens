@@ -32,7 +32,13 @@ npm run build-storybook           # static build in storybook-static/
 
 `src/components/Icon/paths.ts` holds the glyph paths exported from the Figma **Icons** page (`Icon / *`, 24 × 24, one filled path each). `<Icon>` draws them in `currentColor`, so each component colours its glyphs with its own icon tokens. Re-export a glyph from Figma rather than editing a path by hand, and keep it to the glyphs on the Figma Icons page (all 38 are in).
 
+## Visual regression
+
+For cross-brand visual tests, see [Component screenshots](../CONTRIBUTING.md#component-screenshots).
+
 ## Figma Code Connect
+
+See [Figma drift](../CONTRIBUTING.md#figma-drift) for the offline template checks and read-only library audit.
 
 Code Connect shows the React snippet for a selected component in Figma Dev Mode. Templates are `.figma.ts` files next to the component they describe, and `figma.config.json` picks them up. Every Storybook component is connected, and so is every `Icon / *` glyph.
 

@@ -1,0 +1,116 @@
+import { aliasTarget, buildTokenModel, leafValue } from "../lint/lib/tokens.mjs";
+import { brandsOf, overridesIn } from "../lib/brands.mjs";
+
+const path = id => id.replaceAll(".", "/");
+const round = value => Math.round(value * 1e6) / 1e6;
+const hex = channel => Math.round(channel * 255).toString(16).padStart(2, "0");
+
+function literal(value, type) {
+  if (type === "color") return value.toLowerCase() + (value.length === 7 ? "ff" : "");
+  if (type === "opacity") return round(Number(value) * 100);
+  if (type === "cubicBezier") return "cubic-bezier(" + value.join(",") + ")";
+  if (type === "fontFamilies") return value;
+  return round(Number(String(value).replace(/(px|ms)$/, "")));
+}
+
+function figmaValue(value, variableName) {
+  if (value?.type === "VARIABLE_ALIAS") return "→ " + variableName(value.id);
+  if (typeof value === "number") return round(value);
+  if (typeof value === "string" && value.startsWith("cubic-bezier(")) return value.replaceAll(" ", "");
+  if (value?.r !== undefined) return "#" + [value.r, value.g, value.b, value.a ?? 1].map(hex).join("");
+  return value;
+}
+
+export function compareVariables(source, retired, { variableCollections, variables }) {
+  const errors = [];
+  const notes = [];
+  const brands = brandsOf(source);
+  const base = brands.find(b => !b.set).name;
+  const tiers = { primitives: "primitives", semantic: base, component: "component" };
+  const collections = Object.values(variableCollections).filter(c => !c.remote && !c.deletedButReferenced);
+  const byName = new Map(collections.map(c => [c.name, c]));
+  const model = buildTokenModel(source);
+  const expected = new Map();
+  const actual = new Map();
+  const variableName = id => {
+    const v = variables[id];
+    return v ? variableCollections[v.variableCollectionId]?.name + "/" + v.name : "unknown " + id;
+  };
+  function add(name, value, type) {
+    const target = aliasTarget(value);
+    expected.set(name, target
+      ? "→ " + tiers[model.byId.get(target).tier] + "/" + path(target)
+      : literal(value, type));
+  }
+  for (const { tier, id, value, type } of model.leaves) {
+    if (type === "typography" || type === "boxShadow") continue; // Figma styles
+    const name = tiers[tier] + "/" + path(id);
+    if (type === "spring" && aliasTarget(value)) continue; // Motion preset, no single Figma variable
+    if (type === "spring") {
+      for (const [field, alias] of Object.entries(value)) add(name + "/" + field, alias);
+    } else add(name, value, type);
+  }
+  for (const { name, set } of brands.filter(b => b.set)) {
+    for (const [keys, node] of overridesIn(source[set])) add(name + "/" + keys.join("/"), leafValue(node));
+  }
+
+  const names = [...new Set([...Object.values(tiers), ...brands.map(b => b.name)])];
+  for (const collection of collections) {
+    if (collection.isExtension && collection.parentVariableCollectionId === byName.get(base)?.id &&
+        !names.includes(collection.name)) errors.push("Unexpected brand " + collection.name);
+  }
+  for (const name of names) {
+    const collection = byName.get(name);
+    if (!collection) {
+      errors.push("Missing collection " + name);
+      continue;
+    }
+    if (collections.filter(c => c.name === name).length > 1) errors.push("Duplicate collection " + name);
+    const [mode] = collection.modes;
+    if (!mode || collection.modes.length !== 1) {
+      errors.push(name + " must have one mode");
+      continue;
+    }
+    const extension = !Object.values(tiers).includes(name);
+    if (extension) {
+      const parent = byName.get(base);
+      if (!collection.isExtension || !parent || collection.parentVariableCollectionId !== parent.id ||
+          mode.parentModeId !== parent.modes[0]?.modeId || !collection.variableOverrides) {
+        errors.push(name + " must extend " + base + " and expose its overrides");
+        continue;
+      }
+      // Compare sparse overrides directly. An explicit value equal to the parent
+      // stops inheriting future edits and must still appear in the source.
+      for (const [id, modes] of Object.entries(collection.variableOverrides)) {
+        const v = variables[id];
+        if (!v || v.variableCollectionId !== parent.id || !Object.hasOwn(modes, mode.modeId)) {
+          errors.push(name + " invalid override " + id);
+          continue;
+        }
+        actual.set(name + "/" + v.name, figmaValue(modes[mode.modeId], variableName));
+      }
+    } else {
+      if (collection.isExtension) errors.push(name + " must be a base collection");
+      for (const v of Object.values(variables)) {
+        if (v.variableCollectionId !== collection.id || v.remote || v.deletedButReferenced) continue;
+        const key = name + "/" + v.name;
+        if (actual.has(key)) errors.push("Duplicate variable " + key);
+        actual.set(key, figmaValue(v.valuesByMode[mode.modeId], variableName));
+      }
+    }
+  }
+  for (const [key, value] of expected) {
+    if (!actual.has(key)) errors.push("Missing " + key);
+    else if (actual.get(key) !== value) errors.push(key + " expected " + value + ", found " + JSON.stringify(actual.get(key)));
+  }
+  for (const key of actual.keys()) {
+    if (expected.has(key)) continue;
+    const [collection, group, token] = key.split("/");
+    if (group === "color" && brands.some(b => b.name === collection) && retired.semantic?.color?.[token]) {
+      notes.push("Retired " + key);
+    } else if (collection === tiers.component && !Object.hasOwn(source.component, group)) {
+      notes.push("Figma-only component group " + group);
+    } else errors.push("Unexpected " + key);
+  }
+  return { errors, notes: [...new Set(notes)], checked: expected.size };
+}

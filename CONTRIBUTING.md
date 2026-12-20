@@ -21,14 +21,36 @@ To run one server after setup, use `npm run dev --prefix docs-site` or `npm run 
 | `npm run tokens:report` | After rebuilding, review the [token safety report](README.md#token-safety) against the branch point. Use `npm run tokens:diff` for the raw JSON changes. |
 | `npm run test:tokens` | Verify documented accessors against generated files and type-check the README examples. |
 | `npm run build:tokens` | Regenerate tracked platform files after token changes. Review `git diff -- dist/` and commit the outputs with the source. |
-| `npm run check:connect` | Check generated icon templates and parse [Code Connect](storybook/README.md#figma-code-connect) offline. No Figma access token is needed. |
+| `npm run check:connect` | Check generated icons, parse [Code Connect](storybook/README.md#figma-code-connect), check prop and variant mappings and test the drift checker offline. |
+| `npm run test:components` | Build Storybook and compare [component screenshots](#component-screenshots) for all three brands. |
 | `npm run check` | Run doctor, strict lint including type checks and a fresh build comparison, linter and token safety tests, Code Connect checks and site unit tests. Skipped rules and warnings fail this command. |
 | `npm run check:all` | Run the checks above, build Storybook and the static site, then run all Playwright tests including accessibility and screenshots without retries or snapshot updates. |
 
-The full suite uses Chrome on macOS. On Ubuntu 24.04, run `npx playwright install --with-deps chromium` from `docs-site/` once, then `CI=true npm run check:all` from the root. Stop any existing docs server before running the suite. See the [browser test guide](docs-site/README.md#pull-request-checks) for platform baselines and focused runs.
+Install Chromium for Storybook once with `cd storybook && npx playwright install chromium && cd ..`. The site suite uses Chrome on macOS. On Ubuntu 24.04, run `npx playwright install --with-deps chromium` from `docs-site/` once, then `CI=true npm run check:all` from the root. Stop any existing docs server before running the suite. See the [browser test guide](docs-site/README.md#pull-request-checks) for platform baselines and focused runs.
 
 For design changes, read the [design decisions](README.md#major-design-decisions) and [component rules](storybook/README.md#component-rules). Describe the impact by brand and include any manual Figma steps in the pull request. Publish changed Code Connect templates manually from `main` after merge.
 
+
+## Component screenshots
+
+Every pull request runs [Storybook](.github/workflows/storybook.yml) in Chromium on Ubuntu 24.04. [The suite](storybook/visual/components.spec.ts) loads the built stories for each generated brand, waits for local fonts and images, and captures variant grids and interactions. When adding a component, add representative stories to the list. Include interactions that show important states beyond the grid.
+
+1. Run `npm run test:components` from the root. For a focused rerun against the same build, use `npm run test:visual --prefix storybook -- --grep 'button--hierarchies'`.
+2. Inspect expected, actual and diff images in `storybook/playwright-report/index.html` or download the **storybook-visual** artifact on failure. Missing Linux references fail CI too. Check the state, brand, font and crop before accepting a change.
+3. For an intentional change, rebuild and update only the affected cases with `npm run test:visual --prefix storybook -- --grep 'button--hierarchies' --update-snapshots=changed`. Use `--update-snapshots=missing` for new cases. Review the PNG changes and rerun without the update flag.
+4. Commit approved [references](storybook/visual/snapshots) for macOS and Linux with the change. On a Mac, use the CI artifact for Linux. Copy only reviewed actual images to their matching paths under `linux/<brand>/`. Missing references appear in the artifact under `visual/snapshots/linux/`. Existing references in that directory are unchanged on a mismatch.
+
+## Figma drift
+
+**On every PR**, `npm run check:connect` works without credentials. It checks icon generation, parses templates and validates literal selected-instance property reads and enum keys against [reviewed Figma contracts](scripts/figma/components.json). It checks literal `str`, `flag` and `expr` attributes against the exported React props. Dynamic names, nested instance reads and the meaning of mapped values still need review.
+
+**On Mondays at 05:17 UTC or on demand**, [Figma drift](.github/workflows/figma-drift.yml) runs on `main`. A maintainer must add [the Actions secret](https://github.com/ivineel11/mmt-cosmos-design-tokens/settings/secrets/actions) `FIGMA_READ_TOKEN` with only `file_variables:read` and `file_content:read` for the [Cosmos file](https://www.figma.com/design/byPBTSedTYOO0AYwmIlncH/Cosmos). [Figma's local variables API](https://developers.figma.com/docs/rest-api/variables-endpoints/) requires a full member of an Enterprise organisation. Select **Actions → Figma drift → Run workflow** on main after setup. Locally, supply the same environment variable through your secret manager and run `npm run figma:drift`. Keep credentials out of Git and PR logs.
+
+The audit makes three GET requests. It reads local variables and [file nodes](https://developers.figma.com/docs/rest-api/file-endpoints/) without publishing or modifying Figma. The JSON report lists differences and informational notes. Exit code 1 indicates drift and 2 indicates an incomplete audit, including missing access.
+
+- Compare primitive values, alias targets and explicit myBiz and Goibibo overrides, including parent collections and modes. Opacity uses percentages in Figma. Springs split into duration and bounce. Typography, shadow styles and composite spring aliases are outside the variable comparison. Retired colours and component groups that exist only in Figma appear as notes.
+- Check connected property names and types, variant options, defaults and counts. For one recorded component or variant per template, check root token bindings and layer property references up to nested instance boundaries. This samples bindings across component families. Review other variants manually.
+- For an intentional contract change, inspect the linked node in the template header and update its matching JSON entry in the same PR. Use the set ID, a representative variant ID (`sample`), sorted options, and layer IDs with property names stripped of Figma's internal suffix. List axes supplied by a parent under `parentVariants`. Check the report again after the change reaches both systems. Never sync variables with Tokens Studio.
 
 ## Native consumer checks
 
