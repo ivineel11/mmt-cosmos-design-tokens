@@ -1,0 +1,71 @@
+name: Token safety
+
+on:
+  pull_request:
+    paths:
+      - "tokens/**"
+      - "dist/**"
+      - "build-tokens.mjs"
+      - "package*.json"
+      - "scripts/**"
+      - "docs-site/scripts/**"
+      - "README.md"
+      - "components/**"
+      - ".github/workflows/token-safety.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: token-safety-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  report:
+    name: Token report and exports
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Compare against the branch point
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: npm run tokens:report -- "$BASE" --html token-report.html
+      - uses: actions/upload-artifact@v5
+        with:
+          name: token-report
+          path: token-report.html
+          if-no-files-found: error
+      - run: npm run test:tokens
+
+  ios:
+    name: SwiftUI consumer
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash scripts/contracts/check-ios.sh
+
+  android:
+    name: Compose consumer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.13"
+      - run: gradle -p scripts/contracts/android testDebugUnitTest

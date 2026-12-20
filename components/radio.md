@@ -286,6 +286,6 @@ The control, the dot and the ring are presentational; the label supplies the acc
 | dimensions (`control-size`, `dot-size`, `radius`, `border-width`, `state-layer-size-*`, `gap-*`, `min-touch-target`) | 16 |
 | `state-layer-opacity-focus` | 1 |
 
-Platform names follow the standard pipeline: `radio/dot-selected-hover` → `--radio-dot-selected-hover` (CSS) → `CosmosTokens.radioDotSelectedHover` (Swift / Kotlin) → `tokens.radioDotSelectedHover` (TS).
+Platform names follow the standard pipeline: `radio/dot-selected-hover` → `--radio-dot-selected-hover` (CSS) → `CosmosTokens.radioDotSelectedHover` (Swift / Kotlin) → `tokens.radio["dot-selected-hover"]` (TS).
 
 Radio added **no new semantic tokens** when it shipped — it reuses the ramps Button and Checkbox already established, including `color.border-strong`. It added one primitive, `spacing.10`, for the Medium dot. Its one opacity value was later promoted into the shared opacity family: `state-layer-opacity-focus` now aliases `opacity.state-layer-focus` rather than holding `0.1` itself. (`borderWidth.3` was added for Material's 3 px focus ring and removed again with it.)

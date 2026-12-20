@@ -11,6 +11,11 @@ and any migration steps. Include regenerated dist/ files in the same commit. -->
 - [ ] Ran `npm run check` or documented any missing checks below.
 - [ ] Ran relevant builds and browser tests for site or component changes.
 
+## Token migrations
+
+<!-- For each warning in the Token safety summary, list old → replacement
+identifiers and the steps for affected apps. Remove this section if empty. -->
+
 ## Figma follow-up
 
 <!-- List variables to add, rename, rebind or retire. Note any manual Code Connect

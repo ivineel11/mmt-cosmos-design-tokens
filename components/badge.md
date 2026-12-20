@@ -237,4 +237,4 @@ A badge is not focusable and has no role of its own. Its text becomes part of th
 | `dot-{intent}` | 6 |
 | dimensions (`height-sm`, `height-md`, `min-width-sm`, `min-width-md`, `padding-x-count`, `padding-x-text-sm`, `padding-x-text-md`, `padding-bottom-sm`, `dot-size-sm`, `dot-size-md`, `radius`, `radius-text`) | 12 |
 
-Platform names follow the standard pipeline: `badge/bg-strong-warning` → `--badge-bg-strong-warning` (CSS) → `CosmosTokens.badgeBgStrongWarning` (Swift / Kotlin) → `tokens.badgeBgStrongWarning` (TS).
+Platform names follow the standard pipeline: `badge/bg-strong-warning` → `--badge-bg-strong-warning` (CSS) → `CosmosTokens.badgeBgStrongWarning` (Swift / Kotlin) → `tokens.badge["bg-strong-warning"]` (TS).

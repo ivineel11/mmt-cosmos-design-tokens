@@ -240,4 +240,4 @@ The selected tab differs from the others in three ways: the label colour, the ic
 | `track`, `focus-ring` | 2 |
 | dimensions (`primary-min-height`, `primary-padding-x`, `primary-padding-y`, `primary-gap`, `primary-icon-size`, `secondary-min-height`, `secondary-padding-x`, `secondary-padding-y`, `primary-badge-offset-x`, `primary-badge-offset-y`, `secondary-gap-badge`, `radius`, `indicator-height`, `indicator-radius`, `track-width`, `focus-ring-width`, `focus-ring-inset`, `focus-ring-radius`) | 18 |
 
-Platform names follow the standard pipeline: `tab/label-selected-pressed` → `--tab-label-selected-pressed` (CSS) → `CosmosTokens.tabLabelSelectedPressed` (Swift / Kotlin) → `tokens.tabLabelSelectedPressed` (TS).
+Platform names follow the standard pipeline: `tab/label-selected-pressed` → `--tab-label-selected-pressed` (CSS) → `CosmosTokens.tabLabelSelectedPressed` (Swift / Kotlin) → `tokens.tab["label-selected-pressed"]` (TS).

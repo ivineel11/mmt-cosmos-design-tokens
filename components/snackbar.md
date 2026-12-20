@@ -314,4 +314,4 @@ On the Inverse bar the icon is the only intent signal, and on Tinted the tint ad
 | `focus-ring` (colour) | 1 |
 | dimensions (`min-height`, `padding-x`, `padding-y`, `padding-end-control`, `gap`, `gap-text`, `gap-controls`, `content-padding-end`, `content-padding-top-stacked`, `stacked-gap`, `icon-size`, `radius`, `border-width`, `control-height`, `control-padding-x`, `control-radius`, `close-size`, `close-icon-size`, `min-touch-target`, `focus-ring-width`, `focus-ring-offset`, `focus-ring-radius`, `margin-mobile`, `margin-desktop`) | 24 |
 
-Platform names follow the standard pipeline: `snackbar/bg-control-inverse-hover` → `--snackbar-bg-control-inverse-hover` (CSS) → `CosmosTokens.snackbarBgControlInverseHover` (Swift / Kotlin) → `tokens.snackbarBgControlInverseHover` (TS).
+Platform names follow the standard pipeline: `snackbar/bg-control-inverse-hover` → `--snackbar-bg-control-inverse-hover` (CSS) → `CosmosTokens.snackbarBgControlInverseHover` (Swift / Kotlin) → `tokens.snackbar["bg-control-inverse-hover"]` (TS).

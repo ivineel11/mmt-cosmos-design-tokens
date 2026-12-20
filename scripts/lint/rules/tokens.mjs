@@ -4,6 +4,7 @@
  */
 import { writeFileSync } from "node:fs";
 import { composite, contrast, formatRatio, HEX, isFullyTransparent, luminance } from "../../lib/color.mjs";
+import { normalizeSegment } from "../../lib/accessors.mjs";
 import { opacityProblems } from "../../lib/opacity.mjs";
 import { describePrimitives } from "../../describe-primitives.mjs";
 import { TOKENS_FILE } from "../lib/context.mjs";
@@ -84,7 +85,6 @@ const MS = /^(\d+)ms$/;
 const GRADIENT = /^linear-gradient\(/;
 
 /** Style Dictionary's flat names, mirrored from docs-site/scripts/generate-tokens.mjs. */
-const normalizeSegment = (s) => (s.startsWith("-") ? `minus${s.slice(1)}` : s);
 export const cssName = (parts) =>
   `--${parts.map((p) => normalizeSegment(p).replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase()).join("-")}`;
 export const camelName = (parts) =>
@@ -907,13 +907,14 @@ const contrastRule = {
     // pairing built on them. The default brand reports as before; others name themselves.
     for (const [i, brand] of brandsOf(t.value).entries()) {
       const model = i === 0 ? t.model : buildTokenModel(tokensForBrand(t.value, brand.set), t.locations);
-      checkContrast(api, model, i === 0 ? null : brand);
+      checkContrast(model, i === 0 ? null : brand, api.report);
     }
   },
 };
 
 /** One brand of tokens/contrast. `brand` is null for the default brand. */
-function checkContrast(api, model, brand) {
+export function checkContrast(model, brand, report = () => {}) {
+  const pairs = [];
   const hex = (id) => {
     const v = model.resolve(id).value;
     return typeof v === "string" && HEX.test(v) ? v : null;
@@ -960,8 +961,9 @@ function checkContrast(api, model, brand) {
         exception = `${brand.name} brand-role exception`;
       }
       if (fgLeaf.tier === "component" && fgLeaf.id in ACCEPTED_BELOW_FLOOR) floor = Math.min(floor, ACCEPTED_BELOW_FLOOR[fgLeaf.id]);
+      pairs.push({ foreground: fgLeaf.id, background: bgId, fg, bg, ratio, floor });
       if (ratio < floor) {
-        api.report({
+        report({
           ...at(fgLeaf),
           subject: `${fgLeaf.id} on ${tint ? tint.id : bgId}${brand ? ` in ${brand.id}` : ""}`,
           message: `${brand ? `In ${brand.name}, ` : ""}${label(fgLeaf)} (${fg}) on ${bgId} (${bg}) is ${formatRatio(ratio)}, below the ${floor}:1 ${floor < threshold ? `floor of the ${exception} (WCAG ${criterion} asks ${threshold}:1)` : `WCAG ${criterion} minimum`}.`,
@@ -983,7 +985,7 @@ function checkContrast(api, model, brand) {
       ? [`color.${bgKey}`]
       : ["strong", "subtle"].map((s) => `color.${bgKey}-${s}`).filter((id) => model.byId.has(id));
     if (!bgIds.length) {
-      api.report({ ...at(leaf, "key"), message: `color.${key} is named for color.${bgKey}, which does not exist (nor a -strong or -subtle variant of it). An on-* text role needs the fill it pairs with.` });
+      report({ ...at(leaf, "key"), message: `color.${key} is named for color.${bgKey}, which does not exist (nor a -strong or -subtle variant of it). An on-* text role needs the fill it pairs with.` });
       continue;
     }
     check(leaf, bgIds, AA_TEXT, "1.4.3");
@@ -1013,6 +1015,7 @@ function checkContrast(api, model, brand) {
     }
     check(leaf, bgIds, ...COMPONENT_FOREGROUNDS[prop]);
   }
+  return pairs;
 }
 
 // ----------------------------------------------------------- descriptions ---

@@ -115,8 +115,8 @@ export function buildTokenModel(source, locations = new Map()) {
       }
       return { value };
     }
-    if (isPlainObject(value)) {
-      const out = {};
+    if (Array.isArray(value) || isPlainObject(value)) {
+      const out = Array.isArray(value) ? [] : {};
       for (const [k, v] of Object.entries(value)) {
         const r = resolveValue(v, trail);
         if (r.error) return r;
