@@ -1,4 +1,3 @@
-import { contrastRatio } from "./contrast.mjs";
 /**
  * Reads tokens/tokens.json, resolves every {reference}, and emits the shape the
  * docs site renders. Also copies dist/web/tokens.css so the site is styled with
@@ -14,6 +13,7 @@ import { contrastRatio } from "./contrast.mjs";
 import { readFileSync, readdirSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { contrastRatio } from "./contrast.mjs";
 import { brandsOf, tokensForBrand } from "../../scripts/lib/brands.mjs";
 
 const CHECK = process.argv.includes("--check");

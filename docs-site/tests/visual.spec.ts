@@ -10,9 +10,9 @@ for (const [device, viewport] of Object.entries({
       for (const topic of ["Home", "Typography"]) {
         test(topic, async ({ page }) => {
           await page.goto(topic === "Home" ? "/cosmos" : "/cosmos#Typography");
-          await expect(page.locator("main h1")).toHaveText(
-            topic === "Home" ? "Cosmos" : topic,
-          );
+          await expect(
+            page.locator('main:not([aria-busy="true"]) h1'),
+          ).toHaveText(topic === "Home" ? "Cosmos" : topic);
           await page.waitForFunction(() =>
             Array.from(document.fonts).some(
               (font) =>

@@ -81,15 +81,21 @@ test("Each study settles, responds to touch, and has a still reduced-motion vers
     await expect.poll(() => drawing(art)).toBeGreaterThan(0);
     const still = await drawing(art);
     stills.add(still);
+    // Blink can round a few channel values differently after redrawing.
+    // Sample often enough to catch the 850 ms gesture on slower runners.
+    const change = () =>
+      expect.poll(async () => Math.abs((await drawing(art)) - still), {
+        intervals: [50, 100],
+      });
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await expect(art).toBeEnabled();
-    await expect.poll(() => drawing(art)).not.toBe(still);
-    await expect.poll(() => drawing(art)).toBe(still);
+    await change().toBeGreaterThan(8);
+    await change().toBeLessThanOrEqual(8);
     await art.tap();
-    await expect.poll(() => drawing(art)).not.toBe(still);
-    await expect.poll(() => drawing(art)).toBe(still);
+    await change().toBeGreaterThan(8);
+    await change().toBeLessThanOrEqual(8);
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await expect.poll(() => drawing(art)).toBe(still);
+    await change().toBeLessThanOrEqual(8);
     await expect(
       page.getByRole("button", { name: "Replay entrance" }),
     ).toHaveCount(0);
@@ -718,6 +724,8 @@ test("A 24px node is in focus throughout the static phone view", async ({
   await page.goto(base + "?focus=dramatic");
   const art = page.getByRole("main").locator(".tc-reel");
   const select = page.getByRole("combobox", { name: "Choose a direction" });
+  // The initial server render precedes hydration of the direction picker.
+  await expect(art).toHaveAttribute("data-paused", "true");
   for (const [i, name] of cameraNames.entries()) {
     await select.selectOption(String(i));
     await expect(art).toHaveAttribute("data-study", name);
