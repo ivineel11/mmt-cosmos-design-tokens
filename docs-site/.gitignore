@@ -16,3 +16,4 @@ app/tokens.css
 # Local Timeless webfont for site embedding only
 /public/fonts/TimelessSansVF.woff2
 /font-licenses/Timeless-Free-Font-License.pdf
+/public/fonts/timeless.css

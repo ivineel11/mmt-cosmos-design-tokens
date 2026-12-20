@@ -375,3 +375,24 @@ test.describe("Narrow touch palette", () => {
     ).toBeLessThanOrEqual(320);
   });
 });
+
+test("Cosmos stays readable while Timeless Sans loads", async ({ page }) => {
+  let release!: () => void;
+  const delay = new Promise<void>((resolve) => { release = resolve; });
+  await page.route("**/fonts/timeless.css", async (route) => {
+    await delay;
+    await route.continue();
+  });
+  const request = page.waitForRequest("**/fonts/timeless.css");
+  await page.goto("/cosmos", { waitUntil: "domcontentloaded" });
+  await request;
+  await expect(page.locator("h1")).toBeVisible();
+  const loaded = () => page.evaluate(() =>
+    Array.from(document.fonts).some(
+      (font) => font.family.includes("Timeless Sans") && font.status === "loaded",
+    ),
+  );
+  expect(await loaded()).toBe(false);
+  release();
+  await expect.poll(loaded).toBe(true);
+});

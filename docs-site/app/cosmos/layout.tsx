@@ -1,3 +1,4 @@
+import { GuideFont } from "./GuideFont";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import "./guide.css";
@@ -27,5 +28,10 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 export default function CosmosLayout({ children }: { children: ReactNode }) {
-  return <div className={`cosmos-guide ${GeistMono.variable}`}>{children}</div>;
+  return (
+    <div className={`cosmos-guide ${GeistMono.variable}`}>
+      <GuideFont />
+      {children}
+    </div>
+  );
 }

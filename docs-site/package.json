@@ -5,9 +5,9 @@
   "description": "Documentation site for the MakeMyTrip Cosmos design tokens.",
   "scripts": {
     "tokens": "node scripts/generate-tokens.mjs",
-    "predev": "npm run tokens",
+    "predev": "npm run tokens && node scripts/embed-timeless.mjs",
     "dev": "next dev",
-    "prebuild": "npm run tokens",
+    "prebuild": "npm run tokens && node scripts/embed-timeless.mjs",
     "build": "next build",
     "start": "npx serve out",
     "test:concepts": "playwright test"

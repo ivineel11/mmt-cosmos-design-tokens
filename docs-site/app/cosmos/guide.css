@@ -1,11 +1,3 @@
-@font-face {
-  font-family: "Timeless Sans";
-  src: url("/fonts/TimelessSansVF.woff2") format("woff2");
-  font-weight: 300 800;
-  font-display: swap;
-  /* The default end of the style axis is Grotesk. */
-  font-variation-settings: "STYL" 100;
-}
 :root {
   --font-geist-mono: monospace;
 }
