@@ -54,7 +54,12 @@ jobs:
       - name: Compare component screenshots
         if: github.event_name == 'pull_request'
         working-directory: storybook
-        run: npm run test:visual -- --update-snapshots=missing
+        run: |
+          npm run test:visual -- --update-snapshots=missing
+          if [ -n "$(git status --porcelain --untracked-files=all -- visual/snapshots/linux)" ]; then
+            echo "::error::Review missing Linux references in the storybook-visual artifact and commit approved screenshots."
+            exit 1
+          fi
 
       - uses: actions/upload-artifact@v5
         if: failure() && github.event_name == 'pull_request'
