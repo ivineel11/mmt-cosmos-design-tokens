@@ -9,18 +9,28 @@
     "dev": "next dev",
     "prebuild": "npm run tokens",
     "build": "next build",
-    "start": "npx serve out"
+    "start": "npx serve out",
+    "test:concepts": "playwright test"
   },
   "dependencies": {
+    "@radix-ui/react-select": "^2.5.1",
+    "geist": "^1.10.0",
+    "lucide-react": "^1.94.0",
     "next": "^16.3.0",
     "react": "^19.2.8",
-    "react-dom": "^19.2.8"
+    "react-dom": "^19.2.8",
+    "three": "^0.187.0",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^26.2.0",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
+    "@types/three": "^0.187.0",
+    "@types/topojson-client": "^3.1.5",
     "postcss": "^8.5.26",
     "tailwindcss": "^4.3.3",
     "typescript": "^7.0.2"

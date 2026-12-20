@@ -1,0 +1,128 @@
+import { ArrowUpRight } from "lucide-react";
+import { ChapterArt } from "./Art";
+
+const chapters = [
+  [
+    "Colours",
+    "Explore the palettes",
+    "var(--color-azure-200)",
+    "var(--color-blue-700)",
+  ],
+  [
+    "Typography",
+    "Find the right type style",
+    "var(--color-violet-300)",
+    "var(--color-violet-950)",
+  ],
+  [
+    "Tokens",
+    "Trace roles and values",
+    "var(--color-yellow-300)",
+    "var(--color-orange-950)",
+  ],
+  [
+    "Components",
+    "Try the playgrounds",
+    "var(--color-green-300)",
+    "var(--color-green-950)",
+  ],
+] as const;
+
+export function Intro() {
+  return (
+    <div className="cg-intro">
+      <div className="cg-story">
+        <div className="cg-statement">
+          <h2>
+            {[
+              "From",
+              "the",
+              "first",
+              "search",
+              "to",
+              "the",
+              "boarding",
+              "pass,",
+              "every",
+              "detail",
+              "shapes",
+              "the",
+              "trip.",
+            ].map((word, i) => (
+              <span
+                key={i}
+                style={{
+                  animationRange:
+                    "cover " + (i * 2 + 30) + "% cover " + (i * 2 + 34) + "%",
+                }}
+              >
+                {word}
+                {i === 3 && (
+                  <svg
+                    aria-hidden="true"
+                    className="cg-inset"
+                    viewBox="0 0 64 64"
+                    fill="none"
+                    stroke="var(--color-azure-950)"
+                    strokeWidth="6"
+                  >
+                    <path d="M37 37L54 54" />
+                    <circle cx="27" cy="27" r="15" />
+                  </svg>
+                )}
+                {i === 7 && (
+                  <svg
+                    aria-hidden="true"
+                    className="cg-inset"
+                    viewBox="0 0 64 64"
+                    fill="var(--color-green-950)"
+                  >
+                    <path d="M6 15H58V26A6 6 0 0 0 58 38V49H6V38A6 6 0 0 0 6 26Z" />
+                    <path
+                      stroke="var(--color-lime-300)"
+                      strokeWidth="3"
+                      strokeDasharray="4"
+                      d="M40 15V49"
+                    />
+                  </svg>
+                )}
+                {i === 12 && (
+                  <svg
+                    aria-hidden="true"
+                    className="cg-inset"
+                    viewBox="0 0 64 64"
+                    fill="var(--color-violet-950)"
+                  >
+                    <path d="M32 5Q34 30 59 32Q34 34 32 59Q30 34 5 32Q30 30 32 5" />
+                  </svg>
+                )}{" "}
+              </span>
+            ))}
+          </h2>
+        </div>
+      </div>
+      <div className="cg-panels" id="cg-index" tabIndex={-1}>
+        {chapters.map(([key, description, background, ink]) => (
+          <a
+            key={key}
+            href={"#" + key}
+            className="cg-cell"
+            style={{
+              backgroundColor: background,
+              color: ink,
+            }}
+          >
+            <h2>
+              {key}
+              <ArrowUpRight />
+            </h2>
+            <div className="cg-art" aria-hidden="true">
+              <ChapterArt chapter={key} />
+            </div>
+            <p>{description}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  );
+}

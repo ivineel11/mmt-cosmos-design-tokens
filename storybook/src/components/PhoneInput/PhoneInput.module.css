@@ -36,14 +36,13 @@
 }
 
 /* The flag fills the container width and never more; its height follows the 4 by 3 artwork. */
-.flag {
+.flagBox > .flag {
   width: 100%;
   max-width: var(--input-country-flag-width);
   aspect-ratio: 4 / 3;
   overflow: hidden;
   border-radius: var(--input-country-flag-radius);
 }
-.flag img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 .codeRow {
   display: flex;

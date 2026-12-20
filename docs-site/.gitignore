@@ -6,4 +6,13 @@ tsconfig.tsbuildinfo
 
 # Regenerated from tokens/tokens.json and dist/ on every dev/build run
 data/tokens.json
+data/cosmos/
 app/tokens.css
+
+# Local browser tests
+/test-results/
+/playwright-report/
+
+# Local Timeless webfont for site embedding only
+/public/fonts/TimelessSansVF.woff2
+/font-licenses/Timeless-Free-Font-License.pdf

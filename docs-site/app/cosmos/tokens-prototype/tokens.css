@@ -1,0 +1,174 @@
+.cg-tokens-hero .tp-art {
+  touch-action: pan-y pinch-zoom;
+  translate: 0 calc((var(--hero-top) - var(--hero-bottom)) * 0.28);
+}
+.cg-surface .cg-tokens-hero .tp-art:not(:disabled) {
+  cursor: crosshair;
+}
+.cg-surface
+  .cg-tokens-hero
+  .tp-art[data-study="Exploded layers"]:not(:disabled) {
+  cursor: ns-resize;
+}
+.cg-surface
+  .cg-tokens-hero
+  .tp-art:is([data-variant="E"], [data-variant="F"]):not(:disabled) {
+  cursor: ew-resize;
+}
+.cg-tokens-hero .tp-art[data-study="Token field"] canvas {
+  mask-image: radial-gradient(
+    ellipse 51% 51% at 50% 50%,
+    black 52%,
+    transparent 99%
+  );
+}
+.tp-switch[data-topic="Tokens"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.tp-switch[data-topic="Tokens"] .tp-controls {
+  min-width: 0;
+}
+.tp-switch[data-topic="Tokens"] .tp-controls button.tp-choice {
+  padding-inline: 0.8rem;
+}
+.tp-switch[data-topic="Tokens"] .tp-instruction svg {
+  color: light-dark(var(--color-orange-800), var(--color-amber-300));
+}
+.tp-switch[data-topic="Tokens"] .tp-choice span {
+  color: var(--color-amber-300);
+}
+.tp-switch[data-topic="Tokens"] .tp-choice[aria-pressed="true"] span {
+  color: var(--color-orange-900);
+}
+.tp-switch[data-topic="Tokens"]
+  .tp-controls
+  :is([aria-pressed="true"], select) {
+  background: var(--color-amber-200);
+}
+@media (max-width: 76rem) {
+  .tp-switch[data-topic="Tokens"][data-count="6"]
+    .tp-controls
+    button.tp-choice {
+    display: none;
+  }
+  .tp-switch[data-topic="Tokens"][data-count="6"] .tp-controls select {
+    display: block;
+    padding-inline: 0.75rem;
+    min-width: 0;
+  }
+}
+@media (max-width: 40rem) {
+  .cg-tokens-hero .tp-art {
+    inset: 0 0 0 auto;
+    width: 38%;
+    height: 100%;
+  }
+  .cg-tokens-hero p {
+    max-width: 63%;
+  }
+  .cg-tokens-hero .tp-art[data-study="Token field"] canvas {
+    mask-image: radial-gradient(
+      ellipse 51% 48% at 50% 50%,
+      black 62%,
+      transparent 99%
+    );
+  }
+}
+@media (max-width: 24rem) {
+  .tp-switch[data-topic="Tokens"] .tp-controls i {
+    display: none;
+  }
+  .tp-switch[data-topic="Tokens"] .tp-controls select {
+    padding-inline: 0.25rem;
+    font-size: 0.8125rem;
+  }
+}
+
+.cg-tokens-hero .tp-art:is([data-study="Fluid"], [data-study="Magnetic"]) {
+  width: 50%;
+  right: 0;
+}
+.cg-tokens-hero
+  .tp-art:is([data-study="Fluid"], [data-study="Magnetic"])
+  canvas {
+  mask-image:
+    linear-gradient(to right, transparent, black 13%, black 87%, transparent),
+    linear-gradient(transparent, black 12%, black 88%, transparent);
+  mask-composite: intersect;
+}
+.cg-surface
+  .cg-tokens-hero
+  .tp-art:is([data-study="Tactile"], [data-study="Experimental"]):not(
+    :disabled
+  ) {
+  cursor: grab;
+}
+.cg-surface
+  .cg-tokens-hero
+  .tp-art:is([data-study="Tactile"], [data-study="Experimental"]):active:not(
+    :disabled
+  ) {
+  cursor: grabbing;
+}
+@media (max-width: 40rem) {
+  .cg-tokens-hero .tp-art:is([data-study="Fluid"], [data-study="Magnetic"]) {
+    width: 38%;
+  }
+}
+
+.tc-divider {
+  width: 1px;
+  height: 1rem;
+  align-self: center;
+  margin-inline: 0.25rem;
+  background: var(--cg-line);
+}
+.tc-switch {
+  display: flex;
+  gap: 2px;
+  background: var(--cg-page);
+  border: 1px solid var(--cg-line);
+  box-shadow: 0 3px 12px #0000000a;
+  border-radius: 2rem;
+  padding: 3px;
+}
+.tc-switch button {
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 0 1rem;
+  min-height: 2rem;
+  border-radius: 2rem;
+  color: var(--cg-faint);
+}
+.tc-switch button[aria-pressed="true"] {
+  background: var(--cg-picked);
+  color: var(--cg-ink);
+}
+@media (width < 31rem) {
+  .tc-switch button {
+    font-size: clamp(0.7rem, 3.45vw, 0.875rem);
+    padding-inline: 1.35vw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tc-switch {
+    display: none;
+  }
+}
+@media (width <= 60rem) {
+  .tp-switch:has(.tc-switch) .tp-choice {
+    display: none;
+  }
+  .tp-switch:has(.tc-switch) .tp-controls select {
+    display: block;
+  }
+}
+
+@media (width < 23rem) {
+  .tp-switch:has(.tc-switch) .tp-controls button {
+    min-width: 2.38rem;
+  }
+  .tp-switch:has(.tc-switch) .tp-controls select {
+    padding-inline: 0.12rem;
+  }
+}

@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taste · Geist introduction</title>
+<style>
+@font-face{font-family:Geist;src:url(Geist-Variable.woff2);font-weight:100 900}
+@font-face{font-family:'Geist Mono';src:url(GeistMono-Variable.woff2);font-weight:100 900}
+@font-face{font-family:'Geist Serif';src:url(GeistSerif-Regular.woff2);font-weight:400}
+@font-face{font-family:'Geist Pixel';src:url(GeistPixel-Square.woff2);font-weight:500}
+:root{
+ --canvas:#e9e9ec;
+ --taste-ground:#fafafa;
+ --taste-ink:#171717;
+ --taste-ink-soft:#4d4d4d;
+ --taste-line:#ebebeb;
+ --taste-accent:#0062d1;
+ --taste-ghost:#8f8f8f;
+ --taste-sans:Geist,sans-serif;
+ --taste-mono:"Geist Mono",monospace;
+ --taste-radius:6px;
+ --taste-ease:cubic-bezier(.4,0,.2,1);
+ --taste-night:#000000;
+ --taste-light:#ededed;
+}
+</style><script src="canvas.js"></script></head><body>
+<!--
+TASTE · Geist introduction
+Source: https://vercel.com/geist/introduction · 2026-12-18 · 1440 × 900 and 390 × 844
+source.png is the reference: not committed, remove it before sharing. Shown at half scale.
+Feels: An open reference manual with fine rules and quiet, working examples.
+Rules:
+ - Pair #171717 with #4d4d4d on #fafafa. In dark mode use #ededed and #a1a1a1 on #000000.
+ - Use 600 40/48 with −0.06em tracking above a 400 20/30 lead. On phones use 24/32 at −0.04em and 16/24.
+ - Give navigation about 21% of the frame. Align the 64px header split with the reading column below it.
+ - Join two equal columns with 1px #ebebeb rules. Pad the heading 48px and the cells 32px. Use 1 column on phones.
+ - Keep specimens 160px high, with a 24px gap to 600 16/24 captions at −0.02em. Use 400 16/24 descriptions.
+ - Set 14/20 navigation rows 40px high. Use a 6px radius and 5% black for selection. Fade control colours over 150ms.
+Swaps: None. All four licensed faces come from the installed Geist package. Original diagrams and icons.
+Avoid: Large banners, coloured navigation, detached cards, raised tile shadows and continuous ambient motion.
+-->
+
+<template id="original" data-name="Source · vercel.com/geist/introduction · 1440 × 900" data-w="720">
+<style>
+:host{display:block;background:var(--taste-ground);padding:24px;color:var(--taste-ink);font:400 14px/20px var(--taste-sans)}
+*{box-sizing:border-box}
+:host{padding:0}img{display:block;width:100%}
+</style>
+<img alt="Geist design system introduction" src="source.png" width="720" height="450">
+</template>
+
+<template id="palette" data-name="Palette · day, night and specimen colours" data-w="660">
+<style>
+:host{display:block;background:var(--taste-ground);padding:24px;color:var(--taste-ink);font:400 14px/20px var(--taste-sans)}
+*{box-sizing:border-box}
+section{display:flex;height:69px;border:1px solid var(--taste-line)}
+div{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;margin-top:10px}
+span{display:flex;gap:12px;align-items:center}b{width:30px;height:30px;border-radius:6px;box-shadow:inset 0 0 0 1px #0001}
+aside{margin-top:24px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+small{display:block;color:var(--taste-ink-soft);margin-top:16px;font:13px/20px var(--taste-mono)}
+</style>
+<section><i style="flex:92.65;background:#fafafa"></i><i style="flex:2.03;background:#ffffff"></i><i style="flex:0.796;background:#ebebeb"></i><i style="flex:0.678;background:#ededed"></i><i style="flex:0.41;background:#8f8f8f"></i><i style="flex:0.344;background:#171717"></i><i style="flex:0.147;background:#4d4d4d"></i><i style="flex:0.042;background:#7d7d7d"></i><i style="flex:0.042;background:#0062d1"></i><i style="flex:0.042;background:#8e4ec6"></i><i style="flex:0.042;background:#df2670"></i><i style="flex:0.042;background:#da2f35"></i><i style="flex:0.042;background:#ff990a"></i><i style="flex:0.042;background:#398e4a"></i><i style="flex:0.042;background:#0d8c7d"></i></section><section><i style="flex:92.59;background:#000000"></i><i style="flex:2.08;background:#0a0a0a"></i><i style="flex:0.396;background:#1f1f1f"></i><i style="flex:0.679;background:#0f0f0f"></i><i style="flex:0.405;background:#8f8f8f"></i><i style="flex:0.344;background:#ededed"></i><i style="flex:0.132;background:#a1a1a1"></i><i style="flex:0.042;background:#7d7d7d"></i><i style="flex:0.042;background:#0062d1"></i><i style="flex:0.042;background:#8e4ec6"></i><i style="flex:0.042;background:#df2670"></i><i style="flex:0.042;background:#da2f35"></i><i style="flex:0.042;background:#ff990a"></i><i style="flex:0.042;background:#398e4a"></i><i style="flex:0.042;background:#0d8c7d"></i></section><div>Page<span><b style="background:#fafafa"></b>#fafafa</span><span><b style="background:#000000"></b>#000000</span></div><div>Input<span><b style="background:#ffffff"></b>#ffffff</span><span><b style="background:#0a0a0a"></b>#0a0a0a</span></div><div>Grid<span><b style="background:#ebebeb"></b>#ebebeb</span><span><b style="background:#1f1f1f"></b>#1f1f1f</span></div><div>Active row<span><b style="background:#ededed"></b>#ededed</span><span><b style="background:#0f0f0f"></b>#0f0f0f</span></div><div>Specimen<span><b style="background:#8f8f8f"></b>#8f8f8f</span><span><b style="background:#8f8f8f"></b>#8f8f8f</span></div><div>Heading<span><b style="background:#171717"></b>#171717</span><span><b style="background:#ededed"></b>#ededed</span></div><div>Body<span><b style="background:#4d4d4d"></b>#4d4d4d</span><span><b style="background:#a1a1a1"></b>#a1a1a1</span></div><small>Colour samples · dark red shifts to #d93036</small><aside><span><b style="background:#7d7d7d"></b>#7d7d7d</span><span><b style="background:#0062d1"></b>#0062d1</span><span><b style="background:#8e4ec6"></b>#8e4ec6</span><span><b style="background:#df2670"></b>#df2670</span><span><b style="background:#da2f35"></b>#da2f35</span><span><b style="background:#ff990a"></b>#ff990a</span><span><b style="background:#398e4a"></b>#398e4a</span><span><b style="background:#0d8c7d"></b>#0d8c7d</span></aside>
+</template>
+
+<template id="faces" data-name="Fonts · four Geist families" data-w="700">
+<style>
+:host{display:block;background:var(--taste-ground);padding:24px;color:var(--taste-ink);font:400 14px/20px var(--taste-sans)}
+*{box-sizing:border-box}
+main{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+section{border-top:1px solid var(--taste-line);padding-top:12px}
+strong{display:block;font-size:68px;line-height:84px;letter-spacing:-.04em}
+p{margin:12px 0 0;color:var(--taste-ink-soft)}
+</style>
+<main><section style="font-family:Geist">Geist<strong>Aa</strong>ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789<p style="font-weight:400">400 · Body</p><p style="font-weight:500">500 · Groups</p><p style="font-weight:600">600 · Titles</p></section><section style="font-family:Geist Mono">Geist Mono<strong>Aa</strong>ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789<p style="font-weight:400">400 · Code</p><p style="font-weight:600">600 · Specimen</p></section><section style="font-family:Geist Serif">Geist Serif<strong>Aa</strong>ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789<p style="font-weight:400">400 · Serif sample</p><p style="font-weight:600">600 · Requested weight</p></section><section style="font-family:Geist Pixel">Geist Pixel<strong>Aa</strong>ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789<p style="font-weight:500">500 · Pixel sample</p><p style="font-weight:600">600 · Requested weight</p></section></main>
+</template>
+
+<template id="scale" data-name="Type scale · headings to hints" data-w="510">
+<style>
+:host{display:block;background:var(--taste-ground);padding:24px;color:var(--taste-ink);font:400 14px/20px var(--taste-sans)}
+*{box-sizing:border-box}
+small{color:var(--taste-ink-soft);display:block;margin:12px 0 2px}small:first-child{margin:0}
+</style>
+<small>Heading · 600 · 40/48 · -0.06em</small><div style="font:600 40px/48px var(--taste-sans);letter-spacing:-0.06em">Interface guide</div><small>Mobile title · 600 · 24/32 · -0.04em</small><div style="font:600 24px/32px var(--taste-sans);letter-spacing:-0.04em">Journeys</div><small>Introduction · 400 · 20/30 · 0em</small><div style="font:400 20px/30px var(--taste-sans);letter-spacing:0em">Tools for planning a trip together.</div><small>Cell title · 600 · 16/24 · -0.02em</small><div style="font:600 16px/24px var(--taste-sans);letter-spacing:-0.02em">Fare details</div><small>Next · 500 · 16/24 · 0em</small><div style="font:500 16px/24px var(--taste-sans);letter-spacing:0em">Destinations</div><small>Body · 400 · 16/24 · 0em</small><div style="font:400 16px/24px var(--taste-sans);letter-spacing:0em">Use the local time for both airports.</div><small>Group · 500 · 14/20 · 0em</small><div style="font:500 14px/20px var(--taste-sans);letter-spacing:0em">Layouts</div><small>Control · 500 · 14/21 · 0em</small><div style="font:500 14px/21px var(--taste-sans);letter-spacing:0em">Add a stop</div><small>Link · 400 · 14/20 · 0em</small><div style="font:400 14px/20px var(--taste-sans);letter-spacing:0em">Rail tickets</div><small>Code · 400 · 13/20 · 0em</small><div style="font:400 13px/20px var(--taste-mono);letter-spacing:0em">--space-md</div><small>Hint · 400 · 12/16 · 0em</small><div style="font:400 12px/16px var(--taste-sans);letter-spacing:0em">Optional</div>
+</template>
+
+<template id="signature" data-name="Signature · shared grid and quiet specimens" data-w="960">
+<style>
+:host{display:block;background:var(--taste-ground);padding:24px;color:var(--taste-ink);font:400 14px/20px var(--taste-sans)}
+*{box-sizing:border-box}
+:host{display:grid;grid-template-columns:1fr 1fr;padding:0}
+section{padding:32px;border:1px solid var(--taste-line)}section+section{border-left:none}
+article{height:160px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between}
+i{width:32px;height:96px;border:1px solid #00000014;border-radius:32px;padding:11px}
+b{display:block;border-radius:10px;height:100%}
+main{height:160px;display:grid;grid-template-columns:1fr 1fr;margin-bottom:24px}
+span{display:grid;place-items:center;color:var(--taste-ghost);font-size:24px;line-height:32px;font-weight:600;letter-spacing:-.04em;border:1px dashed var(--taste-line)}
+strong{font:600 16px/24px var(--taste-sans);letter-spacing:-.02em}p{margin:0;font:400 16px/24px var(--taste-sans);color:var(--taste-ink-soft)}
+</style>
+<section><article><i><b style="background:#7d7d7d"></b></i><i><b style="background:#0062d1"></b></i><i><b style="background:#8e4ec6"></b></i><i><b style="background:#df2670"></b></i><i><b style="background:#da2f35"></b></i><i><b style="background:#ff990a"></b></i><i><b style="background:#398e4a"></b></i><i><b style="background:#0d8c7d"></b></i></article><strong>Palettes</strong><p>Choose a colour by its role in the interface.</p></section><section><main><span style="font-family:Geist">Mumbai</span><span style="font-family:Geist Mono">BLR  08:45</span><span style="font-family:Geist Serif">Kochi</span><span style="font-family:Geist Pixel">Gate 12</span></main><strong>Letterforms</strong><p>Compare four treatments of travel details.</p></section>
+</template>
+
+<template id="nav" data-name="Navigation · active and resting rows" data-w="260">
+<style>
+:host{display:block;background:var(--taste-ground);padding:24px;color:var(--taste-ink);font:400 14px/20px var(--taste-sans)}
+*{box-sizing:border-box}
+button,input{font:inherit;color:inherit;background:transparent;border:0}
+button{cursor:pointer;transition:background-color .15s var(--taste-ease)}
+button:hover{background:#0000000d}button:active{background:#00000016}
+:focus-visible{outline:2px solid var(--taste-accent);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none}}
+ :host{padding:16px}
+strong,button{display:flex;align-items:center;width:100%;height:40px;padding:0 12px;border-radius:var(--taste-radius);font-weight:500}
+button{font-weight:400;color:var(--taste-ink-soft);margin-top:2px}
+button[aria-current]{background:#0000000d;color:var(--taste-ink)}
+</style>
+<strong>Guides</strong><button aria-current="page">Overview</button><button>Navigation</button><button>Forms</button><button>Feedback</button>
+</template>
+<script>taste.setup('nav',root=>{root.querySelectorAll('button').forEach(b=>b.onclick=()=>{root.querySelector('[aria-current]').removeAttribute('aria-current');b.setAttribute('aria-current','page')})})</script>
+
+<template id="find" data-name="Search · resting and hover" data-w="512">
+<style>
+:host{display:block;background:var(--taste-ground);padding:24px;color:var(--taste-ink);font:400 14px/20px var(--taste-sans)}
+*{box-sizing:border-box}
+button,input{font:inherit;color:inherit;background:transparent;border:0}
+button{cursor:pointer;transition:background-color .15s var(--taste-ease)}
+button:hover{background:#0000000d}button:active{background:#00000016}
+:focus-visible{outline:2px solid var(--taste-accent);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none}}
+ :host{display:flex;gap:24px}input{width:220px;height:32px;border-radius:4px;border:1px solid var(--taste-line);padding:0 8px}
+input:hover,.hover{background:#ededed;border-color:#cacaca}input::placeholder{color:var(--taste-ink-soft)}
+</style>
+<input type="search" placeholder="Find a guide" aria-label="Find a guide"><input class="hover" type="search" placeholder="Find a token" aria-label="Find a token">
+</template>
+
+<template id="buttons" data-name="Button · rest, hover, press, focus and disabled" data-w="628">
+<style>
+:host{display:block;background:var(--taste-ground);padding:24px;color:var(--taste-ink);font:400 14px/20px var(--taste-sans)}
+*{box-sizing:border-box}
+button,input{font:inherit;color:inherit;background:transparent;border:0}
+button{cursor:pointer;transition:background-color .15s var(--taste-ease)}
+button:hover{background:#0000000d}button:active{background:#00000016}
+:focus-visible{outline:2px solid var(--taste-accent);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none}}
+ :host{display:flex;gap:16px}
+button{height:38px;padding:0 16px;border-radius:var(--taste-radius);box-shadow:0 0 0 1px #00000014;background:white;font-weight:500}
+.hover{background:#f2f2f2}.down{background:#ebebeb}.focus{outline:2px solid var(--taste-accent);outline-offset:2px}button:disabled{opacity:.45;cursor:default}
+</style>
+<button>Add flight</button><button class="hover">Add room</button><button class="down">Add train</button><button class="focus">Add car</button><button disabled>Add seat</button>
+</template>
+
+<template id="night" data-name="Link · next topic at night" data-w="390">
+<style>
+:host{display:block;background:var(--taste-ground);padding:24px;color:var(--taste-ink);font:400 14px/20px var(--taste-sans)}
+*{box-sizing:border-box}
+button,input{font:inherit;color:inherit;background:transparent;border:0}
+button{cursor:pointer;transition:background-color .15s var(--taste-ease)}
+button:hover{background:#0000000d}button:active{background:#00000016}
+:focus-visible{outline:2px solid var(--taste-accent);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none}}
+ :host{background:var(--taste-night);color:var(--taste-light);text-align:right}button{font:500 16px/24px var(--taste-sans);display:inline-flex;align-items:center;text-align:right;gap:12px}small{display:block;font:400 14px/20px var(--taste-sans);color:#a1a1a1}button:hover{color:white;text-decoration:underline}
+</style>
+<button><span><small>Continue</small>Route maps</span><svg width="16" height="16"><path d="M5 1 12 8 5 15" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+</template>
+<script>taste.setup('night',root=>{root.querySelector('button').onclick=()=>{const s=root.querySelector('span');s.innerHTML=s.textContent.includes('Route')?'<small>Continue</small>Schedules':'<small>Continue</small>Route maps'}})</script>
+
+<template id="application" data-name="Application · inspect a fare token" data-w="536">
+<style>
+:host{display:block;background:var(--taste-ground);padding:24px;color:var(--taste-ink);font:400 14px/20px var(--taste-sans)}
+*{box-sizing:border-box}
+button,input{font:inherit;color:inherit;background:transparent;border:0}
+button{cursor:pointer;transition:background-color .15s var(--taste-ease)}
+button:hover{background:#0000000d}button:active{background:#00000016}
+:focus-visible{outline:2px solid var(--taste-accent);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none}}
+header,div{display:flex;align-items:center;justify-content:space-between}header{font:600 16px/24px var(--taste-sans);letter-spacing:-.02em}div{border-top:1px solid var(--taste-line);height:52px;color:var(--taste-ink-soft)}
+p{margin:8px 0 24px;font:400 16px/24px var(--taste-sans);color:var(--taste-ink-soft)}
+code{font:400 13px/20px var(--taste-mono);white-space:pre}button{border:1px solid var(--taste-line);font:500 14px/20px var(--taste-sans);background:white;border-radius:6px;padding:6px 12px}
+</style>
+<header>Selected fare<button>Copy variable</button></header><p>Mark the fare the traveller chose.</p><div>Role <code>color.bg-fill-brand</code></div><div>Primitive <code>color.azure.700</code></div>
+</template>
+<script>taste.setup('application',root=>{const b=root.querySelector('button');b.onclick=async()=>{try{await navigator.clipboard.writeText('var(--color-bg-fill-brand)');b.textContent='Copied'}catch{b.textContent='var(--color-bg-fill-brand)'}}})</script>
+</body></html>

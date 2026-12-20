@@ -1,0 +1,157 @@
+/* Orthographic projection. X and Y recede together, and the offset between
+   the outline layers follows the vertical axis in screen space. */
+[data-layout="split"] .reel-stage {
+  --pitch: 46deg;
+  --turn: -28deg;
+  --layer-size: clamp(0.36rem, 1.3cqi, 0.95rem);
+  --depth-ink: color-mix(in srgb, var(--cg-ink) 41%, var(--cg-page));
+  --depth-wash: color-mix(in srgb, var(--cg-ink) 5%, var(--cg-page));
+}
+
+[data-layout="split"] .reel-plane {
+  position: relative;
+  transform: rotateX(var(--pitch)) rotateZ(var(--turn));
+}
+/* A control's own zoom scales its outlines and depth together. */
+[data-layout="split"] .reel-wire {
+  --layer-size: 0.31rem;
+}
+[data-layout="split"] :is(.reel-plane, .reel-wire) {
+  --dx: calc(var(--layer-size) * sin(var(--turn)));
+  --dy: calc(var(--layer-size) * cos(var(--turn)));
+  --edge:
+    var(--dx) var(--dy) 0 calc(-1 * var(--cg-hair)) var(--cg-page),
+    var(--dx) var(--dy) 0 0 var(--depth-ink),
+    calc(2 * var(--dx)) calc(2 * var(--dy)) 0 calc(-1 * var(--cg-hair))
+      var(--cg-page),
+    calc(2 * var(--dx)) calc(2 * var(--dy)) 0 0 var(--reel-rule),
+    calc(3 * var(--dx)) calc(3 * var(--dy)) 0 0 var(--depth-wash);
+}
+
+[data-layout="split"] .reel-plane[data-measuring] {
+  transform: none;
+  opacity: 0;
+}
+.reel-plane.reel-still {
+  position: absolute;
+  inset: 0;
+}
+/* The vendor UI animator follows document coordinates. The local drawing
+   uses the face's origin, including during a morph into a larger specimen. */
+.reel-plane > :is(.t-gen, .t-tig) {
+  left: 0 !important;
+  top: 0 !important;
+}
+
+[data-layout="split"] .reel-note {
+  top: calc(100% + clamp(3rem, 15cqi, 9rem));
+  transition: opacity 160ms ease;
+}
+[data-layout="split"] [data-study="colours"] .reel-note {
+  top: calc(100% + clamp(2rem, 11cqi, 6rem));
+}
+[data-layout="split"] .reel-sample:is([inert], [data-drawing]) .reel-note {
+  opacity: 0;
+  pointer-events: none;
+  transition: none;
+}
+
+/* Two pale contours behind the dotted letterforms. */
+[data-layout="split"] .reel-glyph {
+  position: relative;
+  font-size: min(56cqi, 41svh, 27rem);
+  background-color: var(--cg-page);
+}
+[data-layout="split"] .reel-glyph::before,
+[data-layout="split"] .reel-glyph::after {
+  position: absolute;
+  inset: 0;
+  content: attr(data-letters);
+  padding-inline: inherit;
+  -webkit-text-fill-color: var(--cg-page);
+  -webkit-text-stroke: var(--cg-hair) var(--depth-ink);
+  transform: translate(var(--dx), var(--dy));
+  z-index: -1;
+}
+[data-layout="split"] .reel-glyph::before {
+  z-index: -2;
+  transform: translate(calc(2 * var(--dx)), calc(2 * var(--dy)));
+  -webkit-text-stroke-color: var(--reel-rule);
+  text-shadow: var(--dx) var(--dy) var(--depth-wash);
+}
+
+[data-layout="split"]
+  .reel-wire
+  :is(
+    [data-hierarchy],
+    [role="radiogroup"],
+    [data-appearance],
+    [role="tablist"]
+  ),
+[data-layout="split"] .reel-wire .reel-chips > span {
+  background-color: var(--cg-page);
+  box-shadow:
+    inset 0 0 0 0.065rem var(--reel-pencil),
+    var(--edge);
+  transition:
+    transform 220ms var(--cg-ease),
+    box-shadow 220ms var(--cg-ease);
+}
+[data-layout="split"] .reel-wire .reel-chips {
+  gap: 0.65rem;
+}
+[data-layout="split"]
+  .reel-wire
+  :is(
+    [data-hierarchy][aria-pressed="true"],
+    .reel-chips > [data-selected="true"]
+  ) {
+  background-color: var(--cg-page);
+  transform: translate(calc(-1 * var(--dx)), calc(-1 * var(--dy)));
+  box-shadow:
+    inset 0 0 0 0.075rem var(--cg-ink),
+    var(--edge);
+}
+[data-layout="split"] .reel-wire [role="radiogroup"] > span {
+  background-color: var(--cg-page);
+  transform: translate(calc(-0.45 * var(--dx)), calc(-0.45 * var(--dy)));
+  box-shadow:
+    inset 0 0 0 0.065rem var(--cg-ink),
+    calc(0.45 * var(--dx)) calc(0.45 * var(--dy)) 0 var(--reel-rule);
+}
+[data-layout="split"] .reel-wire [role="tab"] > span {
+  transition: transform 220ms var(--cg-ease);
+}
+[data-layout="split"] .reel-wire [role="tab"][aria-selected="true"] > span {
+  transform: translate(calc(-0.6 * var(--dx)), calc(-0.6 * var(--dy)));
+}
+
+[data-layout="split"] .reel-ramp {
+  gap: clamp(0.4rem, 1.15cqi, 1rem);
+}
+[data-layout="split"] .reel-ramp > div {
+  box-shadow: var(--edge);
+}
+[data-layout="split"] .reel-ramp > div[data-active="true"] {
+  z-index: 1;
+  transform: translate(calc(-1.5 * var(--dx)), calc(-1.5 * var(--dy)));
+}
+@media (max-width: 54rem) {
+  [data-layout="split"] .reel-stage {
+    --pitch: 30deg;
+    --turn: -16deg;
+  }
+  [data-layout="split"] .reel-wire {
+    --layer-size: 0.24rem;
+  }
+  [data-layout="split"] .reel-note {
+    top: calc(100% + clamp(3.4rem, 13cqi, 6rem));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-layout="split"]
+    .reel-wire
+    :is([data-hierarchy], .reel-chips > span, [role="tab"] > span) {
+    transform: none;
+  }
+}

@@ -1,0 +1,32 @@
+import { ArrowDown } from "lucide-react";
+import type cover from "@/data/cosmos/cover.json";
+import { ink, scrollToSection } from "../coverHelpers";
+
+export type HeroProps = { colours: boolean; tokens: typeof cover.tokens };
+
+export function swatch(tokens: typeof cover.tokens, id: string) {
+  const [family, shade] = id.split(".");
+  const primitive = tokens.find((t) => t.path === "color." + id);
+  if (!primitive) throw new Error("Missing Cosmos colour " + id);
+  const hex = String(primitive.value);
+  const label = family[0].toUpperCase() + family.slice(1);
+  return {
+    family,
+    shade,
+    label,
+    hex,
+    paint: { backgroundColor: hex, color: ink(hex) },
+    jump: () => scrollToSection("ramp-" + family),
+  };
+}
+
+export function Explore({ colours }: { colours: boolean }) {
+  return (
+    <button
+      className="cg-explore"
+      onClick={() => scrollToSection(colours ? "cg-colour-tokens" : "cg-index")}
+    >
+      {colours ? "Colour tokens" : "Explore Cosmos"} <ArrowDown size={21} />
+    </button>
+  );
+}

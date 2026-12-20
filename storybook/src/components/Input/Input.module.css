@@ -6,6 +6,7 @@
 
 .root {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   font-family: var(--body-large-regular-font-family), system-ui, sans-serif;
   --_bg: var(--input-bg-default);
   --_border: var(--input-border-default);

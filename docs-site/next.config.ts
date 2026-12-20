@@ -2,12 +2,13 @@ import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { NextConfig } from "next";
 
-// The token repo above this folder has its own lockfile, so the root is explicit.
+// Include the shared Storybook sources used by the Cosmos playgrounds.
 const nextConfig: NextConfig = {
   output: "export",
   images: { unoptimized: true },
   agentRules: false,
-  turbopack: { root: dirname(fileURLToPath(import.meta.url)) },
+  devIndicators: false,
+  turbopack: { root: dirname(dirname(fileURLToPath(import.meta.url))) },
 };
 
 export default nextConfig;

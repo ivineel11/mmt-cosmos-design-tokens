@@ -1,0 +1,435 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import {
+  ArrowDown,
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  Copy,
+  Menu,
+  Moon,
+  Pause,
+  Play,
+  Search,
+  Sun,
+  X,
+} from "lucide-react";
+import { Button } from "../../../storybook/src/components/Button/Button";
+import Link from "next/link";
+import dynamic from "next/dynamic";
+import type { Brand, SceneProps } from "./concepts";
+import { concepts } from "./concepts";
+import { Landscape } from "./Landscape";
+import { Covers, Mark } from "./Art";
+
+const Globe = dynamic(() => import("./Globe"));
+const Objects = dynamic(() => import("./Objects"));
+const sections = [
+  "Get started",
+  "Foundations",
+  "Tokens",
+  "Components",
+  "Resources",
+];
+const links = ["#start", "#library", "#tokens", "#components", "#resources"];
+const topics = [
+  ["Colour palettes", "/#primitive-palettes"],
+  ["Semantic colour roles", "/#semantic-colors"],
+  ["Colour contrast", "/#contrast"],
+  ["Typography", "/#type-headline"],
+  ["Spacing", "/#spacing"],
+  ["Corner radius", "/#radius"],
+  ["Token reference", "/"],
+];
+const intro =
+  "Cosmos is MakeMyTrip’s design system for building consistent travel experiences across brands and platforms.";
+
+function Hero({ id, night, still }: { id: number } & SceneProps) {
+  const props = { night, still };
+  return (
+    <section className="hero" id="start">
+      <div className="hero-copy">
+        <h1>
+          {
+            [
+              <>
+                Designed
+                <br />
+                for every
+                <br />
+                journey.
+              </>,
+              <>
+                One system.
+                <br />A world of
+                <br />
+                experiences.
+              </>,
+              <>
+                A universe of
+                <br />
+                travel experiences.
+              </>,
+            ][id]
+          }
+        </h1>
+        <p>{intro}</p>
+        <a href="#library" className="action">
+          Explore Cosmos <ArrowDown size={19} />
+        </a>
+      </div>
+      {id === 0 ? (
+        <Globe {...props} />
+      ) : id === 1 ? (
+        <Objects {...props} />
+      ) : (
+        <Landscape {...props} />
+      )}
+    </section>
+  );
+}
+
+function Lab({ brands }: { brands: Brand[] }) {
+  const [chosen, choose] = useState(0);
+  const [copied, copy] = useState("");
+  const [error, setError] = useState("");
+  const brand = brands[chosen];
+  useEffect(() => {
+    if (copied) {
+      const timer = setTimeout(() => copy(""), 1600);
+      return () => clearTimeout(timer);
+    }
+  }, [copied]);
+  return (
+    <section id="tokens" className="lab">
+      <div>
+        <h2>
+          One role.
+          <br />
+          Three brands.
+        </h2>
+        <p>
+          See how the primary button gets its colour. Switch brands to trace the
+          same role back to a different primitive.
+        </p>
+        <div className="brand-switch">
+          {brands.map((b, i) => (
+            <button
+              key={b.name}
+              aria-pressed={i === chosen}
+              onClick={() => {
+                choose(i);
+                copy("");
+                setError("");
+              }}
+            >
+              {b.name}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="chain" aria-live="polite">
+        <div className="paint" style={{ backgroundColor: brand.value }}>
+          <button
+            title="Copy colour"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(brand.value);
+                copy(brand.value);
+                setError("");
+              } catch {
+                setError("Select the colour value to copy it manually.");
+              }
+            }}
+          >
+            {copied === brand.value ? (
+              <>
+                <Check />
+                Copied
+              </>
+            ) : (
+              <>
+                <Copy />
+                {brand.value}
+              </>
+            )}
+          </button>
+        </div>
+        {error && (
+          <p>
+            {error} {brand.value}
+          </p>
+        )}
+        {brand.chain.map((path, i) => (
+          <div className="chain-row" key={i}>
+            <span>{["Primitive", "Semantic", "Component"][i]}</span>
+            <code>{path}</code>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function ComponentDemo() {
+  const [variant, set] = useState(0);
+  const [selected, select] = useState(false);
+  return (
+    <section id="components" className="demo">
+      <div>
+        <h2>Buttons in context.</h2>
+        <p>
+          Use a primary button for the main action. Choose secondary for an
+          alternative, or tertiary for a supporting task.
+        </p>
+        <div className="brand-switch">
+          {["Primary", "Secondary", "Tertiary"].map((x, i) => (
+            <button
+              aria-pressed={i === variant}
+              key={x}
+              onClick={() => {
+                set(i);
+                select(false);
+              }}
+            >
+              {x}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="button-stage">
+        <Button
+          size="large"
+          hierarchy={(["primary", "secondary", "tertiary"] as const)[variant]}
+          aria-pressed={selected}
+          onClick={() => select(!selected)}
+          label={
+            selected
+              ? ["Trip saved", "Trip duplicated", "Offer applied"][variant]
+              : ["Save trip", "Duplicate trip", "Apply offer"][variant]
+          }
+          trailingIcon={selected ? "check" : undefined}
+        />
+      </div>
+    </section>
+  );
+}
+
+export default function Home({
+  id,
+  brands,
+  count,
+}: {
+  id: number;
+  brands: Brand[];
+  count: number;
+}) {
+  const [night, theme] = useState(false);
+  const [still, pause] = useState(true);
+  const [query, search] = useState("");
+  const [menu, toggle] = useState(false);
+  const modal = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    function load() {
+      theme(localStorage.cxNight === "true");
+      pause(reduced.matches || localStorage.cxPause === "true");
+    }
+    function message(e: MessageEvent) {
+      if (
+        e.origin === location.origin &&
+        e.source === parent &&
+        e.data === "theme"
+      )
+        changeTheme();
+    }
+    function key(e: KeyboardEvent) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        modal.current?.showModal();
+      }
+      if (e.key === "Escape") toggle(false);
+    }
+    load();
+    reduced.addEventListener("change", load);
+    window.addEventListener("keydown", key);
+    window.addEventListener("message", message);
+    return () => {
+      reduced.removeEventListener("change", load);
+      window.removeEventListener("keydown", key);
+      window.removeEventListener("message", message);
+    };
+  }, []);
+  function changeTheme() {
+    localStorage.cxNight = String(localStorage.cxNight !== "true");
+    theme(localStorage.cxNight === "true");
+  }
+  const results = [
+    ...sections.map((name, i) => [name, links[i]]),
+    ...topics,
+  ].filter(([label]) =>
+    label.toLowerCase().includes(query.trim().toLowerCase()),
+  );
+  return (
+    <div
+      className={
+        "site concept-" +
+        id +
+        (night ? " night" : "") +
+        (still ? " paused" : "")
+      }
+    >
+      <a className="skip" href="#start">
+        Skip to content
+      </a>
+      <header>
+        <a className="wordmark" href="#start" aria-label="Cosmos by MakeMyTrip">
+          <Mark id={id} />
+          <strong>Cosmos</strong>
+          <span>by MakeMyTrip</span>
+        </a>
+        <nav className={menu ? "opened" : ""}>
+          {sections.map((label, i) => (
+            <a key={label} href={links[i]} onClick={() => toggle(false)}>
+              {label}
+            </a>
+          ))}
+        </nav>
+        <div className="tools">
+          <button
+            title="Search Cosmos (⌘K)"
+            onClick={() => {
+              toggle(false);
+              modal.current?.showModal();
+            }}
+          >
+            <Search />
+          </button>
+          <button
+            title={night ? "Day theme" : "Night theme"}
+            onClick={changeTheme}
+          >
+            {night ? <Sun /> : <Moon />}
+          </button>
+          <button
+            title={still ? "Play motion" : "Pause motion"}
+            onClick={() => {
+              localStorage.cxPause = String(!still);
+              pause(!still);
+            }}
+          >
+            {still ? <Play /> : <Pause />}
+          </button>
+          <button
+            className="menu-btn"
+            title="Navigation"
+            aria-expanded={menu}
+            onClick={() => toggle(!menu)}
+          >
+            {menu ? <X /> : <Menu />}
+          </button>
+        </div>
+      </header>
+      <main>
+        <Hero id={id} night={night} still={still} />
+        <section id="library" className="library">
+          <h2>Explore the system.</h2>
+          <div className="covers">
+            {["Foundations", "Tokens", "Components"].map((label, i) => (
+              <a
+                href={["/#primitive-palettes", "#tokens", "#components"][i]}
+                target={i === 0 ? "_top" : undefined}
+                key={label}
+              >
+                <Covers id={i} />
+                <strong>
+                  {label}
+                  <ArrowUpRight />
+                </strong>
+                <span>
+                  {
+                    [
+                      "Colour, type and spacing",
+                      count.toLocaleString("en-US") + " design decisions",
+                      "Variants and usage",
+                    ][i]
+                  }
+                </span>
+              </a>
+            ))}
+          </div>
+        </section>
+        <Lab brands={brands} />
+        <ComponentDemo />
+      </main>
+      <footer id="resources">
+        <b>Resources</b>
+        <Link href="/" prefetch={false} target="_top">
+          Token reference <ArrowUpRight />
+        </Link>
+        <Link href="/#contrast" prefetch={false} target="_top">
+          Contrast checks <ArrowUpRight />
+        </Link>
+        <a
+          href={"/concepts/" + concepts[(id + 1) % 3].slug}
+          onClick={(e) => {
+            if (
+              window.name === "cosmos-review" &&
+              parent !== window &&
+              !e.metaKey &&
+              !e.ctrlKey
+            ) {
+              e.preventDefault();
+              parent.postMessage("next-concept", location.origin);
+            }
+          }}
+        >
+          Next concept <ArrowRight />
+        </a>
+      </footer>
+      <dialog ref={modal} aria-label="Search Cosmos" onClose={() => search("")}>
+        <div>
+          <Search />
+          <input
+            type="search"
+            placeholder="Search sections and guides"
+            value={query}
+            onChange={(e) => search(e.target.value)}
+            aria-label="Search sections and guides"
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && results.length) {
+                modal.current?.close();
+                const url = results[0][1];
+                if (url.startsWith("/") && window.name === "cosmos-review")
+                  parent.location.href = url;
+                else location.href = url;
+              }
+            }}
+          />
+          <button title="Close" onClick={() => modal.current?.close()}>
+            <X />
+          </button>
+        </div>
+        {results.map(([label, path]) => (
+          <a
+            key={label}
+            target={path.startsWith("/") ? "_top" : undefined}
+            href={path}
+            onClick={() => modal.current?.close()}
+          >
+            {label}
+            <ArrowRight />
+          </a>
+        ))}
+        {!results.length && (
+          <p>
+            No sections found.{" "}
+            <Link href="/" prefetch={false} target="_top">
+              Search the token reference
+            </Link>
+          </p>
+        )}
+      </dialog>
+    </div>
+  );
+}
