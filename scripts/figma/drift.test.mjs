@@ -55,8 +55,39 @@ function fixture() {
     button: variable("c", "button/bg", alias("bg")),
   };
   const compare = () => compareVariables(source, { semantic: { color: { old: {} } } }, { variableCollections, variables });
-  return { compare, variables, variableCollections };
+  return { compare, variables, variableCollections, source, variable };
 }
+
+test("Figma uses only named faces for numeric weights and preserves the separate Button override", () => {
+  const { source, variable, variables, variableCollections, compare } = fixture();
+  source.primitives.fontWeight = {};
+  for (const [key, weight, face] of [["regular", 400, "Regular"], ["heavy", 800, "Heavy"], ["bold", 700, "Bold"], ["semibold", 600, "SemiBold"]]) {
+    source.primitives.fontWeight[key] = leaf(weight, "fontWeights");
+    variables[face] = variable("p", "fontWeight/" + key, face);
+  }
+  source.semantic.weight = { regular: leaf("{fontWeight.regular}", "fontWeights") };
+  variables.regularStyle = variable("s", "weight/regular", alias("Regular"));
+  source["brands/goibibo"].weight = {};
+  const overrides = variableCollections.g.variableOverrides;
+  for (const [role, base, key, face] of [
+    ["bold", "Bold", "semibold", "SemiBold"],
+    ["heavy", "Heavy", "bold", "Bold"],
+    ["button-label", "Heavy", "semibold", "SemiBold"],
+  ]) {
+    source.semantic.weight[role] = leaf("{fontWeight." + base.toLowerCase() + "}", "fontWeights");
+    source["brands/goibibo"].weight[role] = leaf("{fontWeight." + key + "}", "fontWeights");
+    variables[role] = variable("s", "weight/" + role, alias(base));
+    overrides[role] = { ext: alias(face) };
+  }
+  assert.deepEqual(compare().errors, []);
+  variables.Heavy.valuesByMode.base = 800;
+  assert.match(compare().errors.join("\n"), /fontWeight\/heavy expected Heavy/);
+  variables.Heavy.valuesByMode.base = "ExtraBold";
+  overrides["button-label"].ext = alias("Bold");
+  const errors = compare().errors.join("\n");
+  assert.match(errors, /fontWeight\/heavy expected Heavy/);
+  assert.match(errors, /Goibibo\/weight\/button-label expected → primitives\/fontWeight\/semibold/);
+});
 
 test("units, style exclusions, sparse overrides and aliases match", () => {
   assert.deepEqual(fixture().compare(), { errors: [], notes: [], checked: 13 });

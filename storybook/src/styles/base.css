@@ -40,9 +40,9 @@ body {
   margin-block: 0 var(--space-xs);
 }
 .sbdocs.sbdocs-content h2:not(.sb-unstyled *) {
-  font-size: var(--headline-small-bold-font-size);
-  line-height: var(--headline-small-bold-line-height);
-  font-weight: var(--weight-bold);
+  font-size: var(--headline-small-heavy-font-size);
+  line-height: var(--headline-small-heavy-line-height);
+  font-weight: var(--headline-small-heavy-font-weight);
   margin-block: var(--space-7xl) var(--space-xs);
   /* No rule under section headings. */
   padding-block-end: 0;

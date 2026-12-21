@@ -6,9 +6,9 @@ See [mappings](token-mappings.md) for aliases. Edit the role descriptions and co
 
 <!-- generated:totals -->
 
-[Primitives](#primitive-tokens-320) · [Semantic roles](#semantic-tokens-423) · [Components](#component-tokens-1121) · [Retired tokens](#retired-tokens)
+[Primitives](#primitive-tokens-320) · [Semantic roles](#semantic-tokens-418) · [Components](#component-tokens-1121) · [Retired tokens](#retired-tokens)
 
-**Totals:** 320 primitive tokens · 423 semantic tokens (290 colors + 1 typeface + 3 weight + 42 typography + 10 radius + 3 stroke + 8 icon + 14 space + 29 opacity + 7 shadow + 8 duration + 5 easing + 3 spring) · 1121 component tokens (299 `button/*` + 65 `checkbox/*` + 57 `radio/*` + 82 `chip/*` + 117 `snackbar/*` + 42 `badge/*` + 45 `tab/*` + 62 `list/*` + 55 `switch/*` + 50 `segmented-control/*` + 47 `slider/*` + 68 `menu/*` + 72 `tooltip/*` + 60 `input/*`) · **1990 values on web** · **2074 on iOS and Android** · **0 gradients**
+**Totals:** 320 primitive tokens · 418 semantic tokens (290 colors + 1 typeface + 4 weight + 36 typography + 10 radius + 3 stroke + 8 icon + 14 space + 29 opacity + 7 shadow + 8 duration + 5 easing + 3 spring) · 1121 component tokens (299 `button/*` + 65 `checkbox/*` + 57 `radio/*` + 82 `chip/*` + 117 `snackbar/*` + 42 `badge/*` + 45 `tab/*` + 62 `list/*` + 55 `switch/*` + 50 `segmented-control/*` + 47 `slider/*` + 68 `menu/*` + 72 `tooltip/*` + 60 `input/*`) · **1967 values on web** · **2051 on iOS and Android** · **0 gradients**
 
 <!-- /generated:totals -->
 
@@ -278,7 +278,7 @@ How far a spring overshoots, from 0 (none) towards 1. Keyed in hundredths, like 
 
 ---
 
-## Semantic tokens (423)
+## Semantic tokens (418)
 
 ### Color — 290 tokens
 
@@ -494,7 +494,7 @@ The tables below cover the named roles. See [expressive colours](token-mappings.
 |-------|------|
 | `color.transparent` | Explicit no-fill (fully transparent) |
 
-### Typography — 42 composite tokens
+### Typography — 36 composite tokens
 
 Flat shape `{group}.{size}.{weight}` · family from `typeface.default` and weight from `weight.*`, so each brand sets its own · no letter spacing.
 
@@ -502,9 +502,9 @@ Flat shape `{group}.{size}.{weight}` · family from `typeface.default` and weigh
 
 | Category | Size | Font size | Line height | Weight variants |
 | --- | --- | --- | --- | --- |
-| headline | large | 32px | 40px | regular, bold, heavy |
-| headline | medium | 28px | 36px | regular, bold, heavy |
-| headline | small | 24px | 32px | regular, bold, heavy |
+| headline | large | 32px | 40px | heavy |
+| headline | medium | 28px | 36px | heavy |
+| headline | small | 24px | 32px | heavy |
 | title | large | 22px | 30px | regular, bold, heavy |
 | title | medium | 18px | 24px | regular, bold, heavy |
 | title | small | 14px | 20px | regular, bold, heavy |
@@ -526,13 +526,14 @@ Flat shape `{group}.{size}.{weight}` · family from `typeface.default` and weigh
 |-------|------|
 | `typeface.default` | Family of every text style; the token a brand overrides to change its font |
 
-### Weight — 3 tokens
+### Weight — 4 tokens
 
 | Token | Role |
 |-------|------|
 | `weight.regular` | Weight of the regular text styles |
-| `weight.bold` | Weight of the bold text styles: emphasis and Button labels |
-| `weight.heavy` | Weight of the heavy text styles: promotional emphasis |
+| `weight.bold` | Emphasis in running text and other controls |
+| `weight.heavy` | Promotional emphasis |
+| `weight.button-label` | Button labels in every hierarchy and size, Lato Heavy (800) for MakeMyTrip and myBiz and Rubik SemiBold (600) for Goibibo |
 
 ### Radius — 10 tokens
 
@@ -702,6 +703,8 @@ Add a component group only when a component has enough variant × state combinat
 ## Retired tokens
 
 A semantic token that no component uses is retired, not deleted. It moves to [`tokens/retired.json`](../tokens/retired.json), which keeps it exactly as it was: value, description and brand overrides. The build, the linter and Figma never read that file, so a retired token is not in `dist/` and cannot be picked by mistake. **Before adding a semantic token, check this list.** Restoring a retired token is quicker than designing a new one.
+
+**Headline Regular and Bold.** Cosmos uses Heavy for all three headline sizes to match Figma. Replace `headline.{large,medium,small}.regular` and `headline.{large,medium,small}.bold` with `headline.{large,medium,small}.heavy` at the same size. The size and line height stay the same. The weight becomes 800 for MakeMyTrip and myBiz and 700 for Goibibo.
 
 **Retired on 2026-11-23: surface hover and pressed states.** Rows inside a container hover and press on `bg-fill-*` (see [Surface or fill](design-decisions.md#surface-or-fill)), so these states were left for a card or section that is tappable as a whole, and no component has one yet. The rest steps stay, including `bg-surface-disabled`, `bg-surface-disabled-subtle` and `bg-surface-brand`.
 

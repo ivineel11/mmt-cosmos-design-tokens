@@ -321,6 +321,7 @@ Values use MakeMyTrip defaults. See [brand overrides](design-decisions.md#14-bra
 | `weight.regular` | `fontWeight.regular` | 400 |
 | `weight.bold` | `fontWeight.bold` | 700 |
 | `weight.heavy` | `fontWeight.heavy` | 800 |
+| `weight.button-label` | `fontWeight.heavy` | 800 |
 
 ## Typography mappings
 
@@ -328,14 +329,8 @@ Family and weight follow the brand. Sizes and line heights are shared.
 
 | Semantic | Family | Weight | Font size | Line height |
 | --- | --- | --- | --- | --- |
-| `headline.large.regular` | `typeface.default` | `weight.regular` | 32px | 40px |
-| `headline.large.bold` | `typeface.default` | `weight.bold` | 32px | 40px |
 | `headline.large.heavy` | `typeface.default` | `weight.heavy` | 32px | 40px |
-| `headline.medium.regular` | `typeface.default` | `weight.regular` | 28px | 36px |
-| `headline.medium.bold` | `typeface.default` | `weight.bold` | 28px | 36px |
 | `headline.medium.heavy` | `typeface.default` | `weight.heavy` | 28px | 36px |
-| `headline.small.regular` | `typeface.default` | `weight.regular` | 24px | 32px |
-| `headline.small.bold` | `typeface.default` | `weight.bold` | 24px | 32px |
 | `headline.small.heavy` | `typeface.default` | `weight.heavy` | 24px | 32px |
 | `title.large.regular` | `typeface.default` | `weight.regular` | 22px | 30px |
 | `title.large.bold` | `typeface.default` | `weight.bold` | 22px | 30px |

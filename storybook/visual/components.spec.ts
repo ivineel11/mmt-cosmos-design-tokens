@@ -69,15 +69,17 @@ for (const brand of Object.keys(brands)) {
     test("button interactions", async ({ page }) => {
       const root = await openStory(page, "button--playground", brand);
       const button = root.getByRole("button");
+      // Report all three state differences in one run, even if focus already differs.
+      const snapshot = expect.soft(root);
       await page.keyboard.press("Tab");
       await expect(button).toBeFocused();
-      await expect(root).toHaveScreenshot([brand, "button--focus.png"]);
+      await snapshot.toHaveScreenshot([brand, "button--focus.png"]);
       await button.blur();
       await button.hover();
       await page.mouse.down();
-      await expect(root).toHaveScreenshot([brand, "button--pressed.png"]);
+      await snapshot.toHaveScreenshot([brand, "button--pressed.png"]);
       await page.mouse.up();
-      await expect(root).toHaveScreenshot([brand, "button--hover.png"]);
+      await snapshot.toHaveScreenshot([brand, "button--hover.png"]);
     });
   });
 }

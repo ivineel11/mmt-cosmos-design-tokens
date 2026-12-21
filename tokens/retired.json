@@ -1,5 +1,5 @@
 {
-  "$description": "Semantic colour tokens retired on 2026-11-23, when rows moved to bg-fill-* and no component kept a surface hover or pressed state. The build, the linter and Figma never read this file. To bring one back, copy its entry into the same set in tokens/tokens.json (brand entries into brands/*), restore its README inventory and mapping rows, give the matching bg-fill-*-subtlest neighbour its pointer sentence back, then run npm run build:tokens. README → Retired tokens lists them.",
+  "$description": "Retired semantic tokens and their brand overrides. See docs/token-inventory.md#retired-tokens for the reason and restoration steps. These tokens are excluded from platform builds.",
   "semantic": {
     "color": {
       "bg-surface-hover": {
@@ -146,6 +146,74 @@
         "value": "{color.red.900}",
         "type": "color",
         "description": "Destructive icon on a tinted red container that is tappable as a whole, while pressed. Tracks text-warning-on-bg-surface-pressed so icon and label stay one colour. For icons in destructive buttons and destructive menu items use icon-warning-on-bg-fill-subtlest-pressed, and for a pressed warning icon on a neutral background use icon-warning-pressed."
+      }
+    },
+    "headline": {
+      "large": {
+        "regular": {
+          "value": {
+            "fontFamily": "{typeface.default}",
+            "fontWeight": "{weight.regular}",
+            "fontSize": "{fontSize.32}",
+            "lineHeight": "{lineHeight.40}"
+          },
+          "type": "typography",
+          "description": "Largest headline — page titles and hero headings; typically one per view. Regular weight, the default. Reserve headline for page-level hierarchy; for the title of a contained element use the title styles."
+        },
+        "bold": {
+          "value": {
+            "fontFamily": "{typeface.default}",
+            "fontWeight": "{weight.bold}",
+            "fontSize": "{fontSize.32}",
+            "lineHeight": "{lineHeight.40}"
+          },
+          "type": "typography",
+          "description": "Largest headline — page titles and hero headings; typically one per view. Bold weight for emphasis within the role. Reserve headline for page-level hierarchy; for the title of a contained element use the title styles."
+        }
+      },
+      "medium": {
+        "regular": {
+          "value": {
+            "fontFamily": "{typeface.default}",
+            "fontWeight": "{weight.regular}",
+            "fontSize": "{fontSize.28}",
+            "lineHeight": "{lineHeight.36}"
+          },
+          "type": "typography",
+          "description": "Headline for major section headings. Regular weight, the default. Reserve headline for page-level hierarchy; for the title of a contained element use the title styles."
+        },
+        "bold": {
+          "value": {
+            "fontFamily": "{typeface.default}",
+            "fontWeight": "{weight.bold}",
+            "fontSize": "{fontSize.28}",
+            "lineHeight": "{lineHeight.36}"
+          },
+          "type": "typography",
+          "description": "Headline for major section headings. Bold weight for emphasis within the role. Reserve headline for page-level hierarchy; for the title of a contained element use the title styles."
+        }
+      },
+      "small": {
+        "regular": {
+          "value": {
+            "fontFamily": "{typeface.default}",
+            "fontWeight": "{weight.regular}",
+            "fontSize": "{fontSize.24}",
+            "lineHeight": "{lineHeight.32}"
+          },
+          "type": "typography",
+          "description": "Smallest headline — sub-section headings and modal titles. Regular weight, the default. Reserve headline for page-level hierarchy; for the title of a contained element use the title styles."
+        },
+        "bold": {
+          "value": {
+            "fontFamily": "{typeface.default}",
+            "fontWeight": "{weight.bold}",
+            "fontSize": "{fontSize.24}",
+            "lineHeight": "{lineHeight.32}"
+          },
+          "type": "typography",
+          "description": "Smallest headline — sub-section headings and modal titles. Bold weight for emphasis within the role. Reserve headline for page-level hierarchy; for the title of a contained element use the title styles."
+        }
       }
     }
   },

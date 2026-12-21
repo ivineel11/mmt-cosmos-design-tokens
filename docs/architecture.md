@@ -86,8 +86,8 @@ Composite typography tokens expand into four custom properties that all inherit 
 |--------------|------------|--------|--------|
 | `web-css` | kebab-case names and `[data-brand]` overrides | `mmt/css/variables-brands` | `dist/web/tokens.css` |
 | `web-js` | nested token paths and camelCase brand keys | `javascript/esm`, `mmt/js/brands` | `dist/web/tokens.ts`, `brands.ts` |
-| `ios` | unitless dimensions, `Double` opacities, `TimeInterval` durations, quoted strings, native `Color` / `LinearGradient` / `Animation` | `ios-swift/enum.swift` | `dist/ios/CosmosTokens.swift`, `CosmosBrand.swift`, `LineHeight.swift`, `Motion.swift` |
-| `android` | compose units, `Float` opacities, `Int` ms durations, quoted strings, native `Color` / `Brush` / `CubicBezierEasing` | `compose/object` | `dist/android/CosmosTokens.kt`, `CosmosBrand.kt`, `CosmosMotion.kt` |
+| `ios` | unitless dimensions, `Double` opacities, `TimeInterval` durations, quoted strings, native `Color` / `LinearGradient` / `Animation` | `ios-swift/enum.swift` | `dist/ios/CosmosTokens.swift`, `CosmosBrand.swift`, `LineHeight.swift`, `Motion.swift`, `Typography.swift` |
+| `android` | compose units, `Float` opacities, `Int` ms durations, quoted strings, native `Color` / `Brush` / `CubicBezierEasing` | `compose/object` | `dist/android/CosmosTokens.kt`, `CosmosBrand.kt`, `CosmosMotion.kt`, `CosmosTypography.kt` |
 
 ### Native color transforms (iOS & Android)
 

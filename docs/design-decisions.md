@@ -103,6 +103,8 @@ Chips follow the same rule, and their border toggle is what adapts them to the c
 
 Each brand sets every typography role (headline, title, paragraph, body and label) in one typeface. MakeMyTrip and myBiz use **Lato**. Goibibo uses **Rubik**. There is no display scale and no letter-spacing tokens.
 
+Disable **Ligatures** (`liga`) and **Rare ligatures** (`dlig`) in every shared and Button text style for both fonts. Keep contextual alternates and kerning unchanged. In Figma, edit the style under **Type details → Details → Letterforms**. In apps, apply the [platform typography settings](platform-usage.md) to the base text style.
+
 | Brand | Font | regular | bold | heavy |
 |-------|------|---------|------|-------|
 | MakeMyTrip, myBiz | Lato | 400 | 700 | 800 (Heavy) |
@@ -122,7 +124,7 @@ Typography tokens are **composite** — each bundles `fontFamily`, `fontWeight`,
 
 | Role | Use it for | Line height |
 |---|---|---|
-| `headline` | Page and screen titles that set the structure of a page | 1.25–1.33× |
+| `headline` | Page and screen titles, always in Heavy | 1.25–1.33× |
 | `title` | Names of a contained piece of UI: cards, sheets, dialogs, list groups | 1.33–1.43× |
 | `paragraph` | Text the user reads in full: hotel and property descriptions, reviews, FAQ answers, policies, terms and fare rules | 1.5–1.63× |
 | `body` | Short copy inside a component: list rows, card details, snackbar and tooltip messages, input values, helper and error text | Same as label |
@@ -247,7 +249,7 @@ Cosmos serves more than one brand. MakeMyTrip is the default brand. myBiz, the c
 primitives (azure, pomegranate, thunderbird, …)  →  semantic  →  component
                                      ↑
                     brands/mybiz overrides 30 semantic colours
-                    brands/goibibo overrides the same 30 colours, typeface.default, weight.bold and weight.heavy
+                    brands/goibibo overrides the same 30 colours, typeface.default, weight.bold, weight.heavy and weight.button-label
 ```
 
 This is exactly what a **Figma extended collection** does. In Figma the semantic set is the collection named **MakeMyTrip**, the parent. Its **myBiz** and **Goibibo** extensions override the same values as their brand sets and inherit everything else, including new variables, descriptions and scopes. Switching a frame between brands is one click: **Appearance → variable mode → myBiz** or **Goibibo** (or back to MakeMyTrip). The Figma collection is named after the default brand, while the JSON set keeps the tier name `semantic`. The build never reads Figma names, so the two can differ. Do not push variables to Figma from Tokens Studio: it matches collections by name, so it would recreate a `semantic` collection, and it models brands as modes, not extensions.
@@ -283,7 +285,7 @@ This is exactly what a **Figma extended collection** does. In Figma the semantic
 | `text-brand-inverse` on `#0A0A0A` | 13.16:1 (300) | 12.26:1 (200) | 11.86:1 (300) |
 | Inverse Primary pressed fill on `#0A0A0A` (known gap) | 2.72:1 (900) | 4.48:1 (600) | 2.83:1 (800) |
 
-**Typography per brand.** The 42 text styles share their sizes, line heights and roles across brands. Each style reads its family from `typeface.default` and its weight from `weight.regular`, `weight.bold` or `weight.heavy`, the only place a semantic token aliases another semantic token (see [typography mappings](token-mappings.md#typography-mappings)). In Figma, the text styles bind to the same variables in the MakeMyTrip collection, so a brand extension swaps the font for every style at once.
+**Typography per brand.** The 36 shared text styles share their sizes, line heights and roles across brands. Each style reads its family from `typeface.default` and its weight from `weight.regular`, `weight.bold` or `weight.heavy`, the only place a semantic token aliases another semantic token (see [typography mappings](token-mappings.md#typography-mappings)). In Figma, `typeface/default` selects the family. The string variables `weight/regular`, `weight/bold` and `weight/heavy` select the exact face by name. Button has three separate styles bound to `weight/button-label`. This selects Lato Heavy for MakeMyTrip and myBiz and Rubik SemiBold for Goibibo. Figma primitives under `fontWeight/` store face names such as Heavy. Platform builds use the corresponding numeric weights, such as 800.
 
 | Semantic token | MakeMyTrip, myBiz | Goibibo |
 |---|---|---|
@@ -291,12 +293,15 @@ This is exactly what a **Figma extended collection** does. In Figma the semantic
 | `weight.regular` | `fontWeight.regular` (400) | `fontWeight.regular` (400) |
 | `weight.bold` | `fontWeight.bold` (700) | `fontWeight.semibold` (600) |
 | `weight.heavy` | `fontWeight.heavy` (800) | `fontWeight.bold` (700) |
+| `weight.button-label` | `fontWeight.heavy` (800) | `fontWeight.semibold` (600) |
+
+Button uses `weight.button-label` with the existing label metrics. This keeps the stronger Lato weight specific to Button and preserves the Goibibo weight.
 
 Rubik is wider than Lato and has a taller x-height, so the same size reads larger in Goibibo. The sizes stay shared on purpose. Apps load Rubik themselves, as they do Lato.
 
 **Watch the warning red.** `pomegranate` is a red ramp, and myBiz keeps the shared `red` warning roles. So myBiz separates primary from destructive by lightness, not hue. The primary fill sits on `pomegranate.400` (`#FF4929`) and the destructive fill on `red.700` (`#C10007`). The interaction states come closer: the myBiz Primary pressed fill (`pomegranate.600`, `#EF1107`) looks almost the same as the destructive hover fill (`red.600`, `#E7000B`). Keep destructive actions in their own confirmation step. Goibibo (`#F45900`) is clearly orange.
 
-**In code, every platform switches at runtime.** The build resolves every brand and compares it with the default. The 249 tokens that differ in any brand get a runtime switch: the 30 semantic and 147 component colours, `typeface.default`, `weight.bold`, `weight.heavy`, and the family and weight of the text styles that read them (42 families and 27 weights). Every other token stays a plain constant. See [runtime brand examples](platform-usage.md#brands).
+**In code, every platform switches at runtime.** The build resolves every brand and compares it with the default. The 241 tokens that differ in any brand get a runtime switch: the 30 semantic and 147 component colours, `typeface.default`, `weight.bold`, `weight.heavy`, `weight.button-label`, and the family and weight of the text styles that read them (36 families and 24 weights). Every other token stays a plain constant. See [runtime brand examples](platform-usage.md#brands).
 
 **Adding a brand.**
 1. Add `brands/{id}` between `semantic` and `component` in the file and in `tokenSetOrder`. Each override is a `value` aliasing a primitive and a `type`, with no description.

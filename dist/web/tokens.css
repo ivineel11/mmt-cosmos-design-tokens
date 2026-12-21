@@ -1122,50 +1122,22 @@
   --typeface-default: Lato;
   /** Weight of every regular text style, the default for running copy and most labels. For emphasis use the bold styles, which read weight.bold. */
   --weight-regular: 400;
-  /** Weight of every bold text style, for emphasis in running text and every Button label. A brand sets its own emphasis weight here, so reach it through a bold text style. For promotional emphasis use the heavy styles, which read weight.heavy. */
+  /** Use bold text styles for emphasis in running text and control labels. Button labels use weight.button-label. For promotional emphasis use heavy styles. */
   --weight-bold: 700;
   /** Weight of every heavy text style, the heaviest a brand offers, for promotional and marketing emphasis rather than routine UI. For everyday emphasis use the bold styles, which read weight.bold. */
   --weight-heavy: 800;
-  --headline-large-regular-font-family: Lato;
-  --headline-large-regular-font-weight: 400;
-  /** Largest headline — page titles and hero headings; typically one per view. Regular weight, the default. Reserve headline for page-level hierarchy; for the title of a contained element use the title styles. */
-  --headline-large-regular-font-size: 32px;
-  --headline-large-regular-line-height: 40px;
-  --headline-large-bold-font-family: Lato;
-  --headline-large-bold-font-weight: 700;
-  /** Largest headline — page titles and hero headings; typically one per view. Bold weight for emphasis within the role. Reserve headline for page-level hierarchy; for the title of a contained element use the title styles. */
-  --headline-large-bold-font-size: 32px;
-  --headline-large-bold-line-height: 40px;
+  /** Use for Button labels at every size and hierarchy. MakeMyTrip and myBiz use Lato Heavy, while Goibibo keeps Rubik SemiBold. For emphasis on other controls use the bold label styles. */
+  --weight-button-label: 800;
   --headline-large-heavy-font-family: Lato;
   --headline-large-heavy-font-weight: 800;
   /** Largest headline — page titles and hero headings; typically one per view. Heaviest weight, for promotional and marketing emphasis rather than routine UI. Reserve headline for page-level hierarchy; for the title of a contained element use the title styles. */
   --headline-large-heavy-font-size: 32px;
   --headline-large-heavy-line-height: 40px;
-  --headline-medium-regular-font-family: Lato;
-  --headline-medium-regular-font-weight: 400;
-  /** Headline for major section headings. Regular weight, the default. Reserve headline for page-level hierarchy; for the title of a contained element use the title styles. */
-  --headline-medium-regular-font-size: 28px;
-  --headline-medium-regular-line-height: 36px;
-  --headline-medium-bold-font-family: Lato;
-  --headline-medium-bold-font-weight: 700;
-  /** Headline for major section headings. Bold weight for emphasis within the role. Reserve headline for page-level hierarchy; for the title of a contained element use the title styles. */
-  --headline-medium-bold-font-size: 28px;
-  --headline-medium-bold-line-height: 36px;
   --headline-medium-heavy-font-family: Lato;
   --headline-medium-heavy-font-weight: 800;
   /** Headline for major section headings. Heaviest weight, for promotional and marketing emphasis rather than routine UI. Reserve headline for page-level hierarchy; for the title of a contained element use the title styles. */
   --headline-medium-heavy-font-size: 28px;
   --headline-medium-heavy-line-height: 36px;
-  --headline-small-regular-font-family: Lato;
-  --headline-small-regular-font-weight: 400;
-  /** Smallest headline — sub-section headings and modal titles. Regular weight, the default. Reserve headline for page-level hierarchy; for the title of a contained element use the title styles. */
-  --headline-small-regular-font-size: 24px;
-  --headline-small-regular-line-height: 32px;
-  --headline-small-bold-font-family: Lato;
-  --headline-small-bold-font-weight: 700;
-  /** Smallest headline — sub-section headings and modal titles. Bold weight for emphasis within the role. Reserve headline for page-level hierarchy; for the title of a contained element use the title styles. */
-  --headline-small-bold-font-size: 24px;
-  --headline-small-bold-line-height: 32px;
   --headline-small-heavy-font-family: Lato;
   --headline-small-heavy-font-weight: 800;
   /** Smallest headline — sub-section headings and modal titles. Heaviest weight, for promotional and marketing emphasis rather than routine UI. Reserve headline for page-level hierarchy; for the title of a contained element use the title styles. */
@@ -3755,7 +3727,7 @@
 }
 
 /**
- * MakeMyTrip: the 249 tokens that change with the brand. Set data-brand="mmt"
+ * MakeMyTrip: the 241 tokens that change with the brand. Set data-brand="mmt"
  * on any element to switch it and everything inside it.
  */
 [data-brand="mmt"] {
@@ -3792,19 +3764,11 @@
   --typeface-default: Lato;
   --weight-bold: 700;
   --weight-heavy: 800;
-  --headline-large-regular-font-family: Lato;
-  --headline-large-bold-font-family: Lato;
-  --headline-large-bold-font-weight: 700;
+  --weight-button-label: 800;
   --headline-large-heavy-font-family: Lato;
   --headline-large-heavy-font-weight: 800;
-  --headline-medium-regular-font-family: Lato;
-  --headline-medium-bold-font-family: Lato;
-  --headline-medium-bold-font-weight: 700;
   --headline-medium-heavy-font-family: Lato;
   --headline-medium-heavy-font-weight: 800;
-  --headline-small-regular-font-family: Lato;
-  --headline-small-bold-font-family: Lato;
-  --headline-small-bold-font-weight: 700;
   --headline-small-heavy-font-family: Lato;
   --headline-small-heavy-font-weight: 800;
   --title-large-regular-font-family: Lato;
@@ -4011,7 +3975,7 @@
 }
 
 /**
- * myBiz: the 249 tokens that change with the brand. Set data-brand="mybiz"
+ * myBiz: the 241 tokens that change with the brand. Set data-brand="mybiz"
  * on any element to switch it and everything inside it.
  */
 [data-brand="mybiz"] {
@@ -4048,19 +4012,11 @@
   --typeface-default: Lato;
   --weight-bold: 700;
   --weight-heavy: 800;
-  --headline-large-regular-font-family: Lato;
-  --headline-large-bold-font-family: Lato;
-  --headline-large-bold-font-weight: 700;
+  --weight-button-label: 800;
   --headline-large-heavy-font-family: Lato;
   --headline-large-heavy-font-weight: 800;
-  --headline-medium-regular-font-family: Lato;
-  --headline-medium-bold-font-family: Lato;
-  --headline-medium-bold-font-weight: 700;
   --headline-medium-heavy-font-family: Lato;
   --headline-medium-heavy-font-weight: 800;
-  --headline-small-regular-font-family: Lato;
-  --headline-small-bold-font-family: Lato;
-  --headline-small-bold-font-weight: 700;
   --headline-small-heavy-font-family: Lato;
   --headline-small-heavy-font-weight: 800;
   --title-large-regular-font-family: Lato;
@@ -4267,7 +4223,7 @@
 }
 
 /**
- * Goibibo: the 249 tokens that change with the brand. Set data-brand="goibibo"
+ * Goibibo: the 241 tokens that change with the brand. Set data-brand="goibibo"
  * on any element to switch it and everything inside it.
  */
 [data-brand="goibibo"] {
@@ -4304,19 +4260,11 @@
   --typeface-default: Rubik;
   --weight-bold: 600;
   --weight-heavy: 700;
-  --headline-large-regular-font-family: Rubik;
-  --headline-large-bold-font-family: Rubik;
-  --headline-large-bold-font-weight: 600;
+  --weight-button-label: 600;
   --headline-large-heavy-font-family: Rubik;
   --headline-large-heavy-font-weight: 700;
-  --headline-medium-regular-font-family: Rubik;
-  --headline-medium-bold-font-family: Rubik;
-  --headline-medium-bold-font-weight: 600;
   --headline-medium-heavy-font-family: Rubik;
   --headline-medium-heavy-font-weight: 700;
-  --headline-small-regular-font-family: Rubik;
-  --headline-small-bold-font-family: Rubik;
-  --headline-small-bold-font-weight: 600;
   --headline-small-heavy-font-family: Rubik;
   --headline-small-heavy-font-weight: 700;
   --title-large-regular-font-family: Rubik;
@@ -4520,4 +4468,10 @@
   --tooltip-control-bg-light-hover: #FFF7EC;
   --tooltip-control-bg-light-pressed: #FFEDD3;
   --input-border-active: #F45900;
+}
+
+/* Form controls can reset inherited font features in the browser stylesheet. */
+:where(.cosmos-typography, [data-brand="mmt"], [data-brand="mybiz"], [data-brand="goibibo"]),
+:where(.cosmos-typography, [data-brand="mmt"], [data-brand="mybiz"], [data-brand="goibibo"]) :where(button, input, select, textarea) {
+  font-feature-settings: "liga" 0, "dlig" 0;
 }

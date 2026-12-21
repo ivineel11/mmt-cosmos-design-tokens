@@ -34,8 +34,8 @@ const roles = [
   {
     id: "headline",
     example: "Account settings",
-    variant: "large.bold",
-    usage: "Page and screen headings",
+    variant: "large.heavy",
+    usage: "Page and screen headings in Heavy",
   },
   {
     id: "title",
@@ -293,7 +293,7 @@ const hierarchy = [
 type Comparison = {
   title: string;
   tip: string;
-  samples: { label: string; lines: [string, string][] }[];
+  samples: { label: string; lines: [string, string][]; weight?: string }[];
 };
 const comparisons: Comparison[] = [
   {
@@ -302,7 +302,7 @@ const comparisons: Comparison[] = [
     samples: [
       {
         label: "Page heading",
-        lines: [["headline.medium.bold", "Account settings"]],
+        lines: [["headline.medium.heavy", "Account settings"]],
       },
       {
         label: "Card heading",
@@ -329,7 +329,11 @@ const comparisons: Comparison[] = [
         label: "Supporting text",
         lines: [["body.medium.regular", "Changes apply to all your devices."]],
       },
-      { label: "Button label", lines: [["label.medium.bold", "Save changes"]] },
+      {
+        label: "Button label",
+        lines: [["label.medium.bold", "Save changes"]],
+        weight: "weight.button-label",
+      },
     ],
   },
   {
@@ -351,7 +355,7 @@ const comparisons: Comparison[] = [
       {
         label: "With hierarchy",
         lines: [
-          ["headline.small.bold", hierarchy[0]],
+          ["headline.small.heavy", hierarchy[0]],
           ["title.medium.bold", hierarchy[1]],
           ["body.medium.regular", hierarchy[2]],
         ],
@@ -360,7 +364,13 @@ const comparisons: Comparison[] = [
   },
 ];
 
-function Usage({ specimen }: { specimen: Specimen }) {
+function Usage({
+  specimen,
+  weightOf,
+}: {
+  specimen: Specimen;
+  weightOf: (path: string) => number;
+}) {
   const [measure, show] = useState(false);
   return (
     <section aria-labelledby="cg-type-usage">
@@ -384,11 +394,13 @@ function Usage({ specimen }: { specimen: Specimen }) {
             <p className="cg-type-note">{tip}</p>
           </div>
           <div className="cg-compare-samples">
-            {samples.map(({ label, lines }) => (
+            {samples.map(({ label, lines, weight }) => (
               <div key={label}>
                 <div className="cg-type-note">{label}</div>
                 {lines.map(([path, text]) => {
-                  const metrics = specimen(path);
+                  const metrics = weight
+                    ? { ...specimen(path), fontWeight: weightOf(weight) }
+                    : specimen(path);
                   return (
                     <div key={text}>
                       <p style={specimenStyle(metrics)}>{text}</p>
@@ -548,7 +560,7 @@ export function TypographyGuide({
     roles.find((r) => r.id === token?.path.split(".")[0])?.example;
   return (
     <>
-      {specimen("headline.large.bold").fontFamily === "Rubik" && <RubikFont />}
+      {specimen("headline.large.heavy").fontFamily === "Rubik" && <RubikFont />}
       <div className="cg-foundation-guide cg-typography-guide">
         <SectionLinks sections={sections} />
         <TextStyles
@@ -564,7 +576,10 @@ export function TypographyGuide({
           panelId={panelId}
           inspect={inspect}
         />
-        <Usage specimen={specimen} />
+        <Usage
+          specimen={specimen}
+          weightOf={(path) => Number(byPath.get(path)!.value)}
+        />
         <Typefaces specimen={specimen} brand={brand} onBrand={onBrand} />
       </div>
       <div className="cg-data cg-type-reference">

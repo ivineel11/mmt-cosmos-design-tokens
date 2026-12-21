@@ -126,7 +126,7 @@ The code component also passes through native button attributes such as `onClick
 | Gap between content | `button/gap-sm` | 4 | 4 | 4 |
 | Icon and spinner size | `button/icon-size-*` | 24 | 20 | 16 |
 | Corner radius | `button/radius-*` | 12 (`lg`) | 8 (`md`) | 8 (`md`) |
-| Label type | `label/*/bold` | 16/24 | 14/20 | 12/16 |
+| Label size and line height | `label/*/bold` | 16/24 | 14/20 | 12/16 |
 | Outline (Secondary) | `button/border-width` | 1, inside | 1, inside | 1, inside |
 | Focus ring width | `button/focus-ring-width` | 2 | 2 | 2 |
 | Focus ring gap | `button/focus-ring-offset` | 2 | 2 | 2 |
@@ -135,7 +135,7 @@ The code component also passes through native button attributes such as `onClick
 - **Every hierarchy has the same footprint.** Only Secondary paints an outline, and it is drawn inside the container, so a Secondary button is exactly as big as a Primary one. The other hierarchies have the 1 px stroke configured but transparent; do not build a border from it.
 - **Icons match the label line height** (24, 20, 16), so glyphs and text share one centre line.
 - **The focus ring** sits 4 px outside the container on every side: a 2 px gap, then the 2 px ring. Its radius is the button radius plus 4, so it stays concentric with the corner.
-- **The label is in bold** at every size and in every hierarchy. In myBiz and Goibibo it follows the brand typeface and `weight.bold`.
+- **Label weight** uses `weight.button-label` at every size and in every hierarchy. Keep the family, size and line height from `label/*/bold` and bind the weight to this role. MakeMyTrip and myBiz use Lato Heavy (800). Goibibo uses Rubik SemiBold (600).
 - **Web optical centring.** Browsers draw 12 px Lato half a pixel higher and 14 px Lato half a pixel lower than Figma, so the Small and Medium labels shift by a quarter of `space-3xs`. 16 px text matches.
 
 ---

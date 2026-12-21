@@ -53,7 +53,7 @@ test("Typography usage follows real component code through groups and Focus", as
     "data-kind",
     "usage",
   );
-  await button(page, "Semantic Typography (46)").click();
+  await button(page, "Semantic Typography (41)").click();
   await expect(
     edge(page, "semantic/Typography/Label", buttonGroup),
   ).toHaveAttribute("data-kind", "usage");
@@ -553,7 +553,7 @@ test("motion keeps the wires attached while cards move and handles a quick rever
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  const group = button(page, "Semantic Typography (46)");
+  const group = button(page, "Semantic Typography (41)");
   const start = await button(page, "Semantic Colours (290)").boundingBox();
   await group.click();
   await expect(group).toHaveAttribute("aria-expanded", "true");
@@ -594,7 +594,7 @@ test("motion keeps the wires attached while cards move and handles a quick rever
 test("keyboard navigation and reduced motion skip spatial transitions", async ({
   page,
 }) => {
-  const group = button(page, "Semantic Typography (46)");
+  const group = button(page, "Semantic Typography (41)");
   const layoutAnimations = () =>
     canvas(page).evaluate(
       (el) =>

@@ -111,20 +111,14 @@ public struct CosmosBrand: Identifiable, Sendable {
     /// Typeface of every text style, and the one token a brand changes to swap its font. Apply a text style rather than this token, so size, line height and weight come with it.
     public let typefaceDefault: String
 
-    /// Weight of every bold text style, for emphasis in running text and every Button label. A brand sets its own emphasis weight here, so reach it through a bold text style. For promotional emphasis use the heavy styles, which read weight.heavy.
+    /// Use bold text styles for emphasis in running text and control labels. Button labels use weight.button-label. For promotional emphasis use heavy styles.
     public let weightBold: Int
 
     /// Weight of every heavy text style, the heaviest a brand offers, for promotional and marketing emphasis rather than routine UI. For everyday emphasis use the bold styles, which read weight.bold.
     public let weightHeavy: Int
 
-    /// Largest headline — page titles and hero headings; typically one per view. Regular weight, the default. Reserve headline for page-level hierarchy; for the title of a contained element use the title styles.
-    public let headlineLargeRegularFontFamily: String
-
-    /// Largest headline — page titles and hero headings; typically one per view. Bold weight for emphasis within the role. Reserve headline for page-level hierarchy; for the title of a contained element use the title styles.
-    public let headlineLargeBoldFontFamily: String
-
-    /// Largest headline — page titles and hero headings; typically one per view. Bold weight for emphasis within the role. Reserve headline for page-level hierarchy; for the title of a contained element use the title styles.
-    public let headlineLargeBoldFontWeight: Int
+    /// Use for Button labels at every size and hierarchy. MakeMyTrip and myBiz use Lato Heavy, while Goibibo keeps Rubik SemiBold. For emphasis on other controls use the bold label styles.
+    public let weightButtonLabel: Int
 
     /// Largest headline — page titles and hero headings; typically one per view. Heaviest weight, for promotional and marketing emphasis rather than routine UI. Reserve headline for page-level hierarchy; for the title of a contained element use the title styles.
     public let headlineLargeHeavyFontFamily: String
@@ -132,29 +126,11 @@ public struct CosmosBrand: Identifiable, Sendable {
     /// Largest headline — page titles and hero headings; typically one per view. Heaviest weight, for promotional and marketing emphasis rather than routine UI. Reserve headline for page-level hierarchy; for the title of a contained element use the title styles.
     public let headlineLargeHeavyFontWeight: Int
 
-    /// Headline for major section headings. Regular weight, the default. Reserve headline for page-level hierarchy; for the title of a contained element use the title styles.
-    public let headlineMediumRegularFontFamily: String
-
-    /// Headline for major section headings. Bold weight for emphasis within the role. Reserve headline for page-level hierarchy; for the title of a contained element use the title styles.
-    public let headlineMediumBoldFontFamily: String
-
-    /// Headline for major section headings. Bold weight for emphasis within the role. Reserve headline for page-level hierarchy; for the title of a contained element use the title styles.
-    public let headlineMediumBoldFontWeight: Int
-
     /// Headline for major section headings. Heaviest weight, for promotional and marketing emphasis rather than routine UI. Reserve headline for page-level hierarchy; for the title of a contained element use the title styles.
     public let headlineMediumHeavyFontFamily: String
 
     /// Headline for major section headings. Heaviest weight, for promotional and marketing emphasis rather than routine UI. Reserve headline for page-level hierarchy; for the title of a contained element use the title styles.
     public let headlineMediumHeavyFontWeight: Int
-
-    /// Smallest headline — sub-section headings and modal titles. Regular weight, the default. Reserve headline for page-level hierarchy; for the title of a contained element use the title styles.
-    public let headlineSmallRegularFontFamily: String
-
-    /// Smallest headline — sub-section headings and modal titles. Bold weight for emphasis within the role. Reserve headline for page-level hierarchy; for the title of a contained element use the title styles.
-    public let headlineSmallBoldFontFamily: String
-
-    /// Smallest headline — sub-section headings and modal titles. Bold weight for emphasis within the role. Reserve headline for page-level hierarchy; for the title of a contained element use the title styles.
-    public let headlineSmallBoldFontWeight: Int
 
     /// Smallest headline — sub-section headings and modal titles. Heaviest weight, for promotional and marketing emphasis rather than routine UI. Reserve headline for page-level hierarchy; for the title of a contained element use the title styles.
     public let headlineSmallHeavyFontFamily: String
@@ -801,19 +777,11 @@ public struct CosmosBrand: Identifiable, Sendable {
         typefaceDefault: "Lato",
         weightBold: 700,
         weightHeavy: 800,
-        headlineLargeRegularFontFamily: "Lato",
-        headlineLargeBoldFontFamily: "Lato",
-        headlineLargeBoldFontWeight: 700,
+        weightButtonLabel: 800,
         headlineLargeHeavyFontFamily: "Lato",
         headlineLargeHeavyFontWeight: 800,
-        headlineMediumRegularFontFamily: "Lato",
-        headlineMediumBoldFontFamily: "Lato",
-        headlineMediumBoldFontWeight: 700,
         headlineMediumHeavyFontFamily: "Lato",
         headlineMediumHeavyFontWeight: 800,
-        headlineSmallRegularFontFamily: "Lato",
-        headlineSmallBoldFontFamily: "Lato",
-        headlineSmallBoldFontWeight: 700,
         headlineSmallHeavyFontFamily: "Lato",
         headlineSmallHeavyFontWeight: 800,
         titleLargeRegularFontFamily: "Lato",
@@ -1055,19 +1023,11 @@ public struct CosmosBrand: Identifiable, Sendable {
         typefaceDefault: "Lato",
         weightBold: 700,
         weightHeavy: 800,
-        headlineLargeRegularFontFamily: "Lato",
-        headlineLargeBoldFontFamily: "Lato",
-        headlineLargeBoldFontWeight: 700,
+        weightButtonLabel: 800,
         headlineLargeHeavyFontFamily: "Lato",
         headlineLargeHeavyFontWeight: 800,
-        headlineMediumRegularFontFamily: "Lato",
-        headlineMediumBoldFontFamily: "Lato",
-        headlineMediumBoldFontWeight: 700,
         headlineMediumHeavyFontFamily: "Lato",
         headlineMediumHeavyFontWeight: 800,
-        headlineSmallRegularFontFamily: "Lato",
-        headlineSmallBoldFontFamily: "Lato",
-        headlineSmallBoldFontWeight: 700,
         headlineSmallHeavyFontFamily: "Lato",
         headlineSmallHeavyFontWeight: 800,
         titleLargeRegularFontFamily: "Lato",
@@ -1309,19 +1269,11 @@ public struct CosmosBrand: Identifiable, Sendable {
         typefaceDefault: "Rubik",
         weightBold: 600,
         weightHeavy: 700,
-        headlineLargeRegularFontFamily: "Rubik",
-        headlineLargeBoldFontFamily: "Rubik",
-        headlineLargeBoldFontWeight: 600,
+        weightButtonLabel: 600,
         headlineLargeHeavyFontFamily: "Rubik",
         headlineLargeHeavyFontWeight: 700,
-        headlineMediumRegularFontFamily: "Rubik",
-        headlineMediumBoldFontFamily: "Rubik",
-        headlineMediumBoldFontWeight: 600,
         headlineMediumHeavyFontFamily: "Rubik",
         headlineMediumHeavyFontWeight: 700,
-        headlineSmallRegularFontFamily: "Rubik",
-        headlineSmallBoldFontFamily: "Rubik",
-        headlineSmallBoldFontWeight: 600,
         headlineSmallHeavyFontFamily: "Rubik",
         headlineSmallHeavyFontWeight: 700,
         titleLargeRegularFontFamily: "Rubik",

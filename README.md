@@ -131,8 +131,8 @@ The build writes the following tracked files. Make changes in the source or [bui
 | Platform | Generated files |
 | --- | --- |
 | [Web](dist/web/) | `tokens.css`, `tokens.ts`, `brands.ts` |
-| [iOS](dist/ios/) | `CosmosTokens.swift`, `CosmosBrand.swift`, `LineHeight.swift`, `Motion.swift` |
-| [Android](dist/android/) | `CosmosTokens.kt`, `CosmosBrand.kt`, `CosmosMotion.kt` |
+| [iOS](dist/ios/) | `CosmosTokens.swift`, `CosmosBrand.swift`, `LineHeight.swift`, `Motion.swift`, `Typography.swift` |
+| [Android](dist/android/) | `CosmosTokens.kt`, `CosmosBrand.kt`, `CosmosMotion.kt`, `CosmosTypography.kt` |
 
 ## Usage examples
 

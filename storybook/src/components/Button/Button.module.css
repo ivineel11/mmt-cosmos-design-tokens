@@ -22,6 +22,7 @@
   background: var(--_bg-default);
   color: var(--_label-default);
   font-family: var(--label-medium-bold-font-family), system-ui, sans-serif;
+  font-weight: var(--weight-button-label);
   white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -44,7 +45,6 @@
   min-height: var(--button-min-height-lg);
   padding: var(--button-padding-y-lg) var(--button-padding-x-lg);
   border-radius: var(--button-radius-lg);
-  font-weight: var(--label-large-bold-font-weight);
   font-size: var(--label-large-bold-font-size);
   line-height: var(--label-large-bold-line-height);
   --_icon-size: var(--button-icon-size-lg);
@@ -53,7 +53,6 @@
   min-height: var(--button-min-height-md);
   padding: var(--button-padding-y-md) var(--button-padding-x-md);
   border-radius: var(--button-radius-md);
-  font-weight: var(--label-medium-bold-font-weight);
   font-size: var(--label-medium-bold-font-size);
   line-height: var(--label-medium-bold-line-height);
   --_icon-size: var(--button-icon-size-md);
@@ -63,7 +62,6 @@
   min-height: var(--button-min-height-sm);
   padding: var(--button-padding-y-sm) var(--button-padding-x-sm);
   border-radius: var(--button-radius-md);
-  font-weight: var(--label-small-bold-font-weight);
   font-size: var(--label-small-bold-font-size);
   line-height: var(--label-small-bold-line-height);
   --_icon-size: var(--button-icon-size-sm);
