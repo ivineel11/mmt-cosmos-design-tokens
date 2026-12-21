@@ -19,11 +19,13 @@ To run one server after setup, use `npm run dev --prefix docs-site` or `npm run 
 | `npm run doctor` | Check the active Node major, Git and direct dependencies in all three projects. Run `npm run setup` again after a lockfile changes. |
 | `npm run tokens:diff` | Review active and retired token JSON against the common ancestor with `origin/main`, including staged and unstaged edits. Fetch main first for a current comparison, or use `npm run tokens:diff -- main` for a local base. |
 | `npm run tokens:report` | After rebuilding, review the [token safety report](README.md#token-safety) against the branch point. Use `npm run tokens:diff` for the raw JSON changes. |
+| `npm run release:plan` | Review the recommended version and consumer impact since the last release tag. Commit token edits first. |
+| `npm run release:preview` | Build local ZIPs, a changelog and checksums from committed files. See [the release guide](RELEASING.md) for preparation and publication. |
 | `npm run test:tokens` | Verify documented accessors against generated files and type-check the README examples. |
 | `npm run build:tokens` | Regenerate tracked platform files after token changes. Review `git diff -- dist/` and commit the outputs with the source. |
 | `npm run check:connect` | Check generated icons, parse [Code Connect](storybook/README.md#figma-code-connect), check prop and variant mappings and test the drift checker offline. |
 | `npm run test:components` | Build Storybook and compare [component screenshots](#component-screenshots) for all three brands. |
-| `npm run check` | Run doctor, strict lint including type checks and a fresh build comparison, linter and token safety tests, Code Connect checks and site unit tests. Skipped rules and warnings fail this command. |
+| `npm run check` | Run doctor, strict lint including type checks and a fresh build comparison, linter, token safety and release tests, Code Connect checks and site unit tests. Skipped rules and warnings fail this command. |
 | `npm run check:all` | Run the checks above, build Storybook and the static site, then run all Playwright tests including accessibility and screenshots without retries or snapshot updates. |
 
 Install Chromium for Storybook once with `cd storybook && npx playwright install chromium && cd ..`. The site suite uses Chrome on macOS. On Ubuntu 24.04, run `npx playwright install --with-deps chromium` from `docs-site/` once, then `CI=true npm run check:all` from the root. Stop any existing docs server before running the suite. See the [browser test guide](docs-site/README.md#pull-request-checks) for platform baselines and focused runs.

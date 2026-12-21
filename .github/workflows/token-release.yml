@@ -1,0 +1,101 @@
+name: Token release
+
+on:
+  pull_request:
+    paths: [CHANGELOG.md]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Prepared version without v (required to publish)"
+        type: string
+      publish:
+        description: "Publish a GitHub Release from main. Leave unchecked for preview."
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: token-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            docs-site/package-lock.json
+            storybook/package-lock.json
+      - run: npm run setup
+      - run: npm run build:tokens
+      - run: npm run check
+      - name: Build archives and verify release metadata
+        env:
+          VERSION: ${{ inputs.version }}
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            VERSION=$(node -p 'require("./package.json").version')
+          elif [[ "$PUBLISH" == true && -z "$VERSION" ]]; then
+            echo "::error::Enter the reviewed release version before publishing."
+            exit 1
+          fi
+          if [[ -n "$VERSION" ]]; then
+            node scripts/release/cli.mjs verify --version "$VERSION"
+          else
+            npm run release:preview
+          fi
+          cd .release/v*
+          sha256sum -c SHA256SUMS.txt
+          for archive in *.zip; do unzip -tq "$archive"; done
+          cat CHANGELOG.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: cosmos-release
+          path: .release/v*/*
+          if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          name: cosmos-release
+          path: bundle
+      - name: Publish the verified commit and assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          tag="v$VERSION"
+          cd "bundle/$tag"
+          sha256sum -c SHA256SUMS.txt
+          main=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [[ "$main" != "$GITHUB_SHA" ]]; then
+            echo "::error::Main advanced during verification. Start a new run."
+            exit 1
+          fi
+          refs=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$tag" --jq '.[].ref')
+          if grep -Fxq "refs/tags/$tag" <<< "$refs"; then
+            echo "::error::This release tag already exists."
+            exit 1
+          fi
+          gh release create "$tag" ./* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Cosmos tokens $tag" --notes-file CHANGELOG.md

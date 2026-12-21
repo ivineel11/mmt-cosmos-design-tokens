@@ -14,7 +14,8 @@ and any migration steps. Include regenerated dist/ files in the same commit. -->
 ## Token migrations
 
 <!-- For each warning in the Token safety summary, list old → replacement
-identifiers and the steps for affected apps. Remove this section if empty. -->
+identifiers and the steps for affected apps. For a major release, include
+releases/vX.Y.Z.md as described in RELEASING.md. Remove this section if empty. -->
 
 ## Figma follow-up
 

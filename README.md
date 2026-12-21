@@ -2141,6 +2141,10 @@ val custom = base.copy(
 
 ---
 
+## Token releases
+
+Download the matching web, iOS or Android ZIP and checksums from [GitHub Releases](https://github.com/ivineel11/mmt-cosmos-design-tokens/releases). Pin a single version across apps. The [changelog](CHANGELOG.md) includes prepared releases, and the [release guide](RELEASING.md) covers upgrades, migration notes, publication and rollback.
+
 ## Token safety
 
 On pull requests that touch the token pipeline, open **Actions → Token safety → Summary** to review added, modified, removed and indirectly affected tokens. Download the **token-report** artifact for the full tables with colour swatches. The report compares the PR head with its merge base. It lists alias changes, component usage, resolved values and contrast by brand. The contrast floor follows the [documented exceptions](#15-azure-contrast-exception-31-following-apple). Plain text pairings from the docs guide have no lint floor.
