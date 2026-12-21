@@ -12,7 +12,7 @@ test("search across tiers by purpose, variable name and exact value", async ({
   const filter = page.getByLabel("Filter tokens");
   const first = page.locator(".ex-row a").first();
   await expect(
-    page.getByRole("button", { name: /Semantic 423/ }),
+    page.getByRole("button", { name: /Semantic 418/ }),
   ).toHaveAttribute("aria-pressed", "true");
   for (const [query, path] of [
     ["error text", "color.text-warning"],

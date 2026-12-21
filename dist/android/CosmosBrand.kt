@@ -86,23 +86,15 @@ data class CosmosBrand(
   data class WeightTokens(
     val weightBold: Int,
     val weightHeavy: Int,
+    val weightButtonLabel: Int,
   )
 
   @Immutable
   data class HeadlineTokens(
-    val headlineLargeRegularFontFamily: String,
-    val headlineLargeBoldFontFamily: String,
-    val headlineLargeBoldFontWeight: Int,
     val headlineLargeHeavyFontFamily: String,
     val headlineLargeHeavyFontWeight: Int,
-    val headlineMediumRegularFontFamily: String,
-    val headlineMediumBoldFontFamily: String,
-    val headlineMediumBoldFontWeight: Int,
     val headlineMediumHeavyFontFamily: String,
     val headlineMediumHeavyFontWeight: Int,
-    val headlineSmallRegularFontFamily: String,
-    val headlineSmallBoldFontFamily: String,
-    val headlineSmallBoldFontWeight: Int,
     val headlineSmallHeavyFontFamily: String,
     val headlineSmallHeavyFontWeight: Int,
   )
@@ -473,20 +465,14 @@ data class CosmosBrand(
   /** Typeface of every text style, and the one token a brand changes to swap its font. Apply a text style rather than this token, so size, line height and weight come with it. */
   val typefaceDefault: String get() = typeface.typefaceDefault
 
-  /** Weight of every bold text style, for emphasis in running text and every Button label. A brand sets its own emphasis weight here, so reach it through a bold text style. For promotional emphasis use the heavy styles, which read weight.heavy. */
+  /** Use bold text styles for emphasis in running text and control labels. Button labels use weight.button-label. For promotional emphasis use heavy styles. */
   val weightBold: Int get() = weight.weightBold
 
   /** Weight of every heavy text style, the heaviest a brand offers, for promotional and marketing emphasis rather than routine UI. For everyday emphasis use the bold styles, which read weight.bold. */
   val weightHeavy: Int get() = weight.weightHeavy
 
-  /** Largest headline — page titles and hero headings; typically one per view. Regular weight, the default. Reserve headline for page-level hierarchy; for the title of a contained element use the title styles. */
-  val headlineLargeRegularFontFamily: String get() = headline.headlineLargeRegularFontFamily
-
-  /** Largest headline — page titles and hero headings; typically one per view. Bold weight for emphasis within the role. Reserve headline for page-level hierarchy; for the title of a contained element use the title styles. */
-  val headlineLargeBoldFontFamily: String get() = headline.headlineLargeBoldFontFamily
-
-  /** Largest headline — page titles and hero headings; typically one per view. Bold weight for emphasis within the role. Reserve headline for page-level hierarchy; for the title of a contained element use the title styles. */
-  val headlineLargeBoldFontWeight: Int get() = headline.headlineLargeBoldFontWeight
+  /** Use for Button labels at every size and hierarchy. MakeMyTrip and myBiz use Lato Heavy, while Goibibo keeps Rubik SemiBold. For emphasis on other controls use the bold label styles. */
+  val weightButtonLabel: Int get() = weight.weightButtonLabel
 
   /** Largest headline — page titles and hero headings; typically one per view. Heaviest weight, for promotional and marketing emphasis rather than routine UI. Reserve headline for page-level hierarchy; for the title of a contained element use the title styles. */
   val headlineLargeHeavyFontFamily: String get() = headline.headlineLargeHeavyFontFamily
@@ -494,29 +480,11 @@ data class CosmosBrand(
   /** Largest headline — page titles and hero headings; typically one per view. Heaviest weight, for promotional and marketing emphasis rather than routine UI. Reserve headline for page-level hierarchy; for the title of a contained element use the title styles. */
   val headlineLargeHeavyFontWeight: Int get() = headline.headlineLargeHeavyFontWeight
 
-  /** Headline for major section headings. Regular weight, the default. Reserve headline for page-level hierarchy; for the title of a contained element use the title styles. */
-  val headlineMediumRegularFontFamily: String get() = headline.headlineMediumRegularFontFamily
-
-  /** Headline for major section headings. Bold weight for emphasis within the role. Reserve headline for page-level hierarchy; for the title of a contained element use the title styles. */
-  val headlineMediumBoldFontFamily: String get() = headline.headlineMediumBoldFontFamily
-
-  /** Headline for major section headings. Bold weight for emphasis within the role. Reserve headline for page-level hierarchy; for the title of a contained element use the title styles. */
-  val headlineMediumBoldFontWeight: Int get() = headline.headlineMediumBoldFontWeight
-
   /** Headline for major section headings. Heaviest weight, for promotional and marketing emphasis rather than routine UI. Reserve headline for page-level hierarchy; for the title of a contained element use the title styles. */
   val headlineMediumHeavyFontFamily: String get() = headline.headlineMediumHeavyFontFamily
 
   /** Headline for major section headings. Heaviest weight, for promotional and marketing emphasis rather than routine UI. Reserve headline for page-level hierarchy; for the title of a contained element use the title styles. */
   val headlineMediumHeavyFontWeight: Int get() = headline.headlineMediumHeavyFontWeight
-
-  /** Smallest headline — sub-section headings and modal titles. Regular weight, the default. Reserve headline for page-level hierarchy; for the title of a contained element use the title styles. */
-  val headlineSmallRegularFontFamily: String get() = headline.headlineSmallRegularFontFamily
-
-  /** Smallest headline — sub-section headings and modal titles. Bold weight for emphasis within the role. Reserve headline for page-level hierarchy; for the title of a contained element use the title styles. */
-  val headlineSmallBoldFontFamily: String get() = headline.headlineSmallBoldFontFamily
-
-  /** Smallest headline — sub-section headings and modal titles. Bold weight for emphasis within the role. Reserve headline for page-level hierarchy; for the title of a contained element use the title styles. */
-  val headlineSmallBoldFontWeight: Int get() = headline.headlineSmallBoldFontWeight
 
   /** Smallest headline — sub-section headings and modal titles. Heaviest weight, for promotional and marketing emphasis rather than routine UI. Reserve headline for page-level hierarchy; for the title of a contained element use the title styles. */
   val headlineSmallHeavyFontFamily: String get() = headline.headlineSmallHeavyFontFamily
@@ -1169,21 +1137,13 @@ data class CosmosBrand(
       weight = WeightTokens(
         weightBold = 700,
         weightHeavy = 800,
+        weightButtonLabel = 800,
       ),
       headline = HeadlineTokens(
-        headlineLargeRegularFontFamily = "Lato",
-        headlineLargeBoldFontFamily = "Lato",
-        headlineLargeBoldFontWeight = 700,
         headlineLargeHeavyFontFamily = "Lato",
         headlineLargeHeavyFontWeight = 800,
-        headlineMediumRegularFontFamily = "Lato",
-        headlineMediumBoldFontFamily = "Lato",
-        headlineMediumBoldFontWeight = 700,
         headlineMediumHeavyFontFamily = "Lato",
         headlineMediumHeavyFontWeight = 800,
-        headlineSmallRegularFontFamily = "Lato",
-        headlineSmallBoldFontFamily = "Lato",
-        headlineSmallBoldFontWeight = 700,
         headlineSmallHeavyFontFamily = "Lato",
         headlineSmallHeavyFontWeight = 800,
       ),
@@ -1467,21 +1427,13 @@ data class CosmosBrand(
       weight = WeightTokens(
         weightBold = 700,
         weightHeavy = 800,
+        weightButtonLabel = 800,
       ),
       headline = HeadlineTokens(
-        headlineLargeRegularFontFamily = "Lato",
-        headlineLargeBoldFontFamily = "Lato",
-        headlineLargeBoldFontWeight = 700,
         headlineLargeHeavyFontFamily = "Lato",
         headlineLargeHeavyFontWeight = 800,
-        headlineMediumRegularFontFamily = "Lato",
-        headlineMediumBoldFontFamily = "Lato",
-        headlineMediumBoldFontWeight = 700,
         headlineMediumHeavyFontFamily = "Lato",
         headlineMediumHeavyFontWeight = 800,
-        headlineSmallRegularFontFamily = "Lato",
-        headlineSmallBoldFontFamily = "Lato",
-        headlineSmallBoldFontWeight = 700,
         headlineSmallHeavyFontFamily = "Lato",
         headlineSmallHeavyFontWeight = 800,
       ),
@@ -1765,21 +1717,13 @@ data class CosmosBrand(
       weight = WeightTokens(
         weightBold = 600,
         weightHeavy = 700,
+        weightButtonLabel = 600,
       ),
       headline = HeadlineTokens(
-        headlineLargeRegularFontFamily = "Rubik",
-        headlineLargeBoldFontFamily = "Rubik",
-        headlineLargeBoldFontWeight = 600,
         headlineLargeHeavyFontFamily = "Rubik",
         headlineLargeHeavyFontWeight = 700,
-        headlineMediumRegularFontFamily = "Rubik",
-        headlineMediumBoldFontFamily = "Rubik",
-        headlineMediumBoldFontWeight = 600,
         headlineMediumHeavyFontFamily = "Rubik",
         headlineMediumHeavyFontWeight = 700,
-        headlineSmallRegularFontFamily = "Rubik",
-        headlineSmallBoldFontFamily = "Rubik",
-        headlineSmallBoldFontWeight = 600,
         headlineSmallHeavyFontFamily = "Rubik",
         headlineSmallHeavyFontWeight = 700,
       ),

@@ -5,7 +5,11 @@ const path = id => id.replaceAll(".", "/");
 const round = value => Math.round(value * 1e6) / 1e6;
 const hex = channel => Math.round(channel * 255).toString(16).padStart(2, "0");
 
+// Figma binds exact face names to avoid resolving Lato Heavy as ExtraBold.
+const fontFaces = { 400: "Regular", 600: "SemiBold", 700: "Bold", 800: "Heavy" };
+
 function literal(value, type) {
+  if (type === "fontWeights") return fontFaces[value] ?? value;
   if (type === "color") return value.toLowerCase() + (value.length === 7 ? "ff" : "");
   if (type === "opacity") return round(Number(value) * 100);
   if (type === "cubicBezier") return "cubic-bezier(" + value.join(",") + ")";

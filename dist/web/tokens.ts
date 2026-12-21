@@ -682,21 +682,10 @@ export default {
     regular: 400,
     bold: 700,
     heavy: 800,
+    "button-label": 800,
   },
   headline: {
     large: {
-      regular: {
-        fontFamily: "Lato",
-        fontWeight: 400,
-        fontSize: "32px",
-        lineHeight: "40px",
-      },
-      bold: {
-        fontFamily: "Lato",
-        fontWeight: 700,
-        fontSize: "32px",
-        lineHeight: "40px",
-      },
       heavy: {
         fontFamily: "Lato",
         fontWeight: 800,
@@ -705,18 +694,6 @@ export default {
       },
     },
     medium: {
-      regular: {
-        fontFamily: "Lato",
-        fontWeight: 400,
-        fontSize: "28px",
-        lineHeight: "36px",
-      },
-      bold: {
-        fontFamily: "Lato",
-        fontWeight: 700,
-        fontSize: "28px",
-        lineHeight: "36px",
-      },
       heavy: {
         fontFamily: "Lato",
         fontWeight: 800,
@@ -725,18 +702,6 @@ export default {
       },
     },
     small: {
-      regular: {
-        fontFamily: "Lato",
-        fontWeight: 400,
-        fontSize: "24px",
-        lineHeight: "32px",
-      },
-      bold: {
-        fontFamily: "Lato",
-        fontWeight: 700,
-        fontSize: "24px",
-        lineHeight: "32px",
-      },
       heavy: {
         fontFamily: "Lato",
         fontWeight: 800,

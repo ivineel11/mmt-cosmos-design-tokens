@@ -8,6 +8,8 @@ Examples assume the files are installed under `dist/` and imports start at the p
 
 ## Web (CSS)
 
+Set `data-brand` to `mmt`, `mybiz` or `goibibo` on the Cosmos container. For the default brand without a brand attribute, use `class="cosmos-typography"`. Both approaches disable standard and rare ligatures (`"liga" 0, "dlig" 0`) for text and form controls. Preserve these settings if a component overrides `font-feature-settings`.
+
 ```css
 @import url("https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap");
 @import "./dist/web/tokens.css";
@@ -41,12 +43,16 @@ console.log(tokens.color["bg-fill-brand"]); // "#0088FF"
 
 ## iOS (SwiftUI)
 
+Apply `cosmosTypography()` from `Typography.swift` to the resolved Lato or Rubik face in your font factory. Pass that font to SwiftUI or UIKit so common and rare ligatures stay off across all weights.
+
 Color tokens are emitted as SwiftUI `Color` values — use them directly (no `Color(...)` wrapper). Numeric dimension tokens (font size, line height, radius, spacing) are emitted as `CGFloat`, so they drop straight into SwiftUI APIs without manual casting:
 
 ```swift
+let size = CosmosTokens.bodyMediumRegularFontSize
+let bodyFont = (UIFont(name: CosmosTokens.bodyMediumRegularFontFamily, size: size)
+                ?? .systemFont(ofSize: size)).cosmosTypography()
 Text("Hello")
-  .font(.custom(CosmosTokens.bodyMediumRegularFontFamily,
-                size: CosmosTokens.bodyMediumRegularFontSize))
+  .font(Font(bodyFont))
   .foregroundColor(CosmosTokens.colorTextPrimary)
 
 RoundedRectangle(cornerRadius: CosmosTokens.radiusMd)
@@ -62,16 +68,13 @@ Use the generated `.lineHeight` modifier (`dist/ios/LineHeight.swift`) instead. 
 ```swift
 // Preferred: pass the exact UIFont you render with (most accurate metrics)
 Text("Multi-line copy that wraps")
-  .font(.custom(CosmosTokens.bodyMediumRegularFontFamily,
-                size: CosmosTokens.bodyMediumRegularFontSize))
-  .lineHeight(CosmosTokens.bodyMediumRegularLineHeight,
-              for: UIFont(name: CosmosTokens.bodyMediumRegularFontFamily,
-                          size: CosmosTokens.bodyMediumRegularFontSize)
-                   ?? .systemFont(ofSize: CosmosTokens.bodyMediumRegularFontSize))
+  .font(Font(bodyFont))
+  .lineHeight(CosmosTokens.bodyMediumRegularLineHeight, for: bodyFont)
 
 // Convenience: resolve a UIFont from token font family + size
 // (falls back to the system font if the custom font isn't registered)
 Text("Multi-line copy that wraps")
+  .font(Font(bodyFont))
   .lineHeight(CosmosTokens.bodyMediumRegularLineHeight,
               fontName: CosmosTokens.bodyMediumRegularFontFamily,
               fontSize: CosmosTokens.bodyMediumRegularFontSize)
@@ -81,11 +84,14 @@ Why this exists: SwiftUI's `Font` doesn't expose line metrics, and `.lineSpacing
 
 ## Android (Compose)
 
+Use `CosmosTypography.fontFeatureSettings` from `CosmosTypography.kt` in your base Compose text styles for both fonts. If your theme already sets other features, retain them when adding the two ligature settings.
+
 Color tokens are Compose `Color` values (gradient tokens would be `Brush` if any were defined — currently none):
 
 ```kotlin
 Text(
   text = "Hello",
+  style = LocalTextStyle.current.copy(fontFeatureSettings = CosmosTypography.fontFeatureSettings),
   fontSize = CosmosTokens.bodyMediumRegularFontSize,
   color = CosmosTokens.colorTextPrimary,
 )
@@ -244,7 +250,7 @@ val offset by animateDpAsState(if (on) travel else 0.dp, CosmosTokens.springSnap
 
 ## Brands
 
-The default brand needs no setup. To switch a part of the product to myBiz, set the brand at its root. Only the 249 brandable tokens move. Goibibo is `data-brand="goibibo"`, `.goibibo` and `CosmosBrand.Goibibo`. Everything else stays where it is.
+The default brand needs no setup. To switch a part of the product to myBiz, set the brand at its root. Only the 241 brandable tokens move. Goibibo is `data-brand="goibibo"`, `.goibibo` and `CosmosBrand.Goibibo`. Everything else stays where it is.
 
 ```html
 <!-- Web: everything inside switches, including nested components. -->

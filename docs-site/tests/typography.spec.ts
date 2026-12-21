@@ -73,11 +73,11 @@ test("Typography shares the Colours layout and opens the token browser", async (
   }
   await page
     .getByRole("searchbox", { name: "Filter tokens" })
-    .fill("headline.large.bold");
-  await page.getByText("headline.large.bold", { exact: true }).click();
+    .fill("headline.large.heavy");
+  await page.getByText("headline.large.heavy", { exact: true }).click();
   await expect(
     page
-      .getByRole("dialog", { name: "headline.large.bold" })
+      .getByRole("dialog", { name: "headline.large.heavy" })
       .getByText("Account settings", { exact: true }),
   ).toBeVisible();
 });
@@ -166,6 +166,11 @@ test("The five roles open the scale, with editable samples, valid weights and br
   const scale = page.getByRole("region", { name: "Type scale" });
   const rows = scale.locator(".cg-role-row");
   await expect(styles.locator(".cg-role-row")).toHaveCount(5);
+  const weight = scale.getByRole("combobox", { name: "Style weight" });
+  await expect(weight).toHaveText("Heavy");
+  await weight.click();
+  await expect(page.getByRole("option")).toHaveText(["Heavy"]);
+  await page.keyboard.press("Escape");
   await styles.getByRole("button", { name: /^Paragraph / }).click();
   await expect(scale.getByRole("heading")).toBeFocused();
   await expect(
@@ -181,10 +186,14 @@ test("The five roles open the scale, with editable samples, valid weights and br
     Array(3).fill("Save your preferences"),
   );
   await expect(scale.locator(".cg-baseline")).toHaveCount(3);
+  const preview = rows.nth(1).locator(".cg-guided-text");
+  const features = /^(?=.*"liga" (?:0|off))(?=.*"dlig" (?:0|off))/;
+  await expect(preview).toHaveCSS("font-feature-settings", features);
+  await expect(scale.getByLabel("Preview text")).toHaveCSS("font-feature-settings", features);
   await styles.getByRole("combobox").click();
   await page.getByRole("option", { name: "Goibibo" }).click();
   await expect(page.getByLabel("Typeface brand")).toHaveText("Goibibo");
-  const preview = rows.nth(1).locator(".cg-guided-text");
+  await expect(preview).toHaveCSS("font-feature-settings", features);
   await expect(preview).toHaveCSS("font-family", /Rubik/);
   await expect(preview).toHaveCSS("font-weight", "600");
   await expect(preview).toHaveCSS("line-height", "22px");
@@ -205,6 +214,8 @@ test("The five roles open the scale, with editable samples, valid weights and br
     "JS",
   );
   const usage = page.getByRole("region", { name: "Usage guidelines" });
+  const label = usage.getByText("Save changes", { exact: true });
+  await expect(label).toHaveCSS("font-weight", "600");
   await usage.getByLabel("Show measurements").check();
   await expect(
     usage.getByText("14px / 22px · 400", { exact: true }),
@@ -218,6 +229,7 @@ test("The five roles open the scale, with editable samples, valid weights and br
   await page.getByLabel("Typeface brand").click();
   await page.getByRole("option", { name: "myBiz" }).click();
   await expect(styles.getByRole("combobox")).toHaveText("myBiz");
+  await expect(label).toHaveCSS("font-weight", "800");
   await expect(preview).toHaveCSS("font-weight", "700");
   await expect(page.getByText("Sample text", { exact: true })).toHaveCSS(
     "font-weight",
@@ -237,15 +249,15 @@ test("All typography tokens are grouped, searchable and inspectable", async ({
   ).toBeFocused();
   const reference = page.locator(".cg-type-reference");
   await expect(reference.locator(".cg-token-count")).toHaveText([
-    "42",
+    "36",
     "3",
-    "7",
+    "8",
     "18",
     "19",
   ]);
   await reference.getByRole("button", { name: /Text styles/ }).click();
   await reference.getByRole("button", { name: /Show more/ }).click();
-  await expect(reference.locator(".cg-token-row")).toHaveCount(42);
+  await expect(reference.locator(".cg-token-row")).toHaveCount(36);
   const filter = reference.getByRole("searchbox");
   await filter.fill("no-match");
   await expect(reference.getByRole("status")).toBeVisible();

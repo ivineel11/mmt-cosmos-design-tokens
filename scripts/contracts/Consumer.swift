@@ -5,7 +5,9 @@ struct TokenConsumer: View {
 
     var body: some View {
         Text("Cosmos")
-            .font(.custom(CosmosTokens.bodyMediumRegularFontFamily, size: CosmosTokens.bodyMediumRegularFontSize))
+            .font(Font((UIFont(name: CosmosTokens.bodyMediumRegularFontFamily,
+                               size: CosmosTokens.bodyMediumRegularFontSize)
+                        ?? .systemFont(ofSize: CosmosTokens.bodyMediumRegularFontSize)).cosmosTypography()))
             .lineHeight(CosmosTokens.bodyMediumRegularLineHeight,
                         fontName: CosmosTokens.bodyMediumRegularFontFamily,
                         fontSize: CosmosTokens.bodyMediumRegularFontSize)

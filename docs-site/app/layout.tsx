@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={lato.variable}>
-      <body>{children}</body>
+      <body className="cosmos-typography">{children}</body>
     </html>
   );
 }
