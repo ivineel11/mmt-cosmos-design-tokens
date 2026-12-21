@@ -46,6 +46,9 @@ jobs:
           path: token-report.html
           if-no-files-found: error
       - run: npm run test:tokens
+      - run: npm run test:release
+      - name: Preview the next token release
+        run: node scripts/release/cli.mjs plan >> "$GITHUB_STEP_SUMMARY"
 
   ios:
     name: SwiftUI consumer

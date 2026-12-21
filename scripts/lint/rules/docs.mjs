@@ -18,6 +18,11 @@ const isFileName = (name) => FILE_EXT.test(name);
 
 const markdownFiles = (api) => api.files().filter((f) => f.endsWith(".md") && !VENDORED.test(f));
 
+// Release history intentionally quotes names and values from older versions.
+// Keep link checks active for those files.
+const currentDocs = api => markdownFiles(api).filter(file =>
+  file !== "CHANGELOG.md" && !/^releases\/v\d+\.\d+\.\d+\.md$/.test(file));
+
 const docCache = new WeakMap();
 function doc(api, file) {
   if (!docCache.has(api.files)) docCache.set(api.files, new Map());
@@ -117,7 +122,7 @@ const unknownToken = {
     const idx = tokenIndex(api);
     if (!idx) return;
     const web = webMembers(api.read);
-    for (const file of markdownFiles(api)) {
+    for (const file of currentDocs(api)) {
       const d = doc(api, file);
       for (const line of d.lines) {
         const report = (name, column) =>
@@ -186,7 +191,7 @@ const tokenFacts = {
     const { model, t } = idx;
     const palettes = t.value.primitives?.color ?? {};
 
-    for (const file of markdownFiles(api)) {
+    for (const file of currentDocs(api)) {
       const d = doc(api, file);
       for (const table of d.tables) {
         const headers = table.headers.map((h) => cellText(h).toLowerCase());

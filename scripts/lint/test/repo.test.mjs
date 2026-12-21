@@ -44,6 +44,16 @@ describe("docs rules", () => {
     assert.deepEqual(hits.map((h) => h.subject), ["missing.md", "#nope"]);
   });
 
+  it("historical release notes may cite removed names but still need valid links", async () => {
+    const text = "Replace `--space-old` with `--space-xs`. See [guide](missing.md).";
+    const root = fixture({ copy: DIST, files: {
+      "CHANGELOG.md": text, "releases/v1.0.0.md": text, "releases/guide.md": text,
+    } });
+    const hits = await lint(root, ["docs/unknown-token", "docs/broken-link"]);
+    assert.deepEqual(ofRule(hits, "docs/unknown-token").map(hit => hit.file), ["releases/guide.md"]);
+    assert.equal(ofRule(hits, "docs/broken-link").length, 3);
+  });
+
   it("docs/unknown-token: every spelling of a token", async () => {
     const root = readme([
       "# T",

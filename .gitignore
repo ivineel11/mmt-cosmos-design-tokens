@@ -10,3 +10,6 @@ out
 
 # Local secrets, such as FIGMA_ACCESS_TOKEN for Code Connect
 .env
+
+# Local token release previews
+/release-bundles/
