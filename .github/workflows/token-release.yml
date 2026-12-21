@@ -61,7 +61,7 @@ jobs:
           sha256sum -c SHA256SUMS.txt
           for archive in *.zip; do unzip -tq "$archive"; done
           cat CHANGELOG.md >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: cosmos-release
           path: release-bundles/
