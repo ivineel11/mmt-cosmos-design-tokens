@@ -4,6 +4,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { RuleTester } from "eslint";
+import { INVENTORY, MAPPINGS, renderMappings, updateInventory } from "../../generate-token-docs.mjs";
+import { buildTokenModel } from "../lib/tokens.mjs";
 import cosmos from "../eslint-plugin-cosmos.mjs";
 import { loadConfig } from "../lib/config.mjs";
 import { fixture, lint, ofRule, realTokens, REPO } from "./helpers.mjs";
@@ -21,7 +23,7 @@ describe("the repository itself", () => {
 
 describe("strict lint", () => {
   it("fails on a missing type checker only when requested", () => {
-    const root = fixture({ copy: ["scripts/lib", "scripts/lint", "scripts/safety", "scripts/describe-primitives.mjs"], linkModules: true });
+    const root = fixture({ copy: ["scripts/lib", "scripts/lint", "scripts/safety", "scripts/describe-primitives.mjs", "scripts/generate-token-docs.mjs"], linkModules: true });
     const run = (...args) => spawnSync(process.execPath, ["scripts/lint/cli.mjs", "--only", "storybook/typecheck", ...args], {
       cwd: root,
       encoding: "utf8",
@@ -122,16 +124,51 @@ describe("docs rules", () => {
     assert.match(text, /body\.medium\.regular/);
   });
 
+  const inventory = (body) => fixture({ copy: DIST, files: { [INVENTORY]: body } });
+
+  it("checks the moved guides and requires the inventory even when the README has valid totals", async () => {
+    const root = fixture({ files: {
+      "README.md": readFileSync(join(REPO, INVENTORY), "utf8"),
+      "docs/design-decisions.md": "Button (0 tokens)",
+      "docs/architecture.md": "999 gradient tokens",
+    } });
+    const hits = await lint(root, "docs/readme-counts");
+    assert.deepEqual(hits.map((hit) => hit.file).sort(), ["docs/architecture.md", "docs/design-decisions.md", INVENTORY]);
+  });
+
+  it("docs/generated: refreshes stale tables without rewriting handwritten guidance", async () => {
+    const source = realTokens();
+    source.primitives.color.azure["700"].value = "#010203";
+    const model = buildTokenModel(source);
+    const original = readFileSync(join(REPO, INVENTORY), "utf8") + "\nHandwritten note.\n";
+    const updated = updateInventory(model, original);
+    assert.match(updated, /#010203/);
+    assert.ok(updated.endsWith("Handwritten note.\n"));
+    assert.equal(updateInventory(model, updated), updated);
+    assert.throws(() => updateInventory(model, "Missing markers"), /markers/);
+    const mappings = renderMappings(model);
+    assert.match(mappings, /`color.bg-fill-brand` \| `color.azure.700` \| #010203/);
+    for (const leaf of model.inTier("semantic")) {
+      assert.ok(mappings.includes("| `" + leaf.id + "` |"), leaf.id);
+    }
+    const root = fixture({ copy: [INVENTORY, MAPPINGS], tokens: (json) => { json.primitives = source.primitives; } });
+    const hits = await lint(root, "docs/generated");
+    assert.deepEqual(hits.map((hit) => hit.file), [INVENTORY, MAPPINGS]);
+    writeFileSync(join(root, INVENTORY), updated);
+    writeFileSync(join(root, MAPPINGS), mappings);
+    assert.deepEqual(await lint(root, "docs/generated"), []);
+  });
+
   it("docs/readme-counts: headings, totals and prose counts", async () => {
     // The semantic colour, typography and emitted-value counts must match the real tokens.json, which the
-    // fixture keeps, so they are read from the real README (itself checked by "passes every
+    // fixture keeps, so they are read from the real inventory (itself checked by "passes every
     // rule") rather than hardcoded. Hardcoding them broke this test on every token addition.
-    const real = readFileSync(join(REPO, "README.md"), "utf8");
-    const [, semanticColors, typography, web, native] = /\((\d+) colors \+ (\d+) typography[^)]*\)[^\n]*?\*\*(\d+) values on web\*\* · \*\*(\d+) on iOS and Android\*\*/.exec(real);
-    const root = readme([
-      "### Primitive tokens (1)",
-      "#### Font size — 3 tokens",
-      "##### Text (2)",
+    const real = readFileSync(join(REPO, INVENTORY), "utf8");
+    const [, semanticColors, typography, web, native] = /\((\d+) colors [^)]*?(\d+) typography[^)]*\)[^\n]*?\*\*(\d+) values on web\*\* · \*\*(\d+) on iOS and Android\*\*/.exec(real);
+    const root = inventory([
+      "## Primitive tokens (1)",
+      "### Font size — 3 tokens",
+      "#### Text (2)",
       "| Token | Role |",
       "|---|---|",
       "| `color.text-primary` | Body |",
@@ -153,27 +190,27 @@ describe("docs rules", () => {
   });
 
   it("docs/readme-coverage: a semantic colour with no inventory row", async () => {
-    const readme = [
-      "### Semantic tokens (1)",
+    const body = [
+      "## Semantic tokens (1)",
       "| Token | Role |",
       "|---|---|",
       "| `color.text-primary` | Body |",
-      "### Mappings",
+      "## Mappings",
       "| Token | Role |",
       "|---|---|",
       "| `color.text-new` | Mentioned outside the inventory |",
     ].join("\n");
-    const root = fixture({ copy: DIST, tokens: (j) => { j.semantic.color["text-new"] = { ...j.semantic.color["text-primary"] }; }, files: { "README.md": readme } });
+    const root = fixture({ copy: DIST, tokens: (j) => { j.semantic.color["text-new"] = { ...j.semantic.color["text-primary"] }; }, files: { [INVENTORY]: body } });
     const subjects = ofRule(await lint(root, "docs/readme-coverage"), "docs/readme-coverage").map((h) => h.subject);
     assert.ok(subjects.includes("color.text-new"), "a row outside the inventory must not count");
     assert.ok(!subjects.includes("color.text-primary"));
   });
 
   it("docs/component-spec: a component group without a spec", async () => {
-    const root = readme("| Group |\n|---|\n| `button/*` |\n");
+    const root = inventory("| Group |\n|---|\n| `button/*` |\n");
     const hits = ofRule(await lint(root, "docs/component-spec"), "docs/component-spec");
     // The fixture has no components/*.md, so every real group lacks a spec; all but button also
-    // lack a README row. Derived from tokens.json so adding a component does not break the test.
+    // lack an inventory row. Derived from tokens.json so adding a component does not break the test.
     const groups = Object.keys(realTokens().component);
     assert.deepEqual(hits.map((h) => h.subject).sort(), groups.flatMap((g) => (g === "button" ? [g] : [g, g])).sort());
   });
@@ -272,14 +309,14 @@ describe("skills rules", () => {
         ".cursor/skills/create-api/SKILL.md": "cursor syntax",
         ".claude/skills/firstrun/SKILL.md": "x",
         "uspecs.config.json": '{ "environment": "codex", "cliVersion": "0.3.2" }',
-        "README.md": "Run `npx uspec-skills@0.3.1 doctor`.\n",
+        "docs/uspec.md": "Run `npx uspec-skills@0.3.1 doctor`.\n",
       },
     });
     const diagnostics = await lint(root, "skills");
     assert.deepEqual(diagnostics.map((d) => `${d.rule} ${d.file}`).sort(), [
       "skills/parity .claude/skills/firstrun/SKILL.md",
       "skills/parity .cursor/skills/extract-api/SKILL.md",
-      "skills/uspec-config README.md",
+      "skills/uspec-config docs/uspec.md",
       "skills/uspec-config uspecs.config.json",
     ]);
   });

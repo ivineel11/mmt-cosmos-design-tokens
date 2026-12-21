@@ -402,7 +402,7 @@ StyleDictionary.registerTransform({
 
 // ------------------------------------------------------------------ motion ---
 // Durations are authored as whole milliseconds ("150ms"), curves as four cubic-bezier
-// control points, and springs as Apple's { duration, bounce } pair (README → Motion
+// control points, and springs as Apple's { duration, bounce } pair (docs/design-decisions.md → Motion
 // tokens). Each platform gets the form its animation API takes.
 
 const MS = /^(\d+)ms$/;

@@ -17,6 +17,7 @@
     "test:android": "gradle -p scripts/contracts/android testDebugUnitTest",
     "tokens:report": "node docs-site/scripts/generate-tokens.mjs && node scripts/safety/report.mjs",
     "tokens:diff": "node scripts/tokens-diff.mjs",
+    "docs:tokens": "node scripts/generate-token-docs.mjs",
     "build:tokens": "node build-tokens.mjs",
     "lint": "node scripts/lint/cli.mjs",
     "lint:fix": "node scripts/lint/cli.mjs --fix",

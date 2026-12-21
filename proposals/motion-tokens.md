@@ -42,7 +42,7 @@ Figma variables cannot bind to prototype transitions or Figma Motion keyframes. 
 
 ## Component adoption (PR 2)
 
-- 24 component motion tokens (25 Figma variables, since a spring is two) across Switch, Tabs, Segmented control, Menu, Tooltip, Snackbar, Slider, List and Button, each aliasing a semantic duration, easing or spring. README → Motion tokens lists them.
+- 24 component motion tokens (25 Figma variables, since a spring is two) across Switch, Tabs, Segmented control, Menu, Tooltip, Snackbar, Slider, List and Button, each aliasing a semantic duration, easing or spring. The [motion guide](../docs/design-decisions.md#16-motion-tokens) lists them.
 - The nine Storybook animations read those tokens; no raw timing is left in component CSS.
 - Menu, Tooltip and Snackbar entrances are transitions started with `@starting-style`, so a second trigger retargets instead of restarting. The Plain tooltip also fades out over `tooltip/exit-duration`.
 - Segmented control slides on `spring.snappy`, the spring its spec already asked for. The slide and the 0.95 press are now the separate `translate` and `scale` properties, so the press keeps its 100 ms.

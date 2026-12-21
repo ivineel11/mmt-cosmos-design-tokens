@@ -1,10 +1,6 @@
-/**
- * Rules for the Markdown that documents the tokens: README.md, components/*.md,
- * proposals/ and the docs-site notes. The README restates hundreds of facts from
- * tokens.json (values, aliases, counts), and those drift every time the tokens change;
- * these rules make the drift a lint error instead of a review comment.
- */
+/** Check documentation links, token facts and coverage across the repository. */
 import { dirname, join, normalize } from "node:path";
+import { counts, INVENTORY, MAPPINGS, renderMappings, updateInventory } from "../../generate-token-docs.mjs";
 import { webMembers } from "../../safety/outputs.mjs";
 import { HEX } from "../../lib/color.mjs";
 import { inlineCode, links, parseMarkdown } from "../lib/markdown.mjs";
@@ -50,7 +46,7 @@ function tokenIndex(api) {
   const find = (raw) => {
     const code = raw.replace(/^\{(.+)\}$/, "$1").replace(/^var\((--[\w-]+)\)$/, "$1");
     if (model.byId.has(code)) return model.byId.get(code);
-    const comp = /^(\w+)\/([\w-]+)$/.exec(code);
+    const comp = /^([\w-]+)\/([\w-]+)$/.exec(code);
     if (comp && componentGroups.has(comp[1])) return model.byId.get(`${comp[1]}.${comp[2]}`) ?? null;
     if (code.startsWith("--")) return cssToLeaf.get(code) ?? null;
     return model.byId.get(`color.${code}`) ?? null;
@@ -106,7 +102,7 @@ function classify(code, idx) {
     if (FILE_EXT.test(code)) return null;
     return { name: code, ok: false };
   }
-  const comp = /^(\w+)\/([\w-]+)$/.exec(code);
+  const comp = /^([\w-]+)\/([\w-]+)$/.exec(code);
   if (comp && idx.componentGroups.has(comp[1])) return { name: code, ok: idx.model.byId.has(`${comp[1]}.${comp[2]}`) };
   const css = /^(?:var\()?(--[\w-]+)\)?$/.exec(code);
   if (css && idx.cssPrefixes.has(css[1].slice(2).split("-")[0])) return { name: css[1], ok: idx.cssVars.has(css[1]) };
@@ -242,7 +238,7 @@ const tokenFacts = {
           if (!subjectCode) continue;
 
           // | `button/*` | 120 | … — a count of the group's tokens.
-          const star = /^(\w+)\/\*$/.exec(subjectCode);
+          const star = /^([\w-]+)\/\*$/.exec(subjectCode);
           const countCol = headers.indexOf("tokens");
           if (star && idx.componentGroups.has(star[1]) && countCol > 0) {
             const documented = Number(cellText(row.cells[countCol] ?? ""));
@@ -298,152 +294,131 @@ const tokenFacts = {
   },
 };
 
-// ------------------------------------------------------------ README counts ---
+// ------------------------------------------------------------ inventory counts ---
 
-function counts(t) {
-  const leavesIn = (node) => {
-    let n = 0;
-    const walk = (x) => {
-      if (isLeaf(x)) n += 1;
-      else if (isPlainObject(x)) Object.values(x).forEach(walk);
-    };
-    walk(node);
-    return n;
-  };
-  const { model } = t;
-  const byTier = (tier) => model.inTier(tier).length;
-  const typographyIn = (tier) => model.inTier(tier).filter((l) => l.type === "typography").length;
-  const colors = (tier) => model.inTier(tier).filter((l) => l.type === "color").length;
-  const palettes = Object.keys(t.value.primitives?.color ?? {}).filter((p) => p !== "alpha");
-  return {
-    leavesIn,
-    byTier,
-    typographyIn,
-    colors,
-    palettes,
-    paletteSteps: palettes.reduce((n, p) => n + leavesIn(t.value.primitives.color[p]), 0),
-    total: model.leaves.length,
-    emittedWeb: model.leaves.reduce((n, l) => n + emittedPaths(l, "web", model).length, 0),
-    emittedNative: model.leaves.reduce((n, l) => n + emittedPaths(l, "native", model).length, 0),
-    gradients: model.leaves.filter((l) => typeof l.value === "string" && /linear-gradient\(/.test(l.value)).length,
-  };
-}
-
+// Keep the existing rule IDs for --only, lint config and CI annotations.
 const readmeCounts = {
   id: "docs/readme-counts",
-  description: "The inventory numbers the README states — per-tier and per-group token counts, section heading counts, the totals line, palettes and the values emitted on web and on iOS and Android — match tokens.json.",
+  description: "The inventory and guide counts — per-tier and per-group token counts, section heading counts, the totals line, palettes and the values emitted on web and on iOS and Android — match tokens.json.",
   check(api) {
     const t = api.tokens();
-    if (t.error || !api.exists("README.md")) return;
-    const file = "README.md";
-    const d = doc(api, file);
-    const c = counts(t);
-    const sem = t.value.semantic ?? {};
-    const comp = t.value.component ?? {};
-    const report = (line, message, subject) => api.report({ file, line, column: 1, subject, message });
-    const expect = (line, what, documented, actual) => {
-      if (Number(documented) !== actual) report(line, `Says ${documented} ${what}; tokens.json has ${actual}.`, what);
-    };
-
-    // Headings: "### Primitive tokens (250)", "#### Font size — 18 tokens", "##### Text (21)".
-    let tier = null;
-    for (const [i, h] of d.headings.entries()) {
-      const tierHeading = /^(Primitive|Semantic|Component) tokens \((\d+)\)$/.exec(h.text);
-      if (tierHeading) {
-        tier = { Primitive: "primitives", Semantic: "semantic", Component: "component" }[tierHeading[1]];
-        expect(h.line, `${tier} tokens`, tierHeading[2], c.byTier(tier));
-        continue;
-      }
-      if (h.level <= 3) tier = null;
-      const group = /^(.+?) — (\d+) (?:composite )?tokens\b/.exec(h.text);
-      if (group && tier) {
-        const name = group[1].replace(/\s+/g, "").toLowerCase();
-        const set = t.value[tier] ?? {};
-        const key = Object.keys(set).find((k) => k.toLowerCase() === name);
-        if (key) expect(h.line, `${tier}.${key} tokens`, group[2], c.leavesIn(set[key]));
-        else if (name === "typography") expect(h.line, `${tier} typography tokens`, group[2], c.typographyIn(tier));
-        const paletteNote = /\((\d+) palettes, (\d+) steps/.exec(h.text);
-        if (paletteNote && key === "color" && tier === "primitives") {
-          expect(h.line, "palettes", paletteNote[1], c.palettes.length);
-          expect(h.line, "palette steps", paletteNote[2], c.paletteSteps);
-        }
-      }
-      // "##### Text (21)" over a single table: the number counts its rows.
-      const rowCount = /\((\d+)\)$/.exec(h.text);
-      if (rowCount && !tierHeading) {
-        const next = d.headings[i + 1]?.line ?? Infinity;
-        const tables = d.tables.filter((tb) => tb.line > h.line && tb.line < next);
-        if (tables.length === 1) expect(h.line, `rows in the "${h.text}" table`, rowCount[1], tables[0].rows.length);
-      }
+    if (t.error) return;
+    const c = counts(t.model);
+    for (const file of ["README.md", INVENTORY, "docs/design-decisions.md", "docs/architecture.md", "docs/platform-usage.md"]) {
+      if (file === INVENTORY || api.exists(file)) checkCounts(api, file, t, c);
     }
-
-    let sawTotals = false;
-    for (const line of d.lines) {
-      if (line.inFence) continue;
-      const text = line.text;
-      const totals = /\*\*Totals:\*\*\s*(\d+) primitive tokens · (\d+) semantic tokens \(([^)]*)\) · (\d+) component tokens \(([^)]*)\) · \*\*(\d+) values on web\*\* · \*\*(\d+) on iOS and Android\*\* · \*\*(\d+) gradients\*\*/.exec(text);
-      if (text.includes("**Totals:**")) sawTotals = true;
-      if (totals) {
-        expect(line.n, "primitive tokens", totals[1], c.byTier("primitives"));
-        expect(line.n, "semantic tokens", totals[2], c.byTier("semantic"));
-        for (const m of totals[3].matchAll(/(\d+) (\w+)/g)) {
-          const name = m[2] === "colors" ? "color" : m[2];
-          if (name === "typography") expect(line.n, "semantic typography tokens", m[1], c.typographyIn("semantic"));
-          else if (sem[name]) expect(line.n, `semantic.${name} tokens`, m[1], c.leavesIn(sem[name]));
-        }
-        expect(line.n, "component tokens", totals[4], c.byTier("component"));
-        for (const m of totals[5].matchAll(/(\d+) `(\w+)\/\*`/g)) {
-          if (comp[m[2]]) expect(line.n, `${m[2]}/* tokens`, m[1], c.leavesIn(comp[m[2]]));
-        }
-        expect(line.n, "values on web", totals[6], c.emittedWeb);
-        expect(line.n, "values on iOS and Android", totals[7], c.emittedNative);
-        expect(line.n, "gradient tokens", totals[8], c.gradients);
-      } else if (text.includes("**Totals:**")) {
-        report(line.n, "Could not parse the **Totals:** line, so its numbers are unchecked. Keep the shape `N primitive tokens · N semantic tokens (…) · N component tokens (…) · **N values on web** · **N on iOS and Android** · **N gradients**`.");
-      }
-
-      const colorsLine = /all (\d+) color tokens \((\d+) primitive — (\d+) palette steps plus [^—]+ — \+ (\d+) semantic roles \+ (\d+) component tokens\)/.exec(text);
-      if (colorsLine) {
-        expect(line.n, "color tokens", colorsLine[1], c.colors("primitives") + c.colors("semantic") + c.colors("component"));
-        expect(line.n, "primitive color tokens", colorsLine[2], c.colors("primitives"));
-        expect(line.n, "palette steps", colorsLine[3], c.paletteSteps);
-        expect(line.n, "semantic color tokens", colorsLine[4], c.colors("semantic"));
-        expect(line.n, "component color tokens", colorsLine[5], c.colors("component"));
-      }
-      const source = /exceeds the (\d+) source tokens because the build expands each of the (\d+) composite typography tokens/.exec(text);
-      if (source) {
-        expect(line.n, "source tokens", source[1], c.total);
-        expect(line.n, "composite typography tokens", source[2], c.typographyIn("semantic") + c.typographyIn("component"));
-      }
-      const gradients = /(\d+) gradient tokens/.exec(text);
-      if (gradients) expect(line.n, "gradient tokens", gradients[1], c.gradients);
-      const paletteList = /^- \*\*(\d+) palettes:\*\* (.+)$/.exec(text);
-      if (paletteList) {
-        expect(line.n, "palettes", paletteList[1], c.palettes.length);
-        const listed = paletteList[2].split(",").map((s) => s.trim());
-        if (listed.join(",") !== c.palettes.join(",")) report(line.n, `Lists palettes ${listed.join(", ")}; tokens.json has ${c.palettes.join(", ")}.`, "palettes");
-      }
-      for (const m of text.matchAll(/\b([A-Z][a-z]+) \((\d+) tokens\)/g)) {
-        const group = m[1].toLowerCase();
-        if (comp[group]) expect(line.n, `${group}/* tokens`, m[2], c.leavesIn(comp[group]));
-      }
-    }
-    if (!sawTotals) report(1, "No **Totals:** line found in the Token Inventory, so the inventory counts are unchecked.");
   },
 };
 
-// ----------------------------------------------------------- README coverage ---
+function checkCounts(api, file, t, c) {
+  const d = doc(api, file);
+  const sem = t.value.semantic ?? {};
+  const comp = t.value.component ?? {};
+  const report = (line, message, subject) => api.report({ file, line, column: 1, subject, message });
+  const expect = (line, what, documented, actual) => {
+    if (Number(documented) !== actual) report(line, `Says ${documented} ${what}; tokens.json has ${actual}.`, what);
+  };
+
+  // Headings: "### Primitive tokens (250)", "#### Font size — 18 tokens", "##### Text (21)".
+  let tier = null;
+  let tierLevel;
+  for (const [i, h] of d.headings.entries()) {
+    const tierHeading = /^(Primitive|Semantic|Component) tokens \((\d+)\)$/.exec(h.text);
+    if (tierHeading) {
+      tierLevel = h.level;
+      tier = { Primitive: "primitives", Semantic: "semantic", Component: "component" }[tierHeading[1]];
+      expect(h.line, `${tier} tokens`, tierHeading[2], c.byTier(tier));
+      continue;
+    }
+    if (tier && h.level <= tierLevel) tier = null;
+    const group = /^(.+?) — (\d+) (?:composite )?tokens\b/.exec(h.text);
+    if (group && tier) {
+      const name = group[1].replace(/\s+/g, "").toLowerCase();
+      const set = t.value[tier] ?? {};
+      const key = Object.keys(set).find((k) => k.toLowerCase() === name);
+      if (key) expect(h.line, `${tier}.${key} tokens`, group[2], c.leavesIn(set[key]));
+      else if (name === "typography") expect(h.line, `${tier} typography tokens`, group[2], c.typographyIn(tier));
+      const paletteNote = /\((\d+) palettes, (\d+) steps/.exec(h.text);
+      if (paletteNote && key === "color" && tier === "primitives") {
+        expect(h.line, "palettes", paletteNote[1], c.palettes.length);
+        expect(h.line, "palette steps", paletteNote[2], c.paletteSteps);
+      }
+    }
+    // "##### Text (21)" over a single table: the number counts its rows.
+    const rowCount = /\((\d+)\)$/.exec(h.text);
+    if (rowCount && !tierHeading) {
+      const next = d.headings[i + 1]?.line ?? Infinity;
+      const tables = d.tables.filter((tb) => tb.line > h.line && tb.line < next);
+      if (tables.length === 1) expect(h.line, `rows in the "${h.text}" table`, rowCount[1], tables[0].rows.length);
+    }
+  }
+
+  let sawTotals = false;
+  for (const line of d.lines) {
+    if (line.inFence) continue;
+    const text = line.text;
+    const totals = /\*\*Totals:\*\*\s*(\d+) primitive tokens · (\d+) semantic tokens \(([^)]*)\) · (\d+) component tokens \(([^)]*)\) · \*\*(\d+) values on web\*\* · \*\*(\d+) on iOS and Android\*\* · \*\*(\d+) gradients\*\*/.exec(text);
+    if (text.includes("**Totals:**")) sawTotals = true;
+    if (totals) {
+      expect(line.n, "primitive tokens", totals[1], c.byTier("primitives"));
+      expect(line.n, "semantic tokens", totals[2], c.byTier("semantic"));
+      for (const m of totals[3].matchAll(/(\d+) (\w+)/g)) {
+        const name = m[2] === "colors" ? "color" : m[2];
+        if (name === "typography") expect(line.n, "semantic typography tokens", m[1], c.typographyIn("semantic"));
+        else if (sem[name]) expect(line.n, `semantic.${name} tokens`, m[1], c.leavesIn(sem[name]));
+      }
+      expect(line.n, "component tokens", totals[4], c.byTier("component"));
+      for (const m of totals[5].matchAll(/(\d+) `([\w-]+)\/\*`/g)) {
+        if (comp[m[2]]) expect(line.n, `${m[2]}/* tokens`, m[1], c.leavesIn(comp[m[2]]));
+      }
+      expect(line.n, "values on web", totals[6], c.emittedWeb);
+      expect(line.n, "values on iOS and Android", totals[7], c.emittedNative);
+      expect(line.n, "gradient tokens", totals[8], c.gradients);
+    } else if (text.includes("**Totals:**")) {
+      report(line.n, "Could not parse the **Totals:** line, so its numbers are unchecked. Keep the shape `N primitive tokens · N semantic tokens (…) · N component tokens (…) · **N values on web** · **N on iOS and Android** · **N gradients**`.");
+    }
+
+    const colorsLine = /all (\d+) color tokens \((\d+) primitive — (\d+) palette steps plus [^—]+ — \+ (\d+) semantic roles \+ (\d+) component tokens\)/.exec(text);
+    if (colorsLine) {
+      expect(line.n, "color tokens", colorsLine[1], c.colors("primitives") + c.colors("semantic") + c.colors("component"));
+      expect(line.n, "primitive color tokens", colorsLine[2], c.colors("primitives"));
+      expect(line.n, "palette steps", colorsLine[3], c.paletteSteps);
+      expect(line.n, "semantic color tokens", colorsLine[4], c.colors("semantic"));
+      expect(line.n, "component color tokens", colorsLine[5], c.colors("component"));
+    }
+    const source = /exceeds the (\d+) source tokens because the build expands each of the (\d+) composite typography tokens/.exec(text);
+    if (source) {
+      expect(line.n, "source tokens", source[1], c.total);
+      expect(line.n, "composite typography tokens", source[2], c.typographyIn("semantic") + c.typographyIn("component"));
+    }
+    const gradients = /(\d+) gradient tokens/.exec(text);
+    if (gradients) expect(line.n, "gradient tokens", gradients[1], c.gradients);
+    const paletteList = /^- \*\*(\d+) palettes:\*\* (.+)$/.exec(text);
+    if (paletteList) {
+      expect(line.n, "palettes", paletteList[1], c.palettes.length);
+      const listed = paletteList[2].split(",").map((s) => s.trim());
+      if (listed.join(",") !== c.palettes.join(",")) report(line.n, `Lists palettes ${listed.join(", ")}; tokens.json has ${c.palettes.join(", ")}.`, "palettes");
+    }
+    for (const m of text.matchAll(/\b([A-Z][a-z]+) \((\d+) tokens\)/g)) {
+      const group = m[1].toLowerCase();
+      if (comp[group]) expect(line.n, `${group}/* tokens`, m[2], c.leavesIn(comp[group]));
+    }
+  }
+  if (file === INVENTORY && !sawTotals) report(1, "No **Totals:** line found in the Token Inventory, so the inventory counts are unchecked.");
+}
+
+// ----------------------------------------------------------- inventory coverage ---
 
 const readmeCoverage = {
   id: "docs/readme-coverage",
-  description: "The README's Token Inventory is exhaustive for semantic colour roles: every semantic colour (bar the exp-* expressive aliases) has a row, so a new role cannot ship undocumented.",
+  description: "The token inventory is exhaustive for semantic colour roles: every semantic colour (bar the exp-* expressive aliases) has a row, so a new role cannot ship undocumented.",
   check(api) {
     const t = api.tokens();
-    if (t.error || !api.exists("README.md")) return;
-    const d = doc(api, "README.md");
+    if (t.error) return;
+    const d = doc(api, INVENTORY);
     const inventory = d.headings.find((h) => /^Semantic tokens \(\d+\)$/.test(h.text));
     if (!inventory) {
-      api.report({ file: "README.md", line: 1, column: 1, message: 'No "Semantic tokens (N)" heading in the Token Inventory, so semantic colour coverage is unchecked.' });
+      api.report({ file: INVENTORY, line: 1, column: 1, message: 'No "Semantic tokens (N)" heading in the Token Inventory, so semantic colour coverage is unchecked.' });
       return;
     }
     // Only rows inside the semantic inventory count; a mention in another table does not.
@@ -459,7 +434,7 @@ const readmeCoverage = {
       if (leaf.path[0] !== "color" || leaf.path[1].startsWith("exp-")) continue;
       if (!listed.has(leaf.id)) {
         api.report({
-          file: "README.md",
+          file: INVENTORY,
           line: inventory.line,
           column: 1,
           subject: leaf.id,
@@ -474,23 +449,45 @@ const readmeCoverage = {
 
 const componentSpec = {
   id: "docs/component-spec",
-  description: "Every component token group has a spec in components/{group}.md and a row in the README's component table (README → Component tokens).",
+  description: "Every component token group has a spec in components/{group}.md and a row in the component table in docs/token-inventory.md.",
   check(api) {
     const t = api.tokens();
     if (t.error) return;
-    const readme = api.exists("README.md") ? doc(api, "README.md") : null;
-    const rows = new Set(readme ? readme.tables.flatMap((tb) => tb.rows.map((r) => firstCode(r.cells[0] ?? ""))) : []);
+    const inventory = doc(api, INVENTORY);
+    const rows = new Set(inventory.tables.flatMap((tb) => tb.rows.map((r) => firstCode(r.cells[0] ?? ""))));
     for (const group of Object.keys(t.value.component ?? {})) {
       const leaf = t.model.inTier("component").find((l) => l.path[0] === group);
       const loc = t.locations.get(JSON.stringify(["component", group])) ?? {};
       if (!api.exists(`components/${group}.md`)) {
         api.report({ file: "tokens/tokens.json", ...loc, subject: group, message: `component.${group} has no spec at components/${group}.md. Component tokens mirror a Figma component set, and the spec records its bindings.` });
       }
-      if (readme && leaf && !rows.has(`${group}/*`)) {
-        api.report({ file: "README.md", line: 1, column: 1, subject: group, message: `The README's component table has no \`${group}/*\` row.` });
+      if (leaf && !rows.has(`${group}/*`)) {
+        api.report({ file: INVENTORY, line: 1, column: 1, subject: group, message: `The inventory component table has no \`${group}/*\` row.` });
       }
     }
   },
 };
 
-export default [brokenLink, unknownToken, tokenFacts, readmeCounts, readmeCoverage, componentSpec];
+const generatedDocs = {
+  id: "docs/generated",
+  description: "The generated inventory sections and semantic mappings match tokens.json.",
+  check(api) {
+    const t = api.tokens();
+    if (t.error) return;
+    for (const file of [INVENTORY, MAPPINGS]) {
+      const current = api.read(file);
+      if (file === INVENTORY && current === null) {
+        api.report({ file, message: "Restore the token inventory, including the handwritten role tables." });
+        continue;
+      }
+      try {
+        const expected = file === INVENTORY ? updateInventory(t.model, current) : renderMappings(t.model);
+        if (current !== expected) api.report({ file, message: "Generated token documentation is stale. Run npm run docs:tokens." });
+      } catch (error) {
+        api.report({ file, message: error.message });
+      }
+    }
+  },
+};
+
+export default [brokenLink, unknownToken, tokenFacts, readmeCounts, readmeCoverage, componentSpec, generatedDocs];

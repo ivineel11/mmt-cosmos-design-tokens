@@ -19,11 +19,5 @@ export default {
       subject: "borderWidth.3",
       reason: "Historical note: the primitive was added for the Material focus ring and removed with it; the spec records that on purpose.",
     },
-    {
-      rule: "docs/unknown-token",
-      file: "README.md",
-      subject: "{color.family.step}",
-      reason: "Placeholder syntax in the pipeline table describing which references the gradient preprocessor resolves.",
-    },
   ],
 };

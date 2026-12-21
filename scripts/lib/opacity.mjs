@@ -38,7 +38,7 @@ export function opacityProblems(dictionary) {
           path,
           `Opacity token ${where} holds the literal ${JSON.stringify(value)}. Only primitives ` +
             `may hold a literal opacity; semantic and component opacity tokens must alias one, ` +
-            `e.g. "{opacityScale.10}". See README -> "Opacity tokens".`,
+            `e.g. "{opacityScale.10}". See docs/design-decisions.md#11-opacity-tokens.`,
         );
         return;
       }
@@ -49,7 +49,7 @@ export function opacityProblems(dictionary) {
           path,
           `Opacity token ${where} must be a decimal between 0 and 1, got ${JSON.stringify(value)}. ` +
             `Figma stores opacity as a percentage (32); tokens/tokens.json stores the decimal (0.32). ` +
-            `See README -> "Opacity tokens".`,
+            `See docs/design-decisions.md#11-opacity-tokens.`,
         );
       }
       return;

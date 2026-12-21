@@ -18,10 +18,11 @@ To run one server after setup, use `npm run dev --prefix docs-site` or `npm run 
 | --- | --- |
 | `npm run doctor` | Check the active Node major, Git and direct dependencies in all three projects. Run `npm run setup` again after a lockfile changes. |
 | `npm run tokens:diff` | Review active and retired token JSON against the common ancestor with `origin/main`, including staged and unstaged edits. Fetch main first for a current comparison, or use `npm run tokens:diff -- main` for a local base. |
-| `npm run tokens:report` | After rebuilding, review the [token safety report](README.md#token-safety) against the branch point. Use `npm run tokens:diff` for the raw JSON changes. |
+| `npm run tokens:report` | After rebuilding, review the [token safety report](#reviewing-token-changes) against the branch point. Use `npm run tokens:diff` for the raw JSON changes. |
 | `npm run release:plan` | Review the recommended version and consumer impact since the last release tag. Commit token edits first. |
 | `npm run release:preview` | Build local ZIPs, a changelog and checksums from committed files. See [the release guide](RELEASING.md) for preparation and publication. |
-| `npm run test:tokens` | Verify documented accessors against generated files and type-check the README examples. |
+| `npm run test:tokens` | Verify documented accessors against generated files and type-check examples in the README and [platform guide](docs/platform-usage.md). |
+| `npm run docs:tokens` | Refresh the calculated [inventory](docs/token-inventory.md) sections and [semantic mappings](docs/token-mappings.md) after token edits. |
 | `npm run build:tokens` | Regenerate tracked platform files after token changes. Review `git diff -- dist/` and commit the outputs with the source. |
 | `npm run check:connect` | Check generated icons, parse [Code Connect](storybook/README.md#figma-code-connect), check prop and variant mappings and test the drift checker offline. |
 | `npm run test:components` | Build Storybook and compare [component screenshots](#component-screenshots) for all three brands. |
@@ -30,8 +31,31 @@ To run one server after setup, use `npm run dev --prefix docs-site` or `npm run 
 
 Install Chromium for Storybook once with `cd storybook && npx playwright install chromium && cd ..`. The site suite uses Chrome on macOS. On Ubuntu 24.04, run `npx playwright install --with-deps chromium` from `docs-site/` once, then `CI=true npm run check:all` from the root. Stop any existing docs server before running the suite. See the [browser test guide](docs-site/README.md#pull-request-checks) for platform baselines and focused runs.
 
-For design changes, read the [design decisions](README.md#major-design-decisions) and [component rules](storybook/README.md#component-rules). Describe the impact by brand and include any manual Figma steps in the pull request. Publish changed Code Connect templates manually from `main` after merge.
+For design changes, read the [design decisions](docs/design-decisions.md) and [component rules](storybook/README.md#component-rules). Describe the impact by brand and include any manual Figma steps in the pull request. Publish changed Code Connect templates manually from `main` after merge.
 
+## Reviewing token changes
+
+Run `npm run build:tokens` and `npm run tokens:report` from the root. The local report compares your working files to the merge base with `origin/main`. To use a different base and save the full tables, run `npm run tokens:report -- main --html /tmp/cosmos.html`. Add `--fail-on-breaking` after the argument separator to return a nonzero exit status for a potential break.
+
+The [Token safety workflow](.github/workflows/token-safety.yml) compares the PR head to its merge base. Check the workflow summary and download the **token-report** artifact for swatches, alias changes, component usage, resolved values and contrast by brand. The lint thresholds follow the [documented exceptions](docs/design-decisions.md#15-azure-contrast-exception-31-following-apple). Plain text pairings from the docs guide have no lint floor.
+
+Review warnings for removed names, type changes and Kotlin constructor changes. A rename appears as a removal and an addition. List replacements and migration steps in the [PR template](.github/pull_request_template.md). Invalid examples, missing accessors, compiler errors and failed [native consumer tests](#native-consumer-checks) fail the check.
+
+## Maintaining the reference
+
+Edit [tokens.json](tokens/tokens.json) and update the handwritten roles, heading counts, component rows and spec links in the [inventory](docs/token-inventory.md). Run `npm run docs:tokens` to regenerate the totals, palette grid, typography scale and [mapping tables](docs/token-mappings.md). Keep the generated block markers intact. Review `git diff -- docs/ dist/` and commit documentation changes with the source.
+
+For changes to [platform examples](docs/platform-usage.md), run `npm run test:tokens`. Write example imports relative to the repository root. Run `npm run lint -- --only docs` to check Markdown links and headings, inventory coverage, generated tables and token references.
+
+## Linting
+
+CI runs `npm run lint -- --max-warnings 0 --fail-on-skip` and `npm run test:lint`. Use `npm run lint -- --list` for individual rules and `npm run lint -- --only tokens` to focus on one category.
+
+`npm run lint:fix` can update primitive descriptions, token formatting, platform files and ESLint findings. Review the diff. Document any necessary exceptions in [lint.config.mjs](lint.config.mjs) with a specific rule, file or subject and a reason. Stale exceptions fail strict lint.
+
+## Website tests
+
+[Cosmos](.github/workflows/cosmos.yml) runs unit tests, two browser jobs, screenshot comparisons and Axe accessibility checks on every PR. Browser failures include traces and screenshot differences in the **cosmos-&lt;job&gt;** artifact for seven days. See the [website test guide](docs-site/README.md#pull-request-checks) for focused commands, debugging and platform baselines.
 
 ## Component screenshots
 

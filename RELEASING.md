@@ -33,7 +33,7 @@ The first candidate uses the existing root version `0.1.0`. After that the plann
 | Patch | Compatible value, alias, description, retirement inventory or generated implementation changes | 0.1.1 |
 | None | No changes to the token files or platform outputs | Skip the release |
 
-The [token safety checks](README.md#token-safety) cover generated token APIs. Review helper functions and behavioural changes manually. Raise the proposed increment when needed with `-- --version 1.0.0` on the plan, preview and prepare commands. Use a single patch, minor or major step. Downgrades, skipped versions and prereleases are rejected.
+The [token safety checks](CONTRIBUTING.md#reviewing-token-changes) cover generated token APIs. Review helper functions and behavioural changes manually. Raise the proposed increment when needed with `-- --version 1.0.0` on the plan, preview and prepare commands. Use a single patch, minor or major step. Downgrades, skipped versions and prereleases are rejected.
 
 ## Prepare a release PR
 

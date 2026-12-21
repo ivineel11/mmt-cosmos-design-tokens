@@ -112,7 +112,7 @@ export function compareOutputs(before, after) {
   const constructors = (read) => [...read("dist/android/CosmosBrand.kt").matchAll(/data class (\w+)\(([^)]*)\)/g)]
     .map(([, name, body]) => [name, body.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s/g, "")]);
   if (!same(constructors(before), constructors(after))) {
-    breaking.push(["Kotlin", "CosmosBrand(…) and copy(…)", "Parameters changed", "Use a built-in brand or update named arguments. See README → Brands."]);
+    breaking.push(["Kotlin", "CosmosBrand(…) and copy(…)", "Parameters changed", "Use a built-in brand or update named arguments. See docs/platform-usage.md#brands."]);
   }
   return breaking;
 }

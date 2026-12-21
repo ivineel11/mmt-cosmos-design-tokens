@@ -4,21 +4,21 @@
 
 ## Changing tokens
 
-1. Check the relevant [design decisions](README.md#major-design-decisions) and existing consumers. Before adding a semantic role, check [retired tokens](README.md#retired-tokens). Restore a matching role with its brand overrides and paired text and icon states.
+1. Check the relevant [design decisions](docs/design-decisions.md) and existing consumers. Before adding a semantic role, check [retired tokens](docs/token-inventory.md#retired-tokens). Restore a matching role with its brand overrides and paired text and icon states.
 2. Keep raw values in primitives. Semantic tokens alias primitives and use role names such as `text-caution`. Typography composites use `typeface.default` and `weight.*` so brands can switch fonts.
 3. Point new component tokens at semantic roles. Some existing dimensions reference primitives directly. If you introduce a semantic alias for one of those primitives, migrate the affected component references too.
 4. Give each semantic and component token a description explaining when to use it and when to use its closest alternative. Avoid apostrophes because Figma escapes them.
-5. Update affected [inventory rows and counts](README.md#token-inventory), [mappings](README.md#primitive--semantic-mappings), component specs and CSS consumers together. After editing primitive colours, run `node scripts/describe-primitives.mjs` before building.
+5. Update affected [inventory rows and counts](docs/token-inventory.md), component specs and CSS consumers together. Run `npm run docs:tokens` to refresh the generated inventory sections and [mappings](docs/token-mappings.md). After editing primitive colours, run `node scripts/describe-primitives.mjs` before building.
 6. Run the [verification checks](#verification) and review `git diff -- dist/`. Include regenerated outputs with the source change in the same commit.
 
-For [brand changes](README.md#14-brands-makemytrip-mybiz-and-goibibo), keep brand sets between `semantic` and `component` in `$metadata.tokenSetOrder`. Override only existing semantic colours, font families or weights with primitive aliases. Descriptions are inherited. **Never push variables to Figma via Tokens Studio.** Cosmos uses extended collections that the plugin would recreate as modes.
+For [brand changes](docs/design-decisions.md#14-brands-makemytrip-mybiz-and-goibibo), keep brand sets between `semantic` and `component` in `$metadata.tokenSetOrder`. Override only existing semantic colours, font families or weights with primitive aliases. Descriptions are inherited. **Never push variables to Figma via Tokens Studio.** Cosmos uses extended collections that the plugin would recreate as modes.
 
 ## Components and Figma
 
-- Start with the matching spec in [components/](components/). Each new component token group needs a spec and a README inventory row. For [uSpec extraction](README.md#component-specifications-uspec), use a designer’s Figma Desktop export and the pinned CLI. Keep vendored skills and references intact.
+- Start with the matching spec in [components/](components/). Each new component token group needs a spec and an inventory row. For [uSpec extraction](docs/uspec.md), use a designer’s Figma Desktop export and the pinned CLI. Keep vendored skills and references intact.
 - Follow the [Storybook component rules](storybook/README.md#component-rules) for props, stories and MDX. Style components with generated CSS variables, preferring component tokens. The docs site imports these components too.
 - For new components or changes to props, defaults or Figma variants, update the [Code Connect templates](storybook/README.md#figma-code-connect) in the same PR. In `storybook/`, run `npm run connect:icons` for glyph additions, then validate template changes with `npx figma connect parse`. Remind the designer to publish manually from `main` after merge.
-- For [Figma component pages](README.md#figma-component-pages), use Button as the reference. Verify by script that row labels have at least 80 px between their edges and each row is centred on its label.
+- For [Figma component pages](docs/figma.md), use Button as the reference. Verify by script that row labels have at least 80 px between their edges and each row is centred on its label.
 
 ## Documentation site
 

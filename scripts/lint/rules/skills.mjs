@@ -1,5 +1,5 @@
 /**
- * The vendored uSpec skills and their configuration (README → Component specifications).
+ * The vendored uSpec skills and their configuration (docs/uspec.md).
  * These files are rendered by `npx uspec-skills` and must never be hand-edited, so the
  * checks are about the two installs agreeing with each other and with the config.
  */
@@ -54,7 +54,7 @@ const parity = {
 
 const config = {
   id: "skills/uspec-config",
-  description: "uspecs.config.json names a platform whose skills are installed, and its pinned cliVersion is the one the README documents and every `npx uspec-skills@…` command uses.",
+  description: "uspecs.config.json names a platform whose skills are installed, and its pinned cliVersion is the one docs/uspec.md documents and every `npx uspec-skills@…` command uses.",
   check(api) {
     const text = api.read("uspecs.config.json");
     if (text === null) return;
