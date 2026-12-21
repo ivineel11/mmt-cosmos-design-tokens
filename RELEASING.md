@@ -37,7 +37,7 @@ The [token safety checks](README.md#token-safety) cover generated token APIs. Re
 
 ## Prepare a release PR
 
-1. Review the preview in `.release/vX.Y.Z/`. Each preview contains three ZIPs from committed `dist/`, the current changelog entry and SHA-256 checksums. After the first release it also includes a full HTML comparison with prior values, aliases, contrast and migration guidance. The changelog summarises large diffs.
+1. Review the preview in `release-bundles/vX.Y.Z/`. Each preview contains three ZIPs from committed `dist/`, the current changelog entry and SHA-256 checksums. After the first release it also includes a full HTML comparison with prior values, aliases, contrast and migration guidance. The changelog summarises large diffs.
 2. Write `releases/vX.Y.Z.md` for every major release. The planner includes this Markdown verbatim under **Migration**. For other releases the file is optional. Describe the affected brands, the old and replacement identifiers for each platform, any manual steps and the expected result. Review every breaking change in the HTML report. If a role disappears without a replacement, explain what the consumer should do.
 3. Run `npm run release:prepare`, then `npm run check`. Preparation regenerates the [changelog](CHANGELOG.md) from the last tag and updates the root package and lockfile. Put edits in the migration file so they survive regeneration. Commit these files together. Preparation creates no tag.
 4. Open a PR. Inspect the **Token release** check and download the **cosmos-release** artifact. The workflow verifies the candidate against the committed source and generated file trees. If another token change lands, update the branch, commit any regenerated outputs and prepare again. Merge after review.

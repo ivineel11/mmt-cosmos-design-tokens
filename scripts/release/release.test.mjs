@@ -68,7 +68,7 @@ test("prepare, verify, package and migrate in a disposable repository", t => {
   for (const [path, text] of Object.entries(files)) write(path, text);
   write("package.json", '{"version":"0.1.0"}');
   write("package-lock.json", '{"version":"0.1.0","packages":{"":{"version":"0.1.0"}}}');
-  write(".gitignore", "/.release/");
+  write(".gitignore", "/release-bundles/");
   commit();
   ok("prepare");
   const initial = read("CHANGELOG.md");
@@ -76,7 +76,7 @@ test("prepare, verify, package and migrate in a disposable repository", t => {
   assert.equal(read("CHANGELOG.md"), initial);
   commit();
   ok("verify", "--version", "0.1.0");
-  const dir = ".release/v0.1.0/";
+  const dir = "release-bundles/v0.1.0/";
   for (const line of read(dir + "SHA256SUMS.txt").trim().split("\n")) {
     const [sum, name] = line.split("  ");
     assert.equal(createHash("sha256").update(readFileSync(join(cwd, dir + name))).digest("hex"), sum);
@@ -107,7 +107,7 @@ test("prepare, verify, package and migrate in a disposable repository", t => {
   ok("prepare");
   commit();
   ok("verify", "--version", "1.0.0");
-  assert.match(read(".release/v1.0.0/token-report.html"), /spacingSm/);
+  assert.match(read("release-bundles/v1.0.0/token-report.html"), /spacingSm/);
   assert.match(read("CHANGELOG.md"), /Replace spacingSm with gap\.[\s\S]*## v0\.1\.1[\s\S]*## v0\.1\.0/);
   write("dist/web/tokens.ts", "export const gap = 7;");
   commit();

@@ -18,7 +18,7 @@ const snapshot = ref => {
 };
 
 function bundle({ tag, notes, changes, previous }) {
-  const dir = ".release/" + tag;
+  const dir = "release-bundles/" + tag;
   mkdirSync(dir, { recursive: true });
   const assets = [];
   const timestamp = git("show", "-s", "--format=%cI", "HEAD");

@@ -57,14 +57,14 @@ jobs:
           else
             npm run release:preview
           fi
-          cd .release/v*
+          cd release-bundles/v*
           sha256sum -c SHA256SUMS.txt
           for archive in *.zip; do unzip -tq "$archive"; done
           cat CHANGELOG.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v6
         with:
           name: cosmos-release
-          path: .release/v*/*
+          path: release-bundles/
           if-no-files-found: error
 
   publish:
