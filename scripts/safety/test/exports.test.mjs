@@ -12,10 +12,15 @@ const read = (path) => readFileSync(path, "utf8");
 const data = JSON.parse(read("docs-site/data/tokens.json"));
 const model = buildTokenModel(JSON.parse(read("tokens/tokens.json")));
 
-test("compile README examples and validate each copyable expression against its own output", () => {
+test("compile README and platform guide examples and validate each copyable expression", () => {
   verify();
-  const broken = read("README.md").replaceAll('tokens.color["bg-fill-brand"]', "tokens.colorBgFillBrand");
-  assert.throws(() => checkExamples(broken, []), /colorBgFillBrand/);
+  for (const [path, valid, invalid] of [
+    ["README.md", "brands.mybiz.tokens.colorBgFillBrand", "brands.mybiz.tokens.colorBgMissing"],
+    ["docs/platform-usage.md", 'tokens.color["bg-fill-brand"]', "tokens.colorBgFillBrand"],
+  ]) {
+    const broken = read(path).replace(valid, invalid);
+    assert.throws(() => checkExamples(broken, [], path), /colorBgMissing|colorBgFillBrand/);
+  }
 });
 
 test("the default object is nested, negative steps use minusN and brand overrides are flat", () => {

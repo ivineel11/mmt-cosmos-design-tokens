@@ -9,13 +9,13 @@ import { outputs } from "./outputs.mjs";
 
 // Compile the actual Markdown examples and every copyable JS expression as a
 // consumer of both modules. No transpilation or execution of Markdown code.
-export function checkExamples(readme, expressions) {
-  const snippets = [...readme.matchAll(/^```(?:ts|typescript)\r?\n([\s\S]*?)^```/gm)].map((m) => m[1]);
+export function checkExamples(markdown, expressions, path = "README.md") {
+  const snippets = [...markdown.matchAll(/^```(?:ts|typescript)\r?\n([\s\S]*?)^```/gm)].map((m) => m[1]);
   for (const module of ["tokens", "brands"]) {
-    assert(snippets.some((s) => s.includes(`./dist/web/${module}.ts`)), `Missing README example for ${module}.ts`);
+    assert(snippets.some((s) => s.includes(`./dist/web/${module}.ts`)), `Missing ${path} example for ${module}.ts`);
   }
   const source = [...snippets, ...expressions.map((expr) => `void ${expr};`)].join("\n");
-  const file = resolve("README.examples.ts");
+  const file = resolve(path.replaceAll("/", ".") + ".examples.ts");
   const options = {
     strict: true, noEmit: true, skipLibCheck: true, allowImportingTsExtensions: true,
     module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler,
@@ -68,6 +68,9 @@ export function verify(read = (file) => readFileSync(file, "utf8")) {
   const model = buildTokenModel(JSON.parse(read("tokens/tokens.json")));
   const data = JSON.parse(read("docs-site/data/tokens.json"));
   verifyCopies(data, model, outputs(read));
-  const count = checkExamples(read("README.md"), data.all.map((token) => token.copy.js));
+  // Both documents use root-relative example imports. Compile them separately so
+  // a missing import in one cannot be supplied by the other.
+  const count = checkExamples(read("README.md"), data.all.map((token) => token.copy.js))
+    + checkExamples(read("docs/platform-usage.md"), [], "docs/platform-usage.md");
   console.log(`Checked ${count} TypeScript examples and ${data.all.length} tokens across CSS, TypeScript, Swift and Kotlin.`);
 }

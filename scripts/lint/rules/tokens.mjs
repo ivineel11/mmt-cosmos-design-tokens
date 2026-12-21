@@ -1,5 +1,5 @@
 /**
- * Rules for tokens/tokens.json. Each one encodes a convention the README states (or one
+ * Rules for tokens/tokens.json. Each one encodes a convention the documentation states (or one
  * the build or Figma relies on) and cites it, so a failure explains itself.
  */
 import { writeFileSync } from "node:fs";
@@ -61,7 +61,7 @@ const SHADOW_MEMBERS = {
 };
 const MAX_SHADOW_LAYERS = 2;
 
-/** What each member of a spring must alias (README → Motion tokens). */
+/** What each member of a spring must alias (docs/design-decisions.md → Motion tokens). */
 const SPRING_MEMBERS = {
   duration: "durationScale",
   bounce: "bounceScale",
@@ -182,7 +182,7 @@ const ALLOWED_LEAF_KEYS = new Set(["value", "type", "description"]);
 
 const structure = {
   id: "tokens/structure",
-  description: "Token sets, $metadata.tokenSetOrder and every token's shape follow the Tokens Studio export the build expects (README → Export to JSON). Brand sets sit between semantic and component, so a brand overrides semantic before component aliases it.",
+  description: "Token sets, $metadata.tokenSetOrder and every token's shape follow the Tokens Studio export the build expects (README → Token architecture). Brand sets sit between semantic and component, so a brand overrides semantic before component aliases it.",
   check(api) {
     const t = load(api);
     if (!t) return;
@@ -251,7 +251,7 @@ const BRANDABLE_FAMILIES = new Set(["color", "fontFamily", "fontWeight"]);
 
 const brandRule = {
   id: "tokens/brand",
-  description: "Brands follow README → Brands: one $themes entry per brand, the default brand first and with no brand set; every other brand enables brands/{its id}; a brand set only overrides the value of existing semantic colour, font family or font weight tokens, aliasing a primitive and carrying no description, the way a Figma extended collection overrides values and inherits everything else.",
+  description: "Brands follow docs/design-decisions.md → Brands: one $themes entry per brand, the default brand first and with no brand set; every other brand enables brands/{its id}; a brand set only overrides the value of existing semantic colour, font family or font weight tokens, aliasing a primitive and carrying no description, the way a Figma extended collection overrides values and inherits everything else.",
   check(api) {
     const t = load(api);
     if (!t) return;
@@ -413,7 +413,7 @@ const valueFormat = {
         else if (GRADIENT.test(v)) continue;
         else if (!HEX.test(v)) report(`is ${JSON.stringify(v)}; colours are hex (#RRGGBB). rgb(), hsl() and named colours do not survive the iOS/Android colour transforms.`);
         else if (v !== v.toUpperCase()) report(`is ${JSON.stringify(v)}; write hex in uppercase (${v.toUpperCase()}) to match the rest of the palette.`);
-        else if (v.length === 9 && leaf.path[1] !== "alpha") report(`bakes alpha into the hex. Cosmos applies an opacity token to a colour instead (README → Opacity tokens); 8-digit hex belongs only to color.alpha.*.`);
+        else if (v.length === 9 && leaf.path[1] !== "alpha") report(`bakes alpha into the hex. Cosmos applies an opacity token to a colour instead (docs/design-decisions.md → Opacity tokens); 8-digit hex belongs only to color.alpha.*.`);
       } else if (family === "dimension") {
         if (typeof v !== "string" || !PX.test(v)) report(`is ${JSON.stringify(v)}; dimensions are px strings like "16px". The iOS and Android transforms only convert px.`);
       } else if (family === "fontWeight") {
@@ -498,7 +498,7 @@ const reference = {
 
 const tierReference = {
   id: "tokens/tier-reference",
-  description: "Each tier references only the tier below it: primitives hold raw values, semantic aliases primitives, component aliases semantic (README → Three-tier token model). A component may reach a primitive only when no semantic token aliases it. The one exception: a semantic typography composite reads its family and weight from semantic typeface.* and weight.* tokens.",
+  description: "Each tier references only the tier below it: primitives hold raw values, semantic aliases primitives, component aliases semantic (docs/design-decisions.md → Three-tier token model). A component may reach a primitive only when no semantic token aliases it. The one exception: a semantic typography composite reads its family and weight from semantic typeface.* and weight.* tokens.",
   check(api) {
     const t = load(api);
     if (!t) return;
@@ -538,7 +538,7 @@ const tierReference = {
 
 const aliasRequired = {
   id: "tokens/alias-required",
-  description: "Semantic and component tokens never hold raw values — they alias the tier below (README → Don'ts).",
+  description: "Semantic and component tokens never hold raw values — they alias the tier below (README → Core design principles).",
   check(api) {
     const t = load(api);
     if (!t) return;
@@ -574,7 +574,7 @@ const referenceType = {
 
 const opacity = {
   id: "tokens/opacity",
-  description: "Opacity is a 0–1 decimal held only by opacityScale primitives keyed by percent, and every step is mirrored one-to-one in semantic.opacity (README → Opacity tokens). The build enforces the same rules.",
+  description: "Opacity is a 0–1 decimal held only by opacityScale primitives keyed by percent, and every step is mirrored one-to-one in semantic.opacity (docs/design-decisions.md → Opacity tokens). The build enforces the same rules.",
   check(api) {
     const t = load(api);
     if (!t) return;
@@ -587,7 +587,7 @@ const opacity = {
 
 const noDisabledOpacity = {
   id: "tokens/no-disabled-opacity",
-  description: "Disabled is a solid neutral, never an opacity (README → Disabled is not an opacity).",
+  description: "Disabled is a solid neutral, never an opacity (docs/design-decisions.md → Opacity tokens).",
   check(api) {
     const t = load(api);
     if (!t) return;
@@ -601,7 +601,7 @@ const noDisabledOpacity = {
 
 const canvasAsFill = {
   id: "tokens/canvas-as-fill",
-  description: "Component tokens never alias the canvas colours bg or bg-secondary; controls take their body colour from bg-fill (README → Canvas and container pairing).",
+  description: "Component tokens never alias the canvas colours bg or bg-secondary; controls take their body colour from bg-fill (docs/design-decisions.md → Canvas and container pairing).",
   check(api) {
     const t = load(api);
     if (!t) return;
@@ -665,7 +665,7 @@ const typography = {
 
 const shadow = {
   id: "tokens/shadow",
-  description: "Shadows are one or two drop-shadow layers of x, y, blur and color only, aliasing shadowOffset, shadowBlur and color.alpha primitives (README → Shadow tokens). No spread and no inner shadows: SwiftUI and Compose cannot draw them.",
+  description: "Shadows are one or two drop-shadow layers of x, y, blur and color only, aliasing shadowOffset, shadowBlur and color.alpha primitives (docs/design-decisions.md → Shadow tokens). No spread and no inner shadows: SwiftUI and Compose cannot draw them.",
   check(api) {
     const t = load(api);
     if (!t) return;
@@ -697,7 +697,7 @@ const shadow = {
 
 const springRule = {
   id: "tokens/spring",
-  description: "Springs are { duration, bounce } composites aliasing durationScale and bounceScale primitives, with a bounce from 0 (no overshoot) to below 1 (README → Motion tokens). SwiftUI, Compose and the CSS linear() curve are all derived from that pair.",
+  description: "Springs are { duration, bounce } composites aliasing durationScale and bounceScale primitives, with a bounce from 0 (no overshoot) to below 1 (docs/design-decisions.md → Motion tokens). SwiftUI, Compose and the CSS linear() curve are all derived from that pair.",
   check(api) {
     const t = load(api);
     if (!t) return;
@@ -801,7 +801,7 @@ const SEMANTIC_COLOR_ROLE =
 
 const semanticColorRole = {
   id: "tokens/semantic-color-role",
-  description: "Semantic colours are named by role — bg, bg-surface-*, bg-fill-*, text-*, border-*, icon-*, or an exp-{hue}-{step} expressive alias (README → Semantic color taxonomy). Anything else lands in the docs site's Other bucket.",
+  description: "Semantic colours are named by role — bg, bg-surface-*, bg-fill-*, text-*, border-*, icon-*, or an exp-{hue}-{step} expressive alias (docs/design-decisions.md → Semantic color taxonomy). Anything else lands in the docs site's Other bucket.",
   check(api) {
     const t = load(api);
     if (!t) return;
@@ -867,7 +867,7 @@ const AA_TEXT = 4.5;
 const AA_GRAPHIC = 3;
 
 /**
- * The azure exception (README → Azure contrast exception). The MakeMyTrip azure.700 is
+ * The azure exception (docs/design-decisions.md → Azure contrast exception). The MakeMyTrip azure.700 is
  * matched to the product primary, and white on it reads at 3.52:1. Following Apple's
  * guidance rather than WCAG 1.4.3, text in a pairing where either side is an azure step
  * needs 3:1, not 4.5:1. It covers brand and info roles; other ramps keep 4.5:1.
@@ -875,7 +875,7 @@ const AA_GRAPHIC = 3;
 const AZURE_TEXT_FLOOR = 3;
 
 /**
- * The brand-role exception (README → Azure contrast exception). The myBiz primary sits
+ * The brand-role exception (docs/design-decisions.md → Azure contrast exception). The myBiz primary sits
  * on pomegranate.400 and the Goibibo primary on thunderbird.600, and white on them reads
  * at 3.37:1 and 3.34:1. In the brands listed here, text in a pairing where either side
  * resolves through a semantic *-brand* role needs 3:1 too. It is scoped by role, not by
@@ -899,7 +899,7 @@ const COMPONENT_FOREGROUNDS = {
 
 const contrastRule = {
   id: "tokens/contrast",
-  description: "Paired foregrounds meet WCAG AA against their background: text-*-on-bg-fill*/on-bg-surface* against the matching fill (4.5:1), and each component's enabled label/description (4.5:1) and icon/dot (3:1) against the fill it sits on, or against both canvases when that fill is transparent. An -inverse component key uses bg-surface-inverse as its canvas, and a fill with a bg-opacity-* companion is blended over the canvas at that opacity first. Disabled states are exempt (WCAG 1.4.3). Text paired with an azure step, or with a brand role in myBiz or Goibibo, needs 3:1 (README → Azure contrast exception), and a few component pairings are accepted below their floor by name.",
+  description: "Paired foregrounds meet WCAG AA against their background: text-*-on-bg-fill*/on-bg-surface* against the matching fill (4.5:1), and each component's enabled label/description (4.5:1) and icon/dot (3:1) against the fill it sits on, or against both canvases when that fill is transparent. An -inverse component key uses bg-surface-inverse as its canvas, and a fill with a bg-opacity-* companion is blended over the canvas at that opacity first. Disabled states are exempt (WCAG 1.4.3). Text paired with an azure step, or with a brand role in myBiz or Goibibo, needs 3:1 (docs/design-decisions.md → Azure contrast exception), and a few component pairings are accepted below their floor by name.",
   check(api) {
     const t = load(api);
     if (!t) return;
@@ -1022,7 +1022,7 @@ export function checkContrast(model, brand, report = () => {}) {
 
 const descriptionRequired = {
   id: "tokens/description-required",
-  description: "Every semantic and component token, and every primitive colour, carries a description (README → Token descriptions).",
+  description: "Every semantic and component token, and every primitive colour, carries a description (docs/architecture.md → Token descriptions).",
   check(api) {
     const t = load(api);
     if (!t) return;

@@ -32,7 +32,7 @@ const tail = (text, n = 12) => text.trim().split("\n").slice(-n).join("\n");
 
 const distFresh = {
   id: "dist/fresh",
-  description: "dist/ is byte-identical to a fresh `npm run build:tokens` of the current tokens.json — never hand-edited, never left stale (README → Commit and ship).",
+  description: "dist/ is byte-identical to a fresh `npm run build:tokens` of the current tokens.json — never hand-edited, never left stale (README → Review and ship).",
   check(api) {
     if (!api.exists("node_modules/style-dictionary")) {
       api.skip("root dependencies are not installed (run `npm ci`)");

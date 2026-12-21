@@ -1,0 +1,58 @@
+# Figma component pages
+
+[Cosmos](../README.md) / [Documentation](../README.md#documentation)
+
+Use [Button](../components/button.md) as the reference for every component page in the [Cosmos Figma file](https://www.figma.com/design/byPBTSedTYOO0AYwmIlncH/Cosmos). For components with two top-level sets such as Chip and Chip / Vertical, lay out a separate column for each set and align their first showcases. The [inventory](token-inventory.md) links each set to its spec.
+
+## 1. Page
+
+- One page per component, named after it, such as `Snackbar`. Its sub-components, such as Snackbar / Control, live on the same page.
+- From top to bottom, the page holds:
+  1. the **Docs** card
+  2. one **showcase** frame per component set, with the main set first and then its sub-components, 120 px apart
+  3. the **examples** frame
+
+## 2. Docs card
+
+- A frame named `Docs`: 1100 px wide, white, radius 32, vertical auto layout, padding 32, gap 16. Its bottom edge sits 300 px above the first showcase.
+- **Title:** the component name, in Lato Bold 40.
+- **Description:** Lato Regular 16 in `color/text-tertiary`. Cover, in order:
+  - the variant formula (for example "Hierarchy × State × Size × Intent × Surface") and the non-variant properties
+  - which axes are design-only (State: Hover, Pressed and Focus exist for mocks; in code they are `:hover`, `:active` and `:focus-visible`)
+  - that variants carry placeholder copy
+  - the binding rule, with one example key mapping (`button/bg-primary-hover` here is `--button-bg-primary-hover` in code)
+  - the spec path
+- The quickest start is to clone the Button Docs card and replace its two texts.
+
+## 3. Showcase frame
+
+- A frame named with the plural of the set, such as `Buttons` or `Snackbars`. Fill #FAFAFA, radius 56, no auto layout, no clipping.
+- **Component set:** placed 250 px in from the left and 140 px down from the top. The frame extends 126 px to the right of the set and 100 px below it.
+- **Set styling:** white fill, radius 32, 80 px padding.
+- **Spacing:** the grid should feel spacious, never compact. For an auto-grid set, set every column and row track to Hug, and let the set hug too. Use a column gap of about 160 and a row gap of 80; Button uses 189 and 80. When the row labels run to two or three lines, make every row track a fixed height equal to the tallest row label, and centre each variant in it. **Row labels are always at least 80 apart.** Measure from the bottom of one label to the top of the next, so tiny parts such as Chip / Remove get their rows spread out too. Each row of variants stays centred on its label; Chip and Chip / Vertical use 72 tracks for their three-line labels, and Snackbar / Control uses 48 tracks for its two-line labels. For a free-positioned set, give each row a pitch of at least the label height plus 80. Tiny parts use about 120 between columns.
+- **Grid:** each column is one value of one axis. Each row is one combination of the remaining axes. Values run in the same order as the property dropdown. Every cell in a row is the same height, with its variant vertically centred.
+- **Column axis:** State, when the component has one. Otherwise, use the axis that changes the look most. For Snackbar that is Intent.
+
+## 4. Grid Legend
+
+A frame named `Grid Legend`, the same position and size as the set, with no fill and locked. It holds one text label per column and per row:
+
+| | Column labels | Row labels |
+|---|---|---|
+| Text | The variant value exactly as in the property (`Hover`) | One line per axis value (`Primary` / `Medium`), up to three lines. True / False axes use the adjective (`Selected` / `Unselected`) |
+| Position | Centred on the column, top edge 60 px above the set | Right-aligned, right edge 92 px left of the set, centred on the row |
+| Type | SF Mono Medium 14, `color/text-tertiary`, line height 20 | SF Mono Medium 14, `color/text-tertiary`, line height 24 |
+
+The Figma scripting API cannot load SF Mono, so labels created by scripts come out in JetBrains Mono Medium at the same size, colour and line height. Afterwards, select the `Grid Legend` frames, unlock them and switch the font to SF Mono Medium.
+
+## 5. Variants and examples
+
+- Variants carry placeholder copy that names the slot: `Label`, `Title`, `Message`, `Action`. Expose each text as a TEXT component property.
+- Realistic copy lives only in a separate examples frame, named `{Component} examples`, below the last showcase.
+- Every fill, stroke, radius, padding, gap and size binds to a `{component}/*` variable. Check this with a script before publishing.
+
+## Verify the page
+
+Check by script that every pair of consecutive row labels has at least 80 px between their edges and each row is centred on its label. Compare the finished page with Button and review the [Figma drift report](../CONTRIBUTING.md#figma-drift). The report samples bindings, so check other variants manually.
+
+**Never push variables through Tokens Studio.** Use [extended collections](design-decisions.md#14-brands-makemytrip-mybiz-and-goibibo) to preserve brand inheritance. Publish [Code Connect](../storybook/README.md#figma-code-connect) separately from `main` after merge.

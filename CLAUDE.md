@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-MakeMyTrip Cosmos design tokens: one Tokens Studio JSON source compiled by Style Dictionary into web, iOS and Android code. `README.md` is the full reference (taxonomy, inventory, mappings, design decisions). Read the relevant section before adding or renaming tokens.
+MakeMyTrip Cosmos design tokens: one Tokens Studio JSON source compiled by Style Dictionary into web, iOS and Android code. Start with the [workflow](README.md#end-to-end-workflow) and [design decisions](docs/design-decisions.md) before adding or renaming tokens.
 
 ## Commands
 
@@ -8,6 +8,7 @@ MakeMyTrip Cosmos design tokens: one Tokens Studio JSON source compiled by Style
 npm run setup                           # Node 22, install all three projects
 npm run dev                             # docs site and Storybook together
 npm run check                           # strict lint, linter tests, Code Connect and site unit tests
+npm run docs:tokens                     # refresh inventory sections and mappings
 npm run build:tokens                    # regenerate dist/ from tokens/tokens.json
 npm run lint                            # every repo rule: tokens, dist, docs, skills, js, docs-site
 npm run test:lint                       # the linter's own tests
@@ -23,11 +24,11 @@ Before every commit, run `npm run build:tokens`, then `npm run lint` and `npm ru
 
 ## Layout
 
-- `tokens/tokens.json`: the only source of truth. Three sets: `primitives` → `semantic` → `component`, plus one `brands/{id}` set per extra brand (README → Brands).
-- `tokens/retired.json`: semantic tokens retired because no component used them, kept out of the build. Check it before adding a semantic token, and restore from it rather than redesign (README → Retired tokens).
+- `tokens/tokens.json`: the only source of truth. Three sets: `primitives` → `semantic` → `component`, plus one `brands/{id}` set per extra brand (see [brands](docs/design-decisions.md#14-brands-makemytrip-mybiz-and-goibibo)).
+- `tokens/retired.json`: semantic tokens retired because no component used them, kept out of the build. Check it before adding a semantic token, and restore from it rather than redesign (see [retired tokens](docs/token-inventory.md#retired-tokens)).
 - `build-tokens.mjs`: Style Dictionary config and custom `mmt/*` transforms.
 - `dist/`: generated output, committed. Never edit it by hand.
-- `components/*.md`: component specs, written by hand alongside the Figma build. The `create-component-md` skill can regenerate one from a uSpec Extract export (README → Component specifications).
+- `components/*.md`: component specs, written by hand alongside the Figma build. The `create-component-md` skill can regenerate one from a uSpec Extract export (see [uSpec](docs/uspec.md)).
 - `proposals/`: design rationale for token changes. `docs-site/`: a Next.js reference site with its own README.
 - `storybook/`: foundations, token tables and the React components. Components use `var(--component-token)` only, never raw hex or px.
 
@@ -41,11 +42,11 @@ Before every commit, run `npm run build:tokens`, then `npm run lint` and `npm ru
 - Shadows (`semantic.shadow.*`) are one or two drop-shadow layers of `x`, `y`, `blur` and `color` only, aliasing `shadowOffset.*`, `shadowBlur.*` and `color.alpha.*` primitives. No spread and no inner shadows: SwiftUI and Compose cannot draw them.
 - Name semantic tokens by role (`text-caution`), not by value (`text-yellow-700`).
 - After changing a primitive colour, re-run `describe-primitives.mjs` so the quoted contrast ratios stay correct.
-- When a token's name, value or count changes, update the matching README inventory and mapping tables in the same commit. A renamed component or semantic token also needs the Storybook component CSS that uses it updated, and `storybook/css-var` catches any that are missed.
+- When a token's name, value or count changes, update the [inventory](docs/token-inventory.md) and run `npm run docs:tokens` to regenerate the [mappings](docs/token-mappings.md) in the same commit. A renamed component or semantic token also needs the Storybook component CSS that uses it updated, and `storybook/css-var` catches any that are missed.
 
 ## New components in Figma
 
-- Lay out every new component page the way the Button page is: the Docs card, then one showcase frame per set with a Grid Legend, then an examples frame. `README.md` → "Figma component pages" has the exact measurements. Run through that checklist before reporting a component as done.
+- Lay out every new component page the way the Button page is: the Docs card, then one showcase frame per set with a Grid Legend, then an examples frame. The [Figma guide](docs/figma.md) has the exact measurements. Run through that checklist before reporting a component as done.
 - Put placeholder copy in variants and realistic copy only in the examples frame.
 - Grid Legend labels are meant to be SF Mono Medium. Scripts cannot load it, so write them in JetBrains Mono Medium and tell the designer to switch the font.
 - Bind every Grid Legend label to the `color/text-tertiary` variable, never a raw hex. Keep the row labels (the vertical legend) at least 80px apart, measured from the bottom of one label to the top of the next, and centre each row of variants on its label. Check both with a script before reporting a page as done.

@@ -10,6 +10,7 @@ on:
       - "scripts/**"
       - "docs-site/scripts/**"
       - "README.md"
+      - "docs/**"
       - "components/**"
       - ".github/workflows/token-safety.yml"
 

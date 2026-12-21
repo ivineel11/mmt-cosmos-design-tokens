@@ -2,11 +2,11 @@
  * ESLint rules for code that consumes Cosmos tokens (the docs site today).
  *
  * cosmos/no-hardcoded-color — "Don't hardcode hex colors … in application code"
- * (README → Do's and Don'ts). Flags colour literals where they style something: inside a
+ * (README → Core design principles). Flags colour literals where they style something: inside a
  * JSX `style={{…}}` object and inside Tailwind arbitrary values in `className`
  * (`bg-[#fff]`). Comparing a value against "#fff" in logic is not styling and is left
  * alone. Reach for var(--color-…) instead; for a translucent colour, mix a colour token
- * with an opacity token (color-mix), as the README's Opacity section shows.
+ * with an opacity token (color-mix), as docs/platform-usage.md#opacity shows.
  */
 
 const COLOR_LITERAL = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(/;
