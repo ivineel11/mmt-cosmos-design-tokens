@@ -2,6 +2,8 @@
 
 Cosmos defines the colours, typography, spacing, motion and component styles shared by **MakeMyTrip**, **myBiz** and **Goibibo**. One [token file](tokens/tokens.json) supplies web, SwiftUI and Jetpack Compose apps.
 
+**Designers and design leads** can [open Cosmos in Figma](https://www.figma.com/design/byPBTSedTYOO0AYwmIlncH/Cosmos), [try the components](https://mmt-cosmos.vercel.app/cosmos#Components) and [compare tokens across brands](https://mmt-cosmos.vercel.app/cosmos#TokenExplorer).
+
 [Quick start](#quick-start) · [Workflow](#end-to-end-workflow) · [Usage examples](#usage-examples) · [Token inventory](docs/token-inventory.md) · [Documentation](#documentation)
 
 ## Quick start
