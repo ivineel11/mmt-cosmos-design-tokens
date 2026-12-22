@@ -1,4 +1,5 @@
-// Writes one Code Connect template per Figma `Icon / *` component that the React Icon can draw.
+// Writes one Code Connect template per Figma `Icon / *` and `Icon 500 / *` component that the
+// React Icon can draw. Both report the same name, so a Button snippet reads leadingIcon="plus".
 // The Button template reads each icon's `metadata.props.name` to fill leadingIcon and trailingIcon.
 // Re-run after adding a glyph to Icon/paths.ts or a component to the Figma Icons page (645:2):
 //   node scripts/generate-icon-code-connect.mjs
@@ -50,6 +51,48 @@ const FIGMA_ICONS = {
   "visibility-off": "1009:37",
 };
 
+// The same glyphs at weight 500, keyed by the name after "Icon 500 / ".
+const FIGMA_ICONS_500 = {
+  "chevron-right": "3505:111",
+  "arrow-right": "3505:112",
+  plus: "3505:113",
+  check: "3505:114",
+  close: "3505:115",
+  spinner: "3505:116",
+  minus: "3505:117",
+  "chevron-down": "3505:118",
+  info: "3505:119",
+  "check-circle": "3505:120",
+  bell: "3505:121",
+  flight: "3505:122",
+  hotel: "3505:123",
+  homestay: "3505:124",
+  train: "3505:125",
+  bus: "3505:126",
+  list: "3505:127",
+  map: "3505:128",
+  "alert-triangle": "3505:129",
+  "alert-circle": "3505:130",
+  "auto-awesome": "3505:131",
+  "more-vert": "3505:132",
+  share: "3505:133",
+  bookmark: "3505:134",
+  delete: "3505:135",
+  edit: "3505:136",
+  "content-copy": "3505:137",
+  "drive-file-move": "3505:138",
+  person: "3505:139",
+  "arrow-back": "3505:140",
+  "chevron-left": "3505:141",
+  favorite: "3505:142",
+  "more-horiz": "3505:143",
+  search: "3505:144",
+  cancel: "3505:145",
+  calendar: "3505:146",
+  visibility: "3505:147",
+  "visibility-off": "3505:148",
+};
+
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const iconDir = join(root, "src/components/Icon");
 const outDir = join(iconDir, "code-connect");
@@ -59,10 +102,10 @@ const paths = readFileSync(process.env.ICON_PATHS_FILE ?? join(iconDir, "paths.t
 const codeNames = new Set([...paths.matchAll(/^ {2}"?([a-z0-9-]+)"?:/gm)].map((m) => m[1]));
 
 const templates = new Map();
-for (const [name, nodeId] of Object.entries(FIGMA_ICONS)) {
-  if (!codeNames.has(name)) continue;
+const connect = (name, nodeId, suffix, weight) => {
+  if (!codeNames.has(name)) return;
   templates.set(
-    `${name}.figma.ts`,
+    `${name}${suffix}.figma.ts`,
     `// url=${FILE_URL}?node-id=${nodeId.replace(":", "-")}
 // source=https://github.com/ivineel11/mmt-cosmos-design-tokens/blob/main/storybook/src/components/Icon/Icon.tsx
 // component=Icon
@@ -70,19 +113,21 @@ for (const [name, nodeId] of Object.entries(FIGMA_ICONS)) {
 import figma from "figma";
 
 export default {
-  example: figma.tsx\`<Icon name="${name}" />\`,
+  example: figma.tsx\`<Icon name="${name}"${weight} />\`,
   imports: ['import { Icon } from "@mmt/cosmos"'],
-  id: "icon-${name}",
+  id: "icon-${name}${suffix}",
   metadata: { nestable: true, props: { name: "${name}" } },
 };
 `,
   );
-}
+};
+for (const [name, nodeId] of Object.entries(FIGMA_ICONS)) connect(name, nodeId, "", "");
+for (const [name, nodeId] of Object.entries(FIGMA_ICONS_500)) connect(name, nodeId, "-500", " weight={500}");
 
 const existing = existsSync(outDir) ? readdirSync(outDir).filter((file) => file.endsWith(".figma.ts")) : [];
 const stale = existing.filter((file) => !templates.has(file));
 if (process.argv.includes("--check")) {
-  const unmapped = [...codeNames].filter((name) => !Object.hasOwn(FIGMA_ICONS, name));
+  const unmapped = [...codeNames].filter((name) => !Object.hasOwn(FIGMA_ICONS, name) || !Object.hasOwn(FIGMA_ICONS_500, name));
   const changed = [...templates].filter(([file, text]) => !existing.includes(file) || readFileSync(join(outDir, file), "utf8") !== text);
   if (unmapped.length || stale.length || changed.length) {
     if (unmapped.length) console.error(`Add Figma node IDs for: ${unmapped.join(", ")}`);

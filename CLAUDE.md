@@ -58,6 +58,7 @@ Some changes need more checks:
 - **Never push variables to Figma through Tokens Studio.** The brands are extended collections in Figma, and the plugin would recreate them as modes.
 - Shadows (`semantic.shadow.*`) are one or two drop-shadow layers of `x`, `y`, `blur` and `color` only, aliasing `shadowOffset.*`, `shadowBlur.*` and `color.alpha.*` primitives. No spread and no inner shadows: SwiftUI and Compose cannot draw them.
 - When an icon sits beside text at the padded edge of a control, split the side padding: `padding-x-*` on the control and `content-padding-x` (4px) around the text, so the icon sits 4px closer to the edge (see [optical side padding](docs/design-decisions.md#17-optical-side-padding)).
+- Icons in Button are Material Symbols Rounded weight 500 (`Icon 500 / *`, `<Icon weight={500}>`), so they match the Heavy label. Everywhere else they are weight 300 (`Icon / *`). Add new glyphs in both weights (see [icon weight](docs/design-decisions.md#18-icon-weight)).
 - Name semantic tokens by role (`text-caution`), not by value (`text-yellow-700`).
 - Semantic colours read role → intent → emphasis → inverse → state (`control-danger-subtlest-hover`). A component colour never aliases another state: a pressed fill does not point at a `-hover` token (see [states](docs/design-decisions.md#states)).
 - After changing a primitive colour, re-run `describe-primitives.mjs` before building so the quoted contrast ratios stay correct.

@@ -1,4 +1,4 @@
-import { ICON_PATHS } from "../../../../storybook/src/components/Icon/paths";
+import { ICON_PATHS_500 } from "../../../../storybook/src/components/Icon/paths";
 import { clamp, ease, type Study } from "../hero-prototype/stage";
 import {
   amber,
@@ -32,7 +32,7 @@ const height = px("button.min-height-lg");
 const icon = px("button.icon-size-lg");
 
 export const assembly: Study = () => {
-  const plane = new Path2D(ICON_PATHS.flight);
+  const plane = new Path2D(ICON_PATHS_500.flight);
   let apart = 0;
   return (s) => {
     const { c, x, y, compact, pulse, accent } = drawing(

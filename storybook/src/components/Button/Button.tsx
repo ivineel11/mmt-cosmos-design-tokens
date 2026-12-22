@@ -51,10 +51,10 @@ export function Button({
       // A disabled control is inert, so its busy state is not announced.
       aria-busy={isLoading && !isDisabled ? true : undefined}
     >
-      {isLoading && <Icon name="spinner" size={iconSize} className={`${styles.icon} ${styles.spinner}`} />}
-      {leadingIcon && <Icon name={leadingIcon} size={iconSize} className={styles.icon} />}
+      {isLoading && <Icon name="spinner" size={iconSize} weight={500} className={`${styles.icon} ${styles.spinner}`} />}
+      {leadingIcon && <Icon name={leadingIcon} size={iconSize} weight={500} className={styles.icon} />}
       <span className={styles.label}>{label}</span>
-      {trailingIcon && <Icon name={trailingIcon} size={iconSize} className={styles.icon} />}
+      {trailingIcon && <Icon name={trailingIcon} size={iconSize} weight={500} className={styles.icon} />}
     </button>
   );
 }
