@@ -403,7 +403,7 @@ Entrances on the web are CSS transitions started with `@starting-style`, not key
 
 ## 17. Optical side padding
 
-**An icon sits 4px closer to the edge than text does.** Equal padding on both sides of a control looks uneven when one side ends in an icon, because a glyph has empty space inside its own box. Decided for [Chip](../components/chip.md#dimensions) and [Button](../components/button.md#side-padding) on 2026-12-22.
+**An icon sits 4px closer to the edge than text does.** Equal padding on both sides of a control looks uneven when one side ends in an icon, because a glyph has empty space inside its own box. Decided for [Chip](../components/chip.md#dimensions), [Button](../components/button.md#side-padding), [Snackbar](../components/snackbar.md#dimensions) and [Rich tooltip](../components/tooltip.md#dimensions) on 2026-12-22.
 
 **The cause.** Empty space on each side of a glyph, in px, measured from the weight 300 icon paths. Weight 500 glyphs, used in Button, have 0.3 to 0.6px less at 20. Text has about 0 to 1px of its own.
 
@@ -450,11 +450,20 @@ Use it when all three are true:
 | Component | Decision |
 |---|---|
 | Button, Chip | Applied |
-| Snackbar and Rich tooltip close buttons | Same problem, not fixed yet. The extra space also comes from the invisible hit area, so each needs its own layout change |
+| Snackbar and Rich tooltip | Applied to the close button and text actions, whose own inner space adds to the empty space in the glyph. See below |
 | Chip / Vertical trailing icon, Input read-only chevron | Small cases, not fixed yet |
 | Menu, List | Leave. Icons share an edge with checks, shortcuts, badges and switches in other rows |
 | Segmented control | Leave. Its content is centred, so the shift is only about 1px |
 | Badge, Tab, Plain tooltip, Checkbox, Radio, Switch, Slider | Leave. No icon beside text at a padded edge |
+
+**Buttons at the edge of a container** follow the same idea. A close button is wider than its glyph and a text action has its own padding, so both look further in than text at the same distance. The container keeps 8 at the edge and the content beside them adds the rest. Drawn distances to the edge, in px:
+
+| | Text | Close glyph | Action label |
+|---|---|---|---|
+| Snackbar | 16 | 18.7 (was 22.7) | 16 (was 20) |
+| Rich tooltip | 12 | 15.8 (was 19.8) | 16 (was 20) |
+
+The tokens are `snackbar/padding-end-control` with `snackbar/content-padding-end`, and `tooltip/rich-padding-x` and `rich-padding-y` with `tooltip/rich-content-padding`.
 
 ### Rejected alternatives
 

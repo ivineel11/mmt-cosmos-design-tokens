@@ -2820,8 +2820,8 @@
   --snackbar-padding-x: 16px;
   /** Vertical padding above and below the content in the inline layout, and top and bottom padding of the stacked layout, where the close button sits this far from the top. With the 32px action button this lands exactly on min-height, and the snackbar grows from there when the message wraps. */
   --snackbar-padding-y: 8px;
-  /** Right padding of the snackbar in both layouts, where the action or close button meets the edge. With content-padding-end it keeps the text 16px from the edge when no control is shown. */
-  --snackbar-padding-end-control: 12px;
+  /** Right padding of the snackbar in both layouts, where the action or close button meets the edge. The controls carry their own inner space, so this is smaller than padding-x. With content-padding-end it keeps the text 16px from the edge when no control is shown. */
+  --snackbar-padding-end-control: 8px;
   /** Horizontal gap between the leading icon and the text in both layouts. */
   --snackbar-gap: 12px;
   /** Vertical gap between the title and the message. A hairline, so the two still read as one block but the title separates cleanly from the message. For the gap between the text and the controls use gap-controls. */
@@ -2846,8 +2846,8 @@
   --snackbar-margin-mobile: 16px;
   /** Distance from the snackbar to the viewport edge on web and tablet layouts. */
   --snackbar-margin-desktop: 24px;
-  /** End padding of the icon and text block in both layouts. Adds to gap-controls for 12px between the text and the first control, and to padding-end-control for 16px from the edge when no control sits beside the text. */
-  --snackbar-content-padding-end: 4px;
+  /** End padding of the icon and text block in both layouts. Adds to gap-controls for 16px between the text and the first control, and to padding-end-control for 16px from the edge when no control sits beside the text. */
+  --snackbar-content-padding-end: 8px;
   /** Top padding of the icon and text block in the stacked layout. Adds to padding-y so the text starts 12px from the top while the close button sits 8px from the top and right, optically centred in the corner. */
   --snackbar-content-padding-top-stacked: 4px;
   /** How long the snackbar takes to slide up and fade in. Under reduced motion it only fades, over the same time. */
@@ -3698,10 +3698,12 @@
   --tooltip-radius: 8px;
   /** Widest a Plain tooltip gets before its text wraps. Plain copy should fit in two lines; anything longer belongs in a Rich tooltip. */
   --tooltip-max-width: 240px;
-  /** Left and right padding inside a Rich tooltip bubble, the same as rich-padding-y so the content sits evenly inside. Plain tooltips use padding-x. */
-  --tooltip-rich-padding-x: 12px;
-  /** Top and bottom padding inside a Rich tooltip bubble. Plain tooltips use padding-y. */
-  --tooltip-rich-padding-y: 12px;
+  /** Left and right padding between the edge of a Rich tooltip bubble and whatever sits outermost. The media, icon, text and step count add rich-content-padding on top, so the close button and text actions sit 4px closer to the edge and look even with the text. Plain tooltips use padding-x. */
+  --tooltip-rich-padding-x: 8px;
+  /** Top and bottom padding inside a Rich tooltip bubble, the same as rich-padding-x. The media, icon, text and step count add rich-content-padding on top. Plain tooltips use padding-y. */
+  --tooltip-rich-padding-y: 8px;
+  /** Padding around the media, the icon and text block, and the step count of a Rich tooltip. It adds to rich-padding-x and rich-padding-y, so content keeps 12px from the edge while the close button and text actions sit closer, which offsets their own inner space. For the space outside the controls use rich-padding-x and rich-padding-y. */
+  --tooltip-rich-content-padding: 4px;
   /** Corner radius of a Rich tooltip bubble, larger to suit the larger bubble. Plain tooltips use radius. */
   --tooltip-rich-radius: 12px;
   /** Widest a Rich tooltip gets before its text wraps. Keep Rich copy to a title and about three lines; longer content belongs in a bottom sheet or dialog. */
@@ -3710,12 +3712,12 @@
   --tooltip-rich-gap-text: 2px;
   /** Horizontal gap in the Rich header row: between the leading icon and the text, and between the text and the close button. Hidden parts leave no gap. */
   --tooltip-rich-gap-inline: 8px;
-  /** Vertical gap between the media and the content below it in a Rich tooltip. Use rich-gap-footer between the header and the footer. Hidden sections leave no gap. */
-  --tooltip-rich-gap-section: 12px;
+  /** Vertical gap between the media and the content below it in a Rich tooltip. The icon and text add rich-content-padding, so they start 12px below the media. Use rich-gap-footer between the header and the footer. Hidden sections leave no gap. */
+  --tooltip-rich-gap-section: 8px;
   /** Horizontal gap between the secondary and primary text actions in the Rich footer, and the least space between the step count and the actions. */
   --tooltip-rich-gap-actions: 8px;
-  /** Vertical gap between the header (title and message) and the footer of a Rich tooltip, larger than rich-gap-section so the actions read as their own group. Hidden footers leave no gap. */
-  --tooltip-rich-gap-footer: 16px;
+  /** Vertical gap between the header (title and message) and the footer of a Rich tooltip. The text adds rich-content-padding, so the visible gap is 16px, larger than the one below the media, and the actions read as their own group. Hidden footers leave no gap. */
+  --tooltip-rich-gap-footer: 12px;
   /** Minimum hit area of the trigger, the primary and secondary text actions and the close button, whatever their visible size. Meets the iOS 44pt and Android 48dp floors. */
   --tooltip-min-touch-target: 48px;
   /** Base width of the caret that points from the bubble to its trigger, on every side. Its height is half this. Caret None draws no caret but keeps the space. */

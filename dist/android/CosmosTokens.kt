@@ -1716,7 +1716,7 @@ object CosmosTokens {
   val snackbarBorderWidth = 1.dp
   val snackbarCloseIconSize = 20.dp
   val snackbarCloseSize = 32.dp
-  val snackbarContentPaddingEnd = 4.dp
+  val snackbarContentPaddingEnd = 8.dp
   val snackbarContentPaddingTopStacked = 4.dp
   val snackbarControlHeight = 32.dp
   val snackbarControlPaddingX = 8.dp
@@ -1792,7 +1792,7 @@ object CosmosTokens {
   val snackbarMarginMobile = 16.dp
   val snackbarMinHeight = 48.dp
   val snackbarMinTouchTarget = 48.dp
-  val snackbarPaddingEndControl = 12.dp
+  val snackbarPaddingEndControl = 8.dp
   val snackbarPaddingX = 16.dp
   val snackbarPaddingY = 8.dp
   val snackbarRadius = 12.dp
@@ -2036,14 +2036,15 @@ object CosmosTokens {
   val tooltipPrimaryLabelLightHover = Color(0xFF0868C5)
   val tooltipPrimaryLabelLightPressed = Color(0xFF0D589B)
   val tooltipRadius = 8.dp
+  val tooltipRichContentPadding = 4.dp
   val tooltipRichGapActions = 8.dp
-  val tooltipRichGapFooter = 16.dp
+  val tooltipRichGapFooter = 12.dp
   val tooltipRichGapInline = 8.dp
-  val tooltipRichGapSection = 12.dp
+  val tooltipRichGapSection = 8.dp
   val tooltipRichGapText = 2.dp
   val tooltipRichMaxWidth = 320.dp
-  val tooltipRichPaddingX = 12.dp
-  val tooltipRichPaddingY = 12.dp
+  val tooltipRichPaddingX = 8.dp
+  val tooltipRichPaddingY = 8.dp
   val tooltipRichRadius = 12.dp
   val tooltipScreenMargin = 16.dp
   val tooltipSecondaryLabelDark = Color(0xFFA1A1A1)
