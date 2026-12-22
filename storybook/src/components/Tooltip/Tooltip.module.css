@@ -92,6 +92,12 @@
 
 /* ----------------------------------------------------------------- rich */
 
+/*
+ * Padding is split in two. The bubble holds the part every edge shares, and the media, the
+ * header and the step add rich-content-padding. The close button and the text actions have
+ * empty space of their own, so they skip the second part and look as far from the edge.
+ */
+
 .bubble[data-type="rich"] {
   display: grid;
   gap: var(--tooltip-rich-gap-section);
@@ -100,18 +106,18 @@
   border-radius: var(--tooltip-rich-radius);
 }
 .bubble[data-type="rich"]:focus { outline: none; }
-.media { display: block; width: 100%; aspect-ratio: 2 / 1; object-fit: cover; border-radius: var(--tooltip-media-radius); background: var(--_media); }
+.media { display: block; box-sizing: border-box; width: calc(100% - 2 * var(--tooltip-rich-content-padding)); margin: var(--tooltip-rich-content-padding) var(--tooltip-rich-content-padding) 0; aspect-ratio: 2 / 1; object-fit: cover; border-radius: var(--tooltip-media-radius); background: var(--_media); }
 .body { display: grid; grid-template-columns: 1fr auto; row-gap: var(--tooltip-rich-gap-footer); column-gap: var(--tooltip-rich-gap-inline); align-items: start; }
 .body > .header { grid-row: 1; grid-column: 1; }
 .body > .footer { grid-row: 2; grid-column: 1 / -1; }
 .body > .close { grid-row: 1; grid-column: 2; }
-.header { display: flex; align-items: flex-start; gap: var(--tooltip-rich-gap-inline); }
+.header { display: flex; align-items: flex-start; gap: var(--tooltip-rich-gap-inline); padding: var(--tooltip-rich-content-padding); }
 .icon { flex: none; color: var(--_icon); }
 .text { display: grid; flex: 1 1 auto; gap: var(--tooltip-rich-gap-text); min-width: 0; }
 .title { position: relative; top: var(--_nudge-14); color: var(--_label); font-weight: var(--title-small-bold-font-weight); font-size: var(--title-small-bold-font-size); line-height: var(--title-small-bold-line-height); }
 .message { position: relative; top: var(--_nudge-12); color: var(--_desc); font-weight: var(--body-small-regular-font-weight); font-size: var(--body-small-regular-font-size); line-height: var(--body-small-regular-line-height); }
 .footer { display: flex; align-items: center; justify-content: flex-end; gap: var(--tooltip-rich-gap-actions); }
-.step { flex: 1 1 auto; color: var(--_desc); font-weight: var(--label-small-regular-font-weight); font-size: var(--label-small-regular-font-size); line-height: var(--label-small-regular-line-height); }
+.step { flex: 1 1 auto; padding: var(--tooltip-rich-content-padding); color: var(--_desc); font-weight: var(--label-small-regular-font-weight); font-size: var(--label-small-regular-font-size); line-height: var(--label-small-regular-line-height); }
 
 .control {
   position: relative;

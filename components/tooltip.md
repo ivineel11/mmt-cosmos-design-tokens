@@ -149,17 +149,19 @@ In every scene the caret tip sits exactly `offset` (4) from its trigger, and the
 Tooltip (component set · 881:362 · Type x Surface x Side x Caret = 96 variants)
 ├─ Bubble (auto layout)
 │  ├─ Plain: Label (text · body/small/regular, 12 / 16 · fills and wraps) · padding 8 x 12 · radius 8 · hugs up to max width 240
-│  └─ Rich: vertical, gap 12 · padding 12 · radius 12 · 320 wide
-│     ├─ Media (2:1, radius 8, media-bg fill) · Show media
-│     └─ Body (vertical, gap 16, fills)
+│  └─ Rich: vertical, gap 8 · padding 8 · radius 12 · 320 wide
+│     ├─ Media Slot (padding 4 on the top and sides) · Show media
+│     │  └─ Media (2:1, radius 8, media-bg fill)
+│     └─ Body (vertical, gap 12, fills)
 │        ├─ Header (horizontal, gap 8, top-aligned)
-│        │  ├─ Icon (instance · 20) · Show icon · Icon swap
-│        │  ├─ Text (vertical, gap 2, fills)
-│        │  │  ├─ Title (text · title/small/bold, 14 / 20) · Show title
-│        │  │  └─ Message (text · body/small/regular, 12 / 16)
+│        │  ├─ Content (horizontal, gap 8, top-aligned, padding 4, fills)
+│        │  │  ├─ Icon (instance · 20) · Show icon · Icon swap
+│        │  │  └─ Text (vertical, gap 2, fills)
+│        │  │     ├─ Title (text · title/small/bold, 14 / 20) · Show title
+│        │  │     └─ Message (text · body/small/regular, 12 / 16)
 │        │  └─ Close (exposed instance · Tooltip / Control, Close) · Show close
 │        └─ Footer (horizontal, gap 8, centred, right-aligned) · Show footer
-│           ├─ Step (text · label/small/regular, 12 / 16 · fills) · Show step
+│           ├─ Step (padding 4, fills · text · label/small/regular, 12 / 16) · Show step
 │           ├─ Secondary action (exposed instance · Tooltip / Control, Secondary) · Show secondary action
 │           └─ Primary action (exposed instance · Tooltip / Control, Primary) · Show primary action
 └─ Caret row (Top and Bottom) or Caret column (Left and Right) · 7 deep, overlapping the bubble by 1
@@ -179,13 +181,15 @@ The caret row comes after the bubble for Top and Left, and before it for Bottom 
 
 | Property | Plain | Rich | Token |
 |---|---|---|---|
-| Padding (top and bottom x sides) | 8 x 12 | 12 x 12 | `tooltip/padding-y`, `padding-x`, `rich-padding-y`, `rich-padding-x` |
+| Padding (top and bottom x sides) | 8 x 12 | 8 x 8 | `tooltip/padding-y`, `padding-x`, `rich-padding-y`, `rich-padding-x` |
+| Extra padding around the media, icon and text, and step | – | 4, so they sit 12 from the edge | `tooltip/rich-content-padding` |
 | Corner radius | 8 | 12 | `tooltip/radius`, `rich-radius` |
 | Maximum width | 240 | 320 | `tooltip/max-width`, `rich-max-width`. Figma draws Rich at a fixed 320, because wrapping text needs a width; in code it hugs up to 320 |
-| Height, one line, no caret | 32 | 110 with title, message and footer | 16 line plus padding |
-| Gap: media to header | – | 12 | `tooltip/rich-gap-section` |
-| Gap: header to footer | – | 16 | `tooltip/rich-gap-footer` |
-| Gap: icon to text, text to close | – | 8 | `tooltip/rich-gap-inline` |
+| Height, one line, no caret | 32 | 106 with title, message and footer | 16 line plus padding |
+| Gap: media to text | – | 12 | `tooltip/rich-gap-section` (8) + `rich-content-padding` (4) |
+| Gap: text to footer | – | 16 | `tooltip/rich-gap-footer` (12) + `rich-content-padding` (4) |
+| Gap: icon to text | – | 8 | `tooltip/rich-gap-inline` |
+| Gap: text to close | – | 12 | `tooltip/rich-gap-inline` (8) + `rich-content-padding` (4) |
 | Gap: title to message | – | 2 | `tooltip/rich-gap-text` |
 | Gap: step, secondary and primary actions | – | 8 | `tooltip/rich-gap-actions` |
 | Leading icon | – | 20 | `tooltip/icon-size` |
@@ -200,6 +204,8 @@ The caret row comes after the bubble for Top and Left, and before it for Bottom 
 | Focus ring | 2 thick, 2 outside, radius 12 | same | `tooltip/focus-ring-width`, `focus-ring-offset`, `focus-ring-radius` |
 | Hit area: trigger, Skip, close | 48 | 48 | `tooltip/min-touch-target` |
 | Edge margin | 16 mobile, 8 web | same | `tooltip/screen-margin`, `viewport-margin` |
+
+**The close button and text actions of a Rich tooltip sit 4 px closer to the edge than its content does.** The close glyph has empty space in its box and its button, and the text actions have padding of their own. With 12 px all round they looked further in than the text. Now the close glyph is drawn 15.8 px from the top and side (19.8 before) and the primary label ends 16 from the side (20 before). The media, icon, text and step keep 12. See [Optical side padding](../docs/design-decisions.md#17-optical-side-padding).
 
 ---
 
@@ -299,6 +305,9 @@ A Plain tooltip never holds a link or a button, because a pointer or screen read
   max-width: var(--tooltip-rich-max-width);
 }
 .tooltip[data-type="rich"] .tooltip__body { display: flex; flex-direction: column; gap: var(--tooltip-rich-gap-footer); }
+/* The close button and text actions skip this padding, so they sit 4px closer to the edge. */
+.tooltip[data-type="rich"] .tooltip__content,
+.tooltip[data-type="rich"] .tooltip__step { padding: var(--tooltip-rich-content-padding); }
 ```
 
 ---
@@ -318,7 +327,7 @@ A Plain tooltip never holds a link or a button, because a pointer or screen read
 
 ## Token reference
 
-69 tokens under `component.tooltip` in `tokens/tokens.json`. 67 are mirrored 1:1 as `tooltip/*` in the Figma `component` collection. The Figma file has no shadow variables, so `shadow-light` and `shadow-info` are the `shadow/overlay` effect style on the Light and Info variants there.
+70 tokens under `component.tooltip` in `tokens/tokens.json`, plus the three under Motion. 68 of the 70 are mirrored 1:1 as `tooltip/*` in the Figma `component` collection. The Figma file has no shadow variables, so `shadow-light` and `shadow-info` are the `shadow/overlay` effect style on the Light and Info variants there.
 
 | Group | Count |
 |---|---|
@@ -328,7 +337,7 @@ A Plain tooltip never holds a link or a button, because a pointer or screen read
 | Controls: `primary-label-dark`, `primary-label-light`, `primary-label-light-hover`, `primary-label-light-pressed`, `primary-label-info`, `primary-label-info-hover`, `primary-label-info-pressed`, `secondary-label-dark`, `secondary-label-light`, `secondary-label-info`, `close-icon-dark`, `close-icon-light`, `close-icon-info`, `control-bg-dark-hover`, `control-bg-dark-pressed`, `control-bg-light-hover`, `control-bg-light-pressed`, `control-bg-info-hover`, `control-bg-info-pressed`, `control-height`, `control-padding-x`, `control-radius`, `close-size`, `close-icon-size` | 24 |
 | Focus and touch: `focus-ring`, `focus-ring-width`, `focus-ring-offset`, `focus-ring-radius`, `min-touch-target` | 5 |
 | Plain layout: `padding-x`, `padding-y`, `radius`, `max-width` | 4 |
-| Rich layout: `rich-padding-x`, `rich-padding-y`, `rich-radius`, `rich-max-width`, `rich-gap-text`, `rich-gap-inline`, `rich-gap-section`, `rich-gap-footer`, `rich-gap-actions` | 9 |
+| Rich layout: `rich-padding-x`, `rich-padding-y`, `rich-content-padding`, `rich-radius`, `rich-max-width`, `rich-gap-text`, `rich-gap-inline`, `rich-gap-section`, `rich-gap-footer`, `rich-gap-actions` | 10 |
 | Caret and position: `caret-width`, `caret-inset`, `offset`, `screen-margin`, `viewport-margin` | 5 |
 
 `max-width` aliases the primitive `spacing.240` and `rich-max-width` aliases `spacing.320`, because no `space.*` step reaches those widths.
