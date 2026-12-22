@@ -111,7 +111,7 @@ test("Keyboard previews stay usable with reduced motion", async ({ page }) => {
   await expect(menu).toBeInViewport({ ratio: 1 });
   await expect(menu.getByRole("option")).toHaveCount(16);
   await page.keyboard.press("End");
-  await expect(menu.getByRole("option", { name: "Alpha" })).toBeFocused();
+  await expect(menu.getByRole("option", { name: "Thunderbird" })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(jump).toBeFocused();
   await jump.press("Enter");

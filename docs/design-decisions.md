@@ -106,7 +106,7 @@ Chips follow the same rule, and their border toggle is what adapts them to the c
 
 ## 4. Color scale system
 
-- **15 palettes:** neutral, azure, red, pomegranate, orange, thunderbird, amber, yellow, lime, green, blue, indigo, violet, purple, fuchsia
+- **15 palettes:** neutral, azure, red, orange, amber, yellow, lime, green, blue, indigo, violet, purple, fuchsia, pomegranate, thunderbird
 - **Brand ramps:** `azure` (MakeMyTrip), `pomegranate` (myBiz) and `thunderbird` (Goibibo). MakeMyTrip relies on the azure exception, and myBiz and Goibibo on the brand-role exception (section 15). `orange` is no longer a brand ramp but stays available
 - **11–12 steps per palette:** `50`, `100`–`900`, `950`, plus `0` on neutral only
 - **Neutral is special:** includes both `0` (white) and `50`–`950`; other palettes start at `50`
