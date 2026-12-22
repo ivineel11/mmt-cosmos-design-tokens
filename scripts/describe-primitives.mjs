@@ -35,11 +35,11 @@ const PAIRING_NOTES = {
   "thunderbird.600":
     " The Goibibo primary. White text on it reads at 3.34:1, below AA for normal text; Goibibo brand roles accept that under the brand-role exception, with a 3:1 floor (README, Azure contrast exception).",
   "yellow.100":
-    " In use as bg-fill-caution-subtle it carries text-caution-on-bg-fill-subtle (yellow.800) at 6.36:1. The pairing used to be yellow.600 at 2.73:1, the worst in the system.",
+    " In use as control-caution-subtle it carries text-on-caution-subtle (yellow.800) at 6.36:1. The pairing used to be yellow.600 at 2.73:1, the worst in the system.",
   "neutral.500":
-    " In use as text-tertiary it reads at 4.34:1 on bg-surface — just short of AA for normal text, though it clears AA for large text. Known and unfixed; text-tertiary is for metadata rather than content the user must read to act.",
+    " In use as text-tertiary it reads at 4.34:1 on surface — just short of AA for normal text, though it clears AA for large text. Known and unfixed; text-tertiary is for metadata rather than content the user must read to act.",
   "neutral.400":
-    " In use as text-disabled on bg-surface-disabled this reads at 2.05:1. WCAG 1.4.3 exempts inactive controls, so this is allowed rather than a defect.",
+    " In use as text-disabled on surface-disabled this reads at 2.05:1. WCAG 1.4.3 exempts inactive controls, so this is allowed rather than a defect.",
 };
 
 function colorDescription(family, step, hex, textPrimary, textInverse) {

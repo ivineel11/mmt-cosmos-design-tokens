@@ -14,8 +14,8 @@ The single structural idea worth knowing: **the border is a layer, not a variant
 
 | Canvas | Border | Why |
 |---|---|---|
-| White page or card (`bg`, `bg-surface-secondary`) | On | A white chip on white has no edge without it. |
-| Grey page (`bg-secondary`) | Off | The white chip already stands off the grey, the way a card does. |
+| White page or card (`canvas`, `surface-secondary`) | On | A white chip on white has no edge without it. |
+| Grey page (`canvas-secondary`) | Off | The white chip already stands off the grey, the way a card does. |
 
 Focus is drawn by a dedicated ring rectangle outside the auto-layout flow, as on Button and Checkbox, so showing focus never reflows a row of chips.
 
@@ -44,7 +44,7 @@ Focus is drawn by a dedicated ring rectangle outside the auto-layout flow, as on
 | `secondaryText` | string | (string) | `none` | Supporting line under the label, such as a price or a date. When absent, the node is not rendered. |
 | `selected` | boolean | true \| false | `false` | The chip value. Maps to Figma `Selected`. |
 | `size` | enum | small \| medium \| large | `medium` | Scales height, padding, glyphs and type together. |
-| `bordered` | boolean | true \| false | `true` | Maps to Figma `Show border`. Choose by canvas, not by taste: on for white, off for `bg-secondary`. |
+| `bordered` | boolean | true \| false | `true` | Maps to Figma `Show border`. Choose by canvas, not by taste: on for white, off for `canvas-secondary`. |
 | `leadingIcon` | icon | (icon) | `none` | Glyph before the label. Mutually exclusive with `leadingImage`. |
 | `leadingImage` | image | (source) | `none` | Image before the label: avatar, flag, airline logo, destination photo. Mutually exclusive with `leadingIcon`. |
 | `imageShape` | enum | circle \| square | `circle` | Shape of the leading image. Maps to the exposed Figma `Shape`. |
@@ -147,10 +147,10 @@ Token names follow `chip/{property}-{selection}-{state}`. `State=Focus` reuses t
 
 | Selected | Default | Hover | Pressed | Disabled |
 |---|---|---|---|---|
-| False | `color.bg-fill` | `color.bg-fill-hover` | `color.bg-fill-pressed-subtle` | `color.bg-fill-disabled-subtlest` |
-| True | `color.bg-fill-brand-subtlest` | `color.bg-fill-brand-subtlest-hover` | `color.bg-fill-brand-subtlest-pressed` | `color.bg-fill-disabled-subtlest` |
+| False | `color.control` | `color.control-hover` | `color.control-pressed-subtle` | `color.control-disabled-subtlest` |
+| True | `color.control-brand-subtlest` | `color.control-brand-subtlest-hover` | `color.control-brand-subtlest-pressed` | `color.control-disabled-subtlest` |
 
-`bg-fill-hover` and `bg-fill-pressed-subtle` were added to the semantic tier for this component. Both are `neutral.100`, the same grey as `bg-secondary` (1.00:1): hover and pressed share one fill and differ only by the border (pressed darkens it to `border-strong`), and a borderless chip hovered or pressed on the grey canvas loses its fill and only its label remains. The disabled fill, `bg-fill-disabled-subtlest` (`neutral.50`), is 1.04:1 against both canvases, so the grey disabled label carries the state.
+`control-hover` and `control-pressed-subtle` were added to the semantic tier for this component. Both are `neutral.100`, the same grey as `canvas-secondary` (1.00:1): hover and pressed share one fill and differ only by the border (pressed darkens it to `border-strong`), and a borderless chip hovered or pressed on the grey canvas loses its fill and only its label remains. The disabled fill, `control-disabled-subtlest` (`neutral.50`), is 1.04:1 against both canvases, so the grey disabled label carries the state.
 
 ### Border — `chip/border-*` (painted only when `Show border` is on)
 
@@ -165,15 +165,15 @@ Token names follow `chip/{property}-{selection}-{state}`. `State=Focus` reuses t
 |---|---|---|
 | `chip/label-unselected-default` | `color.text-secondary` | Label, unselected, every enabled state. It does not change on hover or pressed. The same grey as the secondary line, so label and secondary text are told apart by weight and size, not colour. |
 | `chip/label-selected-default` | `color.text-brand` | Label, selected, Default and Focus |
-| `chip/label-selected-hover` | `color.text-brand-on-bg-fill-subtlest-hover` | Label, selected, Hover |
-| `chip/label-selected-pressed` | `color.text-brand-on-bg-fill-subtlest-pressed` | Label, selected, Pressed |
+| `chip/label-selected-hover` | `color.text-on-brand-subtlest-hover` | Label, selected, Hover |
+| `chip/label-selected-pressed` | `color.text-on-brand-subtlest-pressed` | Label, selected, Pressed |
 | `chip/label-disabled` | `color.text-disabled` | Label, Disabled |
 | `chip/secondary-text-default` | `color.text-secondary` | Secondary line, every enabled state |
 | `chip/secondary-text-disabled` | `color.text-disabled` | Secondary line, Disabled |
 | `chip/icon-unselected-default` | `color.icon-secondary` | Leading icon, trailing icon, remove glyph — unselected |
 | `chip/icon-selected-default` | `color.icon-brand` | The same, selected: Default and Focus |
-| `chip/icon-selected-hover` | `color.icon-brand-on-bg-fill-subtlest-hover` | The same, selected, on hover. Darkens with the label |
-| `chip/icon-selected-pressed` | `color.icon-brand-on-bg-fill-subtlest-pressed` | The same, selected, while pressed. Also the remove glyph while the remove button itself is hovered or pressed |
+| `chip/icon-selected-hover` | `color.icon-on-brand-subtlest-hover` | The same, selected, on hover. Darkens with the label |
+| `chip/icon-selected-pressed` | `color.icon-on-brand-subtlest-pressed` | The same, selected, while pressed. Also the remove glyph while the remove button itself is hovered or pressed |
 | `chip/icon-disabled` | `color.icon-disabled` | The same, Disabled |
 | `chip/focus-ring` | `color.border-focus` | Chip ring and remove-button ring |
 
@@ -185,8 +185,8 @@ A circle behind the remove glyph, painted only while the remove button itself is
 
 | Selected | Hover | Pressed |
 |---|---|---|
-| False | `color.bg-fill-pressed-strong` | `color.bg-fill-pressed-strong` |
-| True | `color.bg-fill-brand-subtlest-pressed` | `color.bg-fill-brand-subtlest-pressed` |
+| False | `color.control-secondary-hover` | `color.control-pressed` |
+| True | `color.control-brand-subtle-hover` | `color.control-brand-subtlest-pressed` |
 
 Disabled collapses to the neutral ramp whether or not the chip is selected — an inert chip should not still read as chosen.
 
@@ -242,7 +242,7 @@ The secondary text joins the accessible name after the label ("Fri, 12 Dec, Rs 4
 - **No truncation or max width.** The chip grows with its label. Long labels should truncate with an ellipsis at a product-defined max width; no token exists for it yet.
 - **Leading image is not dimmed when disabled.** Disabled is a solid colour change in Cosmos, never an opacity, and an image cannot be recoloured. Desaturate it in code if needed.
 - **Icon and image are both allowed on at once.** Figma booleans cannot enforce exclusivity; the component description and this spec say to use one.
-- **Hover and pressed backgrounds of the remove button are shared tokens today** (`remove-bg-*-hover` and `-pressed` resolve to the same colour). They are separate keys so they can diverge.
+- **Hover and pressed backgrounds of the remove button are the same colour today**, but each takes its own state (`remove-bg-*-hover` aliases a hover role, `-pressed` a pressed role), so they can diverge.
 - **Unselected chips are narrower in Figma than in code.** Code reserves the bold label width so selection never shifts a row; Figma hugs the regular label. The difference is a few pixels and only on unselected chips.
 - **Chip group layout is out of scope.** Wrapping vs horizontal scrolling, the gap between chips, and single-select keyboard behaviour belong to a future Chip group pattern.
 - **`chip/focus-ring-offset` is not bound in Figma.** As on Checkbox, the 4 px outset is ring geometry, not a bindable property. The ring radius binds `chip/focus-ring-radius-*`.
@@ -267,4 +267,4 @@ The secondary text joins the accessible name after the label ("Fri, 12 Dec, Rs 4
 
 Platform names follow the standard pipeline: `chip/bg-selected-hover` → `--chip-bg-selected-hover` (CSS) → `CosmosTokens.chipBgSelectedHover` (Swift / Kotlin) → `tokens.chip["bg-selected-hover"]` (TS).
 
-This component also added semantic tokens: **`color.bg-fill-hover`** (`{color.neutral.100}`) and **`color.bg-fill-pressed-subtle`** (`{color.neutral.100}`) — the neutral hover and light pressed steps of `bg-fill` — and later **`color.bg-fill-pressed-strong`** (`{color.neutral.200}`) for presses that must read on either canvas, such as the remove button. Reuse them for Input fields and list rows rather than reaching for a disabled or canvas colour.
+This component also added semantic tokens: **`color.control-hover`** (`{color.neutral.100}`) and **`color.control-pressed-subtle`** (`{color.neutral.100}`) — the neutral hover and light pressed steps of `control` — and later **`color.control-pressed`** (`{color.neutral.200}`) for presses that must read on either canvas, such as the remove button. Reuse them for Input fields and list rows rather than reaching for a disabled or canvas colour.

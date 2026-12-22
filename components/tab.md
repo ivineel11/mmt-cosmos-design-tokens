@@ -33,7 +33,7 @@ Two variant axes drive each set:
 
 ### Composition
 
-- **Badge** (referenced: set `683:2823`) is pinned to the top right of the icon in Tab / Primary and sits after the label in Tab / Secondary. The nested instance defaults to Count, Strong, Warning, Small, "3", and is exposed, so its Type, Emphasis, Intent and Count can be changed from the tab panel.
+- **Badge** (referenced: set `683:2823`) is pinned to the top right of the icon in Tab / Primary and sits after the label in Tab / Secondary. The nested instance defaults to Count, Strong, Danger, Small, "3", and is exposed, so its Type, Emphasis, Intent and Count can be changed from the tab panel.
 - **Icon / plus** (referenced: `55:11`) is the placeholder glyph above the label in Tab / Primary, swapped through the `Icon` property. The travel glyphs used in the examples live on the Icons page (`645:2`): **Icon / flight** (`685:31`), **Icon / hotel** (`685:34`), **Icon / homestay** (`685:37`), **Icon / train** (`685:40`) and **Icon / bus** (`685:43`). They are Material Symbols Rounded (`flight`, `hotel`, `cottage`, `train`, `directions_bus`) at weight 300, grade 0, optical size 24.
 - _Decorative children: 2 (Indicator, Focus ring). They are documented under Structure. The track line under the row belongs to the tab list, not to a tab._
 
@@ -69,7 +69,7 @@ Two variant axes drive each set:
 |---|---|---|---|---|
 | Both | `Label` | TEXT | `"Label"` | Placeholder copy, the same in every variant. |
 | Both | `Show badge` | BOOLEAN | `false` | Has no effect on the Disabled variants, which never show a badge. |
-| Both | `Badge` | Nested instance | Count, Strong, Warning, Small | Exposed. |
+| Both | `Badge` | Nested instance | Count, Strong, Danger, Small | Exposed. |
 | Primary | `Show icon` | BOOLEAN | `true` | |
 | Primary | `Icon` | INSTANCE_SWAP | `Icon / plus` | The same default in every variant. |
 
@@ -113,7 +113,7 @@ The indicator slides from the old tab to the new one and resizes to the new widt
 Tab / Primary (component set · 694:2811)
 ├─ Icon slot (frame · 24 × 24, primary-icon-size) · Show icon
 │  ├─ Icon (instance · Icon / plus) · a11y-hidden · swap: Icon
-│  └─ Badge (instance · Badge · Count, Strong, Warning, Small) · x 16, y −4 (primary-badge-offset-x, -y) · Show badge · exposed · hidden in Disabled
+│  └─ Badge (instance · Badge · Count, Strong, Danger, Small) · x 16, y −4 (primary-badge-offset-x, -y) · Show badge · exposed · hidden in Disabled
 ├─ Label (text · label/medium/bold)
 ├─ Indicator (rectangle) · decorative · absolute, bottom, inset by padding-x · Selected=True only
 └─ Focus ring (rectangle) · decorative · absolute, 2 px inside the top and sides, flush with the bottom, under the Indicator · State=Focus only
@@ -156,18 +156,18 @@ Token names follow `tab/{property}-{selected|unselected}-{state}`. Focus uses th
 | State | Fill | Label unselected / selected | Icon unselected / selected |
 |---|---|---|---|
 | Default, Focus | transparent | `text-secondary` #525252 / `text-brand` #0088FF | `icon-secondary` #525252 / `icon-brand` #0088FF |
-| Hover | `bg-fill-hover` #F5F5F5 | `text-primary` #0A0A0A / `text-brand` #0088FF | `icon` #0A0A0A / `icon-brand` #0088FF |
-| Pressed | `bg-fill-pressed-strong` #E5E5E5 | `text-primary` #0A0A0A / `text-brand-pressed` #0868C5 | `icon` #0A0A0A / `icon-brand-pressed` #0868C5 |
+| Hover | `control-hover` #F5F5F5 | `text-primary` #0A0A0A / `text-brand` #0088FF | `icon-primary` #0A0A0A / `icon-brand` #0088FF |
+| Pressed | `control-pressed` #E5E5E5 | `text-primary` #0A0A0A / `text-brand-pressed` #0868C5 | `icon-primary` #0A0A0A / `icon-brand-pressed` #0868C5 |
 | Disabled | transparent | `text-disabled` #A1A1A1 | `icon-disabled` #A1A1A1 |
 
 | Element | Token | Value |
 |---|---|---|
-| Indicator | `tab/indicator-default` → `bg-fill-brand` | #0088FF |
-| Indicator, disabled | `tab/indicator-disabled` → `bg-fill-disabled-strong` | #A1A1A1 |
+| Indicator | `tab/indicator-default` → `control-brand` | #0088FF |
+| Indicator, disabled | `tab/indicator-disabled` → `control-disabled-strongest` | #A1A1A1 |
 | Track, under either row | `tab/track` → `border-secondary` | #E5E5E5 |
 | Focus ring | `tab/focus-ring` → `border-focus` | #0088FF |
 
-Pressed uses `bg-fill-pressed-strong`, not `bg-fill-pressed-subtle`, because the subtle pressed grey is the same #F5F5F5 as hover and a press would show no change. Selected and unselected tabs share one neutral state layer, so hover reads the same across the row.
+Pressed uses `control-pressed`, not `control-pressed-subtle`, because the subtle pressed grey is the same #F5F5F5 as hover and a press would show no change. Selected and unselected tabs share one neutral state layer, so hover reads the same across the row.
 
 This component adds no semantic roles.
 

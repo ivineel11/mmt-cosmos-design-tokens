@@ -109,12 +109,12 @@ test("direct usage remains separate from component token references on mobile", 
     page.getByRole("group", { name: "Connection legend" }),
   ).toBeInViewport({ ratio: 1 });
   await expect(
-    edge(page, "color.bg-fill-brand", "button.bg-primary-default"),
+    edge(page, "color.control-brand", "button.bg-primary-default"),
   ).toHaveAttribute("data-kind", "reference");
   await expect(
     edge(page, "button.bg-primary-default", "web/button"),
   ).toHaveAttribute("data-kind", "usage");
-  await expect(edge(page, "color.bg-fill-brand", "web/button")).toHaveCount(0);
+  await expect(edge(page, "color.control-brand", "web/button")).toHaveCount(0);
   await button(page, "Fit view").click();
   await expect(
     canvas(page).getByRole("link", { name: "Web component Button" }),
@@ -124,7 +124,7 @@ test("direct usage remains separate from component token references on mobile", 
 test("expand categories in place, with every member of a role on the same canvas", async ({
   page,
 }) => {
-  const colours = button(page, "Semantic Colours (290)");
+  const colours = button(page, "Semantic Colours (293)");
   const spacing = button(page, "Semantic Spacing (14)");
   const text = button(page, "Semantic Text (46)");
   const tokens = canvas(page).locator(".tg-token");
@@ -177,7 +177,7 @@ test("multiple branches can stay open and collapse independently", async ({
   await primitive.click();
   await button(page, "Primitive Azure (11)").click();
   await expect(button(page, "color.azure.700")).toBeAttached();
-  await button(page, "Semantic Colours (290)").click();
+  await button(page, "Semantic Colours (293)").click();
   await text.click();
   await expect(canvas(page).locator(".tg-token")).toHaveCount(57);
   await page.reload();
@@ -214,14 +214,14 @@ test("trace a brand change through the graph, expand a branch and follow a share
 }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await button(page, "Focus").click();
-  await expect(button(page, "color.bg-fill-brand")).toHaveAttribute(
+  await expect(button(page, "color.control-brand")).toHaveAttribute(
     "aria-pressed",
     "true",
   );
   await expect(button(page, "color.azure.700")).toBeInViewport();
   await expect(button(page, "checkbox.bg-selected-default")).toBeAttached();
   await expect(
-    button(page, "Show 5 more uses of color.bg-fill-brand"),
+    button(page, "Show 5 more uses of color.control-brand"),
   ).toHaveCount(0);
   await expect(button(page, "slider.track-active")).toBeInViewport({
     ratio: 1,
@@ -247,9 +247,9 @@ test("trace a brand change through the graph, expand a branch and follow a share
   const detail = page.locator("article");
   await expect(detail.locator("h2")).toHaveText("button.bg-primary-default");
   await detail
-    .getByRole("link", { name: "color.bg-fill-brand", exact: true })
+    .getByRole("link", { name: "color.control-brand", exact: true })
     .click();
-  await expect(button(page, "color.bg-fill-brand")).toHaveAttribute(
+  await expect(button(page, "color.control-brand")).toHaveAttribute(
     "aria-pressed",
     "true",
   );
@@ -261,7 +261,7 @@ test("trace a brand change through the graph, expand a branch and follow a share
   await page.reload();
   await expect(button(page, "Graph")).toHaveAttribute("aria-pressed", "true");
   await expect(button(page, "color.thunderbird.600")).toBeVisible();
-  await expect(detail.locator("code")).toHaveText("color/bg-fill-brand");
+  await expect(detail.locator("code")).toHaveText("color/control-brand");
 });
 
 test("a heavily referenced token reveals all direct uses immediately", async ({
@@ -358,7 +358,7 @@ for (const width of [320, 390, 768, 1024]) {
     await expect(button(page, "button.bg-primary-default")).toBeInViewport();
     if (width <= 896) {
       await expect(button(page, "color.azure.700")).toBeInViewport();
-      await expect(button(page, "color.bg-fill-brand")).toBeInViewport();
+      await expect(button(page, "color.control-brand")).toBeInViewport();
       await button(page, "Details").click();
       await expect(page.getByRole("dialog")).toBeVisible();
     }
@@ -416,7 +416,7 @@ test("Overview remembers its pan, zoom and branches after navigating in Focus", 
 }) => {
   const world = canvas(page).locator(".tg-world");
   const transform = () => world.evaluate((el) => el.style.transform);
-  await button(page, "Semantic Colours (290)").click();
+  await button(page, "Semantic Colours (293)").click();
   await button(page, "Semantic Text (46)").click();
   const primary = button(page, "color.text-primary");
   await expect(primary).toBeInViewport();
@@ -448,7 +448,7 @@ test("Overview remembers its pan, zoom and branches after navigating in Focus", 
 test("the camera zooms from the clicked token and returns to its exact position", async ({
   page,
 }) => {
-  await button(page, "Semantic Colours (290)").click();
+  await button(page, "Semantic Colours (293)").click();
   await button(page, "Semantic Text (46)").click();
   const token = button(page, "color.text-primary");
   await expect(token).toBeInViewport();
@@ -518,7 +518,7 @@ test("dragging during the Focus zoom takes over the camera without moving the sa
   page,
 }) => {
   const world = canvas(page).locator(".tg-world");
-  await button(page, "Semantic Colours (290)").click();
+  await button(page, "Semantic Colours (293)").click();
   await button(page, "Semantic Text (46)").click();
   const primary = button(page, "color.text-primary");
   await expect(primary).toBeInViewport();
@@ -554,7 +554,7 @@ test("motion keeps the wires attached while cards move and handles a quick rever
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const group = button(page, "Semantic Typography (41)");
-  const start = await button(page, "Semantic Colours (290)").boundingBox();
+  const start = await button(page, "Semantic Colours (293)").boundingBox();
   await group.click();
   await expect(group).toHaveAttribute("aria-expanded", "true");
   const sample = await canvas(page).evaluate((stage) => {
@@ -610,7 +610,7 @@ test("keyboard navigation and reduced motion skip spatial transitions", async ({
   await expect(group).toHaveAttribute("aria-expanded", "false");
   expect(await layoutAnimations()).toBe(0);
   await button(page, "Focus").click();
-  await expect(button(page, "color.bg-fill-brand")).toBeVisible();
+  await expect(button(page, "color.control-brand")).toBeVisible();
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect.poll(layoutAnimations).toBe(0);
 });

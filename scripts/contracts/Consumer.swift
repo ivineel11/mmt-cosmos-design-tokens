@@ -11,7 +11,7 @@ struct TokenConsumer: View {
             .lineHeight(CosmosTokens.bodyMediumRegularLineHeight,
                         fontName: CosmosTokens.bodyMediumRegularFontFamily,
                         fontSize: CosmosTokens.bodyMediumRegularFontSize)
-            .foregroundColor(brand.colorBgFillBrand)
+            .foregroundColor(brand.colorControlBrand)
             .environment(\.cosmosBrand, .myBiz)
     }
 }

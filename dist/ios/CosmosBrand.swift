@@ -13,36 +13,42 @@ import SwiftUI
 ///     MyBizFlow().environment(\.cosmosBrand, .goibibo)
 ///
 ///     @Environment(\.cosmosBrand) private var brand
-///     Rectangle().fill(brand.colorBgFillBrand)
+///     Rectangle().fill(brand.colorControlBrand)
 public struct CosmosBrand: Identifiable, Sendable {
     public let id: String
     public let name: String
 
-    /// Brand-tinted container — selected list rows, brand callouts. This is a background behind content; for a tinted brand control such as the tertiary button use bg-fill-brand-subtlest, and for a solid brand element use bg-fill-brand.
-    public let colorBgSurfaceBrand: Color
+    /// Brand-tinted container — selected list rows, brand callouts. This is a background behind content; for a tinted brand control such as the tertiary button use control-brand-subtlest, and for a solid brand element use control-brand.
+    public let colorSurfaceBrand: Color
 
-    /// Solid brand fill for the highest-emphasis action — primary button default. Pair the label with text-brand-on-bg-fill. For a tinted brand control use bg-fill-brand-subtlest, and for a tinted brand container use bg-surface-brand.
-    public let colorBgFillBrand: Color
+    /// Solid brand fill for the highest-emphasis action — primary button default. Pair the label with text-on-brand. For a tinted brand control use control-brand-subtlest, and for a tinted brand container use surface-brand.
+    public let colorControlBrand: Color
 
-    /// Hover state for bg-fill-brand — primary button hover.
-    public let colorBgFillBrandHover: Color
+    /// Hover state for control-brand — primary button hover.
+    public let colorControlBrandHover: Color
 
-    /// Pressed/active state for bg-fill-brand — primary button pressed.
-    public let colorBgFillBrandPressed: Color
+    /// Pressed/active state for control-brand — primary button pressed.
+    public let colorControlBrandPressed: Color
 
-    /// Lightest brand fill for a tinted brand control — the tertiary button at rest, the selected chip, the tinted segmented thumb, low-emphasis brand badges and the brand icon well of a list row. It also colours the hover of brand controls that are transparent at rest, such as checkbox, radio and text button. Pair the label with text-brand. For a brand container behind content use bg-surface-brand, and for a solid brand element use bg-fill-brand.
-    public let colorBgFillBrandSubtlest: Color
+    /// Pale brand control, one step deeper than control-brand-subtlest — the press of brand controls that start white or transparent, such as checkbox, radio, text button and the slider halo. Pair the label with text-on-brand-subtlest-pressed. For the hover of a control that already starts tinted use control-brand-subtlest-hover.
+    public let colorControlBrandSubtle: Color
 
-    /// Hover state for bg-fill-brand-subtlest — secondary, tertiary and selected chip hovers, and the press of brand controls that start transparent (checkbox, radio, text button, slider halo). Pair the label with text-brand-on-bg-fill-subtlest-hover.
-    public let colorBgFillBrandSubtlestHover: Color
+    /// Hover state for control-brand-subtle — the remove button on a hovered selected chip, where the chip itself is already tinted. For the press of a tinted control use control-brand-subtlest-pressed.
+    public let colorControlBrandSubtleHover: Color
 
-    /// Pressed state for bg-fill-brand-subtlest — secondary and tertiary button presses, the pressed selected chip and its remove button, the pressed tinted segmented thumb. Pair the label with text-brand-on-bg-fill-subtlest-pressed.
-    public let colorBgFillBrandSubtlestPressed: Color
+    /// Lightest brand fill for a tinted brand control — the tertiary button at rest, the selected chip, the tinted segmented thumb, low-emphasis brand badges and the brand icon well of a list row. It also colours the hover of brand controls that are transparent at rest, such as checkbox, radio and text button. Pair the label with text-brand. For a brand container behind content use surface-brand, and for a solid brand element use control-brand.
+    public let colorControlBrandSubtlest: Color
 
-    /// Brand tint for a control on an inverted or dark background, always laid at an opacity token (the inverse tertiary fill and the inverse hover and pressed layers of Button). Never used solid; on light backgrounds use bg-fill-brand-subtlest.
-    public let colorBgFillBrandInverse: Color
+    /// Hover state for control-brand-subtlest — secondary button, tertiary button and selected chip hovers. Pair the label with text-on-brand-subtlest-hover. For the press of a brand control that starts white or transparent use control-brand-subtle.
+    public let colorControlBrandSubtlestHover: Color
 
-    /// Brand-coloured label on a neutral or brand-tinted background — secondary, tertiary and text button labels, selected tab labels. On a solid brand fill use text-brand-on-bg-fill.
+    /// Pressed state for control-brand-subtlest — secondary and tertiary button presses, the pressed selected chip and its remove button, the pressed tinted segmented thumb. Pair the label with text-on-brand-subtlest-pressed.
+    public let colorControlBrandSubtlestPressed: Color
+
+    /// Brand tint for a control on an inverted or dark background, always laid at an opacity token (the inverse tertiary fill and the inverse hover and pressed layers of Button). Never used solid; on light backgrounds use control-brand-subtlest.
+    public let colorControlBrandInverse: Color
+
+    /// Brand-coloured label on a neutral or brand-tinted background — secondary, tertiary and text button labels, selected tab labels. On a solid brand fill use text-on-brand.
     public let colorTextBrand: Color
 
     /// Hover state for text-brand.
@@ -51,11 +57,11 @@ public struct CosmosBrand: Identifiable, Sendable {
     /// Pressed/active state for text-brand.
     public let colorTextBrandPressed: Color
 
-    /// Brand label colour on a tinted brand control while hovered (bg-fill-brand-subtlest-hover) — secondary, tertiary and text button labels and the selected chip. Darker than text-brand so the label keeps AA as the fill deepens. For brand marks such as the Radio dot use text-brand-hover.
-    public let colorTextBrandOnBgFillSubtlestHover: Color
+    /// Brand label colour on a tinted brand control while hovered (control-brand-subtlest-hover) — secondary, tertiary and text button labels and the selected chip. Darker than text-brand so the label keeps AA as the fill deepens. For brand marks such as the Radio dot use text-brand-hover.
+    public let colorTextOnBrandSubtlestHover: Color
 
-    /// Brand label colour on a tinted brand control while pressed (bg-fill-brand-subtlest-pressed). One step darker than text-brand-on-bg-fill-subtlest-hover, matching the deeper fill underneath.
-    public let colorTextBrandOnBgFillSubtlestPressed: Color
+    /// Brand label colour on a tinted brand control while pressed (control-brand-subtlest-pressed). One step darker than text-on-brand-subtlest-hover, matching the deeper fill underneath.
+    public let colorTextOnBrandSubtlestPressed: Color
 
     /// Brand text on an inverted or dark background, such as the label of a secondary, tertiary or text button on a dark banner. Lighter than text-brand so it holds AA on near black and navy; on light backgrounds use text-brand. For inline links use text-link-inverse.
     public let colorTextBrandInverse: Color
@@ -84,7 +90,7 @@ public struct CosmosBrand: Identifiable, Sendable {
     /// Brand outline on an inverted or dark background while its control is pressed. Two steps lighter than border-brand-inverse.
     public let colorBorderBrandInversePressed: Color
 
-    /// Brand-coloured icon on a neutral or brand-tinted background. On a solid brand fill use icon-brand-on-bg-fill.
+    /// Brand-coloured icon on a neutral or brand-tinted background. On a solid brand fill use icon-on-brand.
     public let colorIconBrand: Color
 
     /// Hovered brand icon on a neutral background, tracking text-brand-hover and border-brand-hover. On a tinted brand surface keep the icon in step with the label instead.
@@ -93,11 +99,11 @@ public struct CosmosBrand: Identifiable, Sendable {
     /// Pressed brand icon on a neutral background, tracking text-brand-pressed and border-brand-pressed.
     public let colorIconBrandPressed: Color
 
-    /// Brand icon in a tinted brand control while hovered — icons in secondary, tertiary and text buttons, the selected chip, and the hovered on-switch check. Tracks text-brand-on-bg-fill-subtlest-hover so icon and label stay one colour. For a hovered brand icon on a neutral background use icon-brand-hover.
-    public let colorIconBrandOnBgFillSubtlestHover: Color
+    /// Brand icon in a tinted brand control while hovered — icons in secondary, tertiary and text buttons, the selected chip, and the hovered on-switch check. Tracks text-on-brand-subtlest-hover so icon and label stay one colour. For a hovered brand icon on a neutral background use icon-brand-hover.
+    public let colorIconOnBrandSubtlestHover: Color
 
-    /// Brand icon in a tinted brand control while pressed. Tracks text-brand-on-bg-fill-subtlest-pressed so icon and label stay one colour. For a pressed brand icon on a neutral background use icon-brand-pressed.
-    public let colorIconBrandOnBgFillSubtlestPressed: Color
+    /// Brand icon in a tinted brand control while pressed. Tracks text-on-brand-subtlest-pressed so icon and label stay one colour. For a pressed brand icon on a neutral background use icon-brand-pressed.
+    public let colorIconOnBrandSubtlestPressed: Color
 
     /// Brand icon on an inverted or dark background, such as the glyph of an inverse secondary, tertiary or text button. One step deeper than text-brand-inverse, like the other inverse icons; for an info status icon use icon-info-inverse.
     public let colorIconBrandInverse: Color
@@ -744,19 +750,21 @@ public struct CosmosBrand: Identifiable, Sendable {
     public static let makeMyTrip = CosmosBrand(
         id: "mmt",
         name: "MakeMyTrip",
-        colorBgSurfaceBrand: Color(red: 0.929412, green: 0.980392, blue: 1),
-        colorBgFillBrand: Color(red: 0, green: 0.533333, blue: 1),
-        colorBgFillBrandHover: Color(red: 0.031373, green: 0.407843, blue: 0.772549),
-        colorBgFillBrandPressed: Color(red: 0.05098, green: 0.345098, blue: 0.607843),
-        colorBgFillBrandSubtlest: Color(red: 0.929412, green: 0.980392, blue: 1),
-        colorBgFillBrandSubtlestHover: Color(red: 0.839216, green: 0.952941, blue: 1),
-        colorBgFillBrandSubtlestPressed: Color(red: 0.709804, green: 0.917647, blue: 1),
-        colorBgFillBrandInverse: Color(red: 0.282353, green: 0.733333, blue: 1),
+        colorSurfaceBrand: Color(red: 0.929412, green: 0.980392, blue: 1),
+        colorControlBrand: Color(red: 0, green: 0.533333, blue: 1),
+        colorControlBrandHover: Color(red: 0.031373, green: 0.407843, blue: 0.772549),
+        colorControlBrandPressed: Color(red: 0.05098, green: 0.345098, blue: 0.607843),
+        colorControlBrandSubtle: Color(red: 0.839216, green: 0.952941, blue: 1),
+        colorControlBrandSubtleHover: Color(red: 0.709804, green: 0.917647, blue: 1),
+        colorControlBrandSubtlest: Color(red: 0.929412, green: 0.980392, blue: 1),
+        colorControlBrandSubtlestHover: Color(red: 0.839216, green: 0.952941, blue: 1),
+        colorControlBrandSubtlestPressed: Color(red: 0.709804, green: 0.917647, blue: 1),
+        colorControlBrandInverse: Color(red: 0.282353, green: 0.733333, blue: 1),
         colorTextBrand: Color(red: 0, green: 0.533333, blue: 1),
         colorTextBrandHover: Color(red: 0.023529, green: 0.596078, blue: 1),
         colorTextBrandPressed: Color(red: 0.031373, green: 0.407843, blue: 0.772549),
-        colorTextBrandOnBgFillSubtlestHover: Color(red: 0.031373, green: 0.407843, blue: 0.772549),
-        colorTextBrandOnBgFillSubtlestPressed: Color(red: 0.05098, green: 0.345098, blue: 0.607843),
+        colorTextOnBrandSubtlestHover: Color(red: 0.031373, green: 0.407843, blue: 0.772549),
+        colorTextOnBrandSubtlestPressed: Color(red: 0.05098, green: 0.345098, blue: 0.607843),
         colorTextBrandInverse: Color(red: 0.513725, green: 0.87451, blue: 1),
         colorTextBrandInverseHover: Color(red: 0.709804, green: 0.917647, blue: 1),
         colorTextBrandInversePressed: Color(red: 0.839216, green: 0.952941, blue: 1),
@@ -769,8 +777,8 @@ public struct CosmosBrand: Identifiable, Sendable {
         colorIconBrand: Color(red: 0, green: 0.533333, blue: 1),
         colorIconBrandHover: Color(red: 0.023529, green: 0.596078, blue: 1),
         colorIconBrandPressed: Color(red: 0.031373, green: 0.407843, blue: 0.772549),
-        colorIconBrandOnBgFillSubtlestHover: Color(red: 0.031373, green: 0.407843, blue: 0.772549),
-        colorIconBrandOnBgFillSubtlestPressed: Color(red: 0.05098, green: 0.345098, blue: 0.607843),
+        colorIconOnBrandSubtlestHover: Color(red: 0.031373, green: 0.407843, blue: 0.772549),
+        colorIconOnBrandSubtlestPressed: Color(red: 0.05098, green: 0.345098, blue: 0.607843),
         colorIconBrandInverse: Color(red: 0.282353, green: 0.733333, blue: 1),
         colorIconBrandInverseHover: Color(red: 0.513725, green: 0.87451, blue: 1),
         colorIconBrandInversePressed: Color(red: 0.709804, green: 0.917647, blue: 1),
@@ -990,19 +998,21 @@ public struct CosmosBrand: Identifiable, Sendable {
     public static let myBiz = CosmosBrand(
         id: "mybiz",
         name: "myBiz",
-        colorBgSurfaceBrand: Color(red: 1, green: 0.94902, blue: 0.929412),
-        colorBgFillBrand: Color(red: 1, green: 0.286275, blue: 0.160784),
-        colorBgFillBrandHover: Color(red: 0.996078, green: 0.168627, blue: 0.066667),
-        colorBgFillBrandPressed: Color(red: 0.937255, green: 0.066667, blue: 0.027451),
-        colorBgFillBrandSubtlest: Color(red: 1, green: 0.94902, blue: 0.929412),
-        colorBgFillBrandSubtlestHover: Color(red: 1, green: 0.878431, blue: 0.831373),
-        colorBgFillBrandSubtlestPressed: Color(red: 1, green: 0.737255, blue: 0.658824),
-        colorBgFillBrandInverse: Color(red: 1, green: 0.560784, blue: 0.443137),
+        colorSurfaceBrand: Color(red: 1, green: 0.94902, blue: 0.929412),
+        colorControlBrand: Color(red: 1, green: 0.286275, blue: 0.160784),
+        colorControlBrandHover: Color(red: 0.996078, green: 0.168627, blue: 0.066667),
+        colorControlBrandPressed: Color(red: 0.937255, green: 0.066667, blue: 0.027451),
+        colorControlBrandSubtle: Color(red: 1, green: 0.878431, blue: 0.831373),
+        colorControlBrandSubtleHover: Color(red: 1, green: 0.737255, blue: 0.658824),
+        colorControlBrandSubtlest: Color(red: 1, green: 0.94902, blue: 0.929412),
+        colorControlBrandSubtlestHover: Color(red: 1, green: 0.878431, blue: 0.831373),
+        colorControlBrandSubtlestPressed: Color(red: 1, green: 0.737255, blue: 0.658824),
+        colorControlBrandInverse: Color(red: 1, green: 0.560784, blue: 0.443137),
         colorTextBrand: Color(red: 1, green: 0.286275, blue: 0.160784),
         colorTextBrandHover: Color(red: 0.996078, green: 0.168627, blue: 0.066667),
         colorTextBrandPressed: Color(red: 0.937255, green: 0.066667, blue: 0.027451),
-        colorTextBrandOnBgFillSubtlestHover: Color(red: 0.937255, green: 0.066667, blue: 0.027451),
-        colorTextBrandOnBgFillSubtlestPressed: Color(red: 0.776471, green: 0.031373, blue: 0.039216),
+        colorTextOnBrandSubtlestHover: Color(red: 0.937255, green: 0.066667, blue: 0.027451),
+        colorTextOnBrandSubtlestPressed: Color(red: 0.776471, green: 0.031373, blue: 0.039216),
         colorTextBrandInverse: Color(red: 1, green: 0.737255, blue: 0.658824),
         colorTextBrandInverseHover: Color(red: 1, green: 0.878431, blue: 0.831373),
         colorTextBrandInversePressed: Color(red: 1, green: 0.94902, blue: 0.929412),
@@ -1015,8 +1025,8 @@ public struct CosmosBrand: Identifiable, Sendable {
         colorIconBrand: Color(red: 1, green: 0.286275, blue: 0.160784),
         colorIconBrandHover: Color(red: 0.996078, green: 0.168627, blue: 0.066667),
         colorIconBrandPressed: Color(red: 0.937255, green: 0.066667, blue: 0.027451),
-        colorIconBrandOnBgFillSubtlestHover: Color(red: 0.937255, green: 0.066667, blue: 0.027451),
-        colorIconBrandOnBgFillSubtlestPressed: Color(red: 0.776471, green: 0.031373, blue: 0.039216),
+        colorIconOnBrandSubtlestHover: Color(red: 0.937255, green: 0.066667, blue: 0.027451),
+        colorIconOnBrandSubtlestPressed: Color(red: 0.776471, green: 0.031373, blue: 0.039216),
         colorIconBrandInverse: Color(red: 1, green: 0.560784, blue: 0.443137),
         colorIconBrandInverseHover: Color(red: 1, green: 0.737255, blue: 0.658824),
         colorIconBrandInversePressed: Color(red: 1, green: 0.878431, blue: 0.831373),
@@ -1236,19 +1246,21 @@ public struct CosmosBrand: Identifiable, Sendable {
     public static let goibibo = CosmosBrand(
         id: "goibibo",
         name: "Goibibo",
-        colorBgSurfaceBrand: Color(red: 1, green: 0.968627, blue: 0.92549),
-        colorBgFillBrand: Color(red: 0.956863, green: 0.34902, blue: 0),
-        colorBgFillBrandHover: Color(red: 0.8, green: 0.254902, blue: 0.007843),
-        colorBgFillBrandPressed: Color(red: 0.631373, green: 0.203922, blue: 0.043137),
-        colorBgFillBrandSubtlest: Color(red: 1, green: 0.968627, blue: 0.92549),
-        colorBgFillBrandSubtlestHover: Color(red: 1, green: 0.929412, blue: 0.827451),
-        colorBgFillBrandSubtlestPressed: Color(red: 1, green: 0.843137, blue: 0.647059),
-        colorBgFillBrandInverse: Color(red: 1, green: 0.576471, blue: 0.196078),
+        colorSurfaceBrand: Color(red: 1, green: 0.968627, blue: 0.92549),
+        colorControlBrand: Color(red: 0.956863, green: 0.34902, blue: 0),
+        colorControlBrandHover: Color(red: 0.8, green: 0.254902, blue: 0.007843),
+        colorControlBrandPressed: Color(red: 0.631373, green: 0.203922, blue: 0.043137),
+        colorControlBrandSubtle: Color(red: 1, green: 0.929412, blue: 0.827451),
+        colorControlBrandSubtleHover: Color(red: 1, green: 0.843137, blue: 0.647059),
+        colorControlBrandSubtlest: Color(red: 1, green: 0.968627, blue: 0.92549),
+        colorControlBrandSubtlestHover: Color(red: 1, green: 0.929412, blue: 0.827451),
+        colorControlBrandSubtlestPressed: Color(red: 1, green: 0.843137, blue: 0.647059),
+        colorControlBrandInverse: Color(red: 1, green: 0.576471, blue: 0.196078),
         colorTextBrand: Color(red: 0.956863, green: 0.34902, blue: 0),
         colorTextBrandHover: Color(red: 0.8, green: 0.254902, blue: 0.007843),
         colorTextBrandPressed: Color(red: 0.631373, green: 0.203922, blue: 0.043137),
-        colorTextBrandOnBgFillSubtlestHover: Color(red: 0.631373, green: 0.203922, blue: 0.043137),
-        colorTextBrandOnBgFillSubtlestPressed: Color(red: 0.509804, green: 0.176471, blue: 0.047059),
+        colorTextOnBrandSubtlestHover: Color(red: 0.631373, green: 0.203922, blue: 0.043137),
+        colorTextOnBrandSubtlestPressed: Color(red: 0.509804, green: 0.176471, blue: 0.047059),
         colorTextBrandInverse: Color(red: 1, green: 0.733333, blue: 0.427451),
         colorTextBrandInverseHover: Color(red: 1, green: 0.843137, blue: 0.647059),
         colorTextBrandInversePressed: Color(red: 1, green: 0.929412, blue: 0.827451),
@@ -1261,8 +1273,8 @@ public struct CosmosBrand: Identifiable, Sendable {
         colorIconBrand: Color(red: 0.956863, green: 0.34902, blue: 0),
         colorIconBrandHover: Color(red: 0.8, green: 0.254902, blue: 0.007843),
         colorIconBrandPressed: Color(red: 0.631373, green: 0.203922, blue: 0.043137),
-        colorIconBrandOnBgFillSubtlestHover: Color(red: 0.631373, green: 0.203922, blue: 0.043137),
-        colorIconBrandOnBgFillSubtlestPressed: Color(red: 0.509804, green: 0.176471, blue: 0.047059),
+        colorIconOnBrandSubtlestHover: Color(red: 0.631373, green: 0.203922, blue: 0.043137),
+        colorIconOnBrandSubtlestPressed: Color(red: 0.509804, green: 0.176471, blue: 0.047059),
         colorIconBrandInverse: Color(red: 1, green: 0.576471, blue: 0.196078),
         colorIconBrandInverseHover: Color(red: 1, green: 0.733333, blue: 0.427451),
         colorIconBrandInversePressed: Color(red: 1, green: 0.843137, blue: 0.647059),

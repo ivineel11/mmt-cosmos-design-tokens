@@ -124,17 +124,17 @@ Token names follow `radio/{property}-{selection}-{intent}-{state}`, where `inten
 
 | Intent | Default | Hover | Pressed | Disabled |
 |---|---|---|---|---|
-| Default | `color.bg-fill` | `color.bg-fill-brand-subtlest` | `color.bg-fill-brand-subtlest-hover` | `color.bg-fill-disabled-subtle` |
-| Error | `color.bg-fill` | `color.bg-fill-warning-subtlest` | `color.bg-fill-warning-subtlest-hover` | `color.bg-fill-disabled-subtle` |
+| Default | `color.control` | `color.control-brand-subtlest` | `color.control-brand-subtle` | `color.control-disabled` |
+| Error | `color.control` | `color.control-danger-subtlest` | `color.control-danger-subtle` | `color.control-disabled` |
 
 ### Ring — `radio/border-*`
 
 | Selection | Intent | Default | Hover | Pressed | Disabled |
 |---|---|---|---|---|---|
 | Unselected | Default | `color.border-strong` | `color.border-brand` | `color.border-brand-pressed` | `color.border-disabled-strong` |
-| Unselected | Error | `color.border-warning-strong` | `color.border-warning-strong-hover` | `color.border-warning-strong-pressed` | `color.border-disabled-strong` |
+| Unselected | Error | `color.border-danger-strong` | `color.border-danger-strong-hover` | `color.border-danger-strong-pressed` | `color.border-disabled-strong` |
 | Selected | Default | `color.border-brand` | `color.border-brand-hover` | `color.border-brand-pressed` | `color.border-disabled-strong` |
-| Selected | Error | `color.border-warning-strong` | `color.border-warning-strong-hover` | `color.border-warning-strong-pressed` | `color.border-disabled-strong` |
+| Selected | Error | `color.border-danger-strong` | `color.border-danger-strong-hover` | `color.border-danger-strong-pressed` | `color.border-disabled-strong` |
 
 The ring is the one property that carries selection: neutral when unselected, brand when selected. Hovering an unselected radio previews that by moving the ring to brand, which is why the unselected hover and selected default rows resolve to the same hex.
 
@@ -147,9 +147,9 @@ Only rendered when selected.
 | Intent | Default | Hover | Pressed | Disabled |
 |---|---|---|---|---|
 | Default | `color.text-brand` | `color.text-brand-hover` | `color.text-brand-pressed` | `color.text-disabled` |
-| Error | `color.text-warning` | `color.text-warning-hover` | `color.text-warning-pressed` | `color.text-disabled` |
+| Error | `color.text-danger` | `color.text-danger-hover` | `color.text-danger-pressed` | `color.text-disabled` |
 
-The dot uses the brand/warning **foreground** ramp, which steps 700 → 600 → 800 exactly as `border-brand` does, so ring and dot move together through hover and press and always resolve to the same hex. That is what makes the control read as one mark rather than a ring with a separately-coloured filling.
+The dot uses the brand/danger **foreground** ramp, which steps 700 → 600 → 800 exactly as `border-brand` does, so ring and dot move together through hover and press and always resolve to the same hex. That is what makes the control read as one mark rather than a ring with a separately-coloured filling.
 
 `icon-*` would be the more literal family for a small filled indicator, but the semantic tier only carries a single `color.icon-brand` step with no hover or pressed siblings. Using the complete `text-*` ramp keeps all four states in one family; if `icon-brand-hover` / `-pressed` are ever added, repoint these eight tokens.
 
@@ -160,7 +160,7 @@ The dot uses the brand/warning **foreground** ramp, which steps 700 → 600 → 
 | `radio/label-default` | `color.text-primary` | Label, all states except Disabled |
 | `radio/label-disabled` | `color.text-disabled` | Label, Disabled |
 | `radio/description-default` | `color.text-secondary` | Description, Default intent |
-| `radio/description-error` | `color.text-warning` | Description, Error intent |
+| `radio/description-error` | `color.text-danger` | Description, Error intent |
 | `radio/description-disabled` | `color.text-disabled` | Description, Disabled |
 
 The label stays neutral in the Error intent. The control and the description carry the error so it reads as one message, not two. Disabled wins over Error for both label and description.
@@ -173,7 +173,7 @@ Material's state layer takes **the colour of the content it belongs to**, so it 
 |---|---|---|
 | Unselected, Default intent | `radio/state-layer-unselected` | `color.border-strong` |
 | Selected, Default intent | `radio/state-layer-selected` | `color.border-brand` |
-| Either selection, Error intent | `radio/state-layer-error` | `color.border-warning-strong` |
+| Either selection, Error intent | `radio/state-layer-error` | `color.border-danger-strong` |
 
 Opacity is a separate token so it can vary per state while the colours stay shared: `radio/state-layer-opacity-focus`, which aliases the system-wide `opacity.state-layer-focus` (10%, matching Material's focus value). Retune it there, not here. The hover (8%) and pressed (10%) steps now exist as `opacity.state-layer-hover` and `-pressed`, but no component consumes them yet — see Known gaps.
 

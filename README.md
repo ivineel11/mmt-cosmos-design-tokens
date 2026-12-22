@@ -96,9 +96,9 @@ The system has three tiers. Brand sets override selected semantic values before 
 | Token set | Purpose | Primary Button example |
 | --- | --- | --- |
 | `primitives` | Store raw colours, font families, sizes and other values. | `color.azure.700` holds `#0088FF`. |
-| `semantic` | Name the role and alias a primitive. | `color.bg-fill-brand` points to `{color.azure.700}`. |
+| `semantic` | Name the role and alias a primitive. | `color.control-brand` points to `{color.azure.700}`. |
 | `brands/mybiz`, `brands/goibibo` | Override existing semantic colours, font families or weights with primitive aliases. Descriptions are inherited. | myBiz points the same role to `{color.pomegranate.400}`. |
-| `component` | Bind a component property and state to a semantic role. | `button.bg-primary-default` points to `{color.bg-fill-brand}`. |
+| `component` | Bind a component property and state to a semantic role. | `button.bg-primary-default` points to `{color.control-brand}`. |
 
 ### Brands
 
@@ -130,9 +130,11 @@ The build writes the following tracked files. Make changes in the source or [bui
 
 | Platform | Generated files |
 | --- | --- |
-| [Web](dist/web/) | `tokens.css`, `tokens.ts`, `brands.ts` |
-| [iOS](dist/ios/) | `CosmosTokens.swift`, `CosmosBrand.swift`, `LineHeight.swift`, `Motion.swift`, `Typography.swift` |
-| [Android](dist/android/) | `CosmosTokens.kt`, `CosmosBrand.kt`, `CosmosMotion.kt`, `CosmosTypography.kt` |
+| [Web](dist/web/) | `tokens.css`, `tokens.ts`, `brands.ts`, `deprecated.css`, `deprecated.ts` |
+| [iOS](dist/ios/) | `CosmosTokens.swift`, `CosmosBrand.swift`, `LineHeight.swift`, `Motion.swift`, `Typography.swift`, `CosmosDeprecated.swift` |
+| [Android](dist/android/) | `CosmosTokens.kt`, `CosmosBrand.kt`, `CosmosMotion.kt`, `CosmosTypography.kt`, `CosmosDeprecated.kt` |
+
+The deprecated files keep the previous semantic colour names working while an app moves to the new ones (see [Old colour names](docs/platform-usage.md#old-colour-names)).
 
 ## Usage examples
 
@@ -146,8 +148,8 @@ Import the CSS once. Set `data-brand="mybiz"` or `data-brand="goibibo"` on a con
 @import "./dist/web/tokens.css";
 
 .primary-action {
-  background: var(--color-bg-fill-brand);
-  color: var(--color-text-brand-on-bg-fill);
+  background: var(--color-control-brand);
+  color: var(--color-text-on-brand);
   border-radius: var(--radius-sm);
 }
 ```
@@ -161,7 +163,7 @@ import tokens from "./dist/web/tokens.ts";
 import { brands } from "./dist/web/brands.ts";
 
 const text = tokens.color["text-primary"];
-const fill = brands.mybiz.tokens.colorBgFillBrand;
+const fill = brands.mybiz.tokens.colorControlBrand;
 ```
 
 ### iOS (SwiftUI)
@@ -174,9 +176,9 @@ struct BookingAction: View {
 
   var body: some View {
     Text("Book")
-      .foregroundStyle(CosmosTokens.colorTextBrandOnBgFill)
+      .foregroundStyle(CosmosTokens.colorTextOnBrand)
       .padding(CosmosTokens.spaceMd)
-      .background(brand.colorBgFillBrand)
+      .background(brand.colorControlBrand)
   }
 }
 ```
@@ -188,8 +190,8 @@ Use `LocalCosmosBrand` for the current brand. The generated package is `com.make
 ```kotlin
 Text(
     text = "Book",
-    color = CosmosTokens.colorTextBrandOnBgFill,
-    modifier = Modifier.background(LocalCosmosBrand.current.colorBgFillBrand)
+    color = CosmosTokens.colorTextOnBrand,
+    modifier = Modifier.background(LocalCosmosBrand.current.colorControlBrand)
 )
 ```
 
@@ -201,7 +203,7 @@ The [design guide](docs/design-decisions.md) explains the reasoning behind these
 
 ### Core design principles
 
-- Choose roles by intent. Use [surfaces](docs/design-decisions.md#surface-or-fill) for containers and fills for controls, marks and interactive rows.
+- Choose roles by intent. Use [surfaces](docs/design-decisions.md#surface-or-control) for containers and control tokens for controls, marks and interactive rows.
 - Pair text and icons with the corresponding background role. Review contrast in every affected brand.
 - Use complete typography styles. Composites read `typeface.default` and `weight.*` so brands can switch fonts.
 - Use `space.*` for layout. When you introduce a semantic alias for a dimension, migrate components that referenced the primitive directly.

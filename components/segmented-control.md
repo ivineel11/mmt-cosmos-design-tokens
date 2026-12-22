@@ -108,7 +108,7 @@ Each example is shown in all three thumb styles and both shapes, so they can be 
   - Dragging vertically more than a few points cancels the drag and returns the thumb, so a scroll that starts on the control still scrolls the page.
 - **Disabled segments** keep their place so the control does not shift. The thumb skips them when it snaps, and taps on them do nothing. Explain why nearby when the reason is not obvious.
 - **Width.** The control fills the width it is given, usually the screen width minus 16 on each side. Segments share it equally. Keep labels short enough to fit; the truncation is a safety net, not a layout.
-- **Background.** The grey track is made for white surfaces (`bg`, `bg-surface-secondary`). On the grey page (`bg-secondary`) the track has the same grey and disappears, so place the control inside a white card there.
+- **Background.** The grey track is made for white surfaces (`canvas`, `surface-secondary`). On the grey page (`canvas-secondary`) the track has the same grey and disappears, so place the control inside a white card there.
 
 ### Motion
 
@@ -163,8 +163,8 @@ The focus ring sits **outside** the segment: a 2 px gap, then the 2 px ring, whi
 ## Color
 
 Token names follow `segmented-control/{property}-{selected|unselected}-{state}`. Shared tokens apply to every style; `neutral-*`, `brand-*` and `tinted-*` tokens apply to one style only. Focus uses the Default colours plus the ring. Like Button, every selected state binds its own icon token, and each aliases the icon role for the fill underneath it:
-- Brand uses `icon-brand-on-bg-fill` at rest and pressed, the Button primary pattern.
-- Tinted uses `icon-brand` then `icon-brand-on-bg-fill-subtlest-pressed`, the Button tertiary pattern.
+- Brand uses `icon-on-brand` at rest and pressed, the Button primary pattern.
+- Tinted uses `icon-brand` then `icon-on-brand-subtlest-pressed`, the Button tertiary pattern.
 - Neutral uses `icon-brand` then `icon-brand-pressed` on its grey pressed thumb.
 
 On Brand the label and icon keep their white while pressed, and only the thumb darkens. Neutral and Tinted also darken the brand label and icon one step, because `text-brand` falls below even the 3:1 azure exception on their pressed thumbs: 2.79:1 on the Neutral grey #E5E5E5 and 2.71:1 on the pressed tint. Tinted darkens its outline too.
@@ -173,11 +173,11 @@ On Brand the label and icon keep their white while pressed, and only the thumb d
 
 | Element | Default, Focus | Pressed | Disabled |
 |---|---|---|---|
-| Track | `track` → `bg-fill-secondary` #F5F5F5 | same | same |
-| Unselected fill | `bg-unselected-default` → transparent | `bg-unselected-pressed` → `bg-fill-pressed-strong` #E5E5E5 | transparent |
+| Track | `track` → `control-secondary` #F5F5F5 | same | same |
+| Unselected fill | `bg-unselected-default` → transparent | `bg-unselected-pressed` → `control-pressed` #E5E5E5 | transparent |
 | Unselected label | `label-unselected-default` → `text-secondary` #525252 | `label-unselected-pressed` → `text-primary` #0A0A0A | `label-disabled` → `text-disabled` #A1A1A1 |
-| Unselected icon | `icon-unselected-default` → `icon-secondary` #525252 | `icon-unselected-pressed` → `icon` #0A0A0A | `icon-disabled` → `icon-disabled` #A1A1A1 |
-| Selected thumb, disabled | – | – | `thumb-disabled` → `bg-fill-disabled-subtle` #E5E5E5, no shadow |
+| Unselected icon | `icon-unselected-default` → `icon-secondary` #525252 | `icon-unselected-pressed` → `icon-primary` #0A0A0A | `icon-disabled` → `icon-disabled` #A1A1A1 |
+| Selected thumb, disabled | – | – | `thumb-disabled` → `control-disabled` #E5E5E5, no shadow |
 | Selected label and icon, disabled | – | – | `label-disabled`, `icon-disabled` #A1A1A1 |
 | Focus ring, drawn outside the segment | `focus-ring` → `border-focus` #0088FF | – | – |
 
@@ -185,7 +185,7 @@ On Brand the label and icon keep their white while pressed, and only the thumb d
 
 | Element | Default, Focus | Pressed |
 |---|---|---|
-| Thumb | `neutral-thumb-default` → `bg-fill` #FFFFFF | `neutral-thumb-pressed` → `bg-fill-pressed-strong` #E5E5E5 |
+| Thumb | `neutral-thumb-default` → `control` #FFFFFF | `neutral-thumb-pressed` → `control-pressed` #E5E5E5 |
 | Thumb shadow | `neutral-thumb-shadow` → `shadow.card` | same |
 | Label | `neutral-label-selected-default` → `text-brand` #0088FF | `neutral-label-selected-pressed` → `text-brand-pressed` #0868C5 |
 | Icon | `neutral-icon-selected-default` → `icon-brand` #0088FF | `neutral-icon-selected-pressed` → `icon-brand-pressed` #0868C5 |
@@ -194,9 +194,9 @@ On Brand the label and icon keep their white while pressed, and only the thumb d
 
 | Element | Default, Focus | Pressed |
 |---|---|---|
-| Thumb | `brand-thumb-default` → `bg-fill-brand` #0088FF | `brand-thumb-pressed` → `bg-fill-brand-pressed` #0D589B |
-| Label | `brand-label-selected-default` → `text-brand-on-bg-fill` #FFFFFF | same |
-| Icon | `brand-icon-selected-default` → `icon-brand-on-bg-fill` #FFFFFF | `brand-icon-selected-pressed` → `icon-brand-on-bg-fill` #FFFFFF |
+| Thumb | `brand-thumb-default` → `control-brand` #0088FF | `brand-thumb-pressed` → `control-brand-pressed` #0D589B |
+| Label | `brand-label-selected-default` → `text-on-brand` #FFFFFF | same |
+| Icon | `brand-icon-selected-default` → `icon-on-brand` #FFFFFF | `brand-icon-selected-pressed` → `icon-on-brand` #FFFFFF |
 
 All three styles share one disabled look, with no shadow and no outline, following the Button primary disabled treatment, so a disabled control reads the same whichever style ships.
 
@@ -206,10 +206,10 @@ The same treatment as a selected Chip.
 
 | Element | Default, Focus | Pressed |
 |---|---|---|
-| Thumb | `tinted-thumb-default` → `bg-fill-brand-subtlest` #EDFAFF | `tinted-thumb-pressed` → `bg-fill-brand-subtlest-pressed` #B5EAFF |
+| Thumb | `tinted-thumb-default` → `control-brand-subtlest` #EDFAFF | `tinted-thumb-pressed` → `control-brand-subtlest-pressed` #B5EAFF |
 | Thumb outline, 1 px inside | `tinted-thumb-border-default` → `border-brand` #0088FF | `tinted-thumb-border-pressed` → `border-brand-pressed` #0868C5 |
-| Label | `tinted-label-selected-default` → `text-brand` #0088FF | `tinted-label-selected-pressed` → `text-brand-on-bg-fill-subtlest-pressed` #0D589B |
-| Icon | `tinted-icon-selected-default` → `icon-brand` #0088FF | `tinted-icon-selected-pressed` → `icon-brand-on-bg-fill-subtlest-pressed` #0D589B |
+| Label | `tinted-label-selected-default` → `text-brand` #0088FF | `tinted-label-selected-pressed` → `text-on-brand-subtlest-pressed` #0D589B |
+| Icon | `tinted-icon-selected-default` → `icon-brand` #0088FF | `tinted-icon-selected-pressed` → `icon-on-brand-subtlest-pressed` #0D589B |
 
 This component adds no semantic roles.
 
@@ -265,7 +265,7 @@ The tokens also compile for web (`--segmented-control-*`), but this component is
 ## Known gaps
 
 - **Neutral thumb contrast.** The white thumb is 1.09:1 against the track, below 3:1. The same is true of the system iOS control. The shadow and the brand label carry the selection. This is one of the things the style test should weigh.
-- **The track disappears on the grey page.** The track and `bg-secondary` are both #F5F5F5. Place the control on white, or inside a white card.
+- **The track disappears on the grey page.** The track and `canvas-secondary` are both #F5F5F5. Place the control on white, or inside a white card.
 - **No haptics tokens.** The haptics are documented above; there is no token for them.
 - **`focus-ring-offset` is not bound in Figma.** As on Tab and Chip, the ring position is geometry: the Focus ring rectangle sits 4 px outside the segment with stretch constraints. It binds its width, radius and colour.
 - **Figma cannot show the slide.** Each selected Segment paints its own thumb, so the drag interaction exists only in code and in prototypes.

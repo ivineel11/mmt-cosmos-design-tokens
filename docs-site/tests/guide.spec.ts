@@ -43,10 +43,10 @@ test("Geist direction · token lookup, aliases and platform switch", async ({
   await expect(page.locator("article code")).toHaveText(
     "CosmosTokens.buttonBgPrimaryDefault",
   );
-  await page.getByRole("link", { name: "color.bg-fill-brand" }).click();
+  await page.getByRole("link", { name: "color.control-brand" }).click();
   await expect(page.locator("article")).toContainText("color.azure.700");
   await expect(page.locator("article code")).toHaveText(
-    "CosmosTokens.colorBgFillBrand",
+    "CosmosTokens.colorControlBrand",
   );
   await page.getByRole("link", { name: "color.azure.700" }).click();
   await expect(page.locator("article code")).toHaveText(
@@ -54,10 +54,10 @@ test("Geist direction · token lookup, aliases and platform switch", async ({
   );
   await page.goBack();
   await expect(page.locator("article code")).toHaveText(
-    "CosmosTokens.colorBgFillBrand",
+    "CosmosTokens.colorControlBrand",
   );
   await page.reload();
-  await expect(page.locator("article h2")).toHaveText("color.bg-fill-brand");
+  await expect(page.locator("article h2")).toHaveText("color.control-brand");
   await expect(page.locator(".cg-surface")).toHaveCSS("color-scheme", "dark");
 });
 
@@ -123,8 +123,8 @@ test("Tokens opens the guide and links to the separate Token Explorer", async ({
   await page
     .getByRole("link", { name: /\bbutton\.bg-primary-default(?=\s|$)/ })
     .click();
-  await page.getByRole("link", { name: "color.bg-fill-brand" }).click();
-  await expect(page.locator("article h2")).toHaveText("color.bg-fill-brand");
+  await page.getByRole("link", { name: "color.control-brand" }).click();
+  await expect(page.locator("article h2")).toHaveText("color.control-brand");
   await expect(hero).toHaveCount(0);
   await page.getByRole("button", { name: "Close token details" }).click();
   await expect(page).toHaveURL(/#TokenExplorer$/);

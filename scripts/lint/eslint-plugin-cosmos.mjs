@@ -28,7 +28,7 @@ const noHardcodedColor = {
     schema: [],
     messages: {
       style: "Colour literal {{value}} in a style. Use a token (var(--color-…)); for a translucent colour, color-mix a colour token with an opacity token.",
-      className: "Colour literal {{value}} in a Tailwind arbitrary value. Use a token, e.g. bg-(--color-bg-surface).",
+      className: "Colour literal {{value}} in a Tailwind arbitrary value. Use a token, e.g. bg-(--color-surface).",
     },
   },
   create(context) {

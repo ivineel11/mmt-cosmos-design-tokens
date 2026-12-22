@@ -121,7 +121,7 @@ export const layers: Study = () => {
   };
 };
 
-const role = token("color.bg-fill-brand");
+const role = token("color.control-brand");
 const links = all.filter((t) => t.reference === role.path);
 const primitive = token(role.reference!);
 

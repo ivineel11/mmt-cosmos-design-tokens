@@ -20,8 +20,8 @@ As on Chip, **the border is a layer, not a variant**: an absolutely positioned `
 
 | Canvas | Show border | Unselected | Selected |
 |---|---|---|---|
-| White page or card (`bg`, `bg-surface-secondary`) | On | Grey border | Blue border |
-| Grey page (`bg-secondary`) | Off | No border; the white fill stands off the grey | Blue border (always on) |
+| White page or card (`canvas`, `surface-secondary`) | On | Grey border | Blue border |
+| Grey page (`canvas-secondary`) | Off | No border; the white fill stands off the grey | Blue border (always on) |
 
 Focus is drawn by a dedicated ring rectangle outside the auto-layout flow, as on Chip, so showing focus never reflows a row of chips.
 
@@ -81,7 +81,7 @@ Swapped icons keep the chip icon colour.
 |---|---|---|
 | 1 | `label="One way"`, `icon=<plane>`, `selected`; siblings "Round trip", "Multi-city" | Single-choice trip type row. Set each instance to Fill so the chips are equal width. |
 | 2 | `label="Economy"`, `secondaryText="Rs 4,532"`, `labelTrailingIcon=chevron-down`, `selected` | Cabin class with a fare. |
-| 3 | `label="Afternoon"`, `bordered=false`, `selected` on `bg-secondary` | The border stays on because the chip is selected. |
+| 3 | `label="Afternoon"`, `bordered=false`, `selected` on `canvas-secondary` | The border stays on because the chip is selected. |
 | 4 | `label="Fri, 12 Dec"`, `secondaryText="Rs 4,532"`, `leading=none`, `selected` | Date and fare picker without a leading element. |
 | 5 | `label="IndiGo"`, `secondaryText="Rs 4,532"`, `leading=image`, `image=<logo>`, `selected` | Airline picker with fares. |
 | 6 | `label="Goa"`, `secondaryText="From Rs 3,899"`, `leading=image`, `imageShape=square`, `image=<photo>` | Destination picker. |
@@ -191,7 +191,7 @@ The accessible name is the label followed by the secondary text ("Economy, Rs 4,
 - **No truncation or max width.** Labels do not wrap or truncate. Keep them to one or two words; a product-defined max width and ellipsis rule is still to come, as on Chip.
 - **The secondary trailing icon toggle only matters while the secondary line is on.** Figma cannot nest the booleans, so the inspector shows both regardless.
 - **Leading image is not dimmed when disabled.** Disabled is a solid colour change in Cosmos, never an opacity, and an image cannot be recoloured. Desaturate it in code if needed, as on Chip.
-- **Hover and pressed on the grey canvas.** As on Chip, an unselected borderless chip loses its fill on hover and pressed on `bg-secondary`.
+- **Hover and pressed on the grey canvas.** As on Chip, an unselected borderless chip loses its fill on hover and pressed on `canvas-secondary`.
 - **`chip/focus-ring-offset` is not bound in Figma.** The 4 px outset is ring geometry, as on Chip.
 - **No dark mode.** All variable collections are single-mode.
 - **Not uSpec-generated.** Hand-authored next to the Figma build.

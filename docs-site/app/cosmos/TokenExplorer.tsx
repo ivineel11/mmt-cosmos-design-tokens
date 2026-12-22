@@ -455,7 +455,7 @@ export default function TokenExplorer({
                   selected?.item.path ||
                     (searching && results[0]?.item.path) ||
                     previous ||
-                    "color.bg-fill-brand",
+                    "color.control-brand",
                 )
               }
             >

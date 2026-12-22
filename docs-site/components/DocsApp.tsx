@@ -9,7 +9,7 @@ import { Contrast } from "@/components/sections/Contrast";
 import { Palettes } from "@/components/sections/Palettes";
 import { ScaleTable, previews } from "@/components/sections/ScaleTable";
 import { SemanticColors } from "@/components/sections/SemanticColors";
-import { SurfaceOrFill } from "@/components/sections/SurfaceOrFill";
+import { SurfaceOrControl } from "@/components/sections/SurfaceOrControl";
 import { Typography } from "@/components/sections/Typography";
 import { filterData, populatedSections } from "@/lib/filter";
 import type { Platform, TokenData } from "@/lib/types";
@@ -90,13 +90,13 @@ export function DocsApp({ data }: { data: TokenData }) {
             </Section>
           )}
 
-          {populated.has("surface-or-fill") && (
+          {populated.has("surface-or-control") && (
             <Section
-              id="surface-or-fill"
-              title="Surface or fill"
-              description="bg-surface and bg-fill often share a colour, so never pick between them by colour. Pick by what the colour belongs to: the body of a control or mark is a fill, an area that holds content is a surface."
+              id="surface-or-control"
+              title="Surface or control"
+              description="surface and control often share a colour, so never pick between them by colour. Pick by what the colour belongs to: the body of a control or mark takes a control token, an area that holds content is a surface."
             >
-              <SurfaceOrFill />
+              <SurfaceOrControl />
             </Section>
           )}
 

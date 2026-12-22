@@ -135,20 +135,20 @@ The Input examples frame (`1013:8`) shows realistic copy:
 
 | Element | Default, Read-only | Hover | Pressed | Active, Typing | Error | Disabled |
 |---|---|---|---|---|---|---|
-| Fill | `bg-default` → `bg-fill` #FFFFFF | same | `bg-pressed` → `bg-fill-pressed-subtle` #F5F5F5 | `bg-default` | `bg-error` → `bg-fill-warning-subtlest` #FEF2F2; pressed `bg-error-pressed` → `bg-fill-warning-subtle` #FFE2E2 | `bg-disabled` → `bg-fill-disabled-subtlest` #F5F5F5 |
-| Outline | `border-default` → `border` #D4D4D4 | `border-hover` → `border-strong` #737373 | `border-pressed` → `border-strong` #737373 | `border-active` → `border-brand` #0088FF, 1 px | `border-error-default` → `border-warning-strong` #C10007; hover and pressed `border-error-hover` / `border-error-pressed` → `border-warning-strong-hover` #E7000B; active `border-error-active` #C10007, 1 px | `border-disabled` → `border-disabled-subtlest` #F5F5F5, the same grey as the disabled body, so the outline disappears |
-| Label | `label-default` → `text-secondary` #525252 | same | same | same | `label-error` → `text-warning` #C10007 | `label-disabled` → `text-disabled` #A1A1A1 |
+| Fill | `bg-default` → `control` #FFFFFF | same | `bg-pressed` → `control-pressed-subtle` #F5F5F5 | `bg-default` | `bg-error` → `control-danger-subtlest` #FEF2F2; pressed `bg-error-pressed` → `control-danger-subtle` #FFE2E2 | `bg-disabled` → `control-disabled-subtle` #F5F5F5 |
+| Outline | `border-default` → `border` #D4D4D4 | `border-hover` → `border-strong` #737373 | `border-pressed` → `border-strong` #737373 | `border-active` → `border-brand` #0088FF, 1 px | `border-error-default` → `border-danger-strong` #C10007; hover `border-error-hover` → `border-danger-strong-hover` #E7000B; pressed `border-error-pressed` → `border-danger-strong-pressed` #9F0712; active `border-error-active` #C10007, 1 px | `border-disabled` → `border-disabled-subtlest` #F5F5F5, the same grey as the disabled body, so the outline disappears |
+| Label | `label-default` → `text-secondary` #525252 | same | same | same | `label-error` → `text-danger` #C10007 | `label-disabled` → `text-disabled` #A1A1A1 |
 | Value | `value-default` → `text-primary` #0A0A0A | same | same | same | same | `value-disabled` → `text-disabled` |
 | Placeholder | – | – | – | `placeholder` → `text-secondary` (Active, empty) | same | – |
 | Prefix | `prefix-default` → `text-secondary` | same | same | same | same | `prefix-disabled` → `text-disabled` |
-| Caret | – | – | – | `caret-default` → `text-primary`; none when read-only | `caret-error` → `text-warning` | – |
+| Caret | – | – | – | `caret-default` → `text-primary`; none when read-only | `caret-error` → `text-danger` | – |
 | Icons, Clear, chevron | `icon-default` → `icon-secondary` #525252 | same | same | same | same | `icon-disabled` → `icon-disabled` #A1A1A1 |
-| Supporting text | `supporting-default` → `text-secondary` | same | same | same | `supporting-error` → `text-warning` | `supporting-disabled` → `text-disabled` |
-| Error glyph | – | – | – | – | `supporting-icon-error` → `icon-warning` #C10007 | hidden |
+| Supporting text | `supporting-default` → `text-secondary` | same | same | same | `supporting-error` → `text-danger` | `supporting-disabled` → `text-disabled` |
+| Error glyph | – | – | – | – | `supporting-icon-error` → `icon-danger` #C10007 | hidden |
 
-- **Every fill is a `bg-fill` role.** The resting fill is `bg-fill`, not the page `bg`, so the field stays white on the grey `bg-secondary` canvas. The error and disabled fills use two semantic tokens added for Input: `bg-fill-warning-subtlest` (red.50) and `bg-fill-disabled-subtler` (neutral.100).
+- **Every fill is a `control` role.** The resting fill is `control`, not the page `canvas`, so the field stays white on the grey `canvas-secondary` canvas. The error and disabled fills use two semantic tokens added for Input: `control-danger-subtlest` (red.50) and `control-disabled-subtle` (neutral.100).
 - **The label does not turn brand when the field is active.** The outline alone shows it.
-- **Pressed reuses the hover outline** and adds a fill one step darker, so a tap reads on touch screens, where there is no hover. On the grey `bg-secondary` canvas the pressed grey matches the page, and the `#737373` outline carries the press.
+- **Pressed reuses the hover outline** and adds a fill one step darker, so a tap reads on touch screens, where there is no hover. On the grey `canvas-secondary` canvas the pressed grey matches the page, and the `#737373` outline carries the press.
 - **Icons keep their colour in the Error intent.** The error glyph beside the message carries the error.
 - **An invalid field looks the same whether or not it is active.** Active and Typing in the Error intent keep the resting `bg-error` fill and the same 1 px #C10007 outline (`border-error-active` = `border-error-default`), by design; the caret marks the active field. `border-error-active` stays its own token so this can change without touching components.
 - **Brands.** Only `border-active` changes per brand, through `border-brand`: #FF4929 in myBiz and #F45900 in Goibibo. Every other Input colour is neutral or red in all three brands.
@@ -170,7 +170,7 @@ The Input examples frame (`1013:8`) shows realistic copy:
 | Outline error hover `#E7000B` on `#FEF2F2` | 4.36:1 | 3:1 | Pass |
 | Pressed: outline `#737373` on `#F5F5F5` | 4.35:1 | 3:1 | Pass |
 | Pressed: label `#525252` / value `#0A0A0A` on `#F5F5F5` | 7.17 / 18.16:1 | 4.5:1 | Pass |
-| Pressed error: outline `#E7000B` on `#FFE2E2` | 3.91:1 | 3:1 | Pass |
+| Pressed error: outline `#9F0712` on `#FFE2E2` | 6.85:1 | 3:1 | Pass |
 | Pressed error: label `#C10007` / value `#0A0A0A` / icons `#525252` on `#FFE2E2` | 5.27 / 16.24 / 6.41:1 | 4.5:1 (icons 3:1) | Pass |
 | Label `#525252` on `#FFFFFF` | 7.81:1 | 4.5:1 (1.4.3) | Pass |
 | Label error `#C10007` on `#FEF2F2` | 5.87:1 | 4.5:1 | Pass |
@@ -240,7 +240,7 @@ A mobile number field is the Input with **Show Country** on. A country segment s
 ## Known gaps
 
 - **The resting boundary fails WCAG 1.4.11 by design.** See Accessibility → Contrast for the one-token change that would restore it.
-- **A disabled field on the grey canvas disappears.** `bg-fill-disabled-subtler` and `border-disabled-subtlest` are both the same `#F5F5F5` as `bg-secondary`, so on the grey page only the grey label, value and supporting text remain. Place forms on a white container (`bg-surface-secondary`) when a field can be disabled.
+- **A disabled field on the grey canvas disappears.** `control-disabled-subtle` and `border-disabled-subtlest` are both the same `#F5F5F5` as `canvas-secondary`, so on the grey page only the grey label, value and supporting text remain. Place forms on a white container (`surface-secondary`) when a field can be disabled.
 - **On white, disabled reads apart from resting.** The resting field has a `#D4D4D4` outline and the disabled field has none, so the missing outline and the grey text carry the disabled state together.
 - **No text area, no character counter and no dropdown variant yet.** A counter fits in the supporting text for now.
 - **No motion tokens.** The label move is instant in Figma; code may animate it until a motion scale exists.

@@ -130,7 +130,7 @@ export function ListItem({ title, supportingText, thirdLine, leading, trailing, 
       trail = disabled ? null : trailing.dot ? (
         <Badge type="dot" size={compact ? "small" : "medium"} />
       ) : trailing.label ? (
-        <Badge type="text" label={trailing.label} intent="warning" emphasis="strong" size={compact ? "small" : "medium"} accessibilityLabel={trailing.label} />
+        <Badge type="text" label={trailing.label} intent="danger" emphasis="strong" size={compact ? "small" : "medium"} accessibilityLabel={trailing.label} />
       ) : (
         <Badge type="count" count={trailing.count} size={compact ? "small" : "medium"} accessibilityLabel={`${trailing.count} new`} />
       );

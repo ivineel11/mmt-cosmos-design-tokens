@@ -13,7 +13,7 @@ function pairs(model, brand) {
   // The docs also show plain text on the default or inverse canvas.
   const colors = model.source.semantic.color ?? {};
   for (const key of Object.keys(colors)) {
-    if (!key.startsWith("text-") || key.includes("-on-bg-")) continue;
+    if (!key.startsWith("text-") || key.startsWith("text-on-")) continue;
     const foreground = `color.${key}`;
     const background = `color.${backgroundFor(key, colors)}`;
     const fg = model.resolve(foreground).value;

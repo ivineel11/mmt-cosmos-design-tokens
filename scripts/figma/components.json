@@ -6,7 +6,7 @@
       "Label": "TEXT",
       "Type": { "default": "Count", "options": ["Count", "Dot", "Text"] },
       "Emphasis": { "default": "Strong", "options": ["Strong", "Subtle"] },
-      "Intent": { "default": "Neutral", "options": ["Brand", "Caution", "Info", "Neutral", "Success", "Warning"] },
+      "Intent": { "default": "Neutral", "options": ["Brand", "Caution", "Danger", "Info", "Neutral", "Success"] },
       "Size": { "default": "Small", "options": ["Medium", "Small"] }
     },
     "count": 60,
@@ -617,7 +617,7 @@
       "Show close": "BOOLEAN",
       "Message": "TEXT",
       "Appearance": { "default": "Inverse", "options": ["Inverse", "Tinted"] },
-      "Intent": { "default": "Neutral", "options": ["Caution", "Info", "Neutral", "Success", "Warning"] },
+      "Intent": { "default": "Neutral", "options": ["Caution", "Danger", "Info", "Neutral", "Success"] },
       "Layout": { "default": "Inline", "options": ["Inline", "Stacked"] }
     },
     "count": 20,

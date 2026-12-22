@@ -15,7 +15,7 @@ Three variant axes drive it:
 - **Appearance** is on trial. Both ship so the team can compare them in product:
   - **Inverse** is a near-black bar. Intent changes only the leading glyph and its colour. This is the Material and Human Interface pattern: a quiet, consistent surface that reads the same in every flow.
   - **Tinted** is a light intent surface with a matching border, closer to an inline banner. The intent reads from the surface, the border, the icon and the action.
-- **Intent** sets the default glyph and the colours: Neutral, Info, Success, Caution, Warning. Warning means an error, following the Cosmos semantic naming, so it uses red.
+- **Intent** sets the default glyph and the colours: Neutral, Info, Success, Caution, Danger. Danger means an error, following the Cosmos semantic naming, so it uses red.
 - **Layout** covers two arrangements. `Inline` keeps the action beside the message. `Stacked` moves it to its own row, right-aligned, for labels too long to sit inline ("Try another method").
 
 ### When to use something else
@@ -48,7 +48,7 @@ Three variant axes drive it:
 | `message` | string | (string) | – | Required. One or two lines; see Behaviour. |
 | `title` | string | (string) | `none` | A bold line above the message, for richer web toasts. Keep it under about 40 characters. |
 | `appearance` | enum | inverse \| tinted | `inverse` | Trial axis. |
-| `intent` | enum | neutral \| info \| success \| caution \| warning | `neutral` | Sets the default glyph and the colours. Warning means an error. |
+| `intent` | enum | neutral \| info \| success \| caution \| danger | `neutral` | Sets the default glyph and the colours. Danger means an error. |
 | `icon` | icon \| false | (icon) | per intent | Defaults to the intent glyph. Pass `false` to hide it; the Neutral glyph is often dropped. The icon is decorative, because the message carries the meaning. |
 | `action` | `{ label, onAction }` | (object) | `none` | One action at most. Tapping it also dismisses the snackbar with reason `action`. Never "Dismiss" or "OK"; use `showClose` instead. |
 | `showClose` | boolean | true \| false | `false` | Adds a close button. Required when `duration` is `indefinite`. |
@@ -78,7 +78,7 @@ Every variant ships placeholder copy only (Title, Message, Action), so no sample
 |---|---|---|
 | 1 | `message="Item removed from cart"`, `action={label:"Undo"}`, `icon=false` | The classic undo snackbar. |
 | 2 | `intent=success`, `title="Booking confirmed"`, `message="Booking ID MMT-4821 sent to your email."`, `showClose` | No action, so the close button gives manual control. |
-| 3 | `intent=warning`, `message="Payment failed. No money was deducted."`, `action={label:"Retry"}` | Error with a recovery path. |
+| 3 | `intent=danger`, `message="Payment failed. No money was deducted."`, `action={label:"Retry"}` | Error with a recovery path. |
 | 4 | `intent=caution`, `message="Only 2 rooms left at this price"`, `action={label:"Book"}` | Urgency nudge. Use sparingly. |
 | 5 | `intent=info`, `layout=stacked`, `action={label:"Set a reminder"}`, `showClose` | Long action label on its own row. |
 
@@ -207,11 +207,11 @@ Every foreground has a same-suffix `bg-*` token, even where the value repeats (f
 
 | Intent | Inverse fill | Inverse icon | Tinted fill | Tinted border | Tinted icon |
 |---|---|---|---|---|---|
-| Neutral | `bg-surface-inverse` #0A0A0A | `icon-inverse` #FFFFFF | `bg-surface-secondary` #FFFFFF | `border` #D4D4D4 | `icon` #0A0A0A |
-| Info | `bg-surface-inverse` | `icon-info-inverse` #48BBFF | `bg-surface-info` #EDFAFF | `border-info` #83DFFF | `icon-info` #0088FF |
-| Success | `bg-surface-inverse` | `icon-success-inverse` #05DF72 | `bg-surface-success` #F0FDF4 | `border-success` #7BF1A8 | `icon-success` #008236 |
-| Caution | `bg-surface-inverse` | `icon-caution-inverse` #FDC700 | `bg-surface-caution` #FEFCE8 | `border-caution` #FFDF20 | `icon-caution` #A65F00 |
-| Warning | `bg-surface-inverse` | `icon-warning-inverse` #FF6467 | `bg-surface-warning` #FEF2F2 | `border-warning` #FFA2A2 | `icon-warning` #C10007 |
+| Neutral | `surface-inverse` #0A0A0A | `icon-inverse` #FFFFFF | `surface-secondary` #FFFFFF | `border` #D4D4D4 | `icon-primary` #0A0A0A |
+| Info | `surface-inverse` | `icon-info-inverse` #48BBFF | `surface-info` #EDFAFF | `border-info` #83DFFF | `icon-info` #0088FF |
+| Success | `surface-inverse` | `icon-success-inverse` #05DF72 | `surface-success` #F0FDF4 | `border-success` #7BF1A8 | `icon-success` #008236 |
+| Caution | `surface-inverse` | `icon-caution-inverse` #FDC700 | `surface-caution` #FEFCE8 | `border-caution` #FFDF20 | `icon-caution` #A65F00 |
+| Danger | `surface-inverse` | `icon-danger-inverse` #FF6467 | `surface-danger` #FEF2F2 | `border-danger` #FFA2A2 | `icon-danger` #C10007 |
 
 Title and message use `text-inverse` (#FFFFFF) on Inverse and `text-primary` (#0A0A0A) on Tinted, for every intent. The Inverse appearance has no border.
 
@@ -219,18 +219,18 @@ Title and message use `text-inverse` (#FFFFFF) on Inverse and `text-primary` (#0
 
 | Tone | Fill: default / hover / pressed | Action label: default / hover / pressed | Close glyph |
 |---|---|---|---|
-| Inverse | `bg-fill-inverse` / `bg-fill-inverse-hover` / `bg-fill-inverse-pressed` | `text-link-inverse` #83DFFF in all states | `icon-inverse-secondary` #A1A1A1 |
-| Tinted Neutral | `bg-fill` / `bg-fill-brand-subtlest` / `bg-fill-brand-subtlest-hover` (the Text Button pattern) | `text-brand` / `text-brand-on-bg-fill-subtlest-hover` / `-pressed` | `icon-secondary` #525252 |
-| Tinted Info | `bg-fill-info-subtlest` / `-hover` / `-pressed` | `text-info` / `text-info-on-bg-fill-subtlest-hover` / `-pressed` | `icon-secondary` |
-| Tinted Success | `bg-fill-success-subtlest` / `-hover` / `-pressed` | `text-success` / `text-success-on-bg-fill-subtlest-hover` / `-pressed` | `icon-secondary` |
-| Tinted Caution | `bg-fill-caution-subtlest` / `-hover` / `-pressed` | `text-caution` / `text-caution-on-bg-fill-subtlest-hover` / `-pressed` | `icon-secondary` |
-| Tinted Warning | `bg-fill-warning-subtlest` / `-hover` / `-pressed` | `text-warning` / `text-warning-on-bg-fill-subtlest-hover` / `-pressed` | `icon-secondary` |
+| Inverse | `control-inverse` / `control-inverse-hover` / `control-inverse-pressed` | `text-link-inverse` #83DFFF in all states | `icon-inverse-secondary` #A1A1A1 |
+| Tinted Neutral | `control` / `control-brand-subtlest` / `control-brand-subtle` (the Text Button pattern) | `text-brand` / `text-on-brand-subtlest-hover` / `-pressed` | `icon-secondary` #525252 |
+| Tinted Info | `control-info-subtlest` / `-hover` / `-pressed` | `text-info` / `text-on-info-subtlest-hover` / `-pressed` | `icon-secondary` |
+| Tinted Success | `control-success-subtlest` / `-hover` / `-pressed` | `text-success` / `text-on-success-subtlest-hover` / `-pressed` | `icon-secondary` |
+| Tinted Caution | `control-caution-subtlest` / `-hover` / `-pressed` | `text-caution` / `text-on-caution-subtlest-hover` / `-pressed` | `icon-secondary` |
+| Tinted Danger | `control-danger-subtlest` / `-hover` / `-pressed` | `text-danger` / `text-on-danger-subtlest-hover` / `-pressed` | `icon-secondary` |
 
 At rest, the control fill equals the snackbar fill, so the action reads as text. It is a real colour rather than transparent, so the lint can check the label against it. On Tinted, the action follows the intent colour and darkens one step on hover and press, as the Chip selected label does.
 
 The focus ring is `snackbar/focus-ring` (`border-focus`, #0088FF) on both appearances.
 
-This component added four semantic roles: **`color.icon-info-inverse`**, **`color.icon-success-inverse`**, **`color.icon-caution-inverse`** and **`color.icon-warning-inverse`**, all at step 400. The existing `icon-{intent}` roles are step 700. On near black success, caution and warning reach only 3.08 to 4.01:1 (info, on the lighter `azure.700`, reaches 5.62:1), with warning barely over the 3:1 floor, and they read as muddy. The 400 steps give 6.85 to 12.58:1. Reuse the new roles for any status glyph on a dark surface, such as a tooltip or a dark badge.
+This component added four semantic roles: **`color.icon-info-inverse`**, **`color.icon-success-inverse`**, **`color.icon-caution-inverse`** and **`color.icon-danger-inverse`**, all at step 400. The existing `icon-{intent}` roles are step 700. On near black success, caution and danger reach only 3.08 to 4.01:1 (info, on the lighter `azure.700`, reaches 5.62:1), with danger barely over the 3:1 floor, and they read as muddy. The 400 steps give 6.85 to 12.58:1. Reuse the new roles for any status glyph on a dark surface, such as a tooltip or a dark badge.
 
 ---
 
@@ -241,7 +241,7 @@ This component added four semantic roles: **`color.icon-info-inverse`**, **`colo
 | Pair | Ratio | Required | Result |
 |---|---|---|---|
 | Inverse text #FFFFFF on #0A0A0A | 19.79:1 | 4.5:1 (1.4.3) | Pass |
-| Inverse status icons on #0A0A0A (lowest: warning #FF6467) | 6.85:1 | 3:1 (1.4.11) | Pass |
+| Inverse status icons on #0A0A0A (lowest: danger #FF6467) | 6.85:1 | 3:1 (1.4.11) | Pass |
 | Inverse action #83DFFF on rest / hover / pressed | 13.16 / 11.92 / 10.06:1 | 4.5:1 | Pass |
 | Inverse close #A1A1A1, lowest (on pressed #262626) | 5.85:1 | 3:1 | Pass |
 | Tinted text #0A0A0A, lowest (on #FEF2F2) | 18.09:1 | 4.5:1 | Pass |
@@ -264,7 +264,7 @@ On the Inverse bar the icon is the only intent signal, and on Tinted the tint ad
 
 | | Web | iOS / VoiceOver | Android / TalkBack |
 |---|---|---|---|
-| Announce | Render into a live region that exists before the message arrives: `role="status"` (`aria-live="polite"`) for Neutral, Info, Success and Caution; `role="alert"` (assertive) for Warning. Do not inject the region together with its text, because many screen readers miss it. | Post `AccessibilityNotification.Announcement(message)` (SwiftUI) or `UIAccessibility.post(notification: .announcement, …)`. Use `.isStaticText` on the text. | `accessibilityLiveRegion = POLITE` on the container (Compose: `Modifier.semantics { liveRegion = LiveRegionMode.Polite }`); Material `SnackbarHost` does this. Warning may use `Assertive`. |
+| Announce | Render into a live region that exists before the message arrives: `role="status"` (`aria-live="polite"`) for Neutral, Info, Success and Caution; `role="alert"` (assertive) for Danger. Do not inject the region together with its text, because many screen readers miss it. | Post `AccessibilityNotification.Announcement(message)` (SwiftUI) or `UIAccessibility.post(notification: .announcement, …)`. Use `.isStaticText` on the text. | `accessibilityLiveRegion = POLITE` on the container (Compose: `Modifier.semantics { liveRegion = LiveRegionMode.Polite }`); Material `SnackbarHost` does this. Danger may use `Assertive`. |
 | Accessible text | Title, then message. The icon is `aria-hidden="true"`. | Title and message combined into one element. | Title and message merged; the icon has `contentDescription = null`. |
 | Action | `<button>` with its visible label | Button trait; also offered as a custom action on the snackbar element | Clickable with `Role.Button`; Material also exposes it as a custom action |
 | Close | `<button aria-label="Dismiss notification">` | Button, label "Dismiss" | `contentDescription = "Dismiss"` |

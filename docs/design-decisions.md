@@ -2,14 +2,14 @@
 
 [Cosmos](../README.md) / [Documentation](../README.md#documentation)
 
-Use this guide to choose roles and review changes. Jump to [colour roles](#3-semantic-color-taxonomy-polaris-inspired), [typography](#which-text-role), [brands](#14-brands-makemytrip-mybiz-and-goibibo), [contrast exceptions](#15-azure-contrast-exception-31-following-apple) or [motion](#16-motion-tokens).
+Use this guide to choose roles and review changes. Jump to [colour roles](#3-semantic-color-taxonomy), [typography](#which-text-role), [brands](#14-brands-makemytrip-mybiz-and-goibibo), [contrast exceptions](#15-azure-contrast-exception-31-following-apple) or [motion](#16-motion-tokens).
 
 ## 1. Three-tier token model (primitives → semantic → component)
 
 | Layer | Purpose | Who uses it |
 |-------|---------|-------------|
 | **Primitives** | Raw design values — hex colors, pixel sizes, font stacks | Token authors, design system maintainers |
-| **Semantic** | Role-based names that describe *intent* (`text-primary`, `bg-fill-brand`) | Product engineers, designers in Figma |
+| **Semantic** | Role-based names that describe *intent* (`text-primary`, `control-brand`) | Product engineers, designers in Figma |
 | **Component** | Per-component keys for every property × variant × state (`button/bg-primary-hover`, `checkbox/border-selected-error-pressed`, `radio/dot-selected-default`) | Design system components, and the Figma variable bindings behind them |
 
 **Why:** Primitives can be updated globally (e.g. re-tint the brand palette) without touching component code. Semantic tokens give engineers stable, meaningful API names that survive palette changes. Component tokens give each component a complete, enumerable surface that Figma variables bind to 1:1 — which is what lets a design and its implementation be checked against the same key names.
@@ -22,55 +22,68 @@ A component tier is only worth the key count when a component has enough variant
 - `$metadata.tokenSetOrder` enforces build order.
 - `$themes` defines [MakeMyTrip, myBiz and Goibibo](#14-brands-makemytrip-mybiz-and-goibibo). Controls on dark sections use an [Inverse surface](#13-inverse-surface-controls-on-dark-sections).
 
-## 3. Semantic color taxonomy (Polaris-inspired)
+## 3. Semantic color taxonomy
 
 Semantic colors are grouped by **role**, not by hue:
 
 | Role prefix | Meaning |
 |-------------|---------|
-| `bg`, `bg-secondary` | Page-level background (the canvas) |
-| `bg-surface-*` | Containers behind content — sections, cards, sheets, menus, list groups, banners, tooltips, snackbars — and the tappable rows inside them |
-| `bg-fill-*` | The body of an element itself — controls (buttons, checkboxes, chips, switches, inputs) and emphasis marks (badges, status dots, icon wells) |
+| `canvas`, `canvas-secondary` | Page-level background (the canvas) |
+| `surface-*` | Containers behind content — sections, cards, sheets, menus, list groups, banners, tooltips, snackbars |
+| `control-*` | The body of an element itself — controls (buttons, checkboxes, chips, switches, inputs), emphasis marks (badges, status dots, icon wells) and the hover and pressed state of a tappable row |
 | `text-*` | Foreground text |
 | `border-*` | Strokes and dividers |
 | `icon-*` | Icon fill colors |
 
-Within each role, **intent** is expressed with suffixes:
+A name reads **role → intent → emphasis → inverse → state**, and a part is left out when it is the default: `control-danger-subtlest-hover`, `text-brand-inverse-pressed`, `control-brand`. The first word is the role a designer looks for, so the names carry no `bg` prefix.
 
 | Suffix | Meaning |
 |--------|---------|
-| `brand`, `info`, `success`, `caution`, `warning` | Semantic intent |
-| `strong` / `subtle` | Fill intensity pairs |
-| `on-bg-fill` / `on-bg-fill-strong` / `on-bg-fill-subtle` | Contrast-safe text and icons on filled backgrounds |
-| `on-bg-fill-subtlest-hover` / `on-bg-fill-subtlest-pressed` | Contrast-safe text and icons on a tinted control fill that deepens on interaction |
+| `brand`, `info`, `success`, `caution`, `danger` | Semantic intent. `danger` is red (errors and destructive actions); `caution` is amber |
+| `subtle` / `subtlest` / `strong` | Emphasis. The solid control step has no word (`control-info`); `subtle` and `subtlest` are its tints |
+| `inverse` | For use on an inverted or dark background |
+| `text-on-{control}`, `icon-on-{control}` | Contrast-safe text and icons on the control they name: `text-on-brand` sits on `control-brand`, `text-on-danger-subtlest-hover` on `control-danger-subtlest-hover` |
+| `text-on-surface-{surface}` | The same for a tinted surface that deepens on interaction |
 | `hover` / `pressed` | Interaction steps of the token they extend |
 
-### Surface or fill
+### States
 
-`bg-surface-*` and `bg-fill-*` often share a colour (`bg-surface-brand` and `bg-fill-brand-subtlest` are both `azure.50`), so never choose between them by colour. Choose by **what the colour belongs to**:
+**A component colour never borrows another state.** A pressed checkbox may be the same colour as a hovered button today, but it takes `control-brand-subtle`, not `control-brand-subtlest-hover`. Otherwise, retuning the hover would quietly change the press. When a component needs a colour that only exists as another state, use a resting role with that colour, or add one. The lint rule `tokens/borrowed-state` checks this.
 
-- **Fill:** the colour is the body of the element itself, the shape that *is* the control or the mark. Take away the colour and the element loses its shape.
+| Need | Use |
+|---|---|
+| Press of a brand control that starts white or transparent (Checkbox, Radio, Text Button, Slider halo) | `control-brand-subtle` |
+| The same for a destructive control | `control-danger-subtle` |
+| A row that is open or focused, not hovered | `control-secondary` |
+| Hover of a control inside an already tinted control (the remove button on a selected Chip) | `control-brand-subtle-hover` |
+| An area inside a dark container | `surface-inverse-secondary` |
+
+### Surface or control
+
+`surface-*` and `control-*` often share a colour (`surface-brand` and `control-brand-subtlest` are both `azure.50`), so never choose between them by colour. Choose by **what the colour belongs to**:
+
+- **Control:** the colour is the body of the element itself, the shape that *is* the control or the mark. Take away the colour and the element loses its shape.
 - **Surface:** the colour is an area that holds other content. Take away the colour and the content is still there, just without a backdrop.
 
-| Use `bg-fill-*` for | Use `bg-surface-*` for |
+| Use `control-*` for | Use `surface-*` for |
 |---|---|
 | Buttons, including the tinted secondary, tertiary and text button states | Page sections, wells and grouped areas |
 | Checkbox and radio boxes, switch tracks and thumbs | Cards, sheets, dialogs and popovers |
 | Chips, segmented control tracks and thumbs | Menu panels and list groups |
 | Slider tracks and halos | Banners, snackbars and tooltips |
 | Input field bodies | A card or section that is tappable as a whole, on hover or press (those steps are [retired](token-inventory.md#retired-tokens) until a component needs them) |
-| Badges, counters and status dots | Scrims and dark overlays (`bg-surface-inverse`) |
-| Icon wells, such as the leading circle of a list row | A disabled section or card (`bg-surface-disabled`) |
+| Badges, counters and status dots | Scrims and dark overlays (`surface-inverse`) |
+| Icon wells, such as the leading circle of a list row | A disabled section or card (`surface-disabled`) |
 | Skeleton blocks | |
 | Rows inside a container on hover or press: list rows and menu items, destructive ones included | |
 
-**Rows are fills.** A menu item or list row is transparent at rest, so its container shows through. When it is hovered or pressed it behaves like a control, and that state colour is a fill: `bg-fill-hover` and `bg-fill-pressed-strong` for neutral rows, `bg-fill-warning-subtlest-hover` and `-pressed` for a destructive item. Surface hover and pressed steps are only for a card or section that is tappable as a whole. No component has one yet, so those steps and their text and icon pairs are [retired](token-inventory.md#retired-tokens) until one does. Rule of thumb: a surface keeps one colour behind its content; anything that is a control, a mark, or the state of a tappable row is a fill.
+**Rows are controls.** A menu item or list row is transparent at rest, so its container shows through. When it is hovered or pressed it behaves like a control, and that state colour is a control token: `control-hover` and `control-pressed` for neutral rows, `control-danger-subtlest-hover` and `-pressed` for a destructive item. Surface hover and pressed steps are only for a card or section that is tappable as a whole. No component has one yet, so those steps and their text and icon pairs are [retired](token-inventory.md#retired-tokens) until one does. Rule of thumb: a surface keeps one colour behind its content; anything that is a control, a mark, or the state of a tappable row takes a control token.
 
-**A control inside a surface is still a fill.** A button in a snackbar or a chip on a card takes `bg-fill-*`, whatever surface it sits on. The reverse holds for dark containers: an inverse snackbar and a dark tooltip are both `bg-surface-inverse`, while a dark badge or the slider value label is `bg-fill-inverse`.
+**A control on a surface keeps its own token.** A button in a snackbar or a chip on a card takes `control-*`, whatever surface it sits on. The reverse holds for dark containers: an inverse snackbar and a dark tooltip are both `surface-inverse`, while a dark badge or the slider value label is `control-inverse`.
 
-**Disabled follows the same split.** A disabled control uses `bg-fill-disabled-*`; a whole unavailable section or card uses `bg-surface-disabled` or `bg-surface-disabled-subtle`. The disabled chip and the disabled list icon well use the lightest step, `bg-fill-disabled-subtlest` (`neutral.50`), because `bg-fill-disabled-subtler` (`neutral.100`, the disabled input field) would vanish on the grey canvas.
+**Disabled follows the same split.** A disabled control uses `control-disabled-*`; a whole unavailable section or card uses `surface-disabled` or `surface-disabled-subtle`. The disabled chip and the disabled list icon well use the lightest step, `control-disabled-subtlest` (`neutral.50`), because `control-disabled-subtle` (`neutral.100`, the disabled input field) would vanish on the grey canvas.
 
-**Pair the foreground with the same role.** Labels and icons on a fill use `*-on-bg-fill-*` (`text-brand-on-bg-fill-subtlest-hover` on a hovered tertiary button); on a surface at rest they use the plain role (`text-warning` on `bg-surface-warning`, `text-brand` on `bg-surface-brand`). A destructive menu item is a row, so its label is `text-warning-on-bg-fill-subtlest-hover`. Even when the two resolve to the same colour, the right pairing keeps the meaning clear in Figma and lets the two roles diverge later, for example in another brand.
+**Pair the foreground with the same role.** Labels and icons on a control use `text-on-*` and `icon-on-*` (`text-on-brand-subtlest-hover` on a hovered tertiary button); on a surface at rest they use the plain role (`text-danger` on `surface-danger`, `text-brand` on `surface-brand`). A destructive menu item is a row, so its label is `text-on-danger-subtlest-hover`. Even when the two resolve to the same colour, the right pairing keeps the meaning clear in Figma and lets the two roles diverge later, for example in another brand.
 
 ### Canvas and container pairing
 
@@ -78,18 +91,18 @@ MakeMyTrip screens sit on one of two canvases: white or grey. The container on t
 
 | Canvas (page) | Container on it | Result |
 |---------------|-----------------|--------|
-| `bg` (white, `neutral.0`) | `bg-surface` (grey, `neutral.100`) | Grey wells, grouped sections and list backgrounds on a white page |
-| `bg-secondary` (grey, `neutral.100`) | `bg-surface-secondary` (white, `neutral.0`) | White cards, sheets and menus on a grey page |
+| `canvas` (white, `neutral.0`) | `surface` (grey, `neutral.100`) | Grey wells, grouped sections and list backgrounds on a white page |
+| `canvas-secondary` (grey, `neutral.100`) | `surface-secondary` (white, `neutral.0`) | White cards, sheets and menus on a grey page |
 
-The crossed pairs, `bg` + `bg-surface-secondary` and `bg-secondary` + `bg-surface`, resolve to the same colour twice and have no contrast. Use them only when the container carries its own `border` or elevation.
+The crossed pairs, `canvas` + `surface-secondary` and `canvas-secondary` + `surface`, resolve to the same colour twice and have no contrast. Use them only when the container carries its own `border` or elevation.
 
-For nested content, keep alternating. A grey well inside a white card on a grey page is `bg-surface` again.
+For nested content, keep alternating. A grey well inside a white card on a grey page is `surface` again.
 
-`bg-fill-secondary` (segmented tracks, skeletons) is the same grey as `bg-secondary`. On the grey canvas, give those elements a `border` or put them inside a `bg-surface-secondary` container.
+`control-secondary` (segmented tracks, skeletons) is the same grey as `canvas-secondary`. On the grey canvas, give those elements a `border` or put them inside a `surface-secondary` container.
 
-Interactive controls take their body colour from `bg-fill`, never from `bg`. That way a checkbox or radio stays white whichever canvas it sits on.
+Interactive controls take their body colour from `control`, never from `canvas`. That way a checkbox or radio stays white whichever canvas it sits on.
 
-Chips follow the same rule, and their border toggle is what adapts them to the canvas. A borderless chip is white on the grey `bg-secondary` canvas. On white pages and cards, switch the border on. The chip hover and pressed fills (`bg-fill-hover`, `bg-fill-pressed-subtle`) are both the same grey as `bg-secondary`, so a borderless chip hovered or pressed on the grey canvas loses its fill and only its label remains; use `bg-fill-pressed-strong` where a press must read on either canvas. The vertical chip keeps the same toggle for unselected chips, but a selected vertical chip always draws its border: it has no free slot for a check icon, so the border is what keeps selection from relying on the fill colour alone.
+Chips follow the same rule, and their border toggle is what adapts them to the canvas. A borderless chip is white on the grey `canvas-secondary` canvas. On white pages and cards, switch the border on. The chip hover and pressed fills (`control-hover`, `control-pressed-subtle`) are both the same grey as `canvas-secondary`, so a borderless chip hovered or pressed on the grey canvas loses its fill and only its label remains; use `control-pressed` where a press must read on either canvas. The vertical chip keeps the same toggle for unselected chips, but a selected vertical chip always draws its border: it has no free slot for a check icon, so the border is what keeps selection from relying on the fill colour alone.
 
 ## 4. Color scale system
 
@@ -165,9 +178,9 @@ The build drops the tier names from every platform output. CSS, Swift, Kotlin an
 
 | Platform | Naming convention | Example (semantic) | Example (component) |
 |----------|-------------------|--------------------|---------------------|
-| CSS | kebab-case with CTI prefix | `--color-bg-fill-brand` | `--checkbox-bg-selected-hover` |
-| `tokens.ts` | Nested keys | `tokens.color["bg-fill-brand"]` | `tokens.checkbox["bg-selected-hover"]` |
-| `brands.ts` / Swift / Kotlin | camelCase | `colorBgFillBrand` | `buttonBgPrimaryDefault` |
+| CSS | kebab-case with CTI prefix | `--color-control-brand` | `--checkbox-bg-selected-hover` |
+| `tokens.ts` | Nested keys | `tokens.color["control-brand"]` | `tokens.checkbox["bg-selected-hover"]` |
+| `brands.ts` / Swift / Kotlin | camelCase | `colorControlBrand` | `buttonBgPrimaryDefault` |
 
 Where a family spans both tiers, the primitive root carries the longer technical name and the semantic root the short one, so the two never collide in the flat namespace:
 
@@ -185,7 +198,7 @@ Where a family spans both tiers, the primitive root carries the longer technical
 
 ## 11. Opacity tokens
 
-Cosmos applies opacity **to a colour token**; it never bakes alpha into a hex. The only 8-digit hexes are in the `color.alpha.*` palette: `transparent`, and the five shadow colours, which need their alpha inside the colour because a shadow layer takes a single colour (see Shadow tokens below). There is no `rgba()` anywhere. A scrim is `color.bg-surface-inverse` rendered at `opacity.scrim`; a focus state layer is `radio/state-layer-*` rendered at `radio/state-layer-opacity-focus`. Keeping the two separable is what lets a state layer take its control's own content colour.
+Cosmos applies opacity **to a colour token**; it never bakes alpha into a hex. The only 8-digit hexes are in the `color.alpha.*` palette: `transparent`, and the five shadow colours, which need their alpha inside the colour because a shadow layer takes a single colour (see Shadow tokens below). There is no `rgba()` anywhere. A scrim is `color.surface-inverse` rendered at `opacity.scrim`; a focus state layer is `radio/state-layer-*` rendered at `radio/state-layer-opacity-focus`. Keeping the two separable is what lets a state layer take its control's own content colour.
 
 **Primitives are keyed by percent and valued as decimals.** `opacityScale.32` = `0.32`. The key is the number Figma's opacity binding holds; the value is the number CSS, SwiftUI and Compose want. This is a deliberate exception to the "name is the value" rule that governs the other primitive scales, and it is what makes the Figma file and `tokens.json` verifiable against each other at a glance.
 
@@ -195,7 +208,7 @@ Cosmos applies opacity **to a colour token**; it never bakes alpha into a hex. T
 
 **`ts/opacity` is deliberately not registered.** That sd-transforms transform would coerce a Figma-exported `"10%"` into `0.1` and leave the build green while `tokens.json` — the file humans and LLMs read as the source of truth — quietly held two notations. Failing loudly is the point; do not "fix" this by adding it.
 
-**Disabled is not an opacity.** Every disabled state in Cosmos is a solid opaque neutral (`text-disabled`, `bg-fill-disabled-strong`, `border-disabled-subtle`). A dimming path would give the system two conflicting ways to say "disabled" with different and unpredictable contrast outcomes over a tinted surface. The same holds for hover and pressed, which are solid palette steps (`bg-fill-brand-hover`). Focus is the only state expressed as a layer, and only on Radio, whose ring was removed by design decision.
+**Disabled is not an opacity.** Every disabled state in Cosmos is a solid opaque neutral (`text-disabled`, `control-disabled-strongest`, `border-disabled-subtle`). A dimming path would give the system two conflicting ways to say "disabled" with different and unpredictable contrast outcomes over a tinted surface. The same holds for hover and pressed, which are solid palette steps (`control-brand-hover`). Focus is the only state expressed as a layer, and only on Radio, whose ring was removed by design decision.
 
 **Growth path.** `opacity.state-layer-hover` and `-pressed` exist but no component consumes them yet: switching Radio to layer-based hover and pressed would diverge it from Checkbox, so it is a system-wide decision that must land on both together — see `components/radio.md` → Known gaps. `state-layer-dragged` waits on a draggable component.
 ## 12. Shadow tokens
@@ -232,12 +245,12 @@ Cosmos has one light theme, but products still place controls on dark sections: 
 
 - **Inverse, not dark mode.** A dark theme would be a mode on the semantic collection, and the `button/*` keys would follow it unchanged. Inverse is a surface inside the light theme, named by role, so it stays valid when a dark theme arrives and inverted surfaces flip to light.
 - **Steps on dark.**
-  - Labels sit at step 300 (`text-brand-inverse` `#83DFFF`, `text-warning-inverse` `#FFA2A2`).
+  - Labels sit at step 300 (`text-brand-inverse` `#83DFFF`, `text-danger-inverse` `#FFA2A2`).
   - Icons and outlines sit one step deeper, at 400, like the existing inverse status icons.
   - Hover and pressed get lighter by one step each, mirroring light, where they get darker.
-- **Translucent tints.** Hover, pressed and the Tertiary fill must work on near-black, on navy and on photos. They are a colour (`bg-fill-brand-inverse`, `bg-fill-warning-inverse`) rendered at a `button/bg-opacity-*` token (10, 15 or 20%). This is the same split as a scrim or Radio's state layer, never an alpha hex. Disabled stays solid (`bg-fill-inverse-disabled`).
+- **Translucent tints.** Hover, pressed and the Tertiary fill must work on near-black, on navy and on photos. They are a colour (`control-brand-inverse`, `control-danger-inverse`) rendered at a `button/bg-opacity-*` token (10, 15 or 20%). This is the same split as a scrim or Radio's state layer, never an alpha hex. Disabled stays solid (`control-inverse-disabled`).
 - **Primary keeps its fill.** The brand and destructive fills are shared with light, so Primary is the same button on every surface. Its hover and pressed fills get darker, and the pressed fill is only 2.72:1 against `#0A0A0A`. The white label reads at 3.52:1 at rest (the azure exception, section 15) and 5.53:1 or more on hover and press.
-- **Contrast is linted on the dark canvas.** `tokens/contrast` checks an `-inverse` key against `bg-surface-inverse`, blending a tint over it at its `bg-opacity-*` value first.
+- **Contrast is linted on the dark canvas.** `tokens/contrast` checks an `-inverse` key against `surface-inverse`, blending a tint over it at its `bg-opacity-*` value first.
 
 ## 14. Brands (MakeMyTrip, myBiz and Goibibo)
 
@@ -254,22 +267,22 @@ primitives (azure, pomegranate, thunderbird, …)  →  semantic  →  component
 
 This is exactly what a **Figma extended collection** does. In Figma the semantic set is the collection named **MakeMyTrip**, the parent. Its **myBiz** and **Goibibo** extensions override the same values as their brand sets and inherit everything else, including new variables, descriptions and scopes. Switching a frame between brands is one click: **Appearance → variable mode → myBiz** or **Goibibo** (or back to MakeMyTrip). The Figma collection is named after the default brand, while the JSON set keeps the tier name `semantic`. The build never reads Figma names, so the two can differ. Do not push variables to Figma from Tokens Studio: it matches collections by name, so it would recreate a `semantic` collection, and it models brands as modes, not extensions.
 
-**Only brand roles change.** Info, links and the focus ring stay azure in every brand, and warning stays red, because they signal status and interactivity, not brand. `text-brand-on-bg-fill` and `icon-brand-on-bg-fill` stay white.
+**Only brand roles change.** Info, links and the focus ring stay azure in every brand, and danger stays red, because they signal status and interactivity, not brand. `text-on-brand` and `icon-on-brand` stay white.
 
 | Semantic token | MakeMyTrip | myBiz | Goibibo |
 |---|---|---|---|
-| `bg-surface-brand`, `bg-fill-brand-subtlest` | `azure.50` | `pomegranate.50` | `thunderbird.50` |
-| `bg-fill-brand-subtlest-hover` | `azure.100` | `pomegranate.100` | `thunderbird.100` |
-| `bg-fill-brand-subtlest-pressed` | `azure.200` | `pomegranate.200` | `thunderbird.200` |
-| `bg-fill-brand-inverse` | `azure.400` | `pomegranate.300` | `thunderbird.400` |
-| `bg-fill-brand` | `azure.700` | `pomegranate.400` | `thunderbird.600` |
-| `bg-fill-brand-hover` | `azure.800` | `pomegranate.500` | `thunderbird.700` |
-| `bg-fill-brand-pressed` | `azure.900` | `pomegranate.600` | `thunderbird.800` |
+| `surface-brand`, `control-brand-subtlest` | `azure.50` | `pomegranate.50` | `thunderbird.50` |
+| `control-brand-subtlest-hover` | `azure.100` | `pomegranate.100` | `thunderbird.100` |
+| `control-brand-subtlest-pressed` | `azure.200` | `pomegranate.200` | `thunderbird.200` |
+| `control-brand-inverse` | `azure.400` | `pomegranate.300` | `thunderbird.400` |
+| `control-brand` | `azure.700` | `pomegranate.400` | `thunderbird.600` |
+| `control-brand-hover` | `azure.800` | `pomegranate.500` | `thunderbird.700` |
+| `control-brand-pressed` | `azure.900` | `pomegranate.600` | `thunderbird.800` |
 | `text-brand`, `border-brand`, `icon-brand` | `azure.700` | `pomegranate.400` | `thunderbird.600` |
 | `text-brand-hover`, `border-brand-hover`, `icon-brand-hover` | `azure.600` | `pomegranate.500` | `thunderbird.700` |
 | `text-brand-pressed`, `border-brand-pressed`, `icon-brand-pressed` | `azure.800` | `pomegranate.600` | `thunderbird.800` |
-| `text-brand-on-bg-fill-subtlest-hover`, `icon-brand-on-bg-fill-subtlest-hover` | `azure.800` | `pomegranate.600` | `thunderbird.800` |
-| `text-brand-on-bg-fill-subtlest-pressed`, `icon-brand-on-bg-fill-subtlest-pressed` | `azure.900` | `pomegranate.700` | `thunderbird.900` |
+| `text-on-brand-subtlest-hover`, `icon-on-brand-subtlest-hover` | `azure.800` | `pomegranate.600` | `thunderbird.800` |
+| `text-on-brand-subtlest-pressed`, `icon-on-brand-subtlest-pressed` | `azure.900` | `pomegranate.700` | `thunderbird.900` |
 | `text-brand-inverse`, `border-brand-inverse-hover`, `icon-brand-inverse-hover` | `azure.300` | `pomegranate.200` | `thunderbird.300` |
 | `text-brand-inverse-hover`, `border-brand-inverse-pressed`, `icon-brand-inverse-pressed` | `azure.200` | `pomegranate.100` | `thunderbird.200` |
 | `text-brand-inverse-pressed` | `azure.100` | `pomegranate.50` | `thunderbird.100` |
@@ -279,9 +292,9 @@ This is exactly what a **Figma extended collection** does. In Figma the semantic
 
 | Pairing | MakeMyTrip (azure) | myBiz (pomegranate) | Goibibo (thunderbird) |
 |---|---|---|---|
-| White label on `bg-fill-brand` | 3.52:1 (700, azure exception) | 3.36:1 (400, brand-role exception) | 3.34:1 (600, brand-role exception) |
+| White label on `control-brand` | 3.52:1 (700, azure exception) | 3.36:1 (400, brand-role exception) | 3.34:1 (600, brand-role exception) |
 | `text-brand-hover` on white | 3.02:1 (600, non-text only) | 3.77:1 (500) | 4.85:1 (700) |
-| `text-brand-on-bg-fill-subtlest-hover` on its tint | 4.77:1 (800 on 100) | 3.54:1 (600 on 100) | 6.07:1 (800 on 100) |
+| `text-on-brand-subtlest-hover` on its tint | 4.77:1 (800 on 100) | 3.54:1 (600 on 100) | 6.07:1 (800 on 100) |
 | `text-brand-inverse` on `#0A0A0A` | 13.16:1 (300) | 12.26:1 (200) | 11.86:1 (300) |
 | Inverse Primary pressed fill on `#0A0A0A` (known gap) | 2.72:1 (900) | 4.48:1 (600) | 2.83:1 (800) |
 
@@ -299,7 +312,7 @@ Button uses `weight.button-label` with the existing label metrics. This keeps th
 
 Rubik is wider than Lato and has a taller x-height, so the same size reads larger in Goibibo. The sizes stay shared on purpose. Apps load Rubik themselves, as they do Lato.
 
-**Watch the warning red.** `pomegranate` is a red ramp, and myBiz keeps the shared `red` warning roles. So myBiz separates primary from destructive by lightness, not hue. The primary fill sits on `pomegranate.400` (`#FF4929`) and the destructive fill on `red.700` (`#C10007`). The interaction states come closer: the myBiz Primary pressed fill (`pomegranate.600`, `#EF1107`) looks almost the same as the destructive hover fill (`red.600`, `#E7000B`). Keep destructive actions in their own confirmation step. Goibibo (`#F45900`) is clearly orange.
+**Watch the danger red.** `pomegranate` is a red ramp, and myBiz keeps the shared `red` danger roles. So myBiz separates primary from destructive by lightness, not hue. The primary fill sits on `pomegranate.400` (`#FF4929`) and the destructive fill on `red.700` (`#C10007`). The interaction states come closer: the myBiz Primary pressed fill (`pomegranate.600`, `#EF1107`) looks almost the same as the destructive hover fill (`red.600`, `#E7000B`). Keep destructive actions in their own confirmation step. Goibibo (`#F45900`) is clearly orange.
 
 **In code, every platform switches at runtime.** The build resolves every brand and compares it with the default. The 241 tokens that differ in any brand get a runtime switch: the 30 semantic and 147 component colours, `typeface.default`, `weight.bold`, `weight.heavy`, `weight.button-label`, and the family and weight of the text styles that read them (36 families and 24 weights). Every other token stays a plain constant. See [runtime brand examples](platform-usage.md#brands).
 
@@ -315,13 +328,13 @@ Rubik is wider than Lato and has a taller x-height, so the same size reads large
 
 The azure ramp was lightened on 2026-10-07 so that `color.azure.700` (`#0088FF`) matches the primary colour MakeMyTrip already ships. White text on it reads at **3.52:1**. That clears 3:1 but not the 4.5:1 WCAG 1.4.3 asks of normal text. Cosmos accepts this by design decision and follows Apple guidance instead, where system blue carries white labels at a similar ratio.
 
-- **What the exception covers.** Any text pairing where one side is an azure step needs 3:1 instead of 4.5:1. That covers brand roles (the Primary, Secondary, Tertiary and Text Buttons, selected Tab and Chip labels, brand Badges, the Segmented control brand thumb) and info roles (info Badges, `bg-fill-info-strong`, the Snackbar info action). Info stays azure in myBiz and Goibibo, so it falls under the exception there too. Every other ramp keeps 4.5:1, apart from the myBiz and Goibibo brand roles below.
+- **What the exception covers.** Any text pairing where one side is an azure step needs 3:1 instead of 4.5:1. That covers brand roles (the Primary, Secondary, Tertiary and Text Buttons, selected Tab and Chip labels, brand Badges, the Segmented control brand thumb) and info roles (info Badges, `control-info`, the Snackbar info action). Info stays azure in myBiz and Goibibo, so it falls under the exception there too. Every other ramp keeps 4.5:1, apart from the myBiz and Goibibo brand roles below.
 - **Inline links are not covered.** Links sit in small running text, so `text-link` moved to `azure.800` (`#0868C5`, 5.53:1 on white), with hover on 900 and pressed on 950.
-- **Focus moved to 700.** `border-focus` reads at 3.52:1 on white and 3.22:1 on `bg-secondary`. On `azure.600` it would have been 3.02:1 and about 2.8:1.
+- **Focus moved to 700.** `border-focus` reads at 3.52:1 on white and 3.22:1 on `canvas-secondary`. On `azure.600` it would have been 3.02:1 and about 2.8:1.
 - **Hover stays on 600.** `text-brand-hover`, `icon-brand-hover` and `border-brand-hover` stay on `azure.600` (`#0698FF`, 3.02:1 on white). The Radio hover dot on its `azure.50` tint reads at **2.84:1**, below the 3:1 graphics minimum. It is accepted by name.
 - **Graphics still need 3:1.** The exception is for text. Icons that fell below 3:1 on pressed fills were given darker pressed tokens instead: `chip/icon-selected-pressed` (also the remove glyph on its own hover and pressed circle) and `menu/check-pressed`.
-- **Slider track edge accepted.** The active track is 2.37:1 against the inactive track. No darker grey passes, and `neutral.100` (3.22:1) disappears on `bg-secondary`. The thumb marks the value.
-- **The brand-role exception (myBiz and Goibibo).** On 2026-10-07 the myBiz primary moved to `pomegranate.400` (`#FF4929`) and the Goibibo primary to `thunderbird.600` (`#F45900`). White on them reads at **3.36:1** and **3.34:1**. The same 3:1 floor covers text pairings in these brands where either side resolves through a semantic `*-brand*` role: the brand Buttons, selected Tab and Chip labels, brand Badges and the tinted neutral Snackbar action. The lowest are 3.07:1 (`pomegranate.400` on its `pomegranate.50` tint) and 3.06:1 (`thunderbird.600` on `bg-secondary`). It is scoped by role, not by ramp, so any status role that used `pomegranate` or `thunderbird` would keep 4.5:1.
+- **Slider track edge accepted.** The active track is 2.37:1 against the inactive track. No darker grey passes, and `neutral.100` (3.22:1) disappears on `canvas-secondary`. The thumb marks the value.
+- **The brand-role exception (myBiz and Goibibo).** On 2026-10-07 the myBiz primary moved to `pomegranate.400` (`#FF4929`) and the Goibibo primary to `thunderbird.600` (`#F45900`). White on them reads at **3.36:1** and **3.34:1**. The same 3:1 floor covers text pairings in these brands where either side resolves through a semantic `*-brand*` role: the brand Buttons, selected Tab and Chip labels, brand Badges and the tinted neutral Snackbar action. The lowest are 3.07:1 (`pomegranate.400` on its `pomegranate.50` tint) and 3.06:1 (`thunderbird.600` on `canvas-secondary`). It is scoped by role, not by ramp, so any status role that used `pomegranate` or `thunderbird` would keep 4.5:1.
 - **How it is linted.** `tokens/contrast` applies the 3:1 floor to azure pairings and to brand-role pairings in the brands listed in `BRAND_ROLE_EXCEPTION_BRANDS` (myBiz and Goibibo), and lists the accepted Radio pairing in `ACCEPTED_BELOW_FLOOR`. A pairing that drops below these floors still fails.
 
 ## 16. Motion tokens

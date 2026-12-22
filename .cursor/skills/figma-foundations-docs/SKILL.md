@@ -133,13 +133,13 @@ One source block per collection (or per style list). One group per variable path
 Rows inside a group are ordered by role, not by when a token was created. Names are split on `-` into a tree, and the tree is read depth first. Each token comes first, then its own states, then its variants, and each variant is followed by its own states. So every token in a family sits together:
 
 ```
-bg-fill-brand
-bg-fill-brand-hover
-bg-fill-brand-pressed
-bg-fill-brand-subtlest
-bg-fill-brand-subtlest-hover
-bg-fill-brand-subtlest-pressed
-bg-fill-brand-inverse
+control-brand
+control-brand-hover
+control-brand-pressed
+control-brand-subtlest
+control-brand-subtlest-hover
+control-brand-subtlest-pressed
+control-brand-inverse
 ```
 
 At each level, siblings sort in this order:
@@ -149,7 +149,7 @@ At each level, siblings sort in this order:
 | 1 | States | default, rest, enabled, hover, focus, focused, pressed, active, dragged, open, visited, disabled |
 | 2 | Scales | Numbers ascending (`-12` to `320`), then sizes small to large: none, 5xs … xs, sm, md, lg, xl … 7xl, full. Then weights: thin … regular, medium, semibold, bold, extrabold, heavy, black |
 | 3 | Emphasis | subtlest, subtle, strong |
-| 4 | Roles | primary, secondary, tertiary, unselected, selected, neutral, inverse, brand, info, success, caution, warning, destructive, error |
+| 4 | Roles | primary, secondary, tertiary, unselected, selected, neutral, inverse, brand, info, success, caution, warning, danger, destructive, error |
 | 5 | Anything else | The order it first appears in the variables panel |
 
 - **State words.** A word counts as a state only when nothing but emphasis words follows it. So `pressed-subtle` and `pressed-strong` are states of their parent. `focus-ring` is not a state: it is a family of its own, with `focus-ring-width` and `focus-ring-offset` under it.
@@ -308,7 +308,7 @@ const STATES = ['default', 'rest', 'enabled', 'hover', 'focus', 'focused', 'pres
 const SCALE = ['none', '5xs', '4xs', '3xs', '2xs', 'xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl', '6xl', '7xl', 'full'];
 const WEIGHTS = ['thin', 'extralight', 'light', 'regular', 'medium', 'semibold', 'bold', 'extrabold', 'heavy', 'black'];
 const EMPHASIS = ['subtlest', 'subtle', 'strong'];
-const ROLES = ['primary', 'secondary', 'tertiary', 'unselected', 'selected', 'neutral', 'inverse', 'brand', 'info', 'success', 'caution', 'warning', 'destructive', 'error'];
+const ROLES = ['primary', 'secondary', 'tertiary', 'unselected', 'selected', 'neutral', 'inverse', 'brand', 'info', 'success', 'caution', 'warning', 'danger', 'destructive', 'error'];
 function roleOrder(items) {
   const root = { kids: new Map(), items: [], first: 0 };
   items.forEach((it, i) => { let n = root; const segs = /^-?\d+(\.\d+)?$/.test(it.leaf) ? [it.leaf] : it.leaf.split('-');

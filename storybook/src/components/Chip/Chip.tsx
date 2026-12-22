@@ -15,7 +15,7 @@ export type ChipProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"
   onSelectedChange?: (selected: boolean) => void;
   selectionRole?: ChipSelectionRole;
   size?: "small" | "medium" | "large";
-  /** On for white canvases, off for the grey bg-secondary canvas. */
+  /** On for white canvases, off for the grey canvas-secondary canvas. */
   bordered?: boolean;
   /** Glyph before the label. Mutually exclusive with `leadingImage`. */
   leadingIcon?: IconName;

@@ -132,10 +132,10 @@
   --_action: var(--snackbar-label-control-tinted-caution-default); --_action-hover: var(--snackbar-label-control-tinted-caution-hover); --_action-pressed: var(--snackbar-label-control-tinted-caution-pressed);
   --_close: var(--snackbar-icon-control-tinted-caution-default); --_close-hover: var(--snackbar-icon-control-tinted-caution-hover); --_close-pressed: var(--snackbar-icon-control-tinted-caution-pressed);
 }
-.root[data-appearance="inverse"][data-intent="warning"] { --_bg: var(--snackbar-bg-inverse-warning); --_label: var(--snackbar-label-inverse-warning); --_icon: var(--snackbar-icon-inverse-warning); }
-.root[data-appearance="tinted"][data-intent="warning"] {
-  --_bg: var(--snackbar-bg-tinted-warning); --_border: var(--snackbar-border-tinted-warning); --_label: var(--snackbar-label-tinted-warning); --_icon: var(--snackbar-icon-tinted-warning);
-  --_control-bg: var(--snackbar-bg-control-tinted-warning-default); --_control-bg-hover: var(--snackbar-bg-control-tinted-warning-hover); --_control-bg-pressed: var(--snackbar-bg-control-tinted-warning-pressed);
-  --_action: var(--snackbar-label-control-tinted-warning-default); --_action-hover: var(--snackbar-label-control-tinted-warning-hover); --_action-pressed: var(--snackbar-label-control-tinted-warning-pressed);
-  --_close: var(--snackbar-icon-control-tinted-warning-default); --_close-hover: var(--snackbar-icon-control-tinted-warning-hover); --_close-pressed: var(--snackbar-icon-control-tinted-warning-pressed);
+.root[data-appearance="inverse"][data-intent="danger"] { --_bg: var(--snackbar-bg-inverse-danger); --_label: var(--snackbar-label-inverse-danger); --_icon: var(--snackbar-icon-inverse-danger); }
+.root[data-appearance="tinted"][data-intent="danger"] {
+  --_bg: var(--snackbar-bg-tinted-danger); --_border: var(--snackbar-border-tinted-danger); --_label: var(--snackbar-label-tinted-danger); --_icon: var(--snackbar-icon-tinted-danger);
+  --_control-bg: var(--snackbar-bg-control-tinted-danger-default); --_control-bg-hover: var(--snackbar-bg-control-tinted-danger-hover); --_control-bg-pressed: var(--snackbar-bg-control-tinted-danger-pressed);
+  --_action: var(--snackbar-label-control-tinted-danger-default); --_action-hover: var(--snackbar-label-control-tinted-danger-hover); --_action-pressed: var(--snackbar-label-control-tinted-danger-pressed);
+  --_close: var(--snackbar-icon-control-tinted-danger-default); --_close-hover: var(--snackbar-icon-control-tinted-danger-hover); --_close-pressed: var(--snackbar-icon-control-tinted-danger-pressed);
 }

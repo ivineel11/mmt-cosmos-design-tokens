@@ -40,8 +40,8 @@ export function Copyable({ value, label, className = "", style, children }: Copy
         className="pointer-events-none absolute top-1 right-1 z-10 rounded px-1.5 py-0.5 text-[10px] font-bold tracking-wide uppercase transition-opacity"
         style={{
           opacity: copied ? 1 : 0,
-          background: "var(--color-bg-fill-success-strong)",
-          color: "var(--color-text-success-on-bg-fill-strong)",
+          background: "var(--color-control-success)",
+          color: "var(--color-text-on-success)",
         }}
       >
         Copied

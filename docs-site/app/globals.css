@@ -14,7 +14,7 @@ html {
 }
 
 body {
-  background: var(--color-bg);
+  background: var(--color-canvas);
   color: var(--color-text-primary);
   /* --font-lato is the self-hosted face; --font-family-lato is the token value. */
   font-family: var(--font-lato), var(--font-family-lato), system-ui, sans-serif;

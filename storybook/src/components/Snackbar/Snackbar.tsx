@@ -3,7 +3,7 @@ import { Icon, type IconName } from "../Icon/Icon";
 import { afterExit } from "../presence";
 import styles from "./Snackbar.module.css";
 
-export type SnackbarIntent = "neutral" | "info" | "success" | "caution" | "warning";
+export type SnackbarIntent = "neutral" | "info" | "success" | "caution" | "danger";
 export type DismissReason = "timeout" | "action" | "close" | "escape" | "replaced" | "programmatic";
 
 export type SnackbarProps = {
@@ -13,7 +13,7 @@ export type SnackbarProps = {
   title?: string;
   /** On trial: inverse (near-black bar) or tinted (light intent surface). */
   appearance?: "inverse" | "tinted";
-  /** Sets the default glyph and the colours. Warning means an error. */
+  /** Sets the default glyph and the colours. Danger means an error. */
   intent?: SnackbarIntent;
   /** Defaults to the intent glyph; false hides it. Decorative. */
   icon?: IconName | false;
@@ -27,7 +27,7 @@ export type SnackbarProps = {
   onDismiss?: (reason: DismissReason) => void;
 };
 
-const INTENT_ICON: Record<SnackbarIntent, IconName> = { neutral: "check", info: "info", success: "check-circle", caution: "alert-triangle", warning: "alert-circle" };
+const INTENT_ICON: Record<SnackbarIntent, IconName> = { neutral: "check", info: "info", success: "check-circle", caution: "alert-triangle", danger: "alert-circle" };
 
 const durationMs = (duration: SnackbarProps["duration"], hasAction: boolean) => {
   if (duration === "indefinite") return null;
@@ -164,7 +164,7 @@ export function useSnackbarQueue() {
  * Where snackbars appear: bottom of the screen, full width minus margins on mobile and
  * hugging 288 to 560 px on wider screens (widths the spec leaves untokenised). The two live
  * regions exist before a message arrives, so screen readers announce it: polite for every
- * intent except warning, which is assertive. A dismissed snackbar fades out before the next
+ * intent except danger, which is assertive. A dismissed snackbar fades out before the next
  * one enters (spec, Motion: Replace).
  */
 export function SnackbarViewport({ current, onDismiss, contained = false }: { current: Queued | null; onDismiss: (reason: DismissReason) => void; contained?: boolean }) {
@@ -196,7 +196,7 @@ export function SnackbarViewport({ current, onDismiss, contained = false }: { cu
   const { key, ...props } = visible ?? { key: 0 };
   // While leaving, the snackbar no longer times out or answers Esc, and is inert.
   const region = (assertive: boolean): ReactNode => {
-    const here = visible && (visible.intent === "warning") === assertive;
+    const here = visible && (visible.intent === "danger") === assertive;
     return (
       <div role={assertive ? "alert" : "status"} style={visible ? size : undefined} data-exiting={(here && leaving) || undefined} inert={(here && leaving) || undefined}>
         {here && <Snackbar key={key} {...(props as SnackbarProps)} onDismiss={leaving ? undefined : onDismiss} />}

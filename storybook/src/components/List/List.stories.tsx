@@ -115,7 +115,7 @@ export const Examples: Story = {
           <ListItem title="Bengaluru, India" supportingText="Kempegowda International Airport" leading={{ type: "icon", icon: "flight" }} trailing={{ type: "meta", meta: "BLR" }} onPress={() => undefined} />
         </List>
       </div>
-      <div style={{ width: "var(--spacing-320)", padding: "var(--space-md) 0", background: "var(--color-bg-secondary)" }}>
+      <div style={{ width: "var(--spacing-320)", padding: "var(--space-md) 0", background: "var(--color-canvas-secondary)" }}>
         <List variant="grouped" header="Account">
           <ListItem title="My trips" leading={{ type: "iconContainer", icon: "flight" }} trailing={{ type: "chevron" }} href="#trips" />
           <ListItem title="Notifications" leading={{ type: "iconContainer", icon: "bell" }} trailing={{ type: "badge", label: "3 new" }} href="#notifications" />

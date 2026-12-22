@@ -15,7 +15,7 @@ Set `data-brand` to `mmt`, `mybiz` or `goibibo` on the Cosmos container. For the
 @import "./dist/web/tokens.css";
 
 .card {
-  background: var(--color-bg-surface);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   padding: var(--space-md);
@@ -27,8 +27,8 @@ Set `data-brand` to `mmt`, `mybiz` or `goibibo` on the Cosmos container. For the
 }
 
 .button-brand {
-  background: var(--color-bg-fill-brand);
-  color: var(--color-text-brand-on-bg-fill);
+  background: var(--color-control-brand);
+  color: var(--color-text-on-brand);
   border-radius: var(--radius-sm);
 }
 ```
@@ -38,7 +38,7 @@ Set `data-brand` to `mmt`, `mybiz` or `goibibo` on the Cosmos container. For the
 ```ts
 import tokens from "./dist/web/tokens.ts";
 
-console.log(tokens.color["bg-fill-brand"]); // "#0088FF"
+console.log(tokens.color["control-brand"]); // "#0088FF"
 ```
 
 ## iOS (SwiftUI)
@@ -56,7 +56,7 @@ Text("Hello")
   .foregroundColor(CosmosTokens.colorTextPrimary)
 
 RoundedRectangle(cornerRadius: CosmosTokens.radiusMd)
-  .fill(CosmosTokens.colorBgFillBrand)
+  .fill(CosmosTokens.colorControlBrand)
 ```
 
 ### Line height
@@ -97,7 +97,7 @@ Text(
 )
 
 Box(
-  modifier = Modifier.background(CosmosTokens.colorBgFillBrand),
+  modifier = Modifier.background(CosmosTokens.colorControlBrand),
 )
 ```
 
@@ -112,7 +112,7 @@ Opacity tokens are always applied **to a colour token** — apart from the five 
 .modal-scrim {
   position: fixed;
   inset: 0;
-  background: var(--color-bg-surface-inverse);
+  background: var(--color-surface-inverse);
   opacity: var(--opacity-scrim);
 }
 
@@ -137,7 +137,7 @@ Opacity tokens are always applied **to a colour token** — apart from the five 
 .inline-scrim {
   background: color-mix(
     in srgb,
-    var(--color-bg-surface-inverse) calc(var(--opacity-scrim) * 100%),
+    var(--color-surface-inverse) calc(var(--opacity-scrim) * 100%),
     transparent
   );
 }
@@ -149,7 +149,7 @@ Opacity tokens are always applied **to a colour token** — apart from the five 
 ```swift
 // Emitted as bare Double literals — exactly what .opacity(_:) takes, no cast needed.
 Color.clear
-  .background(CosmosTokens.colorBgSurfaceInverse)
+  .background(CosmosTokens.colorSurfaceInverse)
   .opacity(CosmosTokens.opacityScrim)
   .ignoresSafeArea()
 
@@ -166,7 +166,7 @@ Circle()
 Box(
   Modifier
     .fillMaxSize()
-    .background(CosmosTokens.colorBgSurfaceInverse.copy(alpha = CosmosTokens.opacityScrim)),
+    .background(CosmosTokens.colorSurfaceInverse.copy(alpha = CosmosTokens.opacityScrim)),
 )
 
 Box(
@@ -190,7 +190,7 @@ On web a shadow is one custom property holding both layers. On iOS and Android e
 ```swift
 // SwiftUI measures shadow radius as half the CSS / Figma blur, so halve the blur.
 RoundedRectangle(cornerRadius: CosmosTokens.radiusLg)
-  .fill(CosmosTokens.colorBgSurfaceSecondary)
+  .fill(CosmosTokens.colorSurfaceSecondary)
   .shadow(color: CosmosTokens.shadowCard1Color, radius: CosmosTokens.shadowCard1Blur / 2,
           x: CosmosTokens.shadowCard1OffsetX, y: CosmosTokens.shadowCard1OffsetY)
   .shadow(color: CosmosTokens.shadowCard2Color, radius: CosmosTokens.shadowCard2Blur / 2,
@@ -206,7 +206,7 @@ Box(
       offset = DpOffset(CosmosTokens.shadowCard1OffsetX, CosmosTokens.shadowCard1OffsetY)))
     .dropShadow(shape, Shadow(radius = CosmosTokens.shadowCard2Blur, color = CosmosTokens.shadowCard2Color,
       offset = DpOffset(CosmosTokens.shadowCard2OffsetX, CosmosTokens.shadowCard2OffsetY)))
-    .background(CosmosTokens.colorBgSurfaceSecondary, shape),
+    .background(CosmosTokens.colorSurfaceSecondary, shape),
 )
 ```
 
@@ -260,7 +260,7 @@ The default brand needs no setup. To switch a part of the product to myBiz, set 
 ```ts
 // Web, in JavaScript: brands.ts holds the brandable values per brand.
 import { brands } from "./dist/web/brands.ts";
-brands.mybiz.tokens.colorBgFillBrand; // "#FF4929"
+brands.mybiz.tokens.colorControlBrand; // "#FF4929"
 ```
 
 ```swift
@@ -270,8 +270,8 @@ MyBizHome().environment(\.cosmosBrand, .myBiz)
 struct PrimaryButton: View {
   @Environment(\.cosmosBrand) private var brand
   var body: some View {
-    Text("Book").foregroundStyle(CosmosTokens.colorTextBrandOnBgFill)
-      .background(brand.colorBgFillBrand)
+    Text("Book").foregroundStyle(CosmosTokens.colorTextOnBrand)
+      .background(brand.colorControlBrand)
   }
 }
 ```
@@ -280,16 +280,29 @@ struct PrimaryButton: View {
 // Android: provide the brand once, read brandable tokens from LocalCosmosBrand.
 CompositionLocalProvider(LocalCosmosBrand provides CosmosBrand.MyBiz) { MyBizHome() }
 
-Box(Modifier.background(LocalCosmosBrand.current.colorBgFillBrand))
+Box(Modifier.background(LocalCosmosBrand.current.colorControlBrand))
 ```
 
-**Android migration.** Token reads such as `LocalCosmosBrand.current.colorBgFillBrand` and built-in instances such as `CosmosBrand.MyBiz` stay the same. The former flat data class exceeded the JVM method argument limit. If you construct, destructure or copy a custom brand, recompile against the grouped constructor. Pass each group as a named argument and prefer named properties to positional destructuring. For example, to override one colour, copy the colour group first.
+**Android migration.** Token reads such as `LocalCosmosBrand.current.colorControlBrand` and built-in instances such as `CosmosBrand.MyBiz` stay the same. The former flat data class exceeded the JVM method argument limit. If you construct, destructure or copy a custom brand, recompile against the grouped constructor. Pass each group as a named argument and prefer named properties to positional destructuring. For example, to override one colour, copy the colour group first.
 
 ```kotlin
 val base = CosmosBrand.MyBiz
 val custom = base.copy(
-    color = base.color.copy(colorBgFillBrand = CosmosTokens.colorBgFillBrand)
+    color = base.color.copy(colorControlBrand = CosmosTokens.colorControlBrand)
 )
 ```
 
 `CosmosTokens` still carries the brandable tokens as MakeMyTrip constants, so existing code keeps compiling. Code that should follow the brand must read them from `brand` (iOS), `LocalCosmosBrand` (Android) or the CSS custom property (web), never from `CosmosTokens`.
+
+## Old colour names
+
+Colours were renamed in v1.0.0, for example `bg-fill-brand` to `control-brand`, and the `warning` intent of Badge and Snackbar to `danger`. [renamed.json](../tokens/renamed.json) lists the old and new names of 120 semantic colours and 21 Badge and Snackbar colours. Each platform has one extra file where the old names still work and return the new colour. New code should use the new names. Remove the file once your app no longer needs it.
+
+| Platform | File | What to do |
+|---|---|---|
+| CSS | `deprecated.css` | Import it after `tokens.css`. The old variables follow `data-brand` too. |
+| TypeScript | `deprecated.ts` | Read `deprecatedColor` in place of `tokens.color`, `deprecatedBadge` in place of `tokens.badge`, `deprecatedSnackbar` in place of `tokens.snackbar`, and `deprecatedBrandColor[id]` in place of `brands[id].tokens`. |
+| iOS | `CosmosDeprecated.swift` | Add it to the target. Xcode warns on each old name and offers the new one. |
+| Android | `CosmosDeprecated.kt` | Add it to the package and import `com.makemytrip.cosmos.tokens.*`. Android Studio warns on each old name and offers the new one. |
+
+The old names are read-only. Code that builds a custom `CosmosBrand`, or calls `copy` on its colours, has to use the new names.

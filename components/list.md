@@ -49,7 +49,7 @@ The component is five Figma sets:
   - **Container-level control.** The Section header and every Item have a Show toggle, and each is an exposed nested instance. With the List selected, you can hide a row and edit its title, lines, leading and trailing without drilling in. Items 4 and 5 start hidden, and Item 3 has its divider off because it is the last row shown.
   - **More than five rows.** Turn on Show more rows, then insert rows into the More rows slot, below Item 5. Its preferred instances are List / Item and List / Section header. Inserted rows stretch to the list width, and any other layer is flagged as not allowed.
   - **Figma limits.** Figma cannot expose, or bind a toggle to, anything inside a slot. So rows in More rows are edited by selecting them, and removed by deleting them. An inserted row arrives at its default variant (Comfortable, one line), so set its Density to match the list.
-  - **Plain and Grouped.** Plain has no fill, and belongs on the white `bg` page. In Grouped, the Rows frame becomes the white `list/bg-grouped` card with `list/grouped-radius`, and the section header sits above it on the grey page. Switching between them keeps every row edit, toggle and slot row.
+  - **Plain and Grouped.** Plain has no fill, and belongs on the white `canvas` page. In Grouped, the Rows frame becomes the white `list/bg-grouped` card with `list/grouped-radius`, and the section header sits above it on the grey page. Switching between them keeps every row edit, toggle and slot row.
   - **One Grouped List per card.** A second group is a second List instance, `list/grouped-gap` below the first. Insert section headers into More rows only in Plain lists, because in Grouped they would land inside the card.
   - **No density of its own.** The container adds no padding or gap, so the rows set the density. That is why List needs no Density variant, unlike the Menu panels.
 - **Icon / plus** (`55:11`) is the placeholder glyph in the leading slot, and **Icon / chevron-right** (`55:5`) is the trailing chevron. The examples use **Icon / flight** (`685:31`), **Icon / bell** (`685:28`), **Icon / info** (`635:120`), **Icon / check-circle** (`635:123`) and **Icon / person** (`713:26`, added for this component: Material Symbols Rounded `person`, weight 300, grade 0, optical size 24).
@@ -134,7 +134,7 @@ Every variant ships placeholder copy only. Realistic copy lives in the `List exa
 - **Line limits.** Title wraps to at most two lines, supporting text to at most two, the third line to one, and the meta value to one. Truncate with an ellipsis after that. Meta values never shrink the title below half the row width.
 - **Alignment.** With one or two lines, the leading and trailing slots are centred on the row. With three, they align to the top padding, so the icon stays next to the title.
 - **Dividers** start where the text starts and run to the right edge of the row. Leave the divider off the last row of a plain list and of each grouped card. Groups are separated by `list/grouped-gap`, never by a divider.
-- **Canvas.** A plain list has no background and belongs on the white `bg` page. On the grey `bg-secondary` page, use the grouped variant so the rows sit on white; hover and pressed fills do not show on grey.
+- **Canvas.** A plain list has no background and belongs on the white `canvas` page. On the grey `canvas-secondary` page, use the grouped variant so the rows sit on white; hover and pressed fills do not show on grey.
 - **Grouped corners.** The card clips its rows, so the first and last rows take the card radius for their hover and pressed fills.
 - **Density.** Do not mix densities in one list. Compact rows and their 16 px checkboxes are too small to touch, so Compact is for pointer-first web layouts only.
 - **Disabled rows** keep their place and dim their title, text, icons and controls. Leading images stay unchanged, as on Chip. A trailing Badge is hidden, and a trailing Button or Switch switches to its disabled state. A disabled Switch keeps its value.
@@ -244,21 +244,21 @@ Token names follow `list/{element}-{state}`. Hover, Pressed and Focus only chang
 | State | Row fill | Title | Supporting, third line, meta | Leading icon | Chevron |
 |---|---|---|---|---|---|
 | Default, Focus | transparent | `text-primary` #0A0A0A | `text-secondary` #525252 | `icon-secondary` #525252 | `icon-tertiary` #737373 |
-| Hover | `bg-fill-hover` #F5F5F5 | same | same | same | same |
-| Pressed | `bg-fill-pressed-strong` #E5E5E5 | same | same | same | same |
+| Hover | `control-hover` #F5F5F5 | same | same | same | same |
+| Pressed | `control-pressed` #E5E5E5 | same | same | same | same |
 | Disabled | transparent | `text-disabled` #A1A1A1 | `text-disabled` #A1A1A1 | `icon-disabled` #A1A1A1 | `icon-disabled` #A1A1A1 |
 
 | Element | Token | Value |
 |---|---|---|
-| Neutral circle / icon | `list/leading-container-bg-neutral` → `bg-fill-secondary`, `list/leading-container-icon-neutral` → `icon` | #F5F5F5 / #0A0A0A |
-| Brand circle / icon | `list/leading-container-bg-brand` → `bg-fill-brand-subtlest`, `list/leading-container-icon-brand` → `icon-brand` | #EDFAFF / #0088FF |
-| Disabled circle / icon | `list/leading-container-bg-disabled` → `bg-fill-disabled-subtlest`, `list/leading-container-icon-disabled` → `icon-disabled` | #FAFAFA / #A1A1A1 |
-| Grouped card | `list/bg-grouped` → `bg-surface-secondary` | #FFFFFF |
+| Neutral circle / icon | `list/leading-container-bg-neutral` → `control-secondary`, `list/leading-container-icon-neutral` → `icon-primary` | #F5F5F5 / #0A0A0A |
+| Brand circle / icon | `list/leading-container-bg-brand` → `control-brand-subtlest`, `list/leading-container-icon-brand` → `icon-brand` | #EDFAFF / #0088FF |
+| Disabled circle / icon | `list/leading-container-bg-disabled` → `control-disabled-subtlest`, `list/leading-container-icon-disabled` → `icon-disabled` | #FAFAFA / #A1A1A1 |
+| Grouped card | `list/bg-grouped` → `surface-secondary` | #FFFFFF |
 | Divider | `list/divider` → `border-secondary` | #E5E5E5 |
 | Section header | `list/section-header-text` → `text-secondary` | #525252 |
 | Focus ring | `list/focus-ring` → `border-focus` | #0088FF |
 
-Pressed uses `bg-fill-pressed-strong`, not `bg-fill-pressed-subtle`, because the subtle pressed grey is the same #F5F5F5 as hover and a press would show no change. A plain list has no background token: it takes the page colour.
+Pressed uses `control-pressed`, not `control-pressed-subtle`, because the subtle pressed grey is the same #F5F5F5 as hover and a press would show no change. A plain list has no background token: it takes the page colour.
 
 This component adds no semantic roles.
 

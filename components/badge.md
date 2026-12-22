@@ -31,7 +31,7 @@ Four variant axes drive it:
   | Info | blue | information |
   | Success | green | positive status |
   | Caution | amber | advisory |
-  | Warning | red | unread counts and errors |
+  | Danger | red | unread counts and errors |
 
 - **Size**:
   - **Small** is 16 tall with 12/16 type, for tabs, icons and dense rows.
@@ -64,7 +64,7 @@ A Dot has no Subtle emphasis. A pale dot is too faint to see against the page, b
 | `count` | number | (number) | – | Used when `type=count`. Above 99 it renders as "99+", and a count of 0 hides the badge (see Behaviour). |
 | `max` | number | (number) | `99` | The largest count shown before the "+" suffix. |
 | `label` | string | (string) | – | Used when `type=text`. One or two words. |
-| `intent` | enum | neutral \| brand \| info \| success \| caution \| warning | `warning` for count and dot, `neutral` for text | Maps to Figma `Intent`. |
+| `intent` | enum | neutral \| brand \| info \| success \| caution \| danger | `danger` for count and dot, `neutral` for text | Maps to Figma `Intent`. |
 | `emphasis` | enum | strong \| subtle | `strong` | Maps to Figma `Emphasis`. Ignored for `type=dot`, which is always strong. |
 | `size` | enum | small \| medium | `small` | Maps to Figma `Size`. |
 | `accessibilityLabel` | string | (string) | derived | What a screen reader says. Defaults to "{count} new" for a count and "New" for a dot. See Accessibility. |
@@ -82,8 +82,8 @@ Count and Label are separate properties so that neither type resets the default 
 
 | # | Configuration | Notes |
 |---|---|---|
-| 1 | `type=count`, `count=3`, `intent=warning`, `size=small` on a bell icon | Unread notifications. |
-| 2 | `type=dot`, `intent=warning` on a tab | Something new, with no count. |
+| 1 | `type=count`, `count=3`, `intent=danger`, `size=small` on a bell icon | Unread notifications. |
+| 2 | `type=dot`, `intent=danger` on a tab | Something new, with no count. |
 | 3 | `type=text`, `label="New"`, `intent=brand`, `emphasis=strong`, `size=medium` | A new product on a card. |
 | 4 | `type=text`, `label="Free cancellation"`, `intent=success`, `emphasis=subtle` | A reassuring fare condition. |
 | 5 | `type=text`, `label="Sold out"`, `intent=neutral`, `emphasis=subtle` | Status with no tone of alarm. |
@@ -157,12 +157,12 @@ Token names follow `badge/{property}-{emphasis}-{intent}`. Dots use `badge/dot-{
 
 | Intent | Strong fill / label | Subtle fill / label | Dot |
 |---|---|---|---|
-| Neutral | `bg-fill-inverse` #0A0A0A / `text-inverse` #FFFFFF | `bg-fill-secondary` #F5F5F5 / `text-secondary` #525252 | #0A0A0A |
-| Brand | `bg-fill-brand` #0088FF / `text-brand-on-bg-fill` #FFFFFF | `bg-fill-brand-subtlest` #EDFAFF / `text-brand` #0088FF | #0088FF |
-| Info | `bg-fill-info-strong` #0088FF / `text-info-on-bg-fill-strong` #FFFFFF | `bg-fill-info-subtle` #D6F3FF / `text-info-on-bg-fill-subtle` #0868C5 | #0088FF |
-| Success | `bg-fill-success-strong` #008236 / `text-success-on-bg-fill-strong` #FFFFFF | `bg-fill-success-subtle` #DCFCE7 / `text-success-on-bg-fill-subtle` #008236 | #008236 |
-| Caution | `bg-fill-caution-strong` #A65F00 / `text-caution-on-bg-fill-strong` #FFFFFF | `bg-fill-caution-subtle` #FEF9C2 / `text-caution-on-bg-fill-subtle` #894B00 | #A65F00 |
-| Warning | `bg-fill-warning-strong` #C10007 / `text-warning-on-bg-fill-strong` #FFFFFF | `bg-fill-warning-subtle` #FFE2E2 / `text-warning-on-bg-fill-subtle` #C10007 | #C10007 |
+| Neutral | `control-inverse` #0A0A0A / `text-inverse` #FFFFFF | `control-secondary` #F5F5F5 / `text-secondary` #525252 | #0A0A0A |
+| Brand | `control-brand` #0088FF / `text-on-brand` #FFFFFF | `control-brand-subtlest` #EDFAFF / `text-brand` #0088FF | #0088FF |
+| Info | `control-info` #0088FF / `text-on-info` #FFFFFF | `control-info-subtle` #D6F3FF / `text-on-info-subtle` #0868C5 | #0088FF |
+| Success | `control-success` #008236 / `text-on-success` #FFFFFF | `control-success-subtle` #DCFCE7 / `text-on-success-subtle` #008236 | #008236 |
+| Caution | `control-caution` #A65F00 / `text-on-caution` #FFFFFF | `control-caution-subtle` #FEF9C2 / `text-on-caution-subtle` #894B00 | #A65F00 |
+| Danger | `control-danger` #C10007 / `text-on-danger` #FFFFFF | `control-danger-subtle` #FFE2E2 / `text-on-danger-subtle` #C10007 | #C10007 |
 
 Each `dot-*` token has the same value as its `bg-strong-*` token. It is a separate token so the `tokens/contrast` lint checks the dot against both page canvases at 3:1, which a fill behind text is not checked for.
 
@@ -185,7 +185,7 @@ This component adds no semantic roles.
 | Dot on white, lowest (brand and info #0088FF) | 3.52:1 | 3:1 (1.4.11) | Pass |
 | Dot on grey #F5F5F5, lowest (brand and info #0088FF) | 3.22:1 | 3:1 | Pass |
 
-A subtle fill against the page reaches only 1.0 to 1.2:1. That is fine: a text badge is identified by its words, not by its edge, so 1.4.11 does not apply to the fill. On the grey `bg-secondary` canvas, the Subtle Neutral fill matches the page exactly, and the badge reads as coloured text.
+A subtle fill against the page reaches only 1.0 to 1.2:1. That is fine: a text badge is identified by its words, not by its edge, so 1.4.11 does not apply to the fill. On the grey `canvas-secondary` canvas, the Subtle Neutral fill matches the page exactly, and the badge reads as coloured text.
 
 ### Colour is never the only signal
 
@@ -237,4 +237,4 @@ A badge is not focusable and has no role of its own. Its text becomes part of th
 | `dot-{intent}` | 6 |
 | dimensions (`height-sm`, `height-md`, `min-width-sm`, `min-width-md`, `padding-x-count`, `padding-x-text-sm`, `padding-x-text-md`, `padding-bottom-sm`, `dot-size-sm`, `dot-size-md`, `radius`, `radius-text`) | 12 |
 
-Platform names follow the standard pipeline: `badge/bg-strong-warning` → `--badge-bg-strong-warning` (CSS) → `CosmosTokens.badgeBgStrongWarning` (Swift / Kotlin) → `tokens.badge["bg-strong-warning"]` (TS).
+Platform names follow the standard pipeline: `badge/bg-strong-danger` → `--badge-bg-strong-danger` (CSS) → `CosmosTokens.badgeBgStrongDanger` (Swift / Kotlin) → `tokens.badge["bg-strong-danger"]` (TS).

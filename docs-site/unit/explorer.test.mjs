@@ -4,7 +4,7 @@ import { catalogue, searchRows } from "../app/cosmos/explorerData";
 import { matches } from "../app/cosmos/matchToken";
 
 const base = catalogue(brands.find((b) => b.name === "MakeMyTrip"));
-const fill = "color.bg-fill-brand";
+const fill = "color.control-brand";
 
 test("switching brands resolves both value and alias without changing the base", () => {
   const biz = catalogue(brands.find((b) => b.name === "myBiz"));
@@ -23,10 +23,10 @@ test("switching brands resolves both value and alias without changing the base",
 });
 
 test("an exact platform identifier outranks tokens referring to it", () => {
-  expect(searchRows(base.rows, "  COLOR.BG-FILL-BRAND ")[0].item.path).toBe(
+  expect(searchRows(base.rows, "  COLOR.CONTROL-BRAND ")[0].item.path).toBe(
     fill,
   );
-  expect(searchRows(base.rows, "color/bg-fill-brand")[0].item.path).toBe(fill);
+  expect(searchRows(base.rows, "color/control-brand")[0].item.path).toBe(fill);
   expect(searchRows(base.rows, "nonexistent.token")).toEqual([]);
 });
 

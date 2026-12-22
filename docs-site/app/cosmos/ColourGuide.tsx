@@ -23,10 +23,11 @@ const sections = [
 ];
 const guidance: Record<string, string> = {
   text: "Check each text colour against its background. WCAG AA requires 4.5:1 for normal text and 3:1 for large text.",
-  bg: "Choose a canvas for the page. Pair bg with bg-surface and bg-secondary with bg-surface-secondary.",
+  canvas: "Choose a canvas for the page. Pair canvas with surface and canvas-secondary with surface-secondary.",
   surface:
-    "Use a surface behind content in a card, sheet or banner. A button inside the card takes a fill.",
-  fill: "Use a fill for a control or mark, such as a chip or badge. Pair its label with the matching on-bg-fill text token.",
+    "Use a surface behind content in a card, sheet or banner. A button inside the card takes a control token.",
+  control:
+    "Use a control token for a control or mark, such as a chip or badge. Pair its label with the matching text-on token.",
   border:
     "Use borders to separate rows, outline controls and show keyboard focus.",
   icon: "Use an icon token for symbols, even when the label beside them uses the same shade.",

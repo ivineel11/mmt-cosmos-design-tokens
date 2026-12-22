@@ -13,6 +13,6 @@
   cursor: pointer;
   vertical-align: middle;
 }
-.iconButton:hover { background: var(--color-bg-fill-hover); }
+.iconButton:hover { background: var(--color-control-hover); }
 .iconButton:focus { outline: none; }
 .iconButton:focus-visible { outline: var(--stroke-focus) solid var(--color-border-focus); outline-offset: calc(-1 * var(--stroke-focus)); }

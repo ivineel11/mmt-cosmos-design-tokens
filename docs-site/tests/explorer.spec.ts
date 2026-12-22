@@ -12,15 +12,15 @@ test("search across tiers by purpose, variable name and exact value", async ({
   const filter = page.getByLabel("Filter tokens");
   const first = page.locator(".ex-row a").first();
   await expect(
-    page.getByRole("button", { name: /Semantic 418/ }),
+    page.getByRole("button", { name: /Semantic 421/ }),
   ).toHaveAttribute("aria-pressed", "true");
   for (const [query, path] of [
-    ["error text", "color.text-warning"],
+    ["error text", "color.text-danger"],
     ["gap between fields", "space.md"],
     ["card shadow", "shadow.card"],
     ["button background", "button.bg-primary-default"],
     ["disabled text", "color.text-disabled"],
-    ["color/bg-fill-brand", "color.bg-fill-brand"],
+    ["color/control-brand", "color.control-brand"],
     ["CosmosTokens.inputSupportingError", "input.supporting-error"],
     ["var(--color-text-primary)", "color.text-primary"],
   ]) {
@@ -29,7 +29,7 @@ test("search across tiers by purpose, variable name and exact value", async ({
   }
   await filter.fill("#C10007");
   await expect(
-    page.getByRole("link", { name: /\bcolor\.text-warning(?=\s|$)/ }),
+    page.getByRole("link", { name: /\bcolor\.text-danger(?=\s|$)/ }),
   ).toBeVisible();
   await filter.fill("nothing should match this");
   await expect(page.getByText("No matches")).toBeVisible();
@@ -53,8 +53,8 @@ test("follow brand references, copy platform syntax, share a selection and retur
   const detail = page.locator("article");
   await expect(detail).toContainText("color.thunderbird.600");
   await expect(detail).toContainText("#FF4929");
-  await detail.getByRole("link", { name: "color.bg-fill-brand" }).click();
-  await expect(detail.locator("h2")).toHaveText("color.bg-fill-brand");
+  await detail.getByRole("link", { name: "color.control-brand" }).click();
+  await expect(detail.locator("h2")).toHaveText("color.control-brand");
   await detail.locator("summary").click();
   await expect(
     detail.getByRole("link", { name: "checkbox.bg-selected-default" }),
@@ -62,10 +62,10 @@ test("follow brand references, copy platform syntax, share a selection and retur
   await page.getByRole("combobox", { name: "Platform" }).click();
   await page.getByRole("option", { name: "Figma" }).click();
   await detail
-    .getByRole("button", { name: "Copy color/bg-fill-brand" })
+    .getByRole("button", { name: "Copy color/control-brand" })
     .click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-    "color/bg-fill-brand",
+    "color/control-brand",
   );
   await detail.getByRole("button", { name: "Copy link to token" }).click();
   const url = await page.evaluate(() => navigator.clipboard.readText());
@@ -74,7 +74,7 @@ test("follow brand references, copy platform syntax, share a selection and retur
   await expect(filter).toHaveValue("button.bg-primary-default");
   await page.goto(url);
   await page.reload();
-  await expect(detail.locator("code")).toHaveText("color/bg-fill-brand");
+  await expect(detail.locator("code")).toHaveText("color/control-brand");
   await expect(detail.locator(".ex-full-value")).toHaveText("#F45900");
 });
 

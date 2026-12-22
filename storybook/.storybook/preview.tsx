@@ -43,9 +43,9 @@ const preview: Preview = {
     controls: { expanded: true, sort: "requiredFirst" },
     backgrounds: {
       options: {
-        bg: { name: "bg (white canvas)", value: "var(--color-bg)" },
-        "bg-secondary": { name: "bg-secondary (grey canvas)", value: "var(--color-bg-secondary)" },
-        inverse: { name: "bg-surface-inverse (dark section)", value: "var(--color-bg-surface-inverse)" },
+        canvas: { name: "canvas (white canvas)", value: "var(--color-canvas)" },
+        "canvas-secondary": { name: "canvas-secondary (grey canvas)", value: "var(--color-canvas-secondary)" },
+        inverse: { name: "surface-inverse (dark section)", value: "var(--color-surface-inverse)" },
       },
     },
     a11y: { test: "error" },
@@ -62,7 +62,7 @@ const preview: Preview = {
       },
     },
   },
-  initialGlobals: { backgrounds: { value: "bg" }, brand: defaultBrand },
+  initialGlobals: { backgrounds: { value: "canvas" }, brand: defaultBrand },
 };
 
 export default preview;

@@ -136,28 +136,27 @@ const palettes = Object.entries(source.primitives.color).map(([palette, steps]) 
 // Semantic colors split into role groups; `exp-*` aliases are their own section.
 const SEMANTIC_ROLES = [
   {
-    id: "bg",
-    title: "Background",
-    description: "Page canvases: white (bg) and grey (bg-secondary).",
-    // Every bg-* page canvas, which is any bg key that is not a surface or a fill.
-    match: (k) => k === "bg" || (k.startsWith("bg-") && !k.startsWith("bg-surface") && !k.startsWith("bg-fill")),
+    id: "canvas",
+    title: "Canvas",
+    description: "Page canvases: white (canvas) and grey (canvas-secondary).",
+    match: (k) => k.startsWith("canvas"),
   },
   {
     id: "surface",
     title: "Surface",
-    description: "Containers that hold content: sections, cards, sheets, menus, list groups, banners, tooltips and snackbars, and the tappable rows inside them.",
-    match: (k) => k.startsWith("bg-surface"),
+    description: "Containers that hold content: sections, cards, sheets, menus, list groups, banners, tooltips and snackbars.",
+    match: (k) => k.startsWith("surface"),
   },
   {
-    id: "fill",
-    title: "Fill",
-    description: "The body of an element itself: controls such as buttons, checkboxes, chips and inputs, and marks such as badges, status dots and icon wells. Strong, subtle and subtlest fills carry their own text tokens.",
-    match: (k) => k.startsWith("bg-fill"),
+    id: "control",
+    title: "Control",
+    description: "The body of an element itself: controls such as buttons, checkboxes, chips and inputs, and marks such as badges, status dots and icon wells. Solid, subtle and subtlest controls carry their own text tokens.",
+    match: (k) => k.startsWith("control"),
   },
   {
     id: "text",
     title: "Text",
-    description: "Foreground text. The on-bg-fill variants are contrast-safe partners for the matching fill.",
+    description: "Foreground text. The text-on-* variants are contrast-safe partners for the control they name.",
     match: (k) => k.startsWith("text-"),
   },
   {

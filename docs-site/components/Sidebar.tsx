@@ -61,7 +61,7 @@ function NavLink({
           : active
             ? "var(--color-text-primary)"
             : "var(--color-text-secondary)",
-        background: active ? "var(--color-bg-surface)" : "transparent",
+        background: active ? "var(--color-surface)" : "transparent",
       }}
     >
       {item.label}
@@ -144,7 +144,7 @@ export function Sidebar({
                 onClick={onToggle}
                 aria-label="Collapse sidebar"
                 aria-expanded={open}
-                className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-bg-surface)] hover:text-[var(--color-text-primary)]"
+                className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface)] hover:text-[var(--color-text-primary)]"
               >
                 <PanelIcon open />
               </button>
@@ -161,7 +161,7 @@ export function Sidebar({
                 className="w-full rounded-lg border px-3 py-2 text-sm outline-none"
                 style={{
                   borderColor: "var(--color-border)",
-                  background: "var(--color-bg-surface-secondary)",
+                  background: "var(--color-surface-secondary)",
                 }}
               />
             </div>
@@ -218,7 +218,7 @@ export function Sidebar({
         onClick={onToggle}
         aria-label="Expand sidebar"
         aria-expanded={open}
-        className="fixed top-6 left-4 z-30 hidden h-9 w-9 items-center justify-center rounded-lg border bg-[var(--color-bg)] text-[var(--color-text-primary)] shadow-sm transition-colors hover:bg-[var(--color-bg-surface)] lg:flex"
+        className="fixed top-6 left-4 z-30 hidden h-9 w-9 items-center justify-center rounded-lg border bg-[var(--color-canvas)] text-[var(--color-text-primary)] shadow-sm transition-colors hover:bg-[var(--color-surface)] lg:flex"
         style={{
           borderColor: "var(--color-border)",
           opacity: open ? 0 : 1,

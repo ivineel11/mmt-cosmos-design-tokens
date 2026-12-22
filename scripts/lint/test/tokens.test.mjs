@@ -23,13 +23,13 @@ const cases = [
   }],
   ["tokens/format", null, "canonical format", { text: () => JSON.stringify(realTokens(), null, 4) }],
   ["tokens/structure", (j) => j.$metadata.tokenSetOrder.reverse(), "tokenSetOrder"],
-  ["tokens/structure", (j) => delete j.semantic.color.bg.type, "no type"],
-  ["tokens/structure", (j) => { j.semantic.color.bg.$value = j.semantic.color.bg.value; }, "$value/$type"],
-  ["tokens/structure", (j) => { j.semantic.color.bg.extra = 1; }, 'Unexpected key "extra"'],
+  ["tokens/structure", (j) => delete j.semantic.color.canvas.type, "no type"],
+  ["tokens/structure", (j) => { j.semantic.color.canvas.$value = j.semantic.color.canvas.value; }, "$value/$type"],
+  ["tokens/structure", (j) => { j.semantic.color.canvas.extra = 1; }, 'Unexpected key "extra"'],
   ["tokens/structure", (j) => { j.semantic.color["bg-new"] = { type: "color", description: "A new canvas." }; }, 'no "value"'],
-  ["tokens/key-format", (j) => { j.semantic.color["Bg Fill"] = { ...j.semantic.color.bg }; }, "not kebab-case"],
+  ["tokens/key-format", (j) => { j.semantic.color["Bg Fill"] = { ...j.semantic.color.canvas }; }, "not kebab-case"],
   ["tokens/key-format", (j) => { j.primitives.borderRadius["-2"] = { value: "-2px", type: "borderRadius" }; }, "Negative key"],
-  ["tokens/type", (j) => { j.semantic.color.bg.type = "colour"; }, "no transform"],
+  ["tokens/type", (j) => { j.semantic.color.canvas.type = "colour"; }, "no transform"],
   ["tokens/type", (j) => { j.primitives.spacing["2"].type = "sizing"; }, "rest of primitives.spacing"],
   ["tokens/value-format", (j) => { j.primitives.color.red["500"].value = "#fb2c36"; }, "uppercase"],
   ["tokens/value-format", (j) => { j.primitives.color.red["500"].value = "rgb(251, 44, 54)"; }, "rgb()"],
@@ -37,26 +37,30 @@ const cases = [
   ["tokens/value-format", (j) => { j.primitives.spacing["16"].value = "16"; }, "px strings"],
   ["tokens/value-format", (j) => { j.primitives.fontWeight.bold.value = 750; }, "100–900"],
   ["tokens/primitive-scale-name", (j) => { j.primitives.spacing["16"].value = "18px"; }, "its name says 16px"],
-  ["tokens/reference", (j) => { j.semantic.color.bg.value = "{color.neutral.5}"; }, "does not exist"],
-  ["tokens/reference", (j) => { j.semantic.color.bg.value = "{color.neutral}"; }, "is a group"],
+  ["tokens/reference", (j) => { j.semantic.color.canvas.value = "{color.neutral.5}"; }, "does not exist"],
+  ["tokens/reference", (j) => { j.semantic.color.canvas.value = "{color.neutral}"; }, "is a group"],
   ["tokens/reference", (j) => { j.semantic.space.xs.value = "{spacing.minus8}"; }, "as authored"],
-  ["tokens/reference", (j) => { j.semantic.color.bg.value = "tint of {color.neutral.0}"; }, "longer string"],
+  ["tokens/reference", (j) => { j.semantic.color.canvas.value = "tint of {color.neutral.0}"; }, "longer string"],
   ["tokens/reference", (j) => {
-    j.semantic.color.bg.value = "{color.bg-secondary}";
-    j.semantic.color["bg-secondary"].value = "{color.bg}";
+    j.semantic.color.canvas.value = "{color.canvas-secondary}";
+    j.semantic.color["canvas-secondary"].value = "{color.canvas}";
   }, "circular reference"],
   ["tokens/tier-reference", (j) => { j.primitives.color.red["500"].value = "{color.red.600}"; }, "Primitives hold raw values"],
-  ["tokens/tier-reference", (j) => { j.semantic.color.bg.value = "{color.bg-fill}"; }, "Semantic tokens alias primitives only"],
-  ["tokens/tier-reference", (j) => { j.component.button["bg-primary-default"].value = "{color.azure.700}"; }, "{color.bg-fill-brand}"],
+  ["tokens/tier-reference", (j) => { j.semantic.color.canvas.value = "{color.control}"; }, "Semantic tokens alias primitives only"],
+  ["tokens/tier-reference", (j) => { j.component.button["bg-primary-default"].value = "{color.azure.700}"; }, "{color.control-brand}"],
   ["tokens/tier-reference", (j) => { j.component.button["bg-primary-hover"].value = "{button.bg-primary-default}"; }, "another component token"],
-  ["tokens/alias-required", (j) => { j.semantic.color.bg.value = "#FFFFFF"; }, "raw value"],
+  ["tokens/alias-required", (j) => { j.semantic.color.canvas.value = "#FFFFFF"; }, "raw value"],
   ["tokens/alias-required", (j) => { j.semantic.body.medium.regular.value.fontSize = "14px"; }, ".fontSize holds the raw value"],
-  ["tokens/reference-type", (j) => { j.semantic.color.bg.value = "{spacing.0}"; }, "aliases the spacing token"],
+  ["tokens/reference-type", (j) => { j.semantic.color.canvas.value = "{spacing.0}"; }, "aliases the spacing token"],
   ["tokens/opacity", (j) => { j.primitives.opacityScale["32"].value = "32"; }, "decimal between 0 and 1"],
   ["tokens/opacity", (j) => { delete j.semantic.opacity["45"]; }, "no semantic mirror"],
   ["tokens/opacity", (j) => { j.semantic.opacity.scrim.value = "0.32"; }, "Only primitives"],
   ["tokens/no-disabled-opacity", (j) => { j.semantic.opacity.disabled = { value: "{opacityScale.40}", type: "opacity", description: "Dims a disabled control to forty percent." }; }, "disabled state as opacity"],
-  ["tokens/canvas-as-fill", (j) => { j.component.checkbox["bg-unselected-default"].value = "{color.bg}"; }, "aliases the canvas"],
+  ["tokens/canvas-as-fill", (j) => { j.component.checkbox["bg-unselected-default"].value = "{color.canvas}"; }, "aliases the canvas"],
+  // The same colour as control-brand-subtle, but a press would then follow the hover step.
+  ["tokens/borrowed-state", (j) => { j.component.checkbox["bg-unselected-pressed"].value = "{color.control-brand-subtlest-hover}"; }, "borrows the hover colour"],
+  ["tokens/borrowed-state", (j) => { j.component.menu["item-bg-open"].value = "{color.control-hover}"; }, "borrows the hover colour"],
+  ["tokens/borrowed-state", (j) => { j.component.slider["tick-inactive"].value = "{color.control-neutral-pressed}"; }, "borrows the pressed colour"],
   ["tokens/typography", (j) => { j.semantic.body.medium.bold.value.fontWeight = "{fontWeight.regular}"; }, 'named "bold"'],
   ["tokens/typography", (j) => { delete j.semantic.body.medium.bold.value.lineHeight; }, "missing lineHeight"],
   // A style that skips typeface.default would keep Lato in Goibibo.
@@ -88,36 +92,36 @@ const cases = [
   ["tokens/spring", (j) => { j.semantic.spring.smooth.value.duration = "{bounceScale.10}"; }, "should alias a durationScale"],
   ["tokens/spring", (j) => { j.primitives.bounceScale["25"].value = 1; }, "a bounce of 1"],
   ["tokens/color-ramp", (j) => { j.primitives.color.red["500"].value = "#FFE2E2"; }, "not darker"],
-  ["tokens/semantic-color-role", (j) => { j.semantic.color.primary = { ...j.semantic.color.bg }; }, "role taxonomy"],
-  ["tokens/semantic-color-role", (j) => { j.semantic.color["text-red-700"] = { ...j.semantic.color["text-warning"] }; }, "palette value"],
+  ["tokens/semantic-color-role", (j) => { j.semantic.color.primary = { ...j.semantic.color.canvas }; }, "role taxonomy"],
+  ["tokens/semantic-color-role", (j) => { j.semantic.color["text-red-700"] = { ...j.semantic.color["text-danger"] }; }, "palette value"],
   ["tokens/expressive-mirror", (j) => { j.semantic.color["exp-red-500"].value = "{color.red.600}"; }, "should alias {color.red.500}"],
-  ["tokens/namespace-collision", (j) => { j.primitives.color.bg = { fill: { value: "#FFFFFF", type: "color", description: "Collides with the semantic bg-fill role." } }; }, "--color-bg-fill"],
+  ["tokens/namespace-collision", (j) => { j.primitives.color.control = { brand: { value: "#FFFFFF", type: "color", description: "Collides with the semantic control role." } }; }, "--color-control-brand"],
   ["tokens/namespace-collision", (j) => { j.semantic.spacing = { 16: { value: "{spacing.16}", type: "spacing", description: "Collides with the primitive spacing step." } }; }, "exists in both"],
-  ["tokens/contrast", (j) => { j.semantic.color["text-info-on-bg-fill-strong"].value = "{color.azure.300}"; }, "WCAG 1.4.3"],
+  ["tokens/contrast", (j) => { j.semantic.color["text-on-info"].value = "{color.azure.300}"; }, "WCAG 1.4.3"],
   ["tokens/contrast", (j) => { j.component.button["label-primary-hover"].value = "{color.text-brand}"; }, "button.label-primary-hover"],
-  ["tokens/contrast", (j) => { j.component.checkbox["icon-selected-default"].value = "{color.bg-fill-brand}"; }, "WCAG 1.4.11"],
-  ["tokens/contrast", (j) => { j.semantic.color["text-teal-on-bg-fill-strong"] = { ...j.semantic.color["text-info-on-bg-fill-strong"] }; }, "does not exist"],
+  ["tokens/contrast", (j) => { j.component.checkbox["icon-selected-default"].value = "{color.control-brand}"; }, "WCAG 1.4.11"],
+  ["tokens/contrast", (j) => { j.semantic.color["text-on-teal"] = { ...j.semantic.color["text-on-info"] }; }, "does not exist"],
   // A background split into -strong/-subtle keeps one on-* text role, which must pass on both.
   ["tokens/contrast", (j) => {
     const c = j.semantic.color;
-    c["bg-surface-brand-pressed-subtle"] = { value: "{color.azure.800}", type: "color", description: "Test split, light step." };
-    c["bg-surface-brand-pressed-strong"] = { value: "{color.azure.200}", type: "color", description: "Test split, strong step." };
-    c["text-brand-on-bg-surface-pressed"] = { value: "{color.azure.900}", type: "color", description: "Test label on the split." };
-  }, "on color.bg-surface-brand-pressed-subtle"],
+    c["surface-brand-pressed-subtle"] = { value: "{color.azure.800}", type: "color", description: "Test split, light step." };
+    c["surface-brand-pressed-strong"] = { value: "{color.azure.200}", type: "color", description: "Test split, strong step." };
+    c["text-on-surface-brand-pressed"] = { value: "{color.azure.900}", type: "color", description: "Test label on the split." };
+  }, "on color.surface-brand-pressed-subtle"],
   // An -inverse key over a transparent fill is checked on the dark canvas, not on white.
-  ["tokens/contrast", (j) => { j.component.button["label-secondary-inverse-default"].value = "{color.text-primary}"; }, "on color.bg-surface-inverse"],
+  ["tokens/contrast", (j) => { j.component.button["label-secondary-inverse-default"].value = "{color.text-primary}"; }, "on color.surface-inverse"],
   // A tint with a bg-opacity-* companion is blended over the canvas, so a heavier tint can fail.
-  ["tokens/contrast", (j) => { j.component.button["bg-opacity-tertiary-inverse-default"].value = "{opacity.90}"; }, "at 90% over color.bg-surface-inverse"],
+  ["tokens/contrast", (j) => { j.component.button["bg-opacity-tertiary-inverse-default"].value = "{opacity.90}"; }, "at 90% over color.surface-inverse"],
   // Each brand is checked on its own values: a myBiz fill too light for the white label.
-  ["tokens/contrast", (j) => { j["brands/mybiz"].color["bg-fill-brand"].value = "{color.orange.400}"; }, "In myBiz, component.button.label-primary-default"],
+  ["tokens/contrast", (j) => { j["brands/mybiz"].color["control-brand"].value = "{color.orange.400}"; }, "In myBiz, component.button.label-primary-default"],
   // The azure exception lowers the text floor to 3:1, but not below: azure.500 under white is 2.41:1.
-  ["tokens/contrast", (j) => { j.semantic.color["bg-fill-brand"].value = "{color.azure.500}"; }, "floor of the azure exception"],
+  ["tokens/contrast", (j) => { j.semantic.color["control-brand"].value = "{color.azure.500}"; }, "floor of the azure exception"],
   // Other ramps keep 4.5:1: a 3.6:1 orange fill under white still fails in the default brand.
-  ["tokens/contrast", (j) => { j.semantic.color["bg-fill-warning-strong"].value = "{color.orange.600}"; }, "below the 4.5:1 WCAG 1.4.3 minimum"],
+  ["tokens/contrast", (j) => { j.semantic.color["control-danger"].value = "{color.orange.600}"; }, "below the 4.5:1 WCAG 1.4.3 minimum"],
   // The myBiz brand-role exception lowers brand text to 3:1, but not below: orange.500 under white is 2.89:1.
-  ["tokens/contrast", (j) => { j["brands/mybiz"].color["bg-fill-brand"].value = "{color.orange.500}"; }, "floor of the myBiz brand-role exception"],
-  // It is scoped by role: a myBiz warning fill on pomegranate.600 (4.41:1 under white) still needs 4.5:1.
-  ["tokens/contrast", (j) => { j["brands/mybiz"].color["bg-fill-warning-strong-hover"] = { value: "{color.pomegranate.600}", type: "color" }; }, "In myBiz, component.button.label-primary-destructive-hover"],
+  ["tokens/contrast", (j) => { j["brands/mybiz"].color["control-brand"].value = "{color.orange.500}"; }, "floor of the myBiz brand-role exception"],
+  // It is scoped by role: a myBiz danger fill on pomegranate.600 (4.41:1 under white) still needs 4.5:1.
+  ["tokens/contrast", (j) => { j["brands/mybiz"].color["control-danger-hover"] = { value: "{color.pomegranate.600}", type: "color" }; }, "In myBiz, component.button.label-primary-destructive-hover"],
   // An accepted pairing keeps its own floor: the Radio hover dot may not sink further.
   ["tokens/contrast", (j) => { j.component.radio["dot-selected-hover"].value = "{color.border-brand-inverse}"; }, "radio.dot-selected-hover"],
   ["tokens/structure", (j) => { j.$metadata.tokenSetOrder = ["primitives", "semantic", "component", "brands/mybiz"]; }, "each brand set overrides semantic"],
@@ -125,18 +129,18 @@ const cases = [
   ["tokens/brand", (j) => { j["brands/mybiz"].color["text-nope"] = { value: "{color.orange.700}", type: "color" }; }, "not a semantic token"],
   ["tokens/brand", (j) => { j["brands/mybiz"].color["text-brand"].description = "Orange brand text for myBiz."; }, "inherits the semantic description"],
   ["tokens/brand", (j) => { j["brands/mybiz"].color["text-brand"].value = "#CA3500"; }, "must alias a primitive"],
-  ["tokens/brand", (j) => { j["brands/mybiz"].color["text-brand"].value = "{color.text-warning}"; }, "a semantic token"],
+  ["tokens/brand", (j) => { j["brands/mybiz"].color["text-brand"].value = "{color.text-danger}"; }, "a semantic token"],
   ["tokens/brand", (j) => { j["brands/mybiz"].color["text-brand"].value = "{color.azure.700}"; }, "the value it already has"],
   ["tokens/brand", (j) => { j["brands/mybiz"].radius = { md: { value: "{borderRadius.4}", type: "borderRadius" } }; }, "Brands override colours, font families and font weights only"],
   ["tokens/brand", (j) => { j.$themes[1].id = "biz"; }, "Name the set after the theme"],
   ["tokens/brand", (j) => { j.$themes[0].selectedTokenSets["brands/mybiz"] = "enabled"; }, "must not enable a brand set"],
   ["tokens/brand", (j) => { j.$themes.pop(); }, "not enabled by any theme"],
   ["tokens/brand", (j) => { j.$themes[1].name = "my-Biz"; }, "names the brand in Swift and Kotlin"],
-  ["tokens/description-required", (j) => { delete j.semantic.color.bg.description; }, "has no description"],
+  ["tokens/description-required", (j) => { delete j.semantic.color.canvas.description; }, "has no description"],
   ["tokens/description-required", (j) => { delete j.primitives.color.red["500"].description; }, "describe-primitives"],
-  ["tokens/description-style", (j) => { j.semantic.color.bg.description = "The page's white background canvas."; }, "apostrophe"],
-  ["tokens/description-style", (j) => { j.semantic.color.bg.description = "Page background"; }, "full stop"],
-  ["tokens/description-style", (j) => { j.semantic.color.bg.description = "Page background."; }, "too short"],
+  ["tokens/description-style", (j) => { j.semantic.color.canvas.description = "The page's white background canvas."; }, "apostrophe"],
+  ["tokens/description-style", (j) => { j.semantic.color.canvas.description = "Page background"; }, "full stop"],
+  ["tokens/description-style", (j) => { j.semantic.color.canvas.description = "Page background."; }, "too short"],
   ["tokens/primitive-descriptions", (j) => { j.primitives.color.red["500"].description = "Red, step 500."; }, "stale"],
   ["tokens/primitive-descriptions", (j) => { j.component.radio["dot-size-md"].value = "{space.xs}"; }, "spacing.10 description is stale"],
   // A primitive that gains a consumer must lose its "Not referenced" note.

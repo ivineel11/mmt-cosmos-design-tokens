@@ -15,14 +15,14 @@ test("no token change produces no migration or impact", () => {
 
 test("a brand override affects only its consumers, including resolved colours and contrast", () => {
   const head = structuredClone(base);
-  head["brands/mybiz"].color["bg-fill-brand"].value = "{color.neutral.0}";
-  const diff = compare(base, head, { "color.bg-fill-brand": ["example"] });
+  head["brands/mybiz"].color["control-brand"].value = "{color.neutral.0}";
+  const diff = compare(base, head, { "color.control-brand": ["example"] });
   assert.deepEqual([...diff.brands], ["myBiz"]);
   assert(diff.components.has("button") && diff.components.has("example"));
   assert(diff.inherited.has("button.bg-primary-default"));
-  assert(diff.modified.has("color.bg-fill-brand"));
-  assert(diff.aliases.some((row) => row[1] === "color.bg-fill-brand"));
-  assert(diff.contrast.some((row) => row[1].includes("text-brand-on-bg-fill on") && row[3] === "1.00:1 (below floor)"));
+  assert(diff.modified.has("color.control-brand"));
+  assert(diff.aliases.some((row) => row[1] === "color.control-brand"));
+  assert(diff.contrast.some((row) => row[1].includes("text-on-brand on") && row[3] === "1.00:1 (below floor)"));
   assert.match(render(diff, { html: true }), /background:#FFFFFF/);
 });
 
@@ -61,10 +61,10 @@ test("output-only changes catch lost JS and native identifiers and Kotlin constr
 test("an alias rebind at the same value remains visible without a colour change", () => {
   const head = structuredClone(base);
   head.primitives.color.azure["same-value"] = structuredClone(head.primitives.color.azure["700"]);
-  head.semantic.color["bg-fill-brand"].value = "{color.azure.same-value}";
+  head.semantic.color["control-brand"].value = "{color.azure.same-value}";
   const diff = compare(base, head);
-  assert(diff.aliases.some((row) => row[1] === "color.bg-fill-brand"));
-  assert(!diff.values.some((row) => row[1] === "color.bg-fill-brand"));
+  assert(diff.aliases.some((row) => row[1] === "color.control-brand"));
+  assert(!diff.values.some((row) => row[1] === "color.control-brand"));
   assert.equal(diff.contrast.length, 0);
 });
 
