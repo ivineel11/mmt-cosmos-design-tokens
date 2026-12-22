@@ -2217,5 +2217,4 @@ export default {
     "shadow-light": "0px 4px 8px #0A0A0A14, 0px 8px 24px #0A0A0A1F",
     "shadow-info": "0px 4px 8px #0A0A0A14, 0px 8px 24px #0A0A0A1F",
   },
-  tokenSetOrder: ["primitives", "semantic", "component"],
 };

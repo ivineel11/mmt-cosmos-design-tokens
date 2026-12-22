@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import StyleDictionary from "style-dictionary";
+import { convertTokenData } from "style-dictionary/utils";
 import { register } from "@tokens-studio/sd-transforms";
 import { brandsOf, tokensForBrand } from "./scripts/lib/brands.mjs";
 import { opacityProblems } from "./scripts/lib/opacity.mjs";
@@ -328,6 +329,35 @@ StyleDictionary.registerPreprocessor({
   name: "mmt/comment-anchor",
   preprocessor: (dictionary) => markCommentAnchors(structuredClone(dictionary)),
 });
+
+/**
+ * Number every token by its place in the source. `expand` appends the sub-tokens of a
+ * composite to the end of the dictionary, and each sub-token inherits this number, so
+ * CosmosDictionary can put them back where the composite was.
+ */
+function markSourceOrder(node, counter = { next: 0 }) {
+  if (isTokenLeaf(node)) {
+    node.sourceOrder = counter.next++;
+  } else if (node !== null && typeof node === "object" && !Array.isArray(node)) {
+    for (const child of Object.values(node)) markSourceOrder(child, counter);
+  }
+  return node;
+}
+
+StyleDictionary.registerPreprocessor({
+  name: "mmt/source-order",
+  preprocessor: (dictionary) => markSourceOrder(structuredClone(dictionary)),
+});
+
+/** Style Dictionary with every platform's tokens in source order, which is also the order
+ * of the Figma variable collections (see mmt/source-order). */
+class CosmosDictionary extends StyleDictionary {
+  async getPlatformTokens(...args) {
+    const dictionary = await super.getPlatformTokens(...args);
+    const allTokens = [...dictionary.allTokens].sort((a, b) => a.sourceOrder - b.sourceOrder);
+    return { ...dictionary, allTokens, tokens: convertTokenData(allTokens, { output: "object" }) };
+  }
+}
 
 // Named font weights (incl. the malformed "Italic" / "Semibold Italic") -> numbers.
 StyleDictionary.registerTransform({
@@ -856,6 +886,7 @@ const configFor = (tokens, log) => ({
     "mmt/rename-negative",
     "mmt/resolve-gradient-colors",
     "mmt/comment-anchor",
+    "mmt/source-order",
   ],
   // Typography expands everywhere. Shadows expand only on iOS and Android (see their
   // platform `expand`): CSS takes a whole multi-layer box-shadow, SwiftUI and Compose
@@ -1340,7 +1371,7 @@ ${members(all.filter((t) => t.brand), "CosmosBrand")}
 // Formats are registered above, before any instance exists to look them up.
 {
   const resolved = await Promise.all(
-    BRANDS.map((brand) => new StyleDictionary(configFor(tokensForBrand(SOURCE, brand.set), QUIET))),
+    BRANDS.map((brand) => new CosmosDictionary(configFor(tokensForBrand(SOURCE, brand.set), QUIET))),
   );
   for (const platform of Object.keys(configFor().platforms)) {
     const all = await Promise.all(resolved.map(async (sd) => keyTokens((await sd.getPlatformTokens(platform)).allTokens)));
@@ -1353,6 +1384,6 @@ ${members(all.filter((t) => t.brand), "CosmosBrand")}
   }
 }
 
-const sd = new StyleDictionary(configFor(tokensForBrand(SOURCE, DEFAULT_BRAND.set)));
+const sd = new CosmosDictionary(configFor(tokensForBrand(SOURCE, DEFAULT_BRAND.set)));
 await sd.cleanAllPlatforms();
 await sd.buildAllPlatforms();
