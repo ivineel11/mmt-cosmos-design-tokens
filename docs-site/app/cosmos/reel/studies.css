@@ -98,6 +98,8 @@
   display: grid;
   flex: 1;
   align-items: center;
+  /* Text keeps 4px more side padding than the icons, as in Input. */
+  padding-inline: var(--input-content-padding-x);
 }
 .reel-field :is(span, strong) {
   grid-area: 1/1;
