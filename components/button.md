@@ -61,8 +61,8 @@ The set is **Button** (`58:202`) on the Button page. It has 240 variants across 
 | Intent | `Intent` variant | `intent`: `default`, `destructive` | Default |
 | Size | `Size` variant | `size`: `small`, `medium`, `large` | Medium |
 | Surface | `Surface` variant | `surface`: `default`, `inverse` | Default |
-| Leading icon | `Show Leading Icon` + `Select Leading Icon` swap | `leadingIcon` (an icon name; omit to hide) | off; Icon / plus |
-| Trailing icon | `Show Trailing Icon` + `Select Trailing Icon` swap | `trailingIcon` (an icon name; omit to hide) | off; Icon / chevron-right |
+| Leading icon | `Show Leading Icon` + `Select Leading Icon` swap | `leadingIcon` (an icon name; omit to hide) | off; Icon 500 / plus |
+| Trailing icon | `Show Trailing Icon` + `Select Trailing Icon` swap | `trailingIcon` (an icon name; omit to hide) | off; Icon 500 / chevron-right |
 | Loading | `Show Loading` | `isLoading` | off |
 | Disabled | `State=Disabled` | `isDisabled` | enabled |
 
@@ -71,7 +71,7 @@ The code component also passes through native button attributes such as `onClick
 ### Figma-only properties
 
 - **State Hover, Pressed and Focus** exist for mocks. In code they are `:hover` (pointer devices only), `:active` and `:focus-visible`. Only Disabled is a prop.
-- **The spinner glyph is fixed** to Icon / spinner and has no swap property.
+- **The spinner glyph is fixed** to Icon 500 / spinner and has no swap property.
 - **The Tint layer** is hidden on the Default surface and has no property of its own.
 
 ### Examples
@@ -110,10 +110,10 @@ The code component also passes through native button attributes such as `onClick
 | 1 | Container | the variant root | Fill, inside outline, radius |
 | 2 | Tint | `Tint` | Inverse only, hidden elsewhere |
 | 3 | Focus ring | `Focus Ring` | Focus only, 4 px outside the container |
-| 4 | Spinner | `Spinner` (Icon / spinner) | Optional |
-| 5 | Leading icon | `Icon Leading` (Icon / plus by default) | Optional |
+| 4 | Spinner | `Spinner` (Icon 500 / spinner) | Optional |
+| 5 | Leading icon | `Icon Leading` (Icon 500 / plus by default) | Optional |
 | 6 | Label | `Label`, inside `Content` | Always shown. `Content` adds 4 px on each side |
-| 7 | Trailing icon | `Icon Trailing` (Icon / chevron-right by default) | Optional |
+| 7 | Trailing icon | `Icon Trailing` (Icon 500 / chevron-right by default) | Optional |
 
 ### Dimensions
 
@@ -137,26 +137,27 @@ The code component also passes through native button attributes such as `onClick
 
 - **Every hierarchy has the same footprint.** Only Secondary paints an outline, and it is drawn inside the container, so a Secondary button is exactly as big as a Primary one. The other hierarchies have the 1 px stroke configured but transparent; do not build a border from it.
 - **Icons match the label line height** (24, 20, 16), so glyphs and text share one centre line.
+- **Icons and the spinner are weight 500** (Material Symbols Rounded, grade 0, optical size 24), so their strokes match the Heavy label. In Figma pick them from `Icon 500 / *`, not `Icon / *`, which is weight 300. In React this is built in. SwiftUI and Compose must load the weight 500 glyphs. See [Icon weight](../docs/design-decisions.md#18-icon-weight).
 - **The focus ring** sits 4 px outside the container on every side: a 2 px gap, then the 2 px ring. Its radius is the button radius plus 4, so it stays concentric with the corner.
 - **Label weight** uses `weight.button-label` at every size and in every hierarchy. Keep the family, size and line height from `label/*/bold` and bind the weight to this role. MakeMyTrip and myBiz use Lato Heavy (800). Goibibo uses Rubik SemiBold (600).
 - **Web optical centring.** Browsers draw 12 px Lato half a pixel higher and 14 px Lato half a pixel lower than Figma, so the Small and Medium labels shift by a quarter of `space-3xs`. 16 px text matches.
 
 ### Side padding
 
-**Icons and the spinner sit 4 px closer to the edge than the label does.** A glyph does not fill its box: at Medium the plus has 4.6 px of empty space on each side and the chevron almost 8. With equal padding the icon side looks wider than the text side. The button keeps the smaller padding at its edge and the label adds the other 4 px, so both sides look even and a text-only button keeps its size.
+**Icons and the spinner sit 4 px closer to the edge than the label does.** A glyph does not fill its box: at Medium the plus has 4 px of empty space on each side and the chevron more than 7. With equal padding the icon side looks wider than the text side. The button keeps the smaller padding at its edge and the label adds the other 4 px, so both sides look even and a text-only button keeps its size.
 
 Visible space in px, from the edge to the painted glyph or letter:
 
-| Medium button | Text side | Icon side before | Icon side now |
+| Medium button | Text side | Icon side, equal padding | Icon side now |
 |---|---|---|---|
-| Leading plus, "Add traveller" | 16.0 | 20.6 | 16.6 |
-| Trailing chevron, "View details" | 15.9 | 23.8 | 19.8 |
-| Spinner, "Paying" | 16.2 | 18.1 | 14.1 |
+| Leading plus, "Add traveller" | 16.0 | 20.0 | 16.0 |
+| Trailing chevron, "View details" | 15.9 | 23.4 | 19.4 |
+| Spinner, "Paying" | 16.2 | 17.5 | 13.5 |
 
 - **Each icon makes the button 4 px narrower** than equal padding would, unless it is held at `button/min-width` or fills its container.
-- **The chevron stays about 4 px loose and the spinner about 2 px tight.** One value covers every glyph, so swapping an icon never changes the padding.
+- **The chevron stays about 3.5 px loose and the spinner about 3 px tight.** One value covers every glyph, so swapping an icon never changes the padding.
 - **The gap stays 4 px at Large.** The visible space between icon and label is then about 0.6 of the font size at all three sizes. Chip uses 8 at Large.
-- **The spinner and a leading icon touch box to box.** With a plus, their own empty space leaves 5 to 8 px between them, slightly less than the 8 to 9 px before the label, so they read as a pair.
+- **The spinner and a leading icon touch box to box.** With a plus, their own empty space leaves 4 to 7 px between them, slightly less than the 7 to 9 px before the label, so they read as a pair.
 
 [Optical side padding](../docs/design-decisions.md#17-optical-side-padding) has the reasoning and the rule for other components.
 

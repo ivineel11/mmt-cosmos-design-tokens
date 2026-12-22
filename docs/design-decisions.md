@@ -2,7 +2,7 @@
 
 [Cosmos](../README.md) / [Documentation](../README.md#documentation)
 
-Use this guide to choose roles and review changes. Jump to [colour roles](#3-semantic-color-taxonomy), [typography](#which-text-role), [brands](#14-brands-makemytrip-mybiz-and-goibibo), [contrast exceptions](#15-azure-contrast-exception-31-following-apple), [motion](#16-motion-tokens) or [optical side padding](#17-optical-side-padding).
+Use this guide to choose roles and review changes. Jump to [colour roles](#3-semantic-color-taxonomy), [typography](#which-text-role), [brands](#14-brands-makemytrip-mybiz-and-goibibo), [contrast exceptions](#15-azure-contrast-exception-31-following-apple), [motion](#16-motion-tokens), [optical side padding](#17-optical-side-padding) or [icon weight](#18-icon-weight).
 
 ## 1. Three-tier token model (primitives → semantic → component)
 
@@ -405,7 +405,7 @@ Entrances on the web are CSS transitions started with `@starting-style`, not key
 
 **An icon sits 4px closer to the edge than text does.** Equal padding on both sides of a control looks uneven when one side ends in an icon, because a glyph has empty space inside its own box. Decided for [Chip](../components/chip.md#dimensions) and [Button](../components/button.md#side-padding) on 2026-12-22.
 
-**The cause.** Empty space on each side of a glyph, in px, measured from the icon paths. Text has about 0 to 1px of its own.
+**The cause.** Empty space on each side of a glyph, in px, measured from the weight 300 icon paths. Weight 500 glyphs, used in Button, have 0.3 to 0.6px less at 20. Text has about 0 to 1px of its own.
 
 | Glyph | 16 | 20 | 24 |
 |---|---|---|---|
@@ -465,3 +465,34 @@ Use it when all three are true:
 ### If you build your own control from these tokens
 
 Text needs **both** paddings. Using `button/padding-x-*` or `chip/padding-x-*` alone puts the text 4px too close to the edge.
+
+## 18. Icon weight
+
+**An icon beside a label matches the thickness of its strokes, not its weight number.** Icons are Material Symbols Rounded, whose weights are not on the same scale as a text font: weight 500 matches Lato Heavy (800). Decided for [Button](../components/button.md#dimensions) on 2026-12-22.
+
+**The measurements.** Stroke thickness in px: the letter l for text, the plus bar for icons.
+
+| Button size | Label: Lato Heavy | Label: Rubik SemiBold (Goibibo) | Icon 300 | Icon 400 | Icon 500 | Icon 600 |
+|---|---|---|---|---|---|---|
+| Large (16 text, 24 icon) | 2.21 | 2.38 | 1.50 | 2.00 | **2.30** | 2.65 |
+| Medium (14 text, 20 icon) | 1.93 | 2.09 | 1.25 | 1.67 | **1.92** | 2.21 |
+| Small (12 text, 16 icon) | 1.66 | 1.79 | 1.00 | 1.33 | **1.53** | 1.77 |
+
+**Why 500.** It is within 5% of the MakeMyTrip and myBiz label at Large and Medium, and 8% thinner at Small. Goibibo labels are slightly thicker, so there it is 3 to 15% thinner. One weight for every brand and size keeps a single glyph set.
+
+| Where | Weight | Figma | React |
+|---|---|---|---|
+| Button | 500 | `Icon 500 / *` | Built in, or `<Icon weight={500} />` |
+| Everything else | 300 | `Icon / *` | The default |
+
+Weight 300 already matches Lato Regular (1.25px each at Medium), so Input, List and Menu stay on it. Lato Bold measures closest to 400, which Cosmos does not have. Icons beside bold text in other components, such as a selected chip, have not been reviewed and stay on 300.
+
+- **Figma:** the Button icon swap suggests the `Icon 500` set first. Picking from `Icon / *` still works, but looks too thin.
+- **New glyphs:** add both weights, at grade 0 and optical size 24.
+- **SwiftUI and Compose:** bundle the weight 500 glyphs for Button. Do not thicken the 300 set with a stroke.
+
+### Rejected alternatives
+
+- **Weight 600.** Closest at Small, but 15 to 20% heavier than the label at Medium and Large.
+- **A weight per size or per brand.** A slightly better match, but each step would need its own set of glyphs in Figma and on every platform.
+- **Weight 500 everywhere.** Icons would look heavier than the regular text they sit beside in Input, List and Menu.
