@@ -16,7 +16,7 @@ Extract to an empty directory first. Replace the old generated folder so stale s
 
 ## Decide the version
 
-Use Node 22, Git with `archive --mtime` support and `unzip`. Run `npm run setup` on a fresh checkout. Start from current main on a release branch with committed token and platform changes. Fetch the complete history and tags before planning.
+Use Node 26, Git with `archive --mtime` support and `unzip`. Run `npm run setup` on a fresh checkout. Start from current main on a release branch with committed token and platform changes. Fetch the complete history and tags before planning.
 
 ```sh
 git fetch origin main --tags

@@ -5,7 +5,7 @@ MakeMyTrip Cosmos design tokens: one Tokens Studio JSON source compiled by Style
 ## Commands
 
 ```bash
-npm run setup                           # Node 22, install all three projects
+npm run setup                           # Node 26, install all three projects
 npm run dev                             # docs site and Storybook together
 npm run check                           # strict lint, linter tests, Code Connect and site unit tests
 npm run docs:tokens                     # refresh inventory sections and mappings

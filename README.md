@@ -16,7 +16,7 @@ Cosmos defines the colours, typography, spacing, motion and component styles sha
 
 ### Work on Cosmos
 
-Use Git and Node.js 22. From the repository root, install the three projects and start both development servers.
+Use Git and Node.js 26. From the repository root, install the three projects and start both development servers.
 
 ```sh
 npm run setup
