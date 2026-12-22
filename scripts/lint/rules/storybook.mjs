@@ -36,7 +36,7 @@ const componentRawValue = {
         while (rest.length) {
           if (inComment) {
             const close = rest.indexOf("*/");
-            if (close === -1) { rest = ""; break; }
+            if (close === -1) break;
             inComment = false;
             rest = rest.slice(close + 2);
           } else {
