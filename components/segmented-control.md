@@ -44,7 +44,7 @@ Five variant axes drive Segment:
 ### Composition
 
 - **Segmented control / Segment** (`764:131`) is nested in every Segmented control variant, fill width, with the first segment selected. The nested segments are exposed, so each segment's Selected, State, Label and icon can be set from the control's panel.
-- **Icon / plus** (`55:11`) is the placeholder glyph in the optional icon slot, swapped through the `Icon` property. The examples use **Icon / list** (`767:26`) and **Icon / map** (`767:30`), added to the Icons page for this component as Material Symbols Rounded (`list`, `map`) at weight 300, grade 0, optical size 24.
+- **Icon 500 / plus** is the placeholder glyph in the optional icon slot, swapped through the `Icon` property. The examples use **Icon 500 / list** and **Icon 500 / map**. Weight 500 matches the bold label (see [Dimensions](#dimensions)).
 - _Decorative children: 2 (Thumb, Focus ring). They are documented under Structure._
 
 ---
@@ -77,7 +77,7 @@ Five variant axes drive Segment:
 |---|---|---|---|---|
 | Segment | `Label` | TEXT | `"Label"` | Placeholder copy, the same in every variant. |
 | Segment | `Show icon` | BOOLEAN | `false` | Shows the leading icon slot. |
-| Segment | `Icon` | INSTANCE_SWAP | `Icon / plus` | The same default in every variant. |
+| Segment | `Icon` | INSTANCE_SWAP | `Icon 500 / plus` | The same default in every variant. Preferred values: the Icon 500 set. |
 | Both | `Style` | VARIANT | Neutral | Neutral, Brand or Tinted. Under test; will be removed. Each control variant nests the matching Segment style. |
 | Both | `Shape` | VARIANT | Rounded | Rounded or Pill. Under test; will be removed. Each control variant nests the matching Segment shape. |
 | Segmented control | `Segments` | VARIANT | 3 | 2, 3, 4 or 5. |
@@ -129,7 +129,7 @@ Segmented control (component set · 765:186)
 
 Segmented control / Segment (component set · 764:131)
 ├─ Thumb (fill of the segment frame when Selected=True) · radius 8 / 4, or full on Pill · Neutral adds shadow.card · Tinted adds a 1 px brand stroke inside
-├─ Icon (instance · Icon / plus · 16 × 16) · a11y-hidden · Show icon · swap: Icon
+├─ Icon (instance · Icon 500 / plus · 16 × 16) · a11y-hidden · Show icon · swap: Icon
 ├─ Label (text · label/medium/bold or label/small/bold) · truncates
 └─ Focus ring (rectangle) · decorative · absolute, 4 px outside the segment on every side, 2 px stroke inside it, track radius (full on Pill) · State=Focus only
 ```
@@ -155,6 +155,8 @@ In Figma each selected segment paints its own thumb, so a mock can show any sele
 | Focus ring | 2 thick, 2 outside the segment, radius 12 | 2 thick, 2 outside, radius 8 | `segmented-control/focus-ring-width`, `focus-ring-offset`, `track-radius-md`, `track-radius-sm` |
 
 On the Rounded shape the track radius is the thumb radius plus the 4 px padding, so the corners are concentric at both sizes. On the Pill shape every radius is full, and full semicircles are always concentric.
+
+**Icons are weight 500** in every state, because the label is always bold. At Medium the label strokes are 1.73 px, against 1.53 for a weight 500 icon and 1.00 for weight 300. In React this is built in. See [Icon weight](../docs/design-decisions.md#18-icon-weight).
 
 The focus ring sits **outside** the segment: a 2 px gap, then the 2 px ring, which together fill the 4 px track padding exactly. Drawn inside, the #0088FF ring would be the same colour as the Brand thumb (1.00:1) and invisible. Outside, it always sits on the grey track, uses the track radius so it is concentric with the thumb, and reads the same around every style. Between segments it overlaps the neighbour by 4 px, which only reaches the neighbour's padding, never its label. Neither track reaches 48, so extend the hit area 4 px (Medium) or 8 px (Small) above and below the track, without drawing it.
 

@@ -62,12 +62,12 @@ These exist on the component set so a designer can configure every slot from the
 | `Show secondary text` | BOOLEAN | `false` | Toggles the secondary line. The chip grows to two lines. |
 | `Secondary text` | TEXT | `"Secondary text"` | Placeholder copy. |
 | `Show leading icon` | BOOLEAN | `false` | |
-| `Leading icon` | INSTANCE_SWAP | `Icon / plus` | Preferred values: the Icon set. The swapped icon keeps the chip icon colour. |
+| `Leading icon` | INSTANCE_SWAP | `Icon / plus` | Preferred values: the Icon set, and Icon 500 for a selected chip. The swapped icon keeps the chip icon colour. |
 | `Show leading image` | BOOLEAN | `false` | Turn on the icon **or** the image, never both. |
 | `Leading image` | INSTANCE_SWAP | `Chip / Image` | To swap from the inspector, build a component with the same structure (a frame clipping an `Image` layer) and add it to the preferred values. To change a single photo, select the nested `Image` layer and replace its fill. |
 | `Shape` (exposed from `Leading image`) | VARIANT | `Circle` | The leading image is an exposed nested instance, so its `Shape` (Circle or Square) shows in the chip panel. Circle for avatars, flags and airline logos; Square for destination or hotel photos. |
 | `Show trailing icon` | BOOLEAN | `false` | `Type=Default` only. |
-| `Trailing icon` | INSTANCE_SWAP | `Icon / chevron-down` | Preferred values: the Icon set. |
+| `Trailing icon` | INSTANCE_SWAP | `Icon / chevron-down` | Preferred values: the Icon set, and Icon 500 for a selected chip. |
 | `Show border` | BOOLEAN | `true` | Hides the `Border` layer only; the fill stays. |
 | `Remove` | Nested instance | `State=Default` | `Type=Removable` only. Exposed, so its `State` (Default, Hover, Pressed, Focus) can be set from the chip inspector to mock hovering the remove button. |
 
@@ -136,6 +136,8 @@ The root is a horizontal auto-layout row, `counterAxisAlignItems = CENTER`, hug 
 Glyphs never set the height: Medium 20 px glyphs sit inside a 24 px content box (32 − 4 − 4) and Large 24 px glyphs fill theirs exactly (40 − 8 − 8), so both chips keep their min-height.
 
 The label weight follows `Selected`, not `State`: regular when unselected, bold when selected, including `Selected=True, State=Disabled`. A disabled chip loses its selected colours but keeps the bold label, so disabling a selected chip never changes its width.
+
+**Icons follow the label weight.** The leading icon, trailing icon and remove glyph are weight 300 beside the regular label and weight 500 beside the bold one, so their strokes stay about as thick as the letters. They follow `Selected` too, including when disabled. The glyph box is the same at both weights, so nothing moves. In React this is built in. In Figma one icon swap serves both `Selected` values and cannot change weight with them, so on a selected chip pick the glyph from `Icon 500 / *`. See [Icon weight](../docs/design-decisions.md#18-icon-weight).
 
 Bold text is wider than regular, so in code the label always takes the width of its bold self, and the regular label is centred in it (aligned to the start when a secondary line sits under it). Selecting a chip therefore never changes its width, and a row of chips never jumps. Figma cannot reserve that width, so an unselected chip in Figma hugs its regular label and is a few pixels narrower than the same chip in code.
 

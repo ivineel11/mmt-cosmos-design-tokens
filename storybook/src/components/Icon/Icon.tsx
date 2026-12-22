@@ -6,7 +6,7 @@ type IconProps = {
   name: IconName;
   /** Rendered width and height. Pass a token, for example `var(--button-icon-size-md)`. */
   size?: string;
-  /** Stroke weight. 300 suits regular text; 500 matches a Heavy label and is used by Button. */
+  /** Stroke weight. 300 suits regular text; 500 matches a Bold or Heavy label at the same size. */
   weight?: 300 | 500;
   className?: string;
 };

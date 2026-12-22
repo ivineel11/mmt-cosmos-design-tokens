@@ -31,7 +31,8 @@ Focus is drawn by a dedicated ring rectangle outside the auto-layout flow, as on
 
 - **Chip / Image** (referenced, set `598:2889`): placeholder for the leading image, shared with Chip, with `Shape` Circle or Square. It ships with a sample aerial photo of a beach with boats so mocks read as travel; it is sample content, not a default to ship in code.
 - **Icon / plus** (referenced, `55:11`): default leading icon.
-- **Icon / chevron-down** (referenced, `557:61`): default label and secondary trailing icons.
+- **Icon 500 / chevron-down** (referenced): default label trailing icon.
+- **Icon / chevron-down** (referenced, `557:61`): default secondary trailing icon.
 - _Decorative children: 2 (Border, Focus Ring). They are documented under Structure._
 
 ---
@@ -68,7 +69,7 @@ These are on the component set so every slot can be set from the right-hand insp
 | `Leading image` | INSTANCE_SWAP | `Chip / Image` | `Leading=Image` only. To change one photo, select the nested `Image` layer and replace its fill. To offer a reusable image from the inspector, build a component with the same structure (a circle frame clipping an `Image` layer) and add it to the preferred values. |
 | `Shape` (exposed from `Leading image`) | VARIANT | `Circle` | `Leading=Image` only. Circle for avatars, flags and airline logos; Square for destination or hotel photos. |
 | `Show label trailing icon` | BOOLEAN | `false` | |
-| `Label trailing icon` | INSTANCE_SWAP | `Icon / chevron-down` | Preferred values: the Icon set. |
+| `Label trailing icon` | INSTANCE_SWAP | `Icon 500 / chevron-down` | Preferred values: the Icon 500 set. |
 | `Show secondary trailing icon` | BOOLEAN | `false` | Only shows while `Show secondary text` is on. |
 | `Secondary trailing icon` | INSTANCE_SWAP | `Icon / chevron-down` | Preferred values: the Icon set. |
 | `Show border` | BOOLEAN | `true` | Hides the `Border` layer on unselected variants only. |
@@ -140,7 +141,7 @@ The root is a vertical auto-layout stack with `counterAxisAlignItems = CENTER`, 
 | Focus ring outset | 4 | 4 | `chip/focus-ring-offset` (2) + `chip/focus-ring-width` (2) |
 | Focus ring radius | 8 | 16 | `chip/focus-ring-radius-sm` (shared) / `chip/vertical-focus-ring-radius-md`, always the chip radius plus 4 |
 
-Each trailing icon is one icon step below its text line height (12 in a 16 line, 16 in a 20 line), so adding it never changes the row height. The Medium vertical chip is rounder than the one-line Medium Chip (12 against 8) because it is more than twice as tall.
+Each trailing icon is one icon step below its text line height (12 in a 16 line, 16 in a 20 line), so adding it never changes the row height. **The label trailing icon is weight 500**, to match the bold label at every size and in every state. The leading icon stays at weight 300: it is larger, so its strokes already match (1.50 px against 1.53 at Medium). The secondary line is regular text, so its icon stays at 300 too. See [Icon weight](../docs/design-decisions.md#18-icon-weight). The Medium vertical chip is rounder than the one-line Medium Chip (12 against 8) because it is more than twice as tall.
 
 ---
 

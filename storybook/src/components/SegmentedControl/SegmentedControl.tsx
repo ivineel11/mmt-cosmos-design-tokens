@@ -171,7 +171,7 @@ export function SegmentedControl({ items, value, defaultValue, onChange, size = 
             if (event.detail === 0) commit(index);
           }}
         >
-          {item.icon && <Icon name={item.icon} size="var(--segmented-control-icon-size)" className={styles.icon} />}
+          {item.icon && <Icon name={item.icon} size="var(--segmented-control-icon-size)" weight={500} className={styles.icon} />}
           <span className={styles.label}>{item.label}</span>
         </button>
       ))}

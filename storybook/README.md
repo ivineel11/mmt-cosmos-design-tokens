@@ -32,7 +32,7 @@ npm run build-storybook           # static build in storybook-static/
 
 `src/components/Icon/paths.ts` holds the glyph paths exported from the Figma **Icons** page (`Icon / *`, 24 × 24, one filled path each). `<Icon>` draws them in `currentColor`, so each component colours its glyphs with its own icon tokens. Re-export a glyph from Figma rather than editing a path by hand, and keep it to the glyphs on the Figma Icons page (38 are in).
 
-Every glyph comes in two weights of Material Symbols Rounded. `Icon / *` is weight 300, the default. `Icon 500 / *` is weight 500, for a glyph beside a Heavy label: `<Icon name="plus" weight={500} />`. Button sets it for you. Add a new glyph in both weights. See [icon weight](../docs/design-decisions.md#18-icon-weight) for when to use each.
+Every glyph comes in two weights of Material Symbols Rounded. `Icon / *` is weight 300, the default. `Icon 500 / *` is weight 500, for a glyph beside a bold or heavy label: `<Icon name="plus" weight={500} />`. Button, Chip, Chip / Vertical and Segmented control set it for you. Add a new glyph in both weights. See [icon weight](../docs/design-decisions.md#18-icon-weight) for when to use each.
 
 ## Visual regression
 
