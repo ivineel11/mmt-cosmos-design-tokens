@@ -31,16 +31,16 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
-    "@next/eslint-plugin-next": "^16.3.6",
+    "@next/eslint-plugin-next": "^16.5.3",
     "@tokens-studio/sd-transforms": "^1.2.13",
     "concurrently": "^10.1.0",
     "eslint": "^9.39.5",
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react-hooks": "^7.1.1",
-    "globals": "^17.12.0",
-    "semver": "7.8.4",
+    "globals": "^17.15.0",
+    "semver": "7.8.6",
     "style-dictionary": "^4.3.3",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.70.1"
+    "typescript-eslint": "^8.76.0"
   }
 }
