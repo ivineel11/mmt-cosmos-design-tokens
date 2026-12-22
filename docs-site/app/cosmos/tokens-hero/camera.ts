@@ -108,8 +108,8 @@ export function shot(
     const rotatedY = y * Math.cos(tilt) - rotatedZ * lens * Math.sin(tilt);
     const depth = rotatedZ * Math.cos(tilt) + (y / lens) * Math.sin(tilt);
     const scale = (distance * zoom) / (distance - depth);
-    let dx = 0,
-      dy = 0;
+    let dx = 0;
+    let dy: number;
     if (follow) {
       // Track the advancing tip, then pull back to let both forks read.
       const lead = 0.23 * zoom * (1 - first) - 0.17 * (first - reveal);
