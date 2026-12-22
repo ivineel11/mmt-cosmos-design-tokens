@@ -79,7 +79,7 @@ The live previews use the product colours. The contrast review found text pairs 
 
 ## Pull request checks
 
-See the [website test overview](../CONTRIBUTING.md#website-tests) for setup and coverage. Run the commands below from `docs-site/`. The [Cosmos workflow](../.github/workflows/cosmos.yml) uses Node.js 22 and Playwright Chromium on Ubuntu 24.04. Local runs default to Chrome.
+See the [website test overview](../CONTRIBUTING.md#website-tests) for setup and coverage. Run the commands below from `docs-site/`. The [Cosmos workflow](../.github/workflows/cosmos.yml) uses Node.js 26 and Playwright Chromium on Ubuntu 24.04. Local runs default to Chrome.
 
 ### Run a specific check
 

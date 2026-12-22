@@ -27,7 +27,7 @@ For [brand changes](docs/design-decisions.md#14-brands-makemytrip-mybiz-and-goib
 
 ## Verification
 
-Use Node.js 22 to match CI. On a fresh checkout, run `npm run setup` to install all three projects. [Root commands](CONTRIBUTING.md) include `npm run check` for strict lint, linter tests, Code Connect and site unit tests.
+Use Node.js 26 to match CI. On a fresh checkout, run `npm run setup` to install all three projects. [Root commands](CONTRIBUTING.md) include `npm run check` for strict lint, linter tests, Code Connect and site unit tests.
 
 Run these checks from the repository root before committing. Confirm lint reports zero warnings and no skipped checks.
 

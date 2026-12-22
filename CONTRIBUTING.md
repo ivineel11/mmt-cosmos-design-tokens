@@ -1,9 +1,9 @@
 # Working on Cosmos
 
-Use Git and Node.js 22 with npm. Run these commands from the repository root.
+Use Git and Node.js 26 with npm. Run these commands from the repository root.
 
 ```sh
-nvm install       # reads .nvmrc, skip if Node 22 is already active
+nvm install       # reads .nvmrc, skip if Node 26 is already active
 npm run setup     # clean install from all three lockfiles, then check the environment
 npm run dev       # start the docs site and Storybook together
 ```
