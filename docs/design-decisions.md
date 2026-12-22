@@ -403,7 +403,7 @@ Entrances on the web are CSS transitions started with `@starting-style`, not key
 
 ## 17. Optical side padding
 
-**An icon sits 4px closer to the edge than text does.** Equal padding on both sides of a control looks uneven when one side ends in an icon, because a glyph has empty space inside its own box. Decided for [Chip](../components/chip.md#dimensions), [Button](../components/button.md#side-padding), [Snackbar](../components/snackbar.md#dimensions) and [Rich tooltip](../components/tooltip.md#dimensions) on 2026-12-22.
+**An icon sits 4px closer to the edge than text does.** Equal padding on both sides of a control looks uneven when one side ends in an icon, because a glyph has empty space inside its own box. Decided for [Chip](../components/chip.md#dimensions), [Button](../components/button.md#side-padding), [Input](../components/input.md#dimensions), [Snackbar](../components/snackbar.md#dimensions) and [Rich tooltip](../components/tooltip.md#dimensions) on 2026-12-22.
 
 **The cause.** Empty space on each side of a glyph, in px, measured from the icon paths. Text has about 0 to 1px of its own.
 
@@ -428,16 +428,16 @@ The padding is split in two, so nothing has to know whether an icon is showing.
 | Content, around the text | `{component}/content-padding-x` | The other 4px. Also separates the text from an icon beside it |
 | Between the two | `{component}/gap-*` | Only what the text-to-icon gap needs beyond that 4px, often 0 |
 
-| | Button, S / M / L | Chip, S / M / L |
-|---|---|---|
-| Edge to text | 12 / 16 / 20 | 8 / 12 / 16 |
-| Edge to icon | 8 / 12 / 16 | 4 / 8 / 12 |
-| Text to icon | 4 / 4 / 4 | 4 / 4 / 8 |
+| | Button, S / M / L | Chip, S / M / L | Input |
+|---|---|---|---|
+| Edge to text | 12 / 16 / 20 | 8 / 12 / 16 | 12 |
+| Edge to icon | 8 / 12 / 16 | 4 / 8 / 12 | 8 |
+| Text to icon | 4 / 4 / 4 | 4 / 4 / 8 | 12 |
 
 - **Figma:** wrap the text in a `Content` auto layout frame and bind its left and right padding to `content-padding-x`. A boolean property can hide an icon but cannot change padding, so this avoids extra variants.
 - **Web:** `padding-inline` on the label or content element.
 - **SwiftUI and Compose:** horizontal padding on the `Text`, inside the padding of the row.
-- **Images are content.** A photo or avatar fills its box, so it goes inside `Content` and keeps the full padding.
+- **Images are content.** A photo, flag or avatar fills its box, so it goes inside `Content` and keeps the full padding.
 
 ### When to use it
 
@@ -449,9 +449,9 @@ Use it when all three are true:
 
 | Component | Decision |
 |---|---|
-| Button, Chip | Applied |
+| Button, Chip, Input | Applied |
 | Snackbar and Rich tooltip | Applied to the close button and text actions, whose own inner space adds to the empty space in the glyph. See below |
-| Chip / Vertical trailing icon, Input read-only chevron | Small cases, not fixed yet |
+| Chip / Vertical trailing icon | Leave. Its rows are centred, so the shift would be about 2px |
 | Menu, List | Leave. Icons share an edge with checks, shortcuts, badges and switches in other rows |
 | Segmented control | Leave. Its content is centred, so the shift is only about 1px |
 | Badge, Tab, Plain tooltip, Checkbox, Radio, Switch, Slider | Leave. No icon beside text at a padded edge |
