@@ -15,7 +15,7 @@ The desktop and phone cameras follow the same path. In portrait layouts the fork
 | Time   | Primitive         | Main connection to the next branch       | Next primitive    |
 | ------ | ----------------- | ---------------------------------------- | ----------------- |
 | 0 s    | `color.azure.700` | Button fill to horizontal padding        | `spacing.16`      |
-| 8.4 s  | `spacing.16`      | Chip padding to corner radius            | `borderRadius.8`  |
+| 8.4 s  | `spacing.16`      | Tooltip margin to corner radius          | `borderRadius.8`  |
 | 16.8 s | `borderRadius.8`  | Snackbar control radius to success icon  | `color.green.700` |
 | 25.2 s | `color.green.700` | Badge success dot to danger dot         | `color.red.700`   |
 | 33.6 s | `color.red.700`   | Checkbox error description to focus ring | `color.azure.700` |
@@ -30,4 +30,4 @@ The title, introduction, explorer and comparison controls stay outside the camer
 
 ## Feel check
 
-Watch the first four seconds. The button fill and padding should share the frame while a new line grows toward `space.md`. Around 10 seconds, check that `spacing.16`, `space.md`, Tab and Chip are readable together as the camera drifts. Watch from 37 seconds through the loop. The Checkbox connection should lead into the returning Azure branch without a jump.
+Watch the first four seconds. The button fill and padding should share the frame while a new line grows toward `space.md`. Around 10 seconds, check that `spacing.16`, `space.md`, Tab and Tooltip are readable together as the camera drifts. Watch from 37 seconds through the loop. The Checkbox connection should lead into the returning Azure branch without a jump.

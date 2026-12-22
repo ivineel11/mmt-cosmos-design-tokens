@@ -2530,9 +2530,9 @@
   --chip-focus-ring-width: 2px;
   /** Gap between the chip edge and its focus ring. */
   --chip-focus-ring-offset: 2px;
-  /** Corner radius of the focus ring at small size. Always the chip radius plus 4, so the ring stays concentric with the corner it surrounds 4px outside it. */
-  --chip-focus-ring-radius-sm: 12px;
-  /** Corner radius of the focus ring at medium size. Always the chip radius plus 4. Currently the same value as focus-ring-radius-sm. */
+  /** Corner radius of the focus ring at small size, for both the one-line and the vertical chip. Always the chip radius plus 4, so the ring stays concentric with the corner it surrounds 4px outside it. */
+  --chip-focus-ring-radius-sm: 8px;
+  /** Corner radius of the focus ring at medium size. Always the chip radius plus 4, so it follows radius-md. */
   --chip-focus-ring-radius-md: 12px;
   /** Corner radius of the focus ring at large size. Always the chip radius plus 4, so it follows radius-lg. */
   --chip-focus-ring-radius-lg: 16px;
@@ -2544,12 +2544,12 @@
   --chip-min-height-lg: 40px;
   /** Minimum tappable height of the chip, independent of its visible size. Small and medium chips are shorter than this, so expand the hit area in code — do not scale it with min-height-*. */
   --chip-min-touch-target: 48px;
-  /** Left and right padding inside the chip at small size, on both sides whether or not an icon or image sits there. */
-  --chip-padding-x-sm: 8px;
-  /** Left and right padding inside the chip at medium size, on both sides whether or not an icon or image sits there. */
-  --chip-padding-x-md: 12px;
-  /** Left and right padding inside the chip at large size, on both sides whether or not an icon or image sits there. */
-  --chip-padding-x-lg: 16px;
+  /** Left and right padding between the edge of the chip and whatever sits outermost at small size. Text and the leading image add content-padding-x on top, so an icon or the remove button sits 4px closer to the edge than text does and the two sides look even. The vertical chip uses vertical-padding-x. */
+  --chip-padding-x-sm: 4px;
+  /** Left and right padding between the edge of the chip and whatever sits outermost at medium size. Text and the leading image add content-padding-x on top, so an icon or the remove button sits 4px closer to the edge than text does and the two sides look even. The vertical chip uses vertical-padding-x. */
+  --chip-padding-x-md: 8px;
+  /** Left and right padding between the edge of the chip and whatever sits outermost at large size. Text and the leading image add content-padding-x on top, so an icon or the remove button sits 4px closer to the edge than text does and the two sides look even. The vertical chip uses vertical-padding-x. */
+  --chip-padding-x-lg: 12px;
   /** Top and bottom padding inside the chip at small size. A floor for the two-line chip; the one-line height comes from min-height. */
   --chip-padding-y-sm: 4px;
   /** Top and bottom padding inside the chip at medium size. A floor for the two-line chip; the one-line height comes from min-height. Currently the same value as padding-y-sm. */
@@ -2570,15 +2570,15 @@
   --chip-gap-text: 0px;
   /** Horizontal gap between the leading image and the label, at every size. At small and medium it is wider than gap-icon, because a filled photo, logo or avatar reads heavier than a glyph and needs more room before the text; at large the two match. For icons and the remove button use gap-icon-sm, -md or -lg. */
   --chip-gap-image: 8px;
-  /** Horizontal gap between the label and a glyph beside it at small size: the leading icon before it, and the trailing icon or remove button after it. A glyph is light enough to sit close to the text. For the leading image use gap-image. The vertical chip uses its own vertical-gap tokens. */
-  --chip-gap-icon-sm: 4px;
-  /** Horizontal gap between the label and a glyph beside it at medium size: the leading icon before it, and the trailing icon or remove button after it. Currently the same value as gap-icon-sm. For the leading image use gap-image. */
-  --chip-gap-icon-md: 4px;
-  /** Horizontal gap between the label and a glyph beside it at large size: the leading icon before it, and the trailing icon or remove button after it. One step wider than at small and medium, in proportion to the larger glyph and label. For the leading image use gap-image. */
-  --chip-gap-icon-lg: 8px;
-  /** Corner radius of the chip container at small size. A rounded rectangle rather than a pill, so two-line chips do not grow tall end caps. */
-  --chip-radius-sm: 8px;
-  /** Corner radius of the chip container at medium size. Currently the same value as radius-sm. */
+  /** Horizontal gap between the chip content and a glyph beside it at small size: the leading icon before it, and the trailing icon or remove button after it. It adds to content-padding-x, which alone separates the text from the glyph at this size. For the leading image use gap-image. The vertical chip uses its own vertical-gap tokens. */
+  --chip-gap-icon-sm: 0px;
+  /** Horizontal gap between the chip content and a glyph beside it at medium size: the leading icon before it, and the trailing icon or remove button after it. It adds to content-padding-x, which alone separates the text from the glyph at this size. Currently the same value as gap-icon-sm. For the leading image use gap-image. The vertical chip uses its own vertical-gap tokens. */
+  --chip-gap-icon-md: 0px;
+  /** Horizontal gap between the chip content and a glyph beside it at large size: the leading icon before it, and the trailing icon or remove button after it. It adds to content-padding-x, so the total is one step wider than at small and medium, in proportion to the larger glyph and label. For the leading image use gap-image. The vertical chip uses its own vertical-gap tokens. */
+  --chip-gap-icon-lg: 4px;
+  /** Corner radius of the chip container at small size, for both the one-line and the vertical chip. One step tighter than radius-md so the corner stays in proportion to the 28px chip. A rounded rectangle rather than a pill, so two-line chips do not grow tall end caps. */
+  --chip-radius-sm: 4px;
+  /** Corner radius of the chip container at medium size, one step rounder than radius-sm. The medium vertical chip uses vertical-radius-md. */
   --chip-radius-md: 8px;
   /** Corner radius of the chip container at large size, one step rounder so the corner stays in proportion to the 40px chip. */
   --chip-radius-lg: 12px;
@@ -2586,9 +2586,9 @@
   --chip-vertical-secondary-trailing-icon-size-sm: 12px;
   /** Size of the trailing icon beside the secondary line in the vertical chip at medium size, sized to the secondary line height. For the icon beside the label, use vertical-label-trailing-icon-size. */
   --chip-vertical-secondary-trailing-icon-size-md: 12px;
-  /** Top and bottom padding inside the vertical chip at small size. Deeper than the one-line chip padding-y because the vertical chip has no min-height; the side padding reuses padding-x. */
+  /** Top and bottom padding inside the vertical chip at small size. Deeper than the one-line chip padding-y because the vertical chip has no min-height. For the sides use vertical-padding-x. */
   --chip-vertical-padding-y-sm: 8px;
-  /** Top and bottom padding inside the vertical chip at medium size. Deeper than the one-line chip padding-y because the vertical chip has no min-height; the side padding reuses padding-x. */
+  /** Top and bottom padding inside the vertical chip at medium size. Deeper than the one-line chip padding-y because the vertical chip has no min-height. For the sides use vertical-padding-x. */
   --chip-vertical-padding-y-md: 12px;
   /** Size of the leading icon above the label in the vertical chip at small size. One step larger than the one-line chip icon-size because the icon leads the chip rather than decorating the label. */
   --chip-vertical-icon-size-sm: 20px;
@@ -2614,6 +2614,12 @@
   --chip-vertical-image-size-sm: 24px;
   /** Width and height of the circular leading image above the label in the vertical chip at medium size, one step larger than vertical-icon-size so a photo or logo stays legible. The corner radius is image-radius. A chip shows the leading image or the leading icon, never both. */
   --chip-vertical-image-size-md: 32px;
+  /** Left and right padding around the chip content (the label, the secondary line and the leading image), at every size. It adds to padding-x, so text keeps the full side padding while an icon or the remove button sits closer to the edge, which offsets the empty space inside the glyph box. For the space outside the icons use padding-x-sm, -md or -lg. */
+  --chip-content-padding-x: 4px;
+  /** Left and right padding inside the vertical chip at small size. The icon sits above the text rather than beside it, so the vertical chip needs no content-padding-x. The one-line chip uses padding-x-sm. */
+  --chip-vertical-padding-x-sm: 8px;
+  /** Left and right padding inside the vertical chip at medium size. The icon sits above the text rather than beside it, so the vertical chip needs no content-padding-x. The one-line chip uses padding-x-md. */
+  --chip-vertical-padding-x-md: 12px;
   /** Fill of an inverse snackbar with the neutral intent. The dark bar is the same for every intent; only the leading icon changes, so a run of messages stays calm. Use bg-tinted-neutral for the tinted appearance. */
   --snackbar-bg-inverse-neutral: #0A0A0A;
   /** Fill of an inverse snackbar with the info intent. The dark bar is the same for every intent; only the leading icon changes, so a run of messages stays calm. Use bg-tinted-info for the tinted appearance. */

@@ -10,7 +10,7 @@
 
 Chip / Vertical is the stacked sibling of [Chip](chip.md): an optional leading icon **or** leading image on top, then a required label, then an optional secondary line, all centred. It comes in two sizes, Small and Medium; there is no Large. Use it to choose among a few visual options where the icon or image carries meaning, such as trip type, cabin class, airline or time of day. For a one-line filter, choice or removable tag, use Chip.
 
-It is a separate component set, not a `Direction` axis on Chip, so each set only shows properties that apply to it. The vertical chip has no removable type. It reuses **every Chip colour token**, the `Chip / Image` component and the Chip radius, padding-x, image radius, border and focus-ring tokens, and adds 16 `chip/vertical-*` tokens for the vertical padding, glyph and image sizes, gaps and the Medium radius.
+It is a separate component set, not a `Direction` axis on Chip, so each set only shows properties that apply to it. The vertical chip has no removable type. It reuses **every Chip colour token**, the `Chip / Image` component and the Chip radius, image radius, border and focus-ring tokens, and adds 18 `chip/vertical-*` tokens for the padding, glyph and image sizes, gaps and the Medium radius.
 
 Four variant axes drive it. `Selected` carries the real value. `State` covers the five interaction states. `Size` scales padding, glyphs, type and the corner radius together. `Leading` picks what sits above the label: an icon, an image or nothing.
 
@@ -122,7 +122,7 @@ The root is a vertical auto-layout stack with `counterAxisAlignItems = CENTER`, 
 | Height, image, label and secondary line | 76 | 96 | hugs content |
 | Height, label only (`Leading=None`) | 32 | 44 | hugs content |
 | Height, label and secondary line (`Leading=None`) | 48 | 60 | hugs content |
-| Padding x | 8 | 12 | `chip/padding-x-*` (shared with Chip) |
+| Padding x | 8 | 12 | `chip/vertical-padding-x-*` |
 | Padding y | 8 | 12 | `chip/vertical-padding-y-*` |
 | Leading icon | 20 | 24 | `chip/vertical-icon-size-*` |
 | Leading image | 24 | 32 | `chip/vertical-image-size-*` |
@@ -135,10 +135,10 @@ The root is a vertical auto-layout stack with `counterAxisAlignItems = CENTER`, 
 | Label trailing icon | 12 | 16 | `chip/vertical-label-trailing-icon-size-*` |
 | Secondary trailing icon | 12 | 12 | `chip/vertical-secondary-trailing-icon-size-*` |
 | Text to trailing icon gap | 4 | 4 | `chip/vertical-gap-trailing` |
-| Corner radius | 8 | 12 | `chip/radius-sm` (shared) / `chip/vertical-radius-md` |
+| Corner radius | 4 | 12 | `chip/radius-sm` (shared) / `chip/vertical-radius-md` |
 | Border width | 1 | 1 | `chip/border-width` |
 | Focus ring outset | 4 | 4 | `chip/focus-ring-offset` (2) + `chip/focus-ring-width` (2) |
-| Focus ring radius | 12 | 16 | `chip/focus-ring-radius-sm` (shared) / `chip/vertical-focus-ring-radius-md`, always the chip radius plus 4 |
+| Focus ring radius | 8 | 16 | `chip/focus-ring-radius-sm` (shared) / `chip/vertical-focus-ring-radius-md`, always the chip radius plus 4 |
 
 Each trailing icon is one icon step below its text line height (12 in a 16 line, 16 in a 20 line), so adding it never changes the row height. The Medium vertical chip is rounder than the one-line Medium Chip (12 against 8) because it is more than twice as tall.
 
@@ -200,10 +200,11 @@ The accessible name is the label followed by the secondary text ("Economy, Rs 4,
 
 ## Token reference
 
-16 tokens were added under `component.chip` in `tokens/tokens.json`, mirrored 1:1 as `chip/vertical-*` in the Figma `component` collection:
+18 tokens were added under `component.chip` in `tokens/tokens.json`, mirrored 1:1 as `chip/vertical-*` in the Figma `component` collection:
 
 | Token | Alias | Value (sm / md) |
 |---|---|---|
+| `chip/vertical-padding-x-{sm,md}` | `{space.xs}`, `{space.sm}` | 8 / 12 |
 | `chip/vertical-padding-y-{sm,md}` | `{space.xs}`, `{space.sm}` | 8 / 12 |
 | `chip/vertical-icon-size-{sm,md}` | `{icon.sm}`, `{icon.md}` | 20 / 24 |
 | `chip/vertical-image-size-{sm,md}` | `{icon.md}`, `{icon.lg}` | 24 / 32 |
@@ -215,4 +216,4 @@ The accessible name is the label followed by the secondary text ("Economy, Rs 4,
 | `chip/vertical-radius-md` | `{radius.lg}` | – / 12 |
 | `chip/vertical-focus-ring-radius-md` | `{radius.xl}` | – / 16 |
 
-Every other value is a shared Chip token: colours, `padding-x-*`, `radius-sm`, `focus-ring-radius-sm`, `border-width`, `focus-ring-width`, `focus-ring-offset`, `image-radius`, `image-radius-square` and `min-touch-target`. The vertical chip does not use `gap-text`, `radius-md` or `focus-ring-radius-md`. Platform names follow the standard pipeline: `chip/vertical-gap-trailing` becomes `--chip-vertical-gap-trailing` (CSS), `CosmosTokens.chipVerticalGapTrailing` (Swift / Kotlin) and `tokens.chip["vertical-gap-trailing"]` (TS).
+Every other value is a shared Chip token: colours, `radius-sm`, `focus-ring-radius-sm`, `border-width`, `focus-ring-width`, `focus-ring-offset`, `image-radius`, `image-radius-square` and `min-touch-target`. The vertical chip does not use `padding-x-*`, `content-padding-x`, `gap-text`, `radius-md` or `focus-ring-radius-md`. Platform names follow the standard pipeline: `chip/vertical-gap-trailing` becomes `--chip-vertical-gap-trailing` (CSS), `CosmosTokens.chipVerticalGapTrailing` (Swift / Kotlin) and `tokens.chip["vertical-gap-trailing"]` (TS).
