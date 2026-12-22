@@ -54,9 +54,12 @@ export function Chip({
   const selectionAttrs =
     selectionRole === "toggle" ? { "aria-pressed": isSelected } : selectionRole === "radio" ? { role: "radio", "aria-checked": isSelected } : {};
 
+  // A selected label is bold, so its icons thicken to match. Like the label, they follow the value when disabled.
+  const iconWeight = isSelected ? 500 : 300;
+
   // The image sits with the text, gap-image apart; an icon sits outside it, gap-icon-* apart.
   const image: ReactNode = leadingImage ? <img className={styles.image} data-shape={imageShape} src={leadingImage} alt="" /> : null;
-  const icon: ReactNode = !leadingImage && leadingIcon ? <Icon name={leadingIcon} size="var(--_glyph)" className={styles.icon} /> : null;
+  const icon: ReactNode = !leadingImage && leadingIcon ? <Icon name={leadingIcon} size="var(--_glyph)" weight={iconWeight} className={styles.icon} /> : null;
 
   return (
     <span
@@ -95,11 +98,11 @@ export function Chip({
             {secondaryText && <span className={styles.secondary}>{secondaryText}</span>}
           </span>
         </span>
-        {!onRemove && trailingIcon && <Icon name={trailingIcon} size="var(--_glyph)" className={styles.icon} />}
+        {!onRemove && trailingIcon && <Icon name={trailingIcon} size="var(--_glyph)" weight={iconWeight} className={styles.icon} />}
       </button>
       {onRemove && (
         <button type="button" className={styles.remove} aria-label={`Remove ${label}`} disabled={disabled} onClick={onRemove}>
-          <Icon name="close" size="var(--_glyph)" />
+          <Icon name="close" size="var(--_glyph)" weight={iconWeight} />
         </button>
       )}
     </span>

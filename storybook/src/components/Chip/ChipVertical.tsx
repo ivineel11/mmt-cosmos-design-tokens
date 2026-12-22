@@ -82,7 +82,7 @@ export function ChipVertical({
         <span className={styles.text}>
           <span className={styles.row}>
             <span className={styles.label}>{label}</span>
-            {labelTrailingIcon && <Icon name={labelTrailingIcon} size="var(--_label-trailing)" className={chip.icon} />}
+            {labelTrailingIcon && <Icon name={labelTrailingIcon} size="var(--_label-trailing)" weight={500} className={chip.icon} />}
           </span>
           {secondaryText && (
             <span className={styles.row}>

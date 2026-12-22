@@ -12,6 +12,8 @@ Switches between two to five options in place, on mobile, such as One way / Roun
 
 ## Tap and slide
 
+Icons are drawn at weight 500, so their strokes match the bold label in every state.
+
 Tap a segment and the thumb slides to it. Or press the thumb and drag it: it follows the pointer, the label under it turns to its selected colour, and on release it snaps to the nearest enabled segment. `onChange` fires once, on release. A mostly vertical drag cancels, so the page can still scroll. The thumb scales to 0.95 while pressed.
 
 <Canvas of={Stories.Segments} />

@@ -405,7 +405,7 @@ Entrances on the web are CSS transitions started with `@starting-style`, not key
 
 **An icon sits 4px closer to the edge than text does.** Equal padding on both sides of a control looks uneven when one side ends in an icon, because a glyph has empty space inside its own box. Decided for [Chip](../components/chip.md#dimensions), [Button](../components/button.md#side-padding), [Snackbar](../components/snackbar.md#dimensions) and [Rich tooltip](../components/tooltip.md#dimensions) on 2026-12-22.
 
-**The cause.** Empty space on each side of a glyph, in px, measured from the weight 300 icon paths. Weight 500 glyphs, used in Button, have 0.3 to 0.6px less at 20. Text has about 0 to 1px of its own.
+**The cause.** Empty space on each side of a glyph, in px, measured from the weight 300 icon paths. Weight 500 glyphs have 0.3 to 0.6px less at 20. Text has about 0 to 1px of its own.
 
 | Glyph | 16 | 20 | 24 |
 |---|---|---|---|
@@ -477,7 +477,7 @@ Text needs **both** paddings. Using `button/padding-x-*` or `chip/padding-x-*` a
 
 ## 18. Icon weight
 
-**An icon beside a label matches the thickness of its strokes, not its weight number.** Icons are Material Symbols Rounded, whose weights are not on the same scale as a text font: weight 500 matches Lato Heavy (800). Decided for [Button](../components/button.md#dimensions) on 2026-12-22.
+**An icon beside a label matches the thickness of its strokes, not its weight number.** Icons are Material Symbols Rounded, whose weights are not on the same scale as a text font: weight 500 matches Lato Heavy (800). Decided for [Button](../components/button.md#dimensions), [Segmented control](../components/segmented-control.md#dimensions), [Chip](../components/chip.md#dimensions) and [Chip / Vertical](../components/chip-vertical.md#dimensions) on 2026-12-22.
 
 **The measurements.** Stroke thickness in px: the letter l for text, the plus bar for icons.
 
@@ -489,19 +489,38 @@ Text needs **both** paddings. Using `button/padding-x-*` or `chip/padding-x-*` a
 
 **Why 500.** It is within 5% of the MakeMyTrip and myBiz label at Large and Medium, and 8% thinner at Small. Goibibo labels are slightly thicker, so there it is 3 to 15% thinner. One weight for every brand and size keeps a single glyph set.
 
+**Bold labels take 500 too.** Lato Bold (700) measures closest to weight 400, which Cosmos does not have. Of the two weights it does have, 500 is closer whenever the icon is no taller than the line of text beside it.
+
+| Component | Label | Icon | Label stroke | Icon 300 | Icon 500 | Uses |
+|---|---|---|---|---|---|---|
+| Segmented control, Medium | 14 bold | 16 | 1.73 | 1.00 | 1.53 | **500** |
+| Segmented control, Small | 12 bold | 16 | 1.48 | 1.00 | 1.53 | **500** |
+| Chip selected, Large | 16 bold | 24 | 1.98 | 1.50 | 2.30 | **500** |
+| Chip selected, Medium | 14 bold | 20 | 1.73 | 1.25 | 1.92 | **500** |
+| Chip selected, Small | 12 bold | 16 | 1.48 | 1.00 | 1.53 | **500** |
+| Chip / Vertical, icon after the label, Medium | 14 bold | 16 | 1.73 | 1.00 | 1.53 | **500** |
+| Chip / Vertical, icon after the label, Small | 12 bold | 12 | 1.48 | 0.75 | 1.15 | **500** |
+| Chip / Vertical leading icon, Medium | 14 bold | 24 | 1.73 | **1.50** | 2.30 | 300 |
+| Tab / Primary | 14 bold | 24 | 1.73 | **1.50** | 2.30 | 300 |
+
+An unselected chip has a regular label, so its icons stay at 300 and thicken with the label on selection. In Goibibo the bold label is Rubik SemiBold (1.79, 2.09 and 2.39 at 12, 14 and 16), so 500 is the closer weight there too.
+
 | Where | Weight | Figma | React |
 |---|---|---|---|
-| Button | 500 | `Icon 500 / *` | Built in, or `<Icon weight={500} />` |
+| Button, Segmented control | 500 | `Icon 500 / *` | Built in |
+| Chip, selected | 500 | `Icon 500 / *` | Built in |
+| Chip / Vertical, icon after the label | 500 | `Icon 500 / *` | Built in |
+| Your own bold or heavy label, icon no taller than its line | 500 | `Icon 500 / *` | `<Icon weight={500} />` |
 | Everything else | 300 | `Icon / *` | The default |
 
-Weight 300 already matches Lato Regular (1.25px each at Medium), so Input, List and Menu stay on it. Lato Bold measures closest to 400, which Cosmos does not have. Icons beside bold text in other components, such as a selected chip, have not been reviewed and stay on 300.
+Weight 300 already matches Lato Regular (1.25px each at Medium), so List and Menu stay on it. Input stays on it too: its value is bold but its placeholder is regular, and an icon should not change while someone types. Snackbar and Rich tooltip icons sit beside a regular message as well as a bold title, so 500 looks too heavy there.
 
-- **Figma:** the Button icon swap suggests the `Icon 500` set first. Picking from `Icon / *` still works, but looks too thin.
+- **Figma:** the icon swaps in these components suggest the `Icon 500` set first. Picking from `Icon / *` still works, but looks too thin. One swap property cannot change with the Selected variant, so on a selected Chip pick the weight 500 glyph by hand.
 - **New glyphs:** add both weights, at grade 0 and optical size 24.
-- **SwiftUI and Compose:** bundle the weight 500 glyphs for Button. Do not thicken the 300 set with a stroke.
+- **SwiftUI and Compose:** bundle the weight 500 glyphs for these components. Do not thicken the 300 set with a stroke.
 
 ### Rejected alternatives
 
 - **Weight 600.** Closest at Small, but 15 to 20% heavier than the label at Medium and Large.
 - **A weight per size or per brand.** A slightly better match, but each step would need its own set of glyphs in Figma and on every platform.
-- **Weight 500 everywhere.** Icons would look heavier than the regular text they sit beside in Input, List and Menu.
+- **Weight 500 everywhere.** Icons would look heavier than the regular text they sit beside in Input, List and Menu. In Tab / Primary the 24px icon would be a third heavier than its label.
