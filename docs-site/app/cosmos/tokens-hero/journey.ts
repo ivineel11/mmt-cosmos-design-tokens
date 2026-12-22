@@ -13,7 +13,7 @@ export const journey = [
     "button.bg-primary-default",
   ),
   scene(
-    "button.padding-x-md",
+    "button.padding-x-lg",
     "switch.thumb-size-sm",
     "tab.primary-padding-x",
     "tooltip.screen-margin",

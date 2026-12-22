@@ -7,6 +7,11 @@
  * with transparent (button.md, Inverse surface).
  */
 
+/*
+ * Side padding is split in two. The button holds the part every edge shares, and `.label` adds
+ * the rest around the text. A glyph has empty space inside its own box, so an icon or the
+ * spinner skips the second part and looks as far from the edge as the text does.
+ */
 .root {
   box-sizing: border-box;
   display: inline-flex;
@@ -74,7 +79,7 @@
  * pixel below (16px matches). Labels shift by half a pixel, a quarter of space-3xs, to
  * land on the Figma glyph bounds.
  */
-.label { position: relative; top: var(--_nudge, 0); }
+.label { position: relative; top: var(--_nudge, 0); padding-inline: var(--button-content-padding-x); }
 
 /* Glyphs take the icon token for the current state, not the label colour. */
 .icon { color: var(--_icon-default); }

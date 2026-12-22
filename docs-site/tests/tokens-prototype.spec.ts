@@ -452,7 +452,7 @@ test("Dolly + focus keeps active names sharp while the camera travels", async ({
   const midPull = await softness();
   expect(midPull).toBeGreaterThan(0);
   await page.clock.fastForward(744);
-  await expect(name("button.padding-x-md")).toBeVisible();
+  await expect(name("button.padding-x-lg")).toBeVisible();
   expect(await softness()).toBeGreaterThan(midPull);
   expect(await position()).toBeLessThan(start - 100);
   for (const treatment of ["Readable", "Dramatic"]) {
@@ -461,7 +461,7 @@ test("Dolly + focus keeps active names sharp while the camera travels", async ({
       .evaluate((el) => (el as HTMLButtonElement).click());
     await expect(art).toHaveAttribute("data-lens", treatment.toLowerCase());
     await expect(name("button.bg-primary-default")).toHaveCSS("filter", "none");
-    await expect(name("button.padding-x-md")).toHaveCSS("filter", "none");
+    await expect(name("button.padding-x-lg")).toHaveCSS("filter", "none");
     await expect(art.locator('[data-path="color.azure.700"]')).toHaveCSS(
       "filter",
       /blur/,
@@ -480,7 +480,7 @@ test("The spacing reveal eases out and keeps both arms in view", async ({
 
   // Leave space between the outgoing Button label and the new Tab branch.
   await page.clock.fastForward(9540);
-  const button = art.locator('[data-caption="button.padding-x-md"]');
+  const button = art.locator('[data-caption="button.padding-x-lg"]');
   const tab = art.locator('[data-caption="tab.primary-padding-x"]');
   await expect(button).toBeInViewport({ ratio: 1 });
   await expect(tab).toBeInViewport({ ratio: 1 });
@@ -614,7 +614,7 @@ test("One connected network draws through every shared component and the loop", 
   const moves: number[][] = [];
   const sizes: number[] = [];
   const joins = [
-    ["button.bg-primary-default", "button.padding-x-md", "space.md"],
+    ["button.bg-primary-default", "button.padding-x-lg", "space.md"],
     ["tooltip.screen-margin", "tooltip.radius", "radius.md"],
     [
       "snackbar.control-radius",
@@ -684,7 +684,7 @@ test("Phone labels keep both ends of the path while the camera turns", async ({
   await page.clock.fastForward(960);
   expect(await position()).toBeLessThan(start - 20);
   await page.clock.fastForward(3600);
-  for (const path of ["button.bg-primary-default", "button.padding-x-md"]) {
+  for (const path of ["button.bg-primary-default", "button.padding-x-lg"]) {
     const label = art.locator(`[data-caption="${path}"] code`);
     await expect(label).toBeInViewport({ ratio: 0.999 });
     await expect(label).toHaveText(/^button\..*…/);

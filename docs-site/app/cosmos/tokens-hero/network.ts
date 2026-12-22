@@ -48,7 +48,7 @@ export const scenes = [
     "tab.focus-ring",
   ),
   scene(
-    "button.padding-x-md",
+    "button.padding-x-lg",
     "tab.primary-padding-x",
     "snackbar.margin-mobile",
   ),
