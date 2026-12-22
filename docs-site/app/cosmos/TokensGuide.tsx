@@ -28,7 +28,7 @@ const sections = [
 const secondary = token("color.text-secondary");
 const button = token("button.bg-primary-default");
 const fill = token(button.reference!);
-const hoverFill = token("color.bg-fill-brand-hover");
+const hoverFill = token("color.control-brand-hover");
 const ring = token(token("checkbox.focus-ring").reference!);
 const gap = token("space.md");
 
@@ -193,7 +193,7 @@ const states = [
   },
   {
     name: "Pressed",
-    role: token("color.bg-fill-brand-pressed"),
+    role: token("color.control-brand-pressed"),
     description: "Pressed applies while someone holds the button down.",
   },
 ];
@@ -204,7 +204,7 @@ function TokenName({ brand }: { brand: BrandData }) {
   const background = resolveRole(role, brand);
   const parts = [
     ["Foundation", "color"],
-    ["Property", "bg-fill"],
+    ["Property", "control"],
     ["Role", "brand"],
   ];
   if (role !== fill) parts.push(["State", state.name.toLowerCase()]);
@@ -267,7 +267,7 @@ function TokenName({ brand }: { brand: BrandData }) {
         <div>
           <dt>Property</dt>
           <dd>
-            <code>bg-fill</code> colours the inside of a control. Look for{" "}
+            <code>control</code> colours the inside of a control. Look for{" "}
             <code>text</code> to colour its label or <code>border</code> to
             colour its outline.
           </dd>
@@ -290,7 +290,7 @@ function TokenName({ brand }: { brand: BrandData }) {
       </dl>
       <p>
         The spelling depends on the tool. Look for{" "}
-        <code>color/bg-fill-brand-hover</code> in Figma and use{" "}
+        <code>color/control-brand-hover</code> in Figma and use{" "}
         <code>{hoverFill.copy.css}</code> in CSS. Both refer to the same token.
       </p>
     </section>
@@ -325,7 +325,7 @@ function ChoosingTokens() {
           <p>
             Use <code>color.text-success</code> for the message and{" "}
             <code>color.icon-success</code> for the tick. Both appear green
-            against the pale <code>color.bg-surface-success</code> background.
+            against the pale <code>color.surface-success</code> background.
           </p>
         </div>
         <div>
@@ -340,8 +340,8 @@ function ChoosingTokens() {
           <h3>On a solid fill</h3>
           <p>
             Choose the strong success <a href="#badge">Badge</a>. It pairs{" "}
-            <code>color.bg-fill-success-strong</code> with{" "}
-            <code>color.text-success-on-bg-fill-strong</code> so the label
+            <code>color.control-success</code> with{" "}
+            <code>color.text-on-success</code> so the label
             appears white. The green message text would disappear on this fill.
           </p>
         </div>
@@ -500,7 +500,7 @@ function DateExample({ invalid }: { invalid: boolean }) {
 }
 
 function BestPractices() {
-  const errorText = token("color.text-warning");
+  const errorText = token("color.text-danger");
   const red = token(errorText.reference!);
   return (
     <section aria-labelledby="cg-practices">
@@ -509,7 +509,7 @@ function BestPractices() {
       </h2>
       <p>
         A guest selects 18 June for check-in, then 17 June for check-out. To
-        choose between <code>warning</code> and <code>caution</code>, ask
+        choose between <code>danger</code> and <code>caution</code>, ask
         whether the guest can complete the booking with those dates.
       </p>
       <div className="cg-token-comparison">

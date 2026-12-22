@@ -1,65 +1,65 @@
 import { Meta } from "@storybook/addon-docs/blocks";
-import { CanvasPairing, ColorRole, ContrastTable, Palettes, SurfaceOrFill } from "../blocks";
+import { CanvasPairing, ColorRole, ContrastTable, Palettes, SurfaceOrControl } from "../blocks";
 
 <Meta title="Foundations/Colour" />
 
 # Colour
 
-Semantic colours are grouped by **role** (background, surface, fill, text, border, icon), not by hue. Within a role, the suffix carries the **intent** (`brand`, `info`, `success`, `caution`, `warning`), the intensity (`strong`, `subtle`) and the interaction step (`hover`, `pressed`). In Cosmos, `warning` is the red error role and `caution` is amber.
+Semantic colours are grouped by **role** (canvas, surface, control, text, icon, border), not by hue. Within a role, the suffix carries the **intent** (`brand`, `info`, `success`, `caution`, `danger`), the emphasis (`subtle`, `subtlest`, `strong`) and the interaction step (`hover`, `pressed`). In Cosmos, `danger` is the red error role and `caution` is amber.
 
 Use semantic tokens in product code. Primitives exist so a palette can be re-tinted in one place.
 
 ## Canvas and container pairing
 
-A screen sits on one of two canvases, white or grey, and the container on top must be the other colour. Match the suffix: `bg` pairs with `bg-surface`, `bg-secondary` pairs with `bg-surface-secondary`. Interactive controls take their body colour from `bg-fill`, never from `bg`, so they stay white on either canvas.
+A screen sits on one of two canvases, white or grey, and the container on top must be the other colour. Match the suffix: `canvas` pairs with `surface`, `canvas-secondary` pairs with `surface-secondary`. Interactive controls take their body colour from `control`, never from `canvas`, so they stay white on either canvas.
 
 <CanvasPairing />
 
-## Surface or fill
+## Surface or control
 
-`bg-surface-*` and `bg-fill-*` often share a colour (`bg-surface-brand` and `bg-fill-brand-subtlest` are both `azure.50`), so never pick between them by colour. Pick by **what the colour belongs to**:
+`surface-*` and `control-*` often share a colour (`surface-brand` and `control-brand-subtlest` are both `azure.50`), so never pick between them by colour. Pick by **what the colour belongs to**:
 
-- **Fill:** the colour is the body of the element itself, the shape that *is* the control or the mark. Take the colour away and the element loses its shape.
+- **Control:** the colour is the body of the element itself, the shape that *is* the control or the mark. Take the colour away and the element loses its shape.
 - **Surface:** the colour is an area that holds other content. Take the colour away and the content is still there, just without a backdrop.
 
-<SurfaceOrFill />
+<SurfaceOrControl />
 
-| Use `bg-fill-*` for | Use `bg-surface-*` for |
+| Use `control-*` for | Use `surface-*` for |
 |---|---|
 | Buttons, including the tinted secondary, tertiary and text states | Page sections, wells and grouped areas |
 | Checkbox and radio boxes, switch tracks and thumbs | Cards, sheets, dialogs and popovers |
 | Chips, segmented control tracks and thumbs | Menu panels and list groups |
 | Slider tracks and halos | Banners, snackbars and tooltips |
 | Input field bodies | A card or section that is tappable as a whole, on hover or press (those steps are retired until a component needs them) |
-| Badges, counters and status dots | Scrims and dark overlays (`bg-surface-inverse`) |
-| Icon wells, such as the leading circle of a list row | A disabled section or card (`bg-surface-disabled`) |
+| Badges, counters and status dots | Scrims and dark overlays (`surface-inverse`) |
+| Icon wells, such as the leading circle of a list row | A disabled section or card (`surface-disabled`) |
 | Skeleton blocks | |
 | Rows inside a container on hover or press: list rows and menu items, destructive ones included | |
 
-- **Rows are fills.** A menu item or list row is transparent at rest, so its container shows through. Hovered or pressed, it behaves like a control and takes a fill: `bg-fill-hover` and `bg-fill-pressed-strong`, or `bg-fill-warning-subtlest-hover` and `-pressed` for a destructive item. Surface hover and pressed steps are only for a card or section that is tappable as a whole. No component has one yet, so those steps and their text and icon pairs are retired until one does (README → Retired tokens). A surface keeps one colour behind its content; a control, a mark or the state of a row is a fill.
-- **A control inside a surface is still a fill.** A button in a snackbar or a chip on a card takes `bg-fill-*`, whatever it sits on. Dark containers follow the same rule: an inverse snackbar and a dark tooltip are `bg-surface-inverse`, a dark badge is `bg-fill-inverse`.
-- **Disabled follows the same split.** A disabled control uses `bg-fill-disabled-*`; an unavailable section or card uses `bg-surface-disabled`. The disabled chip and the disabled list icon well use the lightest step, `bg-fill-disabled-subtlest` (`neutral.50`), because `bg-fill-disabled-subtler` (`neutral.100`, the disabled input field) would vanish on the grey canvas.
-- **Pair the foreground with the same role.** On a fill, use the `*-on-bg-fill-*` labels and icons, even where one resolves to the same colour as the plain role, so the two can diverge later, for example in another brand. On a surface at rest, use the plain role: `text-warning` on `bg-surface-warning`, `text-brand` on `bg-surface-brand`.
+- **Rows are controls.** A menu item or list row is transparent at rest, so its container shows through. Hovered or pressed, it behaves like a control and takes a control token: `control-hover` and `control-pressed`, or `control-danger-subtlest-hover` and `-pressed` for a destructive item. Surface hover and pressed steps are only for a card or section that is tappable as a whole. No component has one yet, so those steps and their text and icon pairs are retired until one does (README → Retired tokens). A surface keeps one colour behind its content; a control, a mark or the state of a row takes a control token.
+- **A control on a surface keeps its own token.** A button in a snackbar or a chip on a card takes `control-*`, whatever it sits on. Dark containers follow the same rule: an inverse snackbar and a dark tooltip are `surface-inverse`, a dark badge is `control-inverse`.
+- **Disabled follows the same split.** A disabled control uses `control-disabled-*`; an unavailable section or card uses `surface-disabled`. The disabled chip and the disabled list icon well use the lightest step, `control-disabled-subtlest` (`neutral.50`), because `control-disabled-subtle` (`neutral.100`, the disabled input field) would vanish on the grey canvas.
+- **Pair the foreground with the same role.** On a control, use the `text-on-*` and `icon-on-*` tokens, even where one resolves to the same colour as the plain role, so the two can diverge later, for example in another brand. On a surface at rest, use the plain role: `text-danger` on `surface-danger`, `text-brand` on `surface-brand`.
 
-## Background
+## Canvas
 
-<ColorRole role="bg" showPreview={false} />
+<ColorRole role="canvas" showPreview={false} />
 
 ## Surface
 
-Containers that hold content: sections, cards, sheets, menus, list groups, banners, tooltips and snackbars. The rows inside them hover and press on fills.
+Containers that hold content: sections, cards, sheets, menus, list groups, banners, tooltips and snackbars. The rows inside them hover and press on control tokens.
 
 <ColorRole role="surface" showPreview={false} />
 
-## Fill
+## Control
 
-The body of an element itself: controls such as buttons, checkboxes, chips, switches and inputs, and marks such as badges, status dots and icon wells. Strong, subtle and subtlest fills each have their own text partner.
+The body of an element itself: controls such as buttons, checkboxes, chips, switches and inputs, and marks such as badges, status dots and icon wells. Solid, subtle and subtlest controls each have their own text partner.
 
-<ColorRole role="fill" showPreview={false} />
+<ColorRole role="control" showPreview={false} />
 
 ## Text
 
-Text tokens show their contrast against the surface they are designed for. The `on-bg-fill` variants are the contrast-safe partners for the matching fill.
+Text tokens show their contrast against the surface they are designed for. The `text-on-*` variants are the contrast-safe partners for the control they name.
 
 <ColorRole role="text" />
 

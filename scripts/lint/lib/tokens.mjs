@@ -2,7 +2,7 @@
  * An indexed view of tokens/tokens.json, in the shape the rules need.
  *
  * Mirrors what the build does with the file: the three sets are hoisted into one
- * namespace (the `tokens-studio` preprocessor), so `{color.bg-fill-brand}` resolves
+ * namespace (the `tokens-studio` preprocessor), so `{color.control-brand}` resolves
  * whether it points into primitives or semantic. Unlike the build, every leaf keeps its
  * tier and its source position.
  */

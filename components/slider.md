@@ -203,21 +203,21 @@ Token names follow `slider/{part}-{active|inactive}-{state}`. Focus uses the Def
 
 | Element | Default, Hover, Pressed, Focus | Disabled |
 |---|---|---|
-| Inactive track | `track-inactive` → `bg-fill-neutral-strong` #D4D4D4 | `track-inactive-disabled` → `bg-fill-disabled-subtle` #E5E5E5 |
-| Active track | `track-active` → `bg-fill-brand` #0088FF | `track-active-disabled` → `bg-fill-disabled-strong` #A1A1A1 |
-| Tick on the active track | `tick-active` → `bg-fill` #FFFFFF | `tick-active-disabled` → `bg-fill` #FFFFFF |
-| Tick on the inactive track | `tick-inactive` → `bg-fill-neutral-strong-pressed` #737373 | `tick-inactive-disabled` → `bg-fill-disabled-strong` #A1A1A1 |
-| Halo | Hover: `halo-hover` → `bg-fill-brand-subtlest` #EDFAFF · Pressed: `halo-pressed` → `bg-fill-brand-subtlest-hover` #D6F3FF | – |
+| Inactive track | `track-inactive` → `control-neutral` #D4D4D4 | `track-inactive-disabled` → `control-disabled` #E5E5E5 |
+| Active track | `track-active` → `control-brand` #0088FF | `track-active-disabled` → `control-disabled-strongest` #A1A1A1 |
+| Tick on the active track | `tick-active` → `control` #FFFFFF | `tick-active-disabled` → `control` #FFFFFF |
+| Tick on the inactive track | `tick-inactive` → `icon-tertiary` #737373 | `tick-inactive-disabled` → `control-disabled-strongest` #A1A1A1 |
+| Halo | Hover: `halo-hover` → `control-brand-subtlest` #EDFAFF · Pressed: `halo-pressed` → `control-brand-subtle` #D6F3FF | – |
 | Focus ring | Focus: `focus-ring` → `border-focus` #0088FF | – |
 | Label and value | `label-text`, `value-text` → `text-primary` #0A0A0A | `text-disabled` → `text-disabled` #A1A1A1 |
 | Min and max | `limit-text` → `text-secondary` #525252 | `text-disabled` #A1A1A1 |
-| Tooltip bubble and caret | `tooltip-bg` → `bg-fill-inverse` #0A0A0A, `tooltip-text` → `text-inverse` #FFFFFF | – |
+| Tooltip bubble and caret | `tooltip-bg` → `control-inverse` #0A0A0A, `tooltip-text` → `text-inverse` #FFFFFF | – |
 
 ### Thumb
 
 | Element | Default, Focus | Hover | Pressed | Pressed grow (under test) | Disabled |
 |---|---|---|---|---|---|
-| Thumb | `thumb-default` → `bg-fill` #FFFFFF | `thumb-hover` → `bg-fill-hover` #F5F5F5 | `thumb-default` #FFFFFF | `thumb-default` #FFFFFF, at `thumb-size-pressed` | `thumb-disabled` → `bg-fill-disabled-strong` #A1A1A1 |
+| Thumb | `thumb-default` → `control` #FFFFFF | `thumb-hover` → `control-hover` #F5F5F5 | `thumb-default` #FFFFFF | `thumb-default` #FFFFFF, at `thumb-size-pressed` | `thumb-disabled` → `control-disabled-strongest` #A1A1A1 |
 | Shadow | `thumb-shadow` → `shadow.card` | `thumb-shadow-raised` → `shadow.raised` | same as Hover | same as Hover | none |
 | Halo | – | `halo-hover` | `halo-pressed` | none | – |
 

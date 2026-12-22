@@ -1,6 +1,6 @@
 import { roles } from "@/data/cosmos/colourGroups.json";
 
-const feedback = ["info", "success", "caution", "warning"];
+const feedback = ["info", "success", "caution", "danger"];
 
 // Compare one part at a time so every variant of a colour stays together.
 // A shorter key (the resting state) precedes its hover and pressed states.
@@ -40,7 +40,8 @@ export function roleHeading(role: string, key: string) {
 }
 
 function order(key: string) {
-  const words = key.split("-");
+  // text-on-brand belongs with the brand text, after text-brand and its states.
+  const words = key.replace(/-on-(?:surface-)?([a-z]+)/, "-$1-on").split("-");
   // Inverse can appear before a state or after an intent. Give it the
   // same position in every role, then repeat the regular order within it.
   return [

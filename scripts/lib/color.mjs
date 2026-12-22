@@ -38,18 +38,18 @@ export function composite(fg, alpha, bg) {
 
 // Contrast pairings: each text token against the surface it is designed for.
 export function backgroundFor(key, colors) {
-  // text-{intent}-on-{bg-fill|bg-surface}{-suffix} names its background, the same
-  // pairing the tokens/contrast lint rule checks: text-info-on-bg-fill-subtlest-hover
-  // sits on bg-fill-info-subtlest-hover, text-brand-on-bg-fill on bg-fill-brand.
-  const on = key.match(/^text-([a-z]+)-on-(bg-fill|bg-surface)(-[a-z-]+)?$/);
+  // text-on-{control} and text-on-surface-{surface} name their background, the same
+  // pairing the tokens/contrast lint rule checks: text-on-info-subtlest-hover
+  // sits on control-info-subtlest-hover, text-on-surface-info-hover on surface-info-hover.
+  const on = key.match(/^text-on-(surface-)?([a-z-]+)$/);
   if (on) {
     // A background split into -strong/-subtle keeps one on-* text role; measure the
     // stronger variant, the harder of the two for the text to pass on.
-    const bg = `${on[2]}-${on[1]}${on[3] ?? ""}`;
+    const bg = `${on[1] ? "surface" : "control"}-${on[2]}`;
     return colors[bg] || !colors[`${bg}-strong`] ? bg : `${bg}-strong`;
   }
   // Any -inverse text role sits on the dark inverse surface, as in the tokens/contrast lint rule:
-  // text-inverse, text-link-inverse, text-brand-inverse-hover, text-warning-inverse.
-  if (/-inverse(-|$)/.test(key)) return "bg-surface-inverse";
-  return "bg";
+  // text-inverse, text-link-inverse, text-brand-inverse-hover, text-danger-inverse.
+  if (/-inverse(-|$)/.test(key)) return "surface-inverse";
+  return "canvas";
 }

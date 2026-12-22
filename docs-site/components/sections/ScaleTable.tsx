@@ -27,7 +27,7 @@ export function ScaleTable({ tokens, platform, preview }: ScaleTableProps) {
         className={`${COLUMNS} border-b py-3 text-[11px] font-bold tracking-wide uppercase`}
         style={{
           borderColor: "var(--color-border)",
-          background: "var(--color-bg-surface)",
+          background: "var(--color-surface)",
           color: "var(--color-text-tertiary)",
         }}
       >
@@ -71,8 +71,8 @@ export const previews = {
         style={{
         width: `${Math.max(size, 1)}px`,
         background: negative
-          ? "var(--color-bg-fill-warning-strong)"
-          : "var(--color-bg-fill-disabled-strong)",
+          ? "var(--color-control-danger)"
+          : "var(--color-control-disabled-strongest)",
         opacity: negative ? 0.6 : 1,
         }}
       />
@@ -85,7 +85,7 @@ export const previews = {
       style={{
         borderRadius: token.value,
         borderColor: "var(--color-border-secondary)",
-        background: "var(--color-bg-surface)",
+        background: "var(--color-surface)",
       }}
     />
   ),
@@ -96,7 +96,7 @@ export const previews = {
       style={{
         width: token.value,
         height: token.value,
-        background: "var(--color-bg-fill-brand)",
+        background: "var(--color-control-brand)",
         opacity: 0.85,
       }}
     />

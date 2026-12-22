@@ -42,7 +42,7 @@ function tokenIndex(api) {
   const cssVars = api.distCssVars() ?? new Set([...model.leaves.flatMap((l) => emittedPaths(l, "web", model).map(cssName))]);
   const cssPrefixes = new Set([...cssVars].map((v) => v.slice(2).split("-")[0]));
 
-  /** Resolve a doc spelling (`color.bg`, `bg`, `button/bg-x`, `--space-md`, `{x}`) to a leaf. */
+  /** Resolve a doc spelling (`color.canvas`, `bg`, `button/bg-x`, `--space-md`, `{x}`) to a leaf. */
   const find = (raw) => {
     const code = raw.replace(/^\{(.+)\}$/, "$1").replace(/^var\((--[\w-]+)\)$/, "$1");
     if (model.byId.has(code)) return model.byId.get(code);
@@ -113,7 +113,7 @@ function classify(code, idx) {
 
 const unknownToken = {
   id: "docs/unknown-token",
-  description: "Every token the docs name in code — color.text-primary, button/bg-primary-default, {color.azure.700}, --space-md, CosmosTokens.colorBgFillBrand, tokens.color — exists, so a rename or removal cannot leave dead references behind.",
+  description: "Every token the docs name in code — color.text-primary, button/bg-primary-default, {color.azure.700}, --space-md, CosmosTokens.colorControlBrand, tokens.color — exists, so a rename or removal cannot leave dead references behind.",
   check(api) {
     const idx = tokenIndex(api);
     if (!idx) return;

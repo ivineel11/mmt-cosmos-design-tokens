@@ -6,9 +6,9 @@ See [mappings](token-mappings.md) for aliases. Edit the role descriptions and co
 
 <!-- generated:totals -->
 
-[Primitives](#primitive-tokens-320) · [Semantic roles](#semantic-tokens-418) · [Components](#component-tokens-1121) · [Retired tokens](#retired-tokens)
+[Primitives](#primitive-tokens-320) · [Semantic roles](#semantic-tokens-421) · [Components](#component-tokens-1121) · [Retired tokens](#retired-tokens)
 
-**Totals:** 320 primitive tokens · 418 semantic tokens (290 colors + 1 typeface + 4 weight + 36 typography + 10 radius + 3 stroke + 8 icon + 14 space + 29 opacity + 7 shadow + 8 duration + 5 easing + 3 spring) · 1121 component tokens (299 `button/*` + 65 `checkbox/*` + 57 `radio/*` + 82 `chip/*` + 117 `snackbar/*` + 42 `badge/*` + 45 `tab/*` + 62 `list/*` + 55 `switch/*` + 50 `segmented-control/*` + 47 `slider/*` + 68 `menu/*` + 72 `tooltip/*` + 60 `input/*`) · **1967 values on web** · **2051 on iOS and Android** · **0 gradients**
+**Totals:** 320 primitive tokens · 421 semantic tokens (293 colors + 1 typeface + 4 weight + 36 typography + 10 radius + 3 stroke + 8 icon + 14 space + 29 opacity + 7 shadow + 8 duration + 5 easing + 3 spring) · 1121 component tokens (299 `button/*` + 65 `checkbox/*` + 57 `radio/*` + 82 `chip/*` + 117 `snackbar/*` + 42 `badge/*` + 45 `tab/*` + 62 `list/*` + 55 `switch/*` + 50 `segmented-control/*` + 47 `slider/*` + 68 `menu/*` + 72 `tooltip/*` + 60 `input/*`) · **1970 values on web** · **2054 on iOS and Android** · **0 gradients**
 
 <!-- /generated:totals -->
 
@@ -278,88 +278,91 @@ How far a spring overshoots, from 0 (none) towards 1. Keyed in hundredths, like 
 
 ---
 
-## Semantic tokens (418)
+## Semantic tokens (421)
 
-### Color — 290 tokens
+### Color — 293 tokens
 
 The tables below cover the named roles. See [expressive colours](token-mappings.md#expressive-color-mappings) for the `exp-*` aliases.
 
-#### Background — canvas and surface (12)
+#### Canvas and surface (13)
 
 | Token | Role |
 |-------|------|
-| `color.bg` | White page background (canvas) |
-| `color.bg-secondary` | Grey page background (canvas) |
-| `color.bg-surface` | Grey container on `bg` |
-| `color.bg-surface-disabled` | Disabled section or card — controls use `bg-fill-disabled-subtle` |
-| `color.bg-surface-disabled-subtle` | Lighter disabled surface — a whole unavailable section or card |
-| `color.bg-surface-secondary` | White container on `bg-secondary` |
-| `color.bg-surface-brand` | Brand-tinted container — selected rows, callouts |
-| `color.bg-surface-info` | Info surface |
-| `color.bg-surface-success` | Success surface |
-| `color.bg-surface-caution` | Caution surface |
-| `color.bg-surface-warning` | Warning surface — error banners |
-| `color.bg-surface-inverse` | Inverted (dark) container — inverse snackbars, dark tooltips, overlays, scrims |
+| `color.canvas` | White page background (canvas) |
+| `color.canvas-secondary` | Grey page background (canvas) |
+| `color.surface` | Grey container on `canvas` |
+| `color.surface-disabled` | Disabled section or card — controls use `control-disabled` |
+| `color.surface-disabled-subtle` | Lighter disabled surface — a whole unavailable section or card |
+| `color.surface-secondary` | White container on `canvas-secondary` |
+| `color.surface-brand` | Brand-tinted container — selected rows, callouts |
+| `color.surface-info` | Info surface |
+| `color.surface-success` | Success surface |
+| `color.surface-caution` | Caution surface |
+| `color.surface-danger` | Danger surface — error banners |
+| `color.surface-inverse` | Inverted (dark) container — inverse snackbars, dark tooltips, overlays, scrims |
+| `color.surface-inverse-secondary` | Area inside a dark container — the image placeholder in a dark tooltip |
 
-#### Background — fill (55)
+#### Control (57)
 
 | Token | Role |
 |-------|------|
-| `color.bg-fill` | Default fill |
-| `color.bg-fill-hover` | Default fill, hovered — neutral controls such as chips, list rows and menu items |
-| `color.bg-fill-pressed-subtle` | Default fill, pressed, light — the unselected chip |
-| `color.bg-fill-pressed-strong` | Default fill, pressed, strong — the chip remove button, list rows and menu items, and presses that must read on either canvas |
-| `color.bg-fill-disabled-strong` | Strong disabled fill |
-| `color.bg-fill-disabled` | Middle disabled fill — the disabled thumb of the Outlined Switch backup |
-| `color.bg-fill-disabled-subtle` | Subtle disabled fill — disabled Buttons, Checkbox, Radio and segmented thumb, Switch tracks, the inactive Slider track |
-| `color.bg-fill-disabled-subtler` | Very light disabled fill — the body of a disabled input field |
-| `color.bg-fill-disabled-subtlest` | Lightest disabled fill — the disabled Chip and the icon well of a disabled List row |
-| `color.bg-fill-secondary` | Secondary fill |
-| `color.bg-fill-secondary-hover` | Secondary fill, hovered |
-| `color.bg-fill-secondary-pressed` | Secondary fill, pressed |
-| `color.bg-fill-brand` | Brand button / emphasis fill |
-| `color.bg-fill-brand-hover` | Brand fill, hovered |
-| `color.bg-fill-brand-pressed` | Brand fill, pressed |
-| `color.bg-fill-brand-subtlest` | Lightest brand fill — tertiary Button, selected Chip, tinted segmented thumb, brand Badge, brand List icon well |
-| `color.bg-fill-brand-subtlest-hover` | Lightest brand fill, hovered — and the press of brand controls that start transparent |
-| `color.bg-fill-brand-subtlest-pressed` | Lightest brand fill, pressed — secondary and tertiary Button, selected Chip |
-| `color.bg-fill-brand-inverse` | Brand tint on dark backgrounds, always at an opacity token — inverse Button |
-| `color.bg-fill-info-strong` | Strong info fill |
-| `color.bg-fill-info-strong-hover` | Strong info fill, hovered |
-| `color.bg-fill-info-strong-pressed` | Strong info fill, pressed |
-| `color.bg-fill-info-subtle` | Subtle info fill |
-| `color.bg-fill-info-subtlest` | Lightest info fill — the Info snackbar and Info tooltip actions at rest |
-| `color.bg-fill-info-subtlest-hover` | Lightest info fill, hovered — Info snackbar and Info tooltip actions |
-| `color.bg-fill-info-subtlest-pressed` | Lightest info fill, pressed — Info snackbar and Info tooltip actions |
-| `color.bg-fill-success-strong` | Strong success fill |
-| `color.bg-fill-success-strong-hover` | Strong success fill, hovered |
-| `color.bg-fill-success-strong-pressed` | Strong success fill, pressed |
-| `color.bg-fill-success-subtle` | Subtle success fill |
-| `color.bg-fill-success-subtlest` | Lightest success fill — the success snackbar actions at rest |
-| `color.bg-fill-success-subtlest-hover` | Lightest success fill, hovered — success snackbar actions |
-| `color.bg-fill-success-subtlest-pressed` | Lightest success fill, pressed — success snackbar actions |
-| `color.bg-fill-caution-strong` | Strong caution fill |
-| `color.bg-fill-caution-strong-hover` | Strong caution fill, hovered |
-| `color.bg-fill-caution-strong-pressed` | Strong caution fill, pressed |
-| `color.bg-fill-caution-subtle` | Subtle caution fill |
-| `color.bg-fill-caution-subtlest` | Lightest caution fill — the caution snackbar actions at rest |
-| `color.bg-fill-caution-subtlest-hover` | Lightest caution fill, hovered — caution snackbar actions |
-| `color.bg-fill-caution-subtlest-pressed` | Lightest caution fill, pressed — caution snackbar actions |
-| `color.bg-fill-warning-strong` | Strong warning fill |
-| `color.bg-fill-warning-strong-hover` | Strong warning fill, hovered |
-| `color.bg-fill-warning-strong-pressed` | Strong warning fill, pressed |
-| `color.bg-fill-warning-subtle` | Subtle warning fill |
-| `color.bg-fill-warning-subtlest` | Lightest error fill — destructive tertiary Button, the body of an input field in the error state |
-| `color.bg-fill-warning-subtlest-hover` | Lightest error fill, hovered — destructive Buttons, error Checkbox and Radio |
-| `color.bg-fill-warning-subtlest-pressed` | Lightest error fill, pressed — destructive secondary and tertiary Button |
-| `color.bg-fill-warning-inverse` | Destructive tint on dark backgrounds, always at an opacity token — inverse Button |
-| `color.bg-fill-inverse` | Inverted (dark) fill — badges, the slider value label, dark controls |
-| `color.bg-fill-inverse-hover` | Inverted fill, hovered |
-| `color.bg-fill-inverse-pressed` | Inverted fill, pressed |
-| `color.bg-fill-inverse-disabled` | Disabled control fill on dark backgrounds — inverse Button |
-| `color.bg-fill-neutral-strong` | Solid grey fill — the off Switch track |
-| `color.bg-fill-neutral-strong-hover` | Solid grey fill, hovered |
-| `color.bg-fill-neutral-strong-pressed` | Solid grey fill, pressed |
+| `color.control` | Default fill |
+| `color.control-hover` | Default fill, hovered — neutral controls such as chips, list rows and menu items |
+| `color.control-pressed-subtle` | Default fill, pressed, light — the unselected chip |
+| `color.control-pressed` | Default fill, pressed, strong — the chip remove button, list rows and menu items, and presses that must read on either canvas |
+| `color.control-disabled-strongest` | Strong disabled fill |
+| `color.control-disabled-strong` | Middle disabled fill — the disabled thumb of the Outlined Switch backup |
+| `color.control-disabled` | Subtle disabled fill — disabled Buttons, Checkbox, Radio and segmented thumb, Switch tracks, the inactive Slider track |
+| `color.control-disabled-subtle` | Very light disabled fill — the body of a disabled input field |
+| `color.control-disabled-subtlest` | Lightest disabled fill — the disabled Chip and the icon well of a disabled List row |
+| `color.control-secondary` | Secondary fill |
+| `color.control-secondary-hover` | Secondary fill, hovered |
+| `color.control-secondary-pressed` | Secondary fill, pressed |
+| `color.control-brand` | Brand button / emphasis fill |
+| `color.control-brand-hover` | Brand fill, hovered |
+| `color.control-brand-pressed` | Brand fill, pressed |
+| `color.control-brand-subtle` | Pale brand fill — the press of brand controls that start white or transparent: Checkbox, Radio, Text Button, Slider halo |
+| `color.control-brand-subtle-hover` | Pale brand fill, hovered — the remove button on a selected Chip |
+| `color.control-brand-subtlest` | Lightest brand fill — tertiary Button, selected Chip, tinted segmented thumb, brand Badge, brand List icon well |
+| `color.control-brand-subtlest-hover` | Lightest brand fill, hovered — secondary and tertiary Button, selected Chip |
+| `color.control-brand-subtlest-pressed` | Lightest brand fill, pressed — secondary and tertiary Button, selected Chip |
+| `color.control-brand-inverse` | Brand tint on dark backgrounds, always at an opacity token — inverse Button |
+| `color.control-info` | Strong info fill |
+| `color.control-info-hover` | Strong info fill, hovered |
+| `color.control-info-pressed` | Strong info fill, pressed |
+| `color.control-info-subtle` | Subtle info fill |
+| `color.control-info-subtlest` | Lightest info fill — the Info snackbar and Info tooltip actions at rest |
+| `color.control-info-subtlest-hover` | Lightest info fill, hovered — Info snackbar and Info tooltip actions |
+| `color.control-info-subtlest-pressed` | Lightest info fill, pressed — Info snackbar and Info tooltip actions |
+| `color.control-success` | Strong success fill |
+| `color.control-success-hover` | Strong success fill, hovered |
+| `color.control-success-pressed` | Strong success fill, pressed |
+| `color.control-success-subtle` | Subtle success fill |
+| `color.control-success-subtlest` | Lightest success fill — the success snackbar actions at rest |
+| `color.control-success-subtlest-hover` | Lightest success fill, hovered — success snackbar actions |
+| `color.control-success-subtlest-pressed` | Lightest success fill, pressed — success snackbar actions |
+| `color.control-caution` | Strong caution fill |
+| `color.control-caution-hover` | Strong caution fill, hovered |
+| `color.control-caution-pressed` | Strong caution fill, pressed |
+| `color.control-caution-subtle` | Subtle caution fill |
+| `color.control-caution-subtlest` | Lightest caution fill — the caution snackbar actions at rest |
+| `color.control-caution-subtlest-hover` | Lightest caution fill, hovered — caution snackbar actions |
+| `color.control-caution-subtlest-pressed` | Lightest caution fill, pressed — caution snackbar actions |
+| `color.control-danger` | Strong danger fill |
+| `color.control-danger-hover` | Strong danger fill, hovered |
+| `color.control-danger-pressed` | Strong danger fill, pressed |
+| `color.control-danger-subtle` | Subtle danger fill |
+| `color.control-danger-subtlest` | Lightest error fill — destructive tertiary Button, the body of an input field in the error state |
+| `color.control-danger-subtlest-hover` | Lightest error fill, hovered — destructive Buttons, error Checkbox and Radio |
+| `color.control-danger-subtlest-pressed` | Lightest error fill, pressed — destructive secondary and tertiary Button |
+| `color.control-danger-inverse` | Destructive tint on dark backgrounds, always at an opacity token — inverse Button |
+| `color.control-inverse` | Inverted (dark) fill — badges, the slider value label, dark controls |
+| `color.control-inverse-hover` | Inverted fill, hovered |
+| `color.control-inverse-pressed` | Inverted fill, pressed |
+| `color.control-inverse-disabled` | Disabled control fill on dark backgrounds — inverse Button |
+| `color.control-neutral` | Solid grey fill — the off Switch track |
+| `color.control-neutral-hover` | Solid grey fill, hovered |
+| `color.control-neutral-pressed` | Solid grey fill, pressed |
 
 #### Text (46)
 
@@ -380,37 +383,37 @@ The tables below cover the named roles. See [expressive colours](token-mappings.
 | `color.text-brand` | Brand-colored text |
 | `color.text-brand-hover` | Brand text, hovered |
 | `color.text-brand-pressed` | Brand text, pressed |
-| `color.text-brand-on-bg-fill` | Text on brand fill |
-| `color.text-brand-on-bg-fill-subtlest-hover` | Text on a hovered tinted brand control |
-| `color.text-brand-on-bg-fill-subtlest-pressed` | Text on a pressed tinted brand control |
+| `color.text-on-brand` | Text on brand fill |
+| `color.text-on-brand-subtlest-hover` | Text on a hovered tinted brand control |
+| `color.text-on-brand-subtlest-pressed` | Text on a pressed tinted brand control |
 | `color.text-brand-inverse` | Brand text on dark backgrounds — inverse Button labels |
 | `color.text-brand-inverse-hover` | Brand text on dark backgrounds, hovered |
 | `color.text-brand-inverse-pressed` | Brand text on dark backgrounds, pressed |
 | `color.text-info` | Info status text |
-| `color.text-info-on-bg-fill-strong` | Text on strong info fill |
-| `color.text-info-on-bg-fill-subtle` | Text on subtle info fill |
-| `color.text-info-on-bg-fill-subtlest-hover` | Text on a hovered tinted info control |
-| `color.text-info-on-bg-fill-subtlest-pressed` | Text on a pressed tinted info control |
+| `color.text-on-info` | Text on strong info fill |
+| `color.text-on-info-subtle` | Text on subtle info fill |
+| `color.text-on-info-subtlest-hover` | Text on a hovered tinted info control |
+| `color.text-on-info-subtlest-pressed` | Text on a pressed tinted info control |
 | `color.text-success` | Success status text |
-| `color.text-success-on-bg-fill-strong` | Text on strong success fill |
-| `color.text-success-on-bg-fill-subtle` | Text on subtle success fill |
-| `color.text-success-on-bg-fill-subtlest-hover` | Text on a hovered tinted success control |
-| `color.text-success-on-bg-fill-subtlest-pressed` | Text on a pressed tinted success control |
+| `color.text-on-success` | Text on strong success fill |
+| `color.text-on-success-subtle` | Text on subtle success fill |
+| `color.text-on-success-subtlest-hover` | Text on a hovered tinted success control |
+| `color.text-on-success-subtlest-pressed` | Text on a pressed tinted success control |
 | `color.text-caution` | Caution status text |
-| `color.text-caution-on-bg-fill-strong` | Text on strong caution fill |
-| `color.text-caution-on-bg-fill-subtle` | Text on subtle caution fill |
-| `color.text-caution-on-bg-fill-subtlest-hover` | Text on a hovered tinted caution control |
-| `color.text-caution-on-bg-fill-subtlest-pressed` | Text on a pressed tinted caution control |
-| `color.text-warning` | Warning status text |
-| `color.text-warning-hover` | Warning text, hovered |
-| `color.text-warning-pressed` | Warning text, pressed |
-| `color.text-warning-on-bg-fill-strong` | Text on strong warning fill |
-| `color.text-warning-on-bg-fill-subtle` | Text on subtle warning fill |
-| `color.text-warning-on-bg-fill-subtlest-hover` | Text on a hovered tinted destructive control |
-| `color.text-warning-on-bg-fill-subtlest-pressed` | Text on a pressed tinted destructive control |
-| `color.text-warning-inverse` | Destructive text on dark backgrounds — inverse Button labels |
-| `color.text-warning-inverse-hover` | Destructive text on dark backgrounds, hovered |
-| `color.text-warning-inverse-pressed` | Destructive text on dark backgrounds, pressed |
+| `color.text-on-caution` | Text on strong caution fill |
+| `color.text-on-caution-subtle` | Text on subtle caution fill |
+| `color.text-on-caution-subtlest-hover` | Text on a hovered tinted caution control |
+| `color.text-on-caution-subtlest-pressed` | Text on a pressed tinted caution control |
+| `color.text-danger` | Error status text |
+| `color.text-danger-hover` | Error text, hovered |
+| `color.text-danger-pressed` | Error text, pressed |
+| `color.text-on-danger` | Text on strong danger fill |
+| `color.text-on-danger-subtle` | Text on subtle danger fill |
+| `color.text-on-danger-subtlest-hover` | Text on a hovered tinted destructive control |
+| `color.text-on-danger-subtlest-pressed` | Text on a pressed tinted destructive control |
+| `color.text-danger-inverse` | Destructive text on dark backgrounds — inverse Button labels |
+| `color.text-danger-inverse-hover` | Destructive text on dark backgrounds, hovered |
+| `color.text-danger-inverse-pressed` | Destructive text on dark backgrounds, pressed |
 
 #### Border (27)
 
@@ -431,16 +434,16 @@ The tables below cover the named roles. See [expressive colours](token-mappings.
 | `color.border-success` | Success border |
 | `color.border-success-strong` | Strong success border — validated input outline |
 | `color.border-caution` | Caution border |
-| `color.border-warning` | Warning border |
-| `color.border-warning-strong` | Strong warning border — destructive outline |
-| `color.border-warning-strong-hover` | Strong warning border, hovered |
-| `color.border-warning-strong-pressed` | Strong warning border, pressed |
+| `color.border-danger` | Error border |
+| `color.border-danger-strong` | Strong danger border — destructive outline |
+| `color.border-danger-strong-hover` | Strong danger border, hovered |
+| `color.border-danger-strong-pressed` | Strong danger border, pressed |
 | `color.border-brand-inverse` | Brand outline on dark backgrounds — inverse Button outline and focus ring |
 | `color.border-brand-inverse-hover` | Brand outline on dark backgrounds, hovered |
 | `color.border-brand-inverse-pressed` | Brand outline on dark backgrounds, pressed |
-| `color.border-warning-inverse` | Destructive outline on dark backgrounds |
-| `color.border-warning-inverse-hover` | Destructive outline on dark backgrounds, hovered |
-| `color.border-warning-inverse-pressed` | Destructive outline on dark backgrounds, pressed |
+| `color.border-danger-inverse` | Destructive outline on dark backgrounds |
+| `color.border-danger-inverse-hover` | Destructive outline on dark backgrounds, hovered |
+| `color.border-danger-inverse-pressed` | Destructive outline on dark backgrounds, pressed |
 | `color.border-inverse` | Divider or outline on dark backgrounds |
 | `color.border-inverse-disabled` | Disabled control outline on dark backgrounds |
 
@@ -448,45 +451,45 @@ The tables below cover the named roles. See [expressive colours](token-mappings.
 
 | Token | Role |
 |-------|------|
-| `color.icon` | Default icon |
+| `color.icon-primary` | Default icon |
 | `color.icon-disabled` | Disabled icon |
-| `color.icon-on-bg-fill-disabled-strong` | Icon on the strong disabled fill — disabled Checkbox tick |
+| `color.icon-on-disabled-strongest` | Icon on the strong disabled fill — disabled Checkbox tick |
 | `color.icon-inverse` | Icon on dark backgrounds |
 | `color.icon-inverse-secondary` | Supporting icon on dark backgrounds |
 | `color.icon-inverse-disabled` | Disabled icon on dark backgrounds |
 | `color.icon-info-inverse` | Info status icon on dark backgrounds — inverse Snackbar |
 | `color.icon-success-inverse` | Success status icon on dark backgrounds — inverse Snackbar |
 | `color.icon-caution-inverse` | Caution status icon on dark backgrounds — inverse Snackbar |
-| `color.icon-warning-inverse` | Warning or error status icon on dark backgrounds — inverse Snackbar |
-| `color.icon-warning-inverse-hover` | Destructive icon on dark backgrounds, hovered |
-| `color.icon-warning-inverse-pressed` | Destructive icon on dark backgrounds, pressed |
+| `color.icon-danger-inverse` | Error status icon on dark backgrounds — inverse Snackbar |
+| `color.icon-danger-inverse-hover` | Destructive icon on dark backgrounds, hovered |
+| `color.icon-danger-inverse-pressed` | Destructive icon on dark backgrounds, pressed |
 | `color.icon-secondary` | Secondary icon |
 | `color.icon-tertiary` | Tertiary icon |
 | `color.icon-brand` | Brand icon |
 | `color.icon-brand-hover` | Brand icon, hovered |
 | `color.icon-brand-pressed` | Brand icon, pressed |
-| `color.icon-brand-on-bg-fill` | Icon on brand fill |
-| `color.icon-brand-on-bg-fill-subtlest-hover` | Icon in a hovered tinted brand control |
-| `color.icon-brand-on-bg-fill-subtlest-pressed` | Icon in a pressed tinted brand control |
+| `color.icon-on-brand` | Icon on brand fill |
+| `color.icon-on-brand-subtlest-hover` | Icon in a hovered tinted brand control |
+| `color.icon-on-brand-subtlest-pressed` | Icon in a pressed tinted brand control |
 | `color.icon-brand-inverse` | Brand icon on dark backgrounds — inverse Button glyphs |
 | `color.icon-brand-inverse-hover` | Brand icon on dark backgrounds, hovered |
 | `color.icon-brand-inverse-pressed` | Brand icon on dark backgrounds, pressed |
 | `color.icon-success` | Success icon |
-| `color.icon-success-on-bg-fill-strong` | Icon on strong success fill |
-| `color.icon-success-on-bg-fill-subtle` | Icon on subtle success fill |
+| `color.icon-on-success` | Icon on strong success fill |
+| `color.icon-on-success-subtle` | Icon on subtle success fill |
 | `color.icon-caution` | Caution icon |
-| `color.icon-caution-on-bg-fill-strong` | Icon on strong caution fill |
-| `color.icon-caution-on-bg-fill-subtle` | Icon on subtle caution fill |
-| `color.icon-warning` | Warning icon |
-| `color.icon-warning-hover` | Warning icon, hovered |
-| `color.icon-warning-pressed` | Warning icon, pressed |
-| `color.icon-warning-on-bg-fill-strong` | Icon on strong warning fill |
-| `color.icon-warning-on-bg-fill-subtlest-hover` | Icon in a hovered tinted destructive control |
-| `color.icon-warning-on-bg-fill-subtlest-pressed` | Icon in a pressed tinted destructive control |
-| `color.icon-warning-on-bg-fill-subtle` | Icon on subtle warning fill |
+| `color.icon-on-caution` | Icon on strong caution fill |
+| `color.icon-on-caution-subtle` | Icon on subtle caution fill |
+| `color.icon-danger` | Error icon |
+| `color.icon-danger-hover` | Error icon, hovered |
+| `color.icon-danger-pressed` | Error icon, pressed |
+| `color.icon-on-danger` | Icon on strong danger fill |
+| `color.icon-on-danger-subtlest-hover` | Icon in a hovered tinted destructive control |
+| `color.icon-on-danger-subtlest-pressed` | Icon in a pressed tinted destructive control |
+| `color.icon-on-danger-subtle` | Icon on subtle danger fill |
 | `color.icon-info` | Info icon |
-| `color.icon-info-on-bg-fill-strong` | Icon on strong info fill |
-| `color.icon-info-on-bg-fill-subtle` | Icon on subtle info fill |
+| `color.icon-on-info` | Icon on strong info fill |
+| `color.icon-on-info-subtle` | Icon on subtle info fill |
 
 #### Utility (1)
 
@@ -681,22 +684,22 @@ Naming follows `{group}/{property}-{variant}-{intent}-{state}`, with `intent` om
 
 | Token | Alias | Resolves to |
 |-------|-------|-------------|
-| `button/bg-primary-default` | `{color.bg-fill-brand}` | `#0088FF` |
-| `button/bg-primary-destructive-hover` | `{color.bg-fill-warning-strong-hover}` | `#E7000B` |
+| `button/bg-primary-default` | `{color.control-brand}` | `#0088FF` |
+| `button/bg-primary-destructive-hover` | `{color.control-danger-hover}` | `#E7000B` |
 | `button/label-secondary-inverse-hover` | `{color.text-brand-inverse-hover}` | `#B5EAFF` |
-| `checkbox/bg-selected-default` | `{color.bg-fill-brand}` | `#0088FF` |
+| `checkbox/bg-selected-default` | `{color.control-brand}` | `#0088FF` |
 | `checkbox/border-unselected-default` | `{color.border-strong}` | `#737373` |
 | `checkbox/control-size-md` | `{space.lg}` | `20px` |
 | `radio/dot-selected-default` | `{color.text-brand}` | `#0088FF` |
 | `radio/radius` | `{radius.full}` | `999px` |
 | `snackbar/icon-inverse-success` | `{color.icon-success-inverse}` | `#05DF72` |
-| `badge/bg-strong-warning` | `{color.bg-fill-warning-strong}` | `#C10007` |
+| `badge/bg-strong-danger` | `{color.control-danger}` | `#C10007` |
 | `tab/label-selected-pressed` | `{color.text-brand-pressed}` | `#0868C5` |
-| `list/item-bg-pressed` | `{color.bg-fill-pressed-strong}` | `#E5E5E5` |
-| `switch/track-off-default` | `{color.bg-fill-neutral-strong}` | `#D4D4D4` |
-| `segmented-control/brand-thumb-default` | `{color.bg-fill-brand}` | `#0088FF` |
-| `slider/tick-inactive` | `{color.bg-fill-neutral-strong-pressed}` | `#737373` |
-| `menu/item-bg-destructive-hover` | `{color.bg-fill-warning-subtlest-hover}` | `#FFE2E2` |
+| `list/item-bg-pressed` | `{color.control-pressed}` | `#E5E5E5` |
+| `switch/track-off-default` | `{color.control-neutral}` | `#D4D4D4` |
+| `segmented-control/brand-thumb-default` | `{color.control-brand}` | `#0088FF` |
+| `slider/tick-inactive` | `{color.icon-tertiary}` | `#737373` |
+| `menu/item-bg-destructive-hover` | `{color.control-danger-subtlest-hover}` | `#FFE2E2` |
 
 Add a component group only when a component has enough variant × state combinations that the mapping is worth enumerating. For anything simpler, use semantic tokens directly.
 
@@ -706,23 +709,23 @@ A semantic token that no component uses is retired, not deleted. It moves to [`t
 
 **Headline Regular and Bold.** Cosmos uses Heavy for all three headline sizes to match Figma. Replace `headline.{large,medium,small}.regular` and `headline.{large,medium,small}.bold` with `headline.{large,medium,small}.heavy` at the same size. The size and line height stay the same. The weight becomes 800 for MakeMyTrip and myBiz and 700 for Goibibo.
 
-**Retired on 2026-11-23: surface hover and pressed states.** Rows inside a container hover and press on `bg-fill-*` (see [Surface or fill](design-decisions.md#surface-or-fill)), so these states were left for a card or section that is tappable as a whole, and no component has one yet. The rest steps stay, including `bg-surface-disabled`, `bg-surface-disabled-subtle` and `bg-surface-brand`.
+**Retired on 2026-11-23: surface hover and pressed states.** Rows inside a container hover and press on `control-*` (see [Surface or control](design-decisions.md#surface-or-control)), so these states were left for a card or section that is tappable as a whole, and no component has one yet. The rest steps stay, including `surface-disabled`, `surface-disabled-subtle` and `surface-brand`.
 
 | Retired tokens | MakeMyTrip | myBiz | Goibibo | Was for |
 |---|---|---|---|---|
-| `bg-surface-hover`, `bg-surface-pressed` | `neutral.200`, `neutral.300` | same | same | A grey card on the white page, tappable as a whole |
-| `bg-surface-secondary-hover`, `bg-surface-secondary-pressed` | `neutral.50`, `neutral.100` | same | same | A white card on the grey page, tappable as a whole |
-| `bg-surface-brand-hover`, `bg-surface-brand-pressed-subtle`, `bg-surface-brand-pressed-strong` | `azure.100`, `azure.100`, `azure.200` | `pomegranate` 100, 100, 200 | `thunderbird` 100, 100, 200 | A brand-tinted card, tappable as a whole |
-| `bg-surface-info-hover`, `bg-surface-success-hover`, `bg-surface-caution-hover`, `bg-surface-warning-hover` | 100 step of `azure`, `green`, `yellow`, `red` | same | same | A tappable status banner, hovered |
-| `bg-surface-info-pressed`, `bg-surface-success-pressed`, `bg-surface-caution-pressed`, `bg-surface-warning-pressed` | 200 step of `azure`, `green`, `yellow`, `red` | same | same | A tappable status banner, pressed |
-| `text-brand-on-bg-surface-hover`, `icon-brand-on-bg-surface-hover` | `azure.800` | `pomegranate.600` | `thunderbird.800` | Label and icon on the hovered brand card |
-| `text-brand-on-bg-surface-pressed`, `icon-brand-on-bg-surface-pressed` | `azure.900` | `pomegranate.700` | `thunderbird.900` | Label and icon on the pressed brand card |
-| `text-info-on-bg-surface-hover`, `text-success-on-bg-surface-hover`, `text-caution-on-bg-surface-hover`, `text-warning-on-bg-surface-hover`, `icon-warning-on-bg-surface-hover` | 800 step of `azure`, `green`, `yellow`, `red`, `red` | same | same | Label and icon on a hovered status banner |
-| `text-info-on-bg-surface-pressed`, `text-success-on-bg-surface-pressed`, `text-caution-on-bg-surface-pressed`, `text-warning-on-bg-surface-pressed`, `icon-warning-on-bg-surface-pressed` | 900 step of `azure`, `green`, `yellow`, `red`, `red` | same | same | Label and icon on a pressed status banner |
+| `surface-hover`, `surface-pressed` | `neutral.200`, `neutral.300` | same | same | A grey card on the white page, tappable as a whole |
+| `surface-secondary-hover`, `surface-secondary-pressed` | `neutral.50`, `neutral.100` | same | same | A white card on the grey page, tappable as a whole |
+| `surface-brand-hover`, `surface-brand-pressed-subtle`, `surface-brand-pressed-strong` | `azure.100`, `azure.100`, `azure.200` | `pomegranate` 100, 100, 200 | `thunderbird` 100, 100, 200 | A brand-tinted card, tappable as a whole |
+| `surface-info-hover`, `surface-success-hover`, `surface-caution-hover`, `surface-danger-hover` | 100 step of `azure`, `green`, `yellow`, `red` | same | same | A tappable status banner, hovered |
+| `surface-info-pressed`, `surface-success-pressed`, `surface-caution-pressed`, `surface-danger-pressed` | 200 step of `azure`, `green`, `yellow`, `red` | same | same | A tappable status banner, pressed |
+| `text-on-surface-brand-hover`, `icon-on-surface-brand-hover` | `azure.800` | `pomegranate.600` | `thunderbird.800` | Label and icon on the hovered brand card |
+| `text-on-surface-brand-pressed`, `icon-on-surface-brand-pressed` | `azure.900` | `pomegranate.700` | `thunderbird.900` | Label and icon on the pressed brand card |
+| `text-on-surface-info-hover`, `text-on-surface-success-hover`, `text-on-surface-caution-hover`, `text-on-surface-danger-hover`, `icon-on-surface-danger-hover` | 800 step of `azure`, `green`, `yellow`, `red`, `red` | same | same | Label and icon on a hovered status banner |
+| `text-on-surface-info-pressed`, `text-on-surface-success-pressed`, `text-on-surface-caution-pressed`, `text-on-surface-danger-pressed`, `icon-on-surface-danger-pressed` | 900 step of `azure`, `green`, `yellow`, `red`, `red` | same | same | Label and icon on a pressed status banner |
 
 **To bring a token back:**
 
 1. Move its entry from `tokens/retired.json` into the same set in `tokens/tokens.json`, and its brand entries into `brands/mybiz` and `brands/goibibo`. Restore a state together with its text and icon pairs, so the contrast lint can check them.
-2. Restore the inventory rows and run `npm run docs:tokens` to refresh the totals and mappings. If it is a status state, give the matching `bg-fill-*-subtlest` and `text-*-on-bg-fill-subtlest` descriptions their pointer back, for example "For a tappable info banner use bg-surface-info-hover."
+2. Restore the inventory rows and run `npm run docs:tokens` to refresh the totals and mappings. If it is a status state, give the matching `control-*-subtlest` and `text-on-*-subtlest` descriptions their pointer back, for example "For a tappable info banner use surface-info-hover."
 3. Run `npm run build:tokens`, review `npm run tokens:report` and run `npm run check`.
 4. In Figma, show the variable in publishing again and give it back its scopes.

@@ -15,7 +15,7 @@ export function MobileNav({
       className="sticky top-0 z-20 flex gap-2 border-b px-4 py-3 backdrop-blur lg:hidden"
       style={{
         borderColor: "var(--color-border)",
-        background: "color-mix(in srgb, var(--color-bg) 88%, transparent)",
+        background: "color-mix(in srgb, var(--color-canvas) 88%, transparent)",
       }}
     >
       <input
@@ -27,7 +27,7 @@ export function MobileNav({
         className="min-w-0 flex-1 rounded-lg border px-3 py-2 text-sm outline-none"
         style={{
           borderColor: "var(--color-border)",
-          background: "var(--color-bg-surface-secondary)",
+          background: "var(--color-surface-secondary)",
         }}
       />
       <select
@@ -40,7 +40,7 @@ export function MobileNav({
         className="rounded-lg border px-2 py-2 text-sm"
         style={{
           borderColor: "var(--color-border)",
-          background: "var(--color-bg-surface-secondary)",
+          background: "var(--color-surface-secondary)",
         }}
       >
         <option value="">Jump to…</option>

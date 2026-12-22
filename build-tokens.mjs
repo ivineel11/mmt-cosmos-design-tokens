@@ -882,6 +882,7 @@ const configFor = (tokens, log) => ({
           // than trailing it, which would push lines past any sane wrap width.
           options: { formatting: { commentPosition: "above" } },
         },
+        { destination: "deprecated.css", format: "mmt/css/deprecated" },
       ],
     },
     "web-js": {
@@ -897,6 +898,7 @@ const configFor = (tokens, log) => ({
       files: [
         { destination: "tokens.ts", format: "javascript/esm", options: { minify: true } },
         { destination: "brands.ts", format: "mmt/js/brands" },
+        { destination: "deprecated.ts", format: "mmt/js/deprecated" },
       ],
     },
     ios: {
@@ -929,6 +931,7 @@ const configFor = (tokens, log) => ({
         { destination: "Motion.swift", format: "mmt/ios-motion" },
         { destination: "Typography.swift", format: "mmt/ios-typography" },
         { destination: "CosmosBrand.swift", format: "mmt/ios/brands" },
+        { destination: "CosmosDeprecated.swift", format: "mmt/ios/deprecated" },
       ],
     },
     android: {
@@ -965,6 +968,7 @@ const configFor = (tokens, log) => ({
           },
         },
         { destination: "CosmosBrand.kt", format: "mmt/android/brands" },
+        { destination: "CosmosDeprecated.kt", format: "mmt/android/deprecated" },
         { destination: "CosmosMotion.kt", format: "mmt/android-motion" },
         { destination: "CosmosTypography.kt", format: "mmt/android-typography" },
       ],
@@ -1119,7 +1123,7 @@ import SwiftUI
 ///     MyBizFlow().environment(\\.cosmosBrand, .${lowerCamel(BRANDS.at(-1).name)})
 ///
 ///     @Environment(\\.cosmosBrand) private var brand
-///     Rectangle().fill(brand.colorBgFillBrand)
+///     Rectangle().fill(brand.colorControlBrand)
 public struct CosmosBrand: Identifiable, Sendable {
     public let id: String
     public let name: String
@@ -1192,7 +1196,7 @@ import androidx.compose.ui.graphics.Color
  *
  *     CompositionLocalProvider(LocalCosmosBrand provides CosmosBrand.${upperCamel(BRANDS.at(-1).name)}) { MyBizFlow() }
  *
- *     Box(Modifier.background(LocalCosmosBrand.current.colorBgFillBrand))
+ *     Box(Modifier.background(LocalCosmosBrand.current.colorControlBrand))
  */
 @Immutable
 data class CosmosBrand(
@@ -1213,6 +1217,122 @@ ${instances.join("\n\n")}
 
 /** The brand of this part of the composition. Defaults to ${DEFAULT_BRAND.name}. */
 val LocalCosmosBrand = staticCompositionLocalOf { CosmosBrand.${upperCamel(DEFAULT_BRAND.name)} }
+`;
+  },
+});
+
+// ------------------------------------------------------------- deprecated names ---
+// tokens/renamed.json maps each colour name of the last major version to its new name, by
+// group: "color" for the semantic roles, then one group per component. Every platform gets one extra file where the old names still work and point at the
+// new ones, so an app can move over a screen at a time. Delete an entry to end its support.
+
+const RENAMED = Object.entries(JSON.parse(readFileSync("tokens/renamed.json", "utf8"))).flatMap(([group, names]) =>
+  Object.entries(names).map(([from, to]) => ({ group, from, to })));
+for (const { group, from, to } of RENAMED) {
+  const current = group === "color" ? SOURCE.semantic.color : SOURCE.component[group];
+  if (current?.[from]) throw new Error(`tokens/renamed.json: ${group}.${from} is a current token, so it cannot also be a deprecated name.`);
+  if (current?.[to]?.type !== "color") throw new Error(`tokens/renamed.json: ${group}.${from} points at ${to}, which is not a colour token.`);
+}
+
+/** Old and new names on a platform, the token, and whether it changes with the brand. */
+function renamedTokens(platform, dictionary) {
+  const byPath = new Map(dictionary.allTokens.map((t) => [t.path.join("."), t]));
+  const varies = new Set(brandable[platform].tokens.map((t) => t.path.join(".")));
+  return RENAMED.map(({ group, from, to }) => {
+    const token = byPath.get(`${group}.${to}`);
+    return { group, from, to, old: lowerCamel(`${group}-${from}`), name: token.name, token, brand: varies.has(`${group}.${to}`) };
+  });
+}
+
+StyleDictionary.registerFormat({
+  name: "mmt/css/deprecated",
+  // Each brand scope repeats the aliases: a custom property resolves where it is declared,
+  // so aliases on :root alone would keep the default brand inside a [data-brand] section.
+  format: ({ dictionary }) => `/**
+ * Do not edit directly, this file was auto-generated.
+ *
+ * Deprecated colour names. Import after tokens.css while you move to the new names.
+ */
+
+:root,
+[data-brand] {
+${renamedTokens("web-css", dictionary).map(({ group, from, name }) => `  --${group}-${from}: var(--${name});`).join("\n")}
+}
+`,
+});
+
+StyleDictionary.registerFormat({
+  name: "mmt/js/deprecated",
+  format: ({ dictionary }) => {
+    const all = renamedTokens("web-js", dictionary);
+    const { values } = brandable["web-js"];
+    const brands = BRANDS.map((brand) => {
+      const lines = all.filter((t) => t.brand).map(({ old, name, token }) => `    /** @deprecated Use ${name}. */\n    ${old}: ${JSON.stringify(values[brand.id][idOf(brandable["web-js"].tokens.find((t) => t.name === token.name))])},`);
+      return `  ${brand.id}: {\n${lines.join("\n")}\n  },`;
+    });
+    return `/**
+ * Do not edit directly, this file was auto-generated.
+ *
+ * Deprecated colour names. Use deprecatedColor where you read tokens.color, the same for a
+ * component such as tokens.badge, and deprecatedBrandColor where you read brands[id].tokens,
+ * while you move to the new names.
+ */
+
+${[...new Set(all.map((t) => t.group))].map((group) => `export const deprecated${upperCamel(group)} = {
+${all.filter((t) => t.group === group).map(({ from, to, token }) => `  /** @deprecated Use tokens.${lowerCamel(group)}["${to}"]. */\n  "${from}": ${JSON.stringify(token.value)},`).join("\n")}
+} as const;`).join("\n\n")}
+
+export const deprecatedBrandColor = {
+${brands.join("\n")}
+} as const;
+`;
+  },
+});
+
+StyleDictionary.registerFormat({
+  name: "mmt/ios/deprecated",
+  format: ({ dictionary, file }) => {
+    const all = renamedTokens("ios", dictionary);
+    const members = (list, modifier) =>
+      list.map(({ old, name }) => `    @available(*, deprecated, renamed: "${name}")\n    ${modifier}var ${old}: Color { ${name} }`).join("\n");
+    return `//
+// ${file.destination}
+//
+
+// Do not edit directly, this file was auto-generated.
+// Deprecated colour names. Xcode offers the new name as a fix. Remove this file once none are left.
+
+import SwiftUI
+
+public extension CosmosTokens {
+${members(all, "static ")}
+}
+
+public extension CosmosBrand {
+${members(all.filter((t) => t.brand), "")}
+}
+`;
+  },
+});
+
+StyleDictionary.registerFormat({
+  name: "mmt/android/deprecated",
+  format: ({ dictionary }) => {
+    const all = renamedTokens("android", dictionary);
+    const members = (list, receiver) =>
+      list.map(({ old, name }) => `@Deprecated("Renamed to ${name}.", ReplaceWith("${name}"))\nval ${receiver}.${old}: Color get() = ${name}`).join("\n");
+    return `
+// Do not edit directly, this file was auto-generated.
+// Deprecated colour names. Import com.makemytrip.cosmos.tokens.* where you use them; Android
+// Studio offers the new name as a fix. Remove this file once none are left.
+
+package com.makemytrip.cosmos.tokens
+
+import androidx.compose.ui.graphics.Color
+
+${members(all, "CosmosTokens")}
+
+${members(all.filter((t) => t.brand), "CosmosBrand")}
 `;
   },
 });

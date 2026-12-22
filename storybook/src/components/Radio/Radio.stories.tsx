@@ -63,7 +63,7 @@ export const Examples: Story = {
           <legend style={legend}>Seat preference</legend>
           <Radio name="seat" value="window" label="Window" invalid />
           <Radio name="seat" value="aisle" label="Aisle" invalid />
-          <span id="seat-error" style={{ color: "var(--color-text-warning)", font: "var(--label-small-regular-font-weight) var(--label-small-regular-font-size)/var(--label-small-regular-line-height) var(--typeface-default)" }}>
+          <span id="seat-error" style={{ color: "var(--color-text-danger)", font: "var(--label-small-regular-font-weight) var(--label-small-regular-font-size)/var(--label-small-regular-line-height) var(--typeface-default)" }}>
             Pick a seat to continue.
           </span>
         </fieldset>

@@ -4,7 +4,7 @@ Dolly + focus follows one network for 42 seconds. The camera pulls back and slow
 
 ## How to read the network
 
-Solid lines follow real token references. For example, `button.bg-primary-default` uses `color.bg-fill-brand`, which references `color.azure.700`. A dotted line follows the same component to another property, such as `button.padding-x-md`. The camera can follow a reference in either direction.
+Solid lines follow real token references. For example, `button.bg-primary-default` uses `color.control-brand`, which references `color.azure.700`. A dotted line follows the same component to another property, such as `button.padding-x-md`. The camera can follow a reference in either direction.
 
 Front and Readable are the defaults. A small light travels along each solid line. When it reaches the node, a single thin ripple expands to just over twice the node’s diameter and fades over about 0.8 seconds. The glow fades beneath it. Dotted lines stay neutral.
 
@@ -17,7 +17,7 @@ The desktop and phone cameras follow the same path. In portrait layouts the fork
 | 0 s    | `color.azure.700` | Button fill to horizontal padding        | `spacing.16`      |
 | 8.4 s  | `spacing.16`      | Chip padding to corner radius            | `borderRadius.8`  |
 | 16.8 s | `borderRadius.8`  | Snackbar control radius to success icon  | `color.green.700` |
-| 25.2 s | `color.green.700` | Badge success dot to warning dot         | `color.red.700`   |
+| 25.2 s | `color.green.700` | Badge success dot to danger dot         | `color.red.700`   |
 | 33.6 s | `color.red.700`   | Checkbox error description to focus ring | `color.azure.700` |
 
 The camera moves in for the Button connection, descends past Chip, then turns left towards Snackbar. It pulls back for the success branch and climbs through Badge and Checkbox on the return to Azure. On wide screens, secondary connections through Switch, Tab and Badge draw alongside the main route.

@@ -59,7 +59,7 @@ function Row({ title, supporting, defaultOn = false, disabled = false, size = "m
 export const Examples: Story = {
   render: () => (
     <div style={{ display: "flex", gap: "var(--space-2xl)", alignItems: "flex-start", flexWrap: "wrap" }}>
-      <div style={{ width: "var(--spacing-320)", background: "var(--color-bg-surface-secondary)", borderRadius: "var(--radius-lg)" }}>
+      <div style={{ width: "var(--spacing-320)", background: "var(--color-surface-secondary)", borderRadius: "var(--radius-lg)" }}>
         <Row title="Trip updates on WhatsApp" supporting="Booking confirmations and gate changes" defaultOn />
         <Row title="Price drop alerts" supporting="For routes you searched in the last 30 days" />
         <Row title="Pay at hotel" supporting="Not available for this property" disabled />

@@ -7,12 +7,12 @@ import { expr, flag, iconName, literal, code, str, tag } from "../../code-connec
 const instance = figma.selectedInstance;
 
 const appearance = instance.getEnum("Appearance", { Inverse: undefined, Tinted: "tinted" });
-const intent = instance.getEnum("Intent", { Neutral: "neutral", Info: "info", Success: "success", Caution: "caution", Warning: "warning" }) ?? "neutral";
+const intent = instance.getEnum("Intent", { Neutral: "neutral", Info: "info", Success: "success", Caution: "caution", Danger: "danger" }) ?? "neutral";
 // "auto" in code picks inline or stacked from the width, so only a forced stack is written.
 const layout = instance.getEnum("Layout", { Inline: undefined, Stacked: "stacked" });
 
 // <Snackbar> picks a glyph from the intent; write the icon only when Figma shows a different one, or none.
-const INTENT_ICON: Record<string, string> = { neutral: "check", info: "info", success: "check-circle", caution: "alert-triangle", warning: "alert-circle" };
+const INTENT_ICON: Record<string, string> = { neutral: "check", info: "info", success: "check-circle", caution: "alert-triangle", danger: "alert-circle" };
 const showIcon = instance.getBoolean("Show icon");
 const glyph = showIcon ? iconName(instance.findInstance("Leading icon")) : undefined;
 const icon = !showIcon ? "false" : glyph && glyph !== INTENT_ICON[intent] ? JSON.stringify(glyph) : undefined;

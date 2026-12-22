@@ -19,7 +19,7 @@ Each type comes in three surfaces:
 
 - **Dark** is a near-black bubble with no border or shadow. It is the default.
 - **Light** is a white bubble with a hairline border and the overlay shadow. Use it over photos, maps and dark sections, or beside a strong brand surface where a near-black bubble would compete.
-- **Info** is a light brand tint (`bg-surface-info`) with an info border and the overlay shadow. Use it for friendly tips and feature hints, such as a shortcut the user may not know. It is not for errors or warnings. On a grey page the tint all but disappears (1.02:1), so the border and shadow carry the edge.
+- **Info** is a light brand tint (`surface-info`) with an info border and the overlay shadow. Use it for friendly tips and feature hints, such as a shortcut the user may not know. It is not for errors or warnings. On a grey page the tint all but disappears (1.02:1), so the border and shadow carry the edge.
 
 The bubble sits on any **Side** of its trigger, with the **Caret** at the Start, Center or End of the edge that faces the trigger, or with no caret at all.
 
@@ -209,18 +209,18 @@ Token names follow `tooltip/{part}-{surface}[-{state}]`, with `dark`, `light` or
 
 | Element | Dark | Light | Info |
 |---|---|---|---|
-| Bubble and caret | `bg-dark` → `bg-surface-inverse` #0A0A0A | `bg-light` → `bg-surface-secondary` #FFFFFF | `bg-info` → `bg-surface-info` #EDFAFF |
+| Bubble and caret | `bg-dark` → `surface-inverse` #0A0A0A | `bg-light` → `surface-secondary` #FFFFFF | `bg-info` → `surface-info` #EDFAFF |
 | Border | none | `border-light` → `border-secondary` #E5E5E5 | `border-info` → `border-info` #83DFFF |
 | Shadow | none | `shadow-light` → `shadow.overlay` | `shadow-info` → `shadow.overlay` |
 | Plain label and Rich title | `label-dark` → `text-inverse` #FFFFFF | `label-light` → `text-primary` #0A0A0A | `label-info` → `text-primary` #0A0A0A |
 | Rich message and step | `description-dark` → `text-inverse-secondary` #A1A1A1 | `description-light` → `text-secondary` #525252 | `description-info` → `text-secondary` #525252 |
-| Leading icon | `icon-dark` → `icon-inverse` #FFFFFF | `icon-light` → `icon` #0A0A0A | `icon-info` → `icon-info` #0088FF |
-| Media placeholder | `media-bg-dark` → `bg-fill-inverse-pressed` #262626 | `media-bg-light` → `bg-surface` #F5F5F5 | `media-bg-info` → `bg-surface-secondary` #FFFFFF |
-| Primary action label | `primary-label-dark` → `text-link-inverse` #83DFFF, every state | `primary-label-light` → `text-brand` #0088FF; Hover `-hover` → `text-brand-on-bg-fill-subtlest-hover` #0868C5; Pressed `-pressed` → `text-brand-on-bg-fill-subtlest-pressed` #0D589B | `primary-label-info` → `text-info` #0088FF; Hover `-hover` → `text-info-on-bg-fill-subtlest-hover` #0868C5; Pressed `-pressed` → `text-info-on-bg-fill-subtlest-pressed` #0D589B |
+| Leading icon | `icon-dark` → `icon-inverse` #FFFFFF | `icon-light` → `icon-primary` #0A0A0A | `icon-info` → `icon-info` #0088FF |
+| Media placeholder | `media-bg-dark` → `surface-inverse-secondary` #262626 | `media-bg-light` → `surface` #F5F5F5 | `media-bg-info` → `surface-secondary` #FFFFFF |
+| Primary action label | `primary-label-dark` → `text-link-inverse` #83DFFF, every state | `primary-label-light` → `text-brand` #0088FF; Hover `-hover` → `text-on-brand-subtlest-hover` #0868C5; Pressed `-pressed` → `text-on-brand-subtlest-pressed` #0D589B | `primary-label-info` → `text-info` #0088FF; Hover `-hover` → `text-on-info-subtlest-hover` #0868C5; Pressed `-pressed` → `text-on-info-subtlest-pressed` #0D589B |
 | Secondary action label | `secondary-label-dark` → `text-inverse-secondary` #A1A1A1 | `secondary-label-light` → `text-secondary` #525252 | `secondary-label-info` → `text-secondary` #525252 |
 | Close glyph | `close-icon-dark` → `icon-inverse-secondary` #A1A1A1 | `close-icon-light` → `icon-secondary` #525252 | `close-icon-info` → `icon-secondary` #525252 |
-| Text actions and close, Hover | `control-bg-dark-hover` → `bg-fill-inverse-hover` #171717 | `control-bg-light-hover` → `bg-fill-brand-subtlest` #EDFAFF | `control-bg-info-hover` → `bg-fill-info-subtlest-hover` #D6F3FF |
-| Text actions and close, Pressed | `control-bg-dark-pressed` → `bg-fill-inverse-pressed` #262626 | `control-bg-light-pressed` → `bg-fill-brand-subtlest-hover` #D6F3FF | `control-bg-info-pressed` → `bg-fill-info-subtlest-pressed` #B5EAFF |
+| Text actions and close, Hover | `control-bg-dark-hover` → `control-inverse-hover` #171717 | `control-bg-light-hover` → `control-brand-subtlest` #EDFAFF | `control-bg-info-hover` → `control-info-subtlest-hover` #D6F3FF |
+| Text actions and close, Pressed | `control-bg-dark-pressed` → `control-inverse-pressed` #262626 | `control-bg-light-pressed` → `control-brand-subtle` #D6F3FF | `control-bg-info-pressed` → `control-info-subtlest-pressed` #B5EAFF |
 | Focus ring | `focus-ring` → `border-focus` #0088FF | same | same |
 
 At rest and on focus the text actions and close button have no fill; only hover and press add one. On Light that fill is a light brand tint, the same as a Text Button. On Light and Info the primary label darkens with the fill, because the brand and info blues fall to 3.03 and 2.71:1 on the tinted Info hover and pressed fills; on Dark the light blue passes on every fill, so it stays the same. The message keeps the description colour with or without a title.

@@ -3,12 +3,12 @@ import { Icon } from "../Icon/Icon";
 import { Matrix } from "../storybook-helpers";
 import { Badge } from "./Badge";
 
-const INTENTS = ["neutral", "brand", "info", "success", "caution", "warning"] as const;
+const INTENTS = ["neutral", "brand", "info", "success", "caution", "danger"] as const;
 
 const meta = {
   title: "Components/Badge",
   component: Badge,
-  args: { type: "count", count: 3, max: 99, label: "Label", intent: "warning", emphasis: "strong", size: "small" },
+  args: { type: "count", count: 3, max: 99, label: "Label", intent: "danger", emphasis: "strong", size: "small" },
   argTypes: {
     type: { control: "inline-radio", options: ["count", "text", "dot"] },
     intent: { control: "select", options: INTENTS },
@@ -63,18 +63,18 @@ export const Examples: Story = {
       display: "grid",
       gap: "var(--space-xs)",
       padding: "var(--space-md)",
-      background: "var(--color-bg-surface-secondary)",
+      background: "var(--color-surface-secondary)",
       borderRadius: "var(--radius-lg)",
       boxShadow: "var(--shadow-card)",
       width: "var(--spacing-240)",
     } as const;
     return (
-      <div style={{ display: "flex", gap: "var(--space-2xl)", alignItems: "flex-start", padding: "var(--space-xl)", background: "var(--color-bg-secondary)" }}>
-        <button type="button" aria-label="Notifications, 3 new" style={{ position: "relative", background: "none", border: 0, padding: 0, color: "var(--color-icon)" }}>
+      <div style={{ display: "flex", gap: "var(--space-2xl)", alignItems: "flex-start", padding: "var(--space-xl)", background: "var(--color-canvas-secondary)" }}>
+        <button type="button" aria-label="Notifications, 3 new" style={{ position: "relative", background: "none", border: 0, padding: 0, color: "var(--color-icon-primary)" }}>
           <Icon name="bell" size="var(--icon-md)" />
           <Badge count={3} style={pin} />
         </button>
-        <button type="button" aria-label="Flights, new" style={{ position: "relative", background: "none", border: 0, padding: 0, color: "var(--color-icon)" }}>
+        <button type="button" aria-label="Flights, new" style={{ position: "relative", background: "none", border: 0, padding: 0, color: "var(--color-icon-primary)" }}>
           <Icon name="flight" size="var(--icon-md)" />
           <Badge type="dot" style={{ ...pin, top: 0, left: "var(--space-lg)" }} />
         </button>

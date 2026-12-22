@@ -59,7 +59,7 @@ describe("docs rules", () => {
   it("docs/unknown-token: every spelling of a token", async () => {
     const root = readme([
       "# T",
-      "Real: `color.text-primary`, `button/bg-primary-default`, `{color.azure.700}`, `--space-md`, `CosmosTokens.colorBgFillBrand`, `spacing.minus8`, `CosmosTokens.swift`.",
+      "Real: `color.text-primary`, `button/bg-primary-default`, `{color.azure.700}`, `--space-md`, `CosmosTokens.colorControlBrand`, `spacing.minus8`, `CosmosTokens.swift`.",
       "Dead: `color.text-primry`, `button/bg-nope`, `{color.azure.1000}`, `--space-huge`, `CosmosTokens.colorNope`.",
       "Not tokens: `color.*`, `{group}.{size}`, `README.md`.",
       "```css",
@@ -83,7 +83,7 @@ describe("docs rules", () => {
 
   it("checks nested TypeScript examples separately from native members and flat brand overrides", async () => {
     const root = readme([
-      'Valid: `tokens.color["text-primary"]`, `brands.mybiz.tokens.colorBgFillBrand`, `tokens.spacing.minus12`.',
+      'Valid: `tokens.color["text-primary"]`, `brands.mybiz.tokens.colorControlBrand`, `tokens.spacing.minus12`.',
       'Invalid: `tokens.colorTextPrimary`, `tokens.spacing["-12"]`, `brands.mybiz.tokens.colorTextPrimary`.',
     ].join("\n"));
     const hits = await lint(root, "docs/unknown-token");
@@ -147,7 +147,7 @@ describe("docs rules", () => {
     assert.equal(updateInventory(model, updated), updated);
     assert.throws(() => updateInventory(model, "Missing markers"), /markers/);
     const mappings = renderMappings(model);
-    assert.match(mappings, /`color.bg-fill-brand` \| `color.azure.700` \| #010203/);
+    assert.match(mappings, /`color.control-brand` \| `color.azure.700` \| #010203/);
     for (const leaf of model.inTier("semantic")) {
       assert.ok(mappings.includes("| `" + leaf.id + "` |"), leaf.id);
     }
@@ -219,7 +219,7 @@ describe("docs rules", () => {
 describe("generated output", () => {
   it("dist/fresh: a hand-edited, stale or orphaned dist/ file", async () => {
     const root = fixture({
-      copy: ["dist", "build-tokens.mjs", "scripts/lib"],
+      copy: ["dist", "build-tokens.mjs", "scripts/lib", "tokens/renamed.json"],
       linkModules: true,
       files: { "package.json": '{ "type": "module" }\n', "dist/web/extra.css": "" },
     });
@@ -232,7 +232,7 @@ describe("generated output", () => {
 
   it("dist/fresh: surfaces a build that throws", async () => {
     const root = fixture({
-      copy: ["dist", "build-tokens.mjs", "scripts/lib"],
+      copy: ["dist", "build-tokens.mjs", "scripts/lib", "tokens/renamed.json"],
       linkModules: true,
       files: { "package.json": '{ "type": "module" }\n' },
       tokens: (j) => { j.primitives.opacityScale["32"].value = "32"; },
@@ -327,9 +327,9 @@ describe("cosmos/no-hardcoded-color", () => {
   tester.run("no-hardcoded-color", cosmos.rules["no-hardcoded-color"], {
     valid: [
       'const a = <div style={{ color: "var(--color-text-primary)" }} />;',
-      'const a = <div className="bg-(--color-bg) text-[11px]" />;',
+      'const a = <div className="bg-(--color-canvas) text-[11px]" />;',
       'const isWhite = (hex) => hex === "#ffffff";',
-      'const a = <div style={{ boxShadow: "0 1px 2px color-mix(in srgb, var(--color-bg-surface-inverse) 8%, transparent)" }} />;',
+      'const a = <div style={{ boxShadow: "0 1px 2px color-mix(in srgb, var(--color-surface-inverse) 8%, transparent)" }} />;',
     ],
     invalid: [
       { code: 'const a = <div style={{ color: "#fff" }} />;', errors: [{ messageId: "style" }] },

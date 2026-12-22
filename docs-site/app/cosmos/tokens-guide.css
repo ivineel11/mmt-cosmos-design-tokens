@@ -160,8 +160,8 @@
   height: 3rem;
   width: 3rem;
   border-radius: 50%;
-  background: var(--color-bg-fill-brand);
-  outline: var(--cg-hair) solid var(--color-bg-fill-brand);
+  background: var(--color-control-brand);
+  outline: var(--cg-hair) solid var(--color-control-brand);
   outline-offset: 0.375rem;
 }
 .cg-tier-flow code {
@@ -344,7 +344,7 @@
   gap: var(--space-xs);
   padding: var(--space-sm) var(--space-md);
   border-radius: var(--radius-md);
-  background: var(--color-bg-surface-success);
+  background: var(--color-surface-success);
   color: var(--color-text-success);
   font:
     700 1rem/1.5 var(--label-medium-bold-font-family),
@@ -381,8 +381,8 @@
 }
 .cg-token-dont svg {
   color: light-dark(
-    var(--color-icon-warning),
-    var(--color-icon-warning-inverse)
+    var(--color-icon-danger),
+    var(--color-icon-danger-inverse)
   );
 }
 .cg-route-fields {

@@ -82,12 +82,12 @@ describe("config", () => {
   });
 
   it("suppresses matched findings and reports ignores that match nothing", async () => {
-    const root = fixture({ tokens: (j) => { j.semantic.color.bg.description = "Page background"; } });
+    const root = fixture({ tokens: (j) => { j.semantic.color.canvas.description = "Page background"; } });
     const config = {
       rules: {},
       file: "lint.config.mjs",
       ignores: [
-        { rule: "tokens/description-style", subject: "color.bg", reason: "Accepted for the test.", index: 0 },
+        { rule: "tokens/description-style", subject: "color.canvas", reason: "Accepted for the test.", index: 0 },
         { rule: "tokens/description-style", subject: "color.nope", reason: "Stale entry for the test.", index: 1 },
       ],
     };
@@ -97,7 +97,7 @@ describe("config", () => {
   });
 
   it("applies severity overrides", async () => {
-    const root = fixture({ tokens: (j) => { j.semantic.color.bg.description = "Page background"; } });
+    const root = fixture({ tokens: (j) => { j.semantic.color.canvas.description = "Page background"; } });
     const config = { rules: { "tokens/description-style": "warn" }, ignores: [] };
     const diagnostics = await lint(root, "tokens/description-style", { config });
     assert.ok(diagnostics.length > 0 && diagnostics.every((x) => x.severity === "warn"));

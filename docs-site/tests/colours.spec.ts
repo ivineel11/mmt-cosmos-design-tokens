@@ -53,7 +53,7 @@ test("Colours opens with the spectrum and measured role pairs across brands", as
   const search = browser.getByLabel("Filter colour roles");
   await search.fill("no-such-token");
   await expect(browser.getByRole("status")).toBeVisible();
-  await search.fill("color.text-brand-on-bg-fill");
+  await search.fill("color.text-on-brand");
   await expect(rows).toHaveCount(3);
   await expect(rows.first()).toContainText("3.52:1");
   await expect(rows.first()).toContainText("Large only");
@@ -67,7 +67,7 @@ test("Colours opens with the spectrum and measured role pairs across brands", as
   const nextRow = await rows.nth(1).boundingBox();
   await rows.first().press("Enter");
   const panel = page.getByRole("dialog", {
-    name: "color.text-brand-on-bg-fill",
+    name: "color.text-on-brand",
   });
   await expect(panel).toBeVisible();
   expect(await rows.nth(1).boundingBox()).toEqual(nextRow);
@@ -91,16 +91,16 @@ test("Colours opens with the spectrum and measured role pairs across brands", as
   await rows.first().click();
   await expect(panel).toContainText("color.pomegranate.400");
   await panel
-    .getByRole("button", { name: "Copy var(--color-text-brand-on-bg-fill)" })
+    .getByRole("button", { name: "Copy var(--color-text-on-brand)" })
     .click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-    "var(--color-text-brand-on-bg-fill)",
+    "var(--color-text-on-brand)",
   );
   await panel
-    .getByRole("button", { name: "Copy var(--color-bg-fill-brand)" })
+    .getByRole("button", { name: "Copy var(--color-control-brand)" })
     .click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-    "var(--color-bg-fill-brand)",
+    "var(--color-control-brand)",
   );
   await browser.getByRole("heading", { name: "Roles and contrast" }).click();
   await expect(panel).toBeHidden();
@@ -120,20 +120,20 @@ test("Colours opens with the spectrum and measured role pairs across brands", as
   await expect(page.locator(".cg-colour-example")).toContainText(
     "color.thunderbird.600",
   );
-  await browser.getByRole("button", { name: "Fill", exact: true }).click();
+  await browser.getByRole("button", { name: "Control", exact: true }).click();
   await search.fill("thunderbird.600");
   await expect(
-    rows.filter({ hasText: "color.bg-fill-brand" }).first(),
+    rows.filter({ hasText: "color.control-brand" }).first(),
   ).toContainText("#F45900");
   await page.getByRole("tab", { name: "Semantic" }).click();
   await page
     .getByLabel("Filter tokens", { exact: true })
-    .fill("color.bg-fill-brand");
+    .fill("color.control-brand");
   const fill = page.locator(".cg-token-row").first();
   await expect(fill).toContainText("#F45900");
   await fill.click();
   const details = page.getByRole("dialog", {
-    name: "color.bg-fill-brand",
+    name: "color.control-brand",
     exact: true,
   });
   await expect(details).toContainText("Goibibo");
@@ -245,7 +245,7 @@ test("Narrow role browser supports touch, dark mode and long names", async ({
   await page.getByRole("option", { name: "Goibibo" }).tap();
   await expect(brand).toHaveText("Goibibo");
   await page.getByRole("combobox", { name: "Colour role" }).tap();
-  await page.getByRole("option", { name: "Fill", exact: true }).tap();
+  await page.getByRole("option", { name: "Control", exact: true }).tap();
   await page.getByLabel("Filter colour roles").fill("subtlest-pressed");
   await page.locator(".cg-role-row").first().tap();
   const panel = page.getByRole("dialog");
@@ -316,24 +316,24 @@ test("Every colour role keeps related states together and preserves the full set
       "text-link-hover",
       "text-link-pressed",
     ],
-    bg: ["bg", "bg-secondary"],
+    canvas: ["canvas", "canvas-secondary"],
     surface: [
-      "bg-surface",
-      "bg-surface-secondary",
-      "bg-surface-brand",
-      "bg-surface-info",
-      "bg-surface-success",
-      "bg-surface-caution",
-      "bg-surface-warning",
+      "surface",
+      "surface-secondary",
+      "surface-brand",
+      "surface-info",
+      "surface-success",
+      "surface-caution",
+      "surface-danger",
     ],
-    fill: [
-      "bg-fill",
-      "bg-fill-hover",
-      "bg-fill-pressed-strong",
-      "bg-fill-pressed-subtle",
-      "bg-fill-secondary",
-      "bg-fill-secondary-hover",
-      "bg-fill-secondary-pressed",
+    control: [
+      "control",
+      "control-hover",
+      "control-pressed",
+      "control-pressed-subtle",
+      "control-secondary",
+      "control-secondary-hover",
+      "control-secondary-pressed",
     ],
     border: [
       "border",
@@ -346,19 +346,19 @@ test("Every colour role keeps related states together and preserves the full set
       "border-brand-pressed",
     ],
     icon: [
-      "icon",
+      "icon-primary",
       "icon-secondary",
       "icon-tertiary",
       "icon-brand",
       "icon-brand-hover",
       "icon-brand-pressed",
-      "icon-brand-on-bg-fill",
+      "icon-on-brand",
     ],
     other: ["transparent"],
   };
   const names = region.locator(".cg-role-row .cg-colour-value code");
   const headings = region.getByRole("heading", { level: 3 });
-  const feedback = ["Info", "Success", "Caution", "Warning"];
+  const feedback = ["Info", "Success", "Caution", "Danger"];
   for (const { id, title, tokens } of records.semantic.colorGroups) {
     await region
       .getByRole("button", {
@@ -390,7 +390,7 @@ test("Every colour role keeps related states together and preserves the full set
       "info",
       "success",
       "caution",
-      "warning",
+      "danger",
       "disabled",
       "inverse",
     ]
@@ -448,11 +448,11 @@ test("Expanded roles keep tabs and column labels together until the reference en
     expect(tabBox.y).toBeCloseTo(headerBox.y + headerBox.height, 0);
     expect(columnBox.y).toBeCloseTo(tabBox.y + tabBox.height, 0);
   }
-  await tabs.getByRole("button", { name: "Background" }).click();
+  await tabs.getByRole("button", { name: "Canvas" }).click();
   await expect(rows).toHaveCount(2);
   await expect(rows.first()).toBeInViewport();
-  await tabs.getByRole("button", { name: "Fill", exact: true }).click();
-  await page.getByRole("button", { name: "Show all 55 tokens" }).click();
+  await tabs.getByRole("button", { name: "Control", exact: true }).click();
+  await page.getByRole("button", { name: "Show all 57 tokens" }).click();
   await page
     .locator("#cg-brand-example")
     .evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
@@ -473,7 +473,7 @@ test("The narrow role picker stays usable mid-list", async ({ page }) => {
   const picker = page.getByRole("combobox", { name: "Colour role" });
   await expect(picker).toBeInViewport();
   await picker.click();
-  await page.getByRole("option", { name: "Background" }).click();
+  await page.getByRole("option", { name: "Canvas" }).click();
   await expect(page.locator(".cg-role-row").first()).toBeInViewport();
 });
 
@@ -494,7 +494,7 @@ test("Colour tokens group palettes, roles and component names, with scoped searc
   await expect(tabs).toHaveCount(3);
   await expect(tabs.locator(".cg-token-count")).toHaveText([
     "172 tokens",
-    "290 tokens",
+    "293 tokens",
     "734 tokens",
   ]);
   const primitive = tiers.getByRole("tabpanel", { name: "Primitive" });
@@ -731,9 +731,9 @@ test("The colour reference floats details without moving rows and keeps token li
   await rows.first().click();
   await tiers
     .getByRole("dialog")
-    .getByRole("link", { name: "color.bg-fill-brand" })
+    .getByRole("link", { name: "color.control-brand" })
     .click();
-  await expect(page.locator("h1")).toHaveText("color.bg-fill-brand");
+  await expect(page.locator("h1")).toHaveText("color.control-brand");
 });
 
 test("The four Colours section headings have the same responsive size", async ({

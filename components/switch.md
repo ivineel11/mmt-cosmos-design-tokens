@@ -117,25 +117,25 @@ The focus ring is drawn outside the auto-layout flow, like on Checkbox, so showi
 
 ## Color
 
-Token names follow `switch/{part}-{off|on}-{state}`. Focus uses the Default colours and adds the ring. The thumb is `switch/thumb-default` → `bg-fill` #FFFFFF in every state.
+Token names follow `switch/{part}-{off|on}-{state}`. Focus uses the Default colours and adds the ring. The thumb is `switch/thumb-default` → `control` #FFFFFF in every state.
 
 ### On
 
 | State | Track | Glyph |
 |---|---|---|
-| Default, Focus | `track-on-default` → `bg-fill-brand` #0088FF | `icon-on-default` → `icon-brand` #0088FF |
-| Hover | `track-on-hover` → `bg-fill-brand-hover` #0868C5 | `icon-on-hover` → `icon-brand-on-bg-fill-subtlest-hover` #0868C5 |
-| Pressed | `track-on-pressed` → `bg-fill-brand-pressed` #0D589B | `icon-on-pressed` → `icon-brand-on-bg-fill-subtlest-pressed` #0D589B |
-| Disabled | `track-on-disabled` → `bg-fill-disabled-subtle` #E5E5E5 | `icon-on-disabled` → `icon-disabled` #A1A1A1 |
+| Default, Focus | `track-on-default` → `control-brand` #0088FF | `icon-on-default` → `icon-brand` #0088FF |
+| Hover | `track-on-hover` → `control-brand-hover` #0868C5 | `icon-on-hover` → `icon-on-brand-subtlest-hover` #0868C5 |
+| Pressed | `track-on-pressed` → `control-brand-pressed` #0D589B | `icon-on-pressed` → `icon-on-brand-subtlest-pressed` #0D589B |
+| Disabled | `track-on-disabled` → `control-disabled` #E5E5E5 | `icon-on-disabled` → `icon-disabled` #A1A1A1 |
 
 ### Off
 
 | State | Track | Glyph |
 |---|---|---|
-| Default, Focus | `track-off-default` → `bg-fill-neutral-strong` #D4D4D4 | `icon-off-default` → `icon-tertiary` #737373 |
-| Hover | `track-off-hover` → `bg-fill-neutral-strong-hover` #A1A1A1 | `icon-off-hover` → `icon-secondary` #525252 |
-| Pressed | `track-off-pressed` → `bg-fill-neutral-strong-pressed` #737373 | `icon-off-pressed` → `icon-secondary` #525252 |
-| Disabled | `track-off-disabled` → `bg-fill-disabled-subtle` #E5E5E5 | `icon-off-disabled` → `icon-disabled` #A1A1A1 |
+| Default, Focus | `track-off-default` → `control-neutral` #D4D4D4 | `icon-off-default` → `icon-tertiary` #737373 |
+| Hover | `track-off-hover` → `control-neutral-hover` #A1A1A1 | `icon-off-hover` → `icon-secondary` #525252 |
+| Pressed | `track-off-pressed` → `control-neutral-pressed` #737373 | `icon-off-pressed` → `icon-secondary` #525252 |
+| Disabled | `track-off-disabled` → `control-disabled` #E5E5E5 | `icon-off-disabled` → `icon-disabled` #A1A1A1 |
 
 | Element | Token | Value |
 |---|---|---|
@@ -143,12 +143,12 @@ Token names follow `switch/{part}-{off|on}-{state}`. Focus uses the Default colo
 
 The glyph has one token per state, the way Button icons do. The check glyph tracks the brand track at every state, so glyph and track read as one colour. Hover and pressed use the same roles as the Button text-button icons, which also sit on white. The close glyph cannot match the grey track and still keep 3:1 on the white thumb, so it stays darker than the track and deepens with it. Cosmos has no semantic icon role at `neutral.700`, so pressed repeats `icon-secondary`.
 
-A disabled switch always has the lightest track, `bg-fill-disabled-subtle` #E5E5E5, whether it is on or off. It is one step lighter than the enabled off track, and the thumb position shows the value, as on iOS.
+A disabled switch always has the lightest track, `control-disabled` #E5E5E5, whether it is on or off. It is one step lighter than the enabled off track, and the thumb position shows the value, as on iOS.
 
 ### New semantic roles
 
-- **`color.bg-fill-neutral-strong`**, with `-hover` and `-pressed` steps (#D4D4D4, #A1A1A1, #737373). It is the solid grey for a control part that is present but inactive: the off track here, and the off thumb of the Outlined backup. It deliberately sits below 3:1 (see Contrast), because darker greys read too heavy.
-- **`color.bg-fill-disabled`** (#D4D4D4), the middle step between `bg-fill-disabled-subtle` and `bg-fill-disabled-strong`. Only the Outlined backup uses it, for its disabled off thumb. Remove it if the backup is deleted.
+- **`color.control-neutral`**, with `-hover` and `-pressed` steps (#D4D4D4, #A1A1A1, #737373). It is the solid grey for a control part that is present but inactive: the off track here, and the off thumb of the Outlined backup. It deliberately sits below 3:1 (see Contrast), because darker greys read too heavy.
+- **`color.control-disabled-strong`** (#D4D4D4), the middle step between `control-disabled` and `control-disabled-strongest`. Only the Outlined backup uses it, for its disabled off thumb. Remove it if the backup is deleted.
 
 ---
 
@@ -197,7 +197,7 @@ The value never depends on colour alone: the thumb position changes with it, and
 
 ## Known gaps
 
-- **The off state sits below 3:1 at rest.** `bg-fill-neutral-strong` is #D4D4D4 by design choice (1.48:1 on white, 1.36:1 on the grey canvas). A passing grey needs a new primitive between `neutral.400` and `neutral.500`, for example #8A8A8A at 3.45:1.
+- **The off state sits below 3:1 at rest.** `control-neutral` is #D4D4D4 by design choice (1.48:1 on white, 1.36:1 on the grey canvas). A passing grey needs a new primitive between `neutral.400` and `neutral.500`, for example #8A8A8A at 3.45:1.
 - **The focus ring position is geometry.** `switch/focus-ring-offset` is not bound in Figma; the ring binds its width, radius and colour, as on Checkbox and Tab.
 - **The hit area is not drawn in Figma.** `switch/min-touch-target-md` and `-sm` exist for code only.
 - **No loading state.** Saving is handled optimistically, as described under Behaviour.
@@ -218,10 +218,10 @@ How it differs:
 
 | Off state | Track | Outline | Thumb | Glyph |
 |---|---|---|---|---|
-| Default, Focus | `bg-fill` #FFFFFF | `border-strong` #737373 | `bg-fill-neutral-strong` #D4D4D4 | `icon-inverse` #FFFFFF |
-| Hover | `bg-fill-hover` #F5F5F5 | same | `bg-fill-neutral-strong-hover` #A1A1A1 | same |
-| Pressed | `bg-fill-pressed-strong` #E5E5E5 | same | `bg-fill-neutral-strong-pressed` #737373 | same |
-| Disabled | `bg-surface-disabled` #E5E5E5 | `border-disabled-subtle` #D4D4D4 | `bg-fill-disabled` #D4D4D4 | same |
+| Default, Focus | `control` #FFFFFF | `border-strong` #737373 | `control-neutral` #D4D4D4 | `icon-inverse` #FFFFFF |
+| Hover | `control-hover` #F5F5F5 | same | `control-neutral-hover` #A1A1A1 | same |
+| Pressed | `control-pressed` #E5E5E5 | same | `control-neutral-pressed` #737373 | same |
+| Disabled | `surface-disabled` #E5E5E5 | `border-disabled-subtle` #D4D4D4 | `control-disabled-strong` #D4D4D4 | same |
 
 When on, it is the Filled on state, with the glyph on `switch/outlined-icon-on` (`icon-brand`) in every enabled state and `switch/outlined-icon-disabled` when disabled.
 
@@ -233,7 +233,7 @@ When on, it is the Filled on state, with the glyph on `switch/outlined-icon-on` 
 
 Contrast: the #737373 outline passes (4.74:1 on white), so the control stays visible. The grey off thumb (1.48:1 on its track) and the white close glyph on it (1.48:1) do not.
 
-To remove the backup: delete .Switch / Outlined and its showcase frame (`732:190`), every `switch/outlined-*` token, and `color.bg-fill-disabled`.
+To remove the backup: delete .Switch / Outlined and its showcase frame (`732:190`), every `switch/outlined-*` token, and `color.control-disabled-strong`.
 
 ---
 

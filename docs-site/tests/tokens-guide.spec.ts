@@ -82,16 +82,16 @@ test("Best practices contrasts an invalid check-out with an advisory and traces 
   );
   await expect(dates.last().locator("p")).toHaveCSS("color", "rgb(166, 95, 0)");
   await expect(practices.getByRole("definition")).toHaveText([
-    /input\.supporting-error.*color\.text-warning/,
-    /input\.supporting-icon-error.*color\.icon-warning/,
-    /input\.border-error-default.*color\.border-warning-strong/,
+    /input\.supporting-error.*color\.text-danger/,
+    /input\.supporting-icon-error.*color\.icon-danger/,
+    /input\.border-error-default.*color\.border-danger-strong/,
   ]);
   await practices
     .getByRole("link", { name: "input.supporting-error", exact: true })
     .click();
   await expect(page.locator("article h2")).toHaveText("input.supporting-error");
   await expect(
-    page.getByRole("link", { name: "color.text-warning", exact: true }),
+    page.getByRole("link", { name: "color.text-danger", exact: true }),
   ).toBeVisible();
 });
 
@@ -117,19 +117,19 @@ for (const width of [320, 768, 1440]) {
       for (const [state, semantic, reference, colour] of [
         [
           "Hover",
-          "color.bg-fill-brand-hover",
+          "color.control-brand-hover",
           "color.azure.800",
           "rgb(8, 104, 197)",
         ],
         [
           "Pressed",
-          "color.bg-fill-brand-pressed",
+          "color.control-brand-pressed",
           "color.azure.900",
           "rgb(13, 88, 155)",
         ],
         [
           "Default",
-          "color.bg-fill-brand",
+          "color.control-brand",
           "color.azure.700",
           "rgb(0, 136, 255)",
         ],
@@ -144,8 +144,8 @@ for (const width of [320, 768, 1440]) {
         ]);
         await expect(name.locator(".cg-name-parts code")).toHaveText(
           state === "Default"
-            ? ["color", "bg-fill", "brand"]
-            : ["color", "bg-fill", "brand", state.toLowerCase()],
+            ? ["color", "control", "brand"]
+            : ["color", "control", "brand", state.toLowerCase()],
         );
         await expect(name.locator("button[data-hierarchy]")).toHaveCSS(
           "background-color",

@@ -39,6 +39,7 @@ Some changes need more checks:
 
 - `tokens/tokens.json`: the only source of truth. Three sets: `primitives` → `semantic` → `component`, plus one `brands/{id}` set per extra brand (see [brands](docs/design-decisions.md#14-brands-makemytrip-mybiz-and-goibibo)).
 - `tokens/retired.json`: semantic tokens retired because no component used them, kept out of the build. Check it before adding a semantic token, and restore a matching role with its brand overrides and paired text and icon states rather than redesign it (see [retired tokens](docs/token-inventory.md#retired-tokens)).
+- `tokens/renamed.json`: old → new colour names from the last major version, by group (`color` for semantic roles, then one per component). The build turns it into one deprecated-names file per platform. Add to it whenever a released colour is renamed.
 - `build-tokens.mjs`: Style Dictionary config and custom `mmt/*` transforms.
 - `dist/`: generated output, committed. Never edit it by hand.
 - `components/*.md`: component specs, written by hand alongside the Figma build. The `create-component-md` skill can regenerate one from a designer's Figma Desktop export, using the pinned CLI version (see [uSpec](docs/uspec.md)). Never hand-edit the vendored uSpec skills and references.
@@ -57,6 +58,7 @@ Some changes need more checks:
 - **Never push variables to Figma through Tokens Studio.** The brands are extended collections in Figma, and the plugin would recreate them as modes.
 - Shadows (`semantic.shadow.*`) are one or two drop-shadow layers of `x`, `y`, `blur` and `color` only, aliasing `shadowOffset.*`, `shadowBlur.*` and `color.alpha.*` primitives. No spread and no inner shadows: SwiftUI and Compose cannot draw them.
 - Name semantic tokens by role (`text-caution`), not by value (`text-yellow-700`).
+- Semantic colours read role → intent → emphasis → inverse → state (`control-danger-subtlest-hover`). A component colour never aliases another state: a pressed fill does not point at a `-hover` token (see [states](docs/design-decisions.md#states)).
 - After changing a primitive colour, re-run `describe-primitives.mjs` before building so the quoted contrast ratios stay correct.
 - When a token's name, value or count changes, update the [inventory](docs/token-inventory.md) and run `npm run docs:tokens` to regenerate the [mappings](docs/token-mappings.md) in the same commit, along with any affected component spec. Each new component token group needs a spec in `components/` and an inventory row. A renamed component or semantic token also needs the Storybook component CSS that uses it updated, and `storybook/css-var` catches any that are missed.
 
@@ -93,4 +95,4 @@ The person driving Claude here is a designer, not an engineer.
 
 - Branch off `main` with `feat/<topic>` for new tokens or components, `fix/<topic>` for corrections (values, contrast, descriptions) and `docs/<topic>` for README, specs or the docs site. Use a short kebab-case topic, for example `feat/toast-component-tokens`.
 - Keep one change per branch and merge it through a PR.
-- Commit `tokens/tokens.json` and the regenerated `dist/` together. Commit subjects are imperative sentences in sentence case that describe the outcome, for example "Add bg-secondary and pair canvases with containers by suffix".
+- Commit `tokens/tokens.json` and the regenerated `dist/` together. Commit subjects are imperative sentences in sentence case that describe the outcome, for example "Add canvas-secondary and pair canvases with containers by suffix".

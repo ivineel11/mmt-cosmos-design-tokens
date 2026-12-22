@@ -11,9 +11,9 @@ function isWhite(value: string) {
 
 /** Previews the token the way it is actually applied, not just as a fill. */
 function Chip({ token, role }: { token: Token; role: string }) {
-  // Surface/fill chips are stroke-less except pure white, which needs an edge on the card.
+  // Surface/control chips are stroke-less except pure white, which needs an edge on the card.
   const stroked =
-    (role !== "surface" && role !== "fill") || isWhite(token.value);
+    (role !== "surface" && role !== "control") || isWhite(token.value);
   const base = `flex h-11 w-11 shrink-0 items-center justify-center rounded-lg${stroked ? " border" : ""}`;
   const border = "var(--color-border)";
 
@@ -21,7 +21,7 @@ function Chip({ token, role }: { token: Token; role: string }) {
     return (
       <div
         className={base}
-        style={{ background: "var(--color-bg-surface-secondary)", borderColor: border }}
+        style={{ background: "var(--color-surface-secondary)", borderColor: border }}
       >
         <span className="text-base font-bold" style={{ color: token.value }}>
           Ag
@@ -34,7 +34,7 @@ function Chip({ token, role }: { token: Token; role: string }) {
     return (
       <div
         className={base}
-        style={{ background: "var(--color-bg-surface-secondary)", borderColor: border }}
+        style={{ background: "var(--color-surface-secondary)", borderColor: border }}
       >
         <span
           className="block h-6 w-6 rounded-md"
@@ -48,7 +48,7 @@ function Chip({ token, role }: { token: Token; role: string }) {
     return (
       <div
         className={base}
-        style={{ background: "var(--color-bg-surface-secondary)", borderColor: border }}
+        style={{ background: "var(--color-surface-secondary)", borderColor: border }}
       >
         <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="12" cy="12" r="9" fill="none" stroke={token.value} strokeWidth="2" />
@@ -72,8 +72,8 @@ function Chip({ token, role }: { token: Token; role: string }) {
 function ContrastBadge({ ratio, aa, aaa }: { ratio: number; aa: boolean; aaa: boolean }) {
   const level = aaa ? "AAA" : aa ? "AA" : "Fail";
   const palette = aa
-    ? { bg: "var(--color-bg-fill-success-subtle)", fg: "var(--color-text-success-on-bg-fill-subtle)" }
-    : { bg: "var(--color-bg-fill-warning-subtle)", fg: "var(--color-text-warning-on-bg-fill-subtle)" };
+    ? { bg: "var(--color-control-success-subtle)", fg: "var(--color-text-on-success-subtle)" }
+    : { bg: "var(--color-control-danger-subtle)", fg: "var(--color-text-on-danger-subtle)" };
 
   return (
     <span

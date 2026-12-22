@@ -58,7 +58,7 @@ function example<
 
 const sizes = ["medium", "small", "large"] as const;
 const compact = ["medium", "small"] as const;
-const intents = ["neutral", "info", "success", "caution", "warning"] as const;
+const intents = ["neutral", "info", "success", "caution", "danger"] as const;
 const density = ["comfortable", "compact"] as const;
 const selection = {
   Size: sizes,
@@ -252,7 +252,7 @@ function Notice(props: React.ComponentProps<typeof Snackbar>) {
   return (
     <div
       className="cg-notice"
-      role={props.intent === "warning" ? "alert" : "status"}
+      role={props.intent === "danger" ? "alert" : "status"}
     >
       {reason ? (
         <div className="cg-stack">

@@ -8,8 +8,8 @@ export type BadgeProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
   max?: number;
   /** For `type="text"`. One or two words in sentence case. */
   label?: string;
-  /** Defaults to warning for count and dot, neutral for text. */
-  intent?: "neutral" | "brand" | "info" | "success" | "caution" | "warning";
+  /** Defaults to danger for count and dot, neutral for text. */
+  intent?: "neutral" | "brand" | "info" | "success" | "caution" | "danger";
   /** Ignored for dots, which are always strong. */
   emphasis?: "strong" | "subtle";
   size?: "small" | "medium";
@@ -35,7 +35,7 @@ export function Badge({
   ...rest
 }: BadgeProps) {
   if (type === "count" && count <= 0) return null;
-  const resolvedIntent = intent ?? (type === "text" ? "neutral" : "warning");
+  const resolvedIntent = intent ?? (type === "text" ? "neutral" : "danger");
   const content = type === "count" ? (count > max ? `${max.toLocaleString()}+` : count.toLocaleString()) : type === "text" ? label : null;
   const a11y = accessibilityLabel ? { role: "img" as const, "aria-label": accessibilityLabel } : { "aria-hidden": true as const };
   return (

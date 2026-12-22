@@ -13,10 +13,10 @@ const intent = instance.getEnum("Intent", {
   Info: "info",
   Success: "success",
   Caution: "caution",
-  Warning: "warning",
+  Danger: "danger",
 });
-// <Badge> defaults to warning for count and dot and neutral for text, so only a different intent is written.
-const defaultIntent = type === "text" ? "neutral" : "warning";
+// <Badge> defaults to danger for count and dot and neutral for text, so only a different intent is written.
+const defaultIntent = type === "text" ? "neutral" : "danger";
 const emphasis = instance.getEnum("Emphasis", { Strong: undefined, Subtle: "subtle" });
 const size = instance.getEnum("Size", { Small: undefined, Medium: "medium" });
 const count = type === "count" ? firstNumber(instance.getString("Count")) : undefined;

@@ -239,34 +239,35 @@ Token names follow `menu/{element}-{intent}-{state}`, with the intent left out f
 | State | Row fill | Label | Supporting, meta | Leading icon | Chevron | Check |
 |---|---|---|---|---|---|---|
 | Default | transparent | `text-primary` #0A0A0A | `text-secondary` #525252 | `icon-secondary` #525252 | `icon-tertiary` #737373 | `icon-brand` #0088FF |
-| Hover, Open | `bg-fill-hover` #F5F5F5 | same | same | same | same | same |
-| Focus | `bg-fill-hover` #F5F5F5, plus the ring | same | same | same | same | same |
-| Pressed | `bg-fill-pressed-strong` #E5E5E5 | same | same | same | same | `icon-brand-pressed` #0868C5 |
+| Hover | `control-hover` #F5F5F5 | same | same | same | same | same |
+| Open | `control-secondary` #F5F5F5 | same | same | same | same | same |
+| Focus | `control-secondary` #F5F5F5, plus the ring | same | same | same | same | same |
+| Pressed | `control-pressed` #E5E5E5 | same | same | same | same | `icon-brand-pressed` #0868C5 |
 | Disabled | transparent | `text-disabled` #A1A1A1 | `text-disabled` #A1A1A1 | `icon-disabled` #A1A1A1 | `icon-disabled` #A1A1A1 | `icon-disabled` #A1A1A1 |
 
 **Destructive rows**
 
 | State | Row fill | Label | Leading icon |
 |---|---|---|---|
-| Default | transparent | `text-warning` #C10007 | `icon-warning` #C10007 |
-| Hover, Focus | `bg-fill-warning-subtlest-hover` #FFE2E2 (Focus adds the ring) | `text-warning-on-bg-fill-subtlest-hover` #9F0712 | `icon-warning-on-bg-fill-subtlest-hover` #9F0712 |
-| Pressed | `bg-fill-warning-subtlest-pressed` #FFC9C9 | `text-warning-on-bg-fill-subtlest-pressed` #82181A | `icon-warning-on-bg-fill-subtlest-pressed` #82181A |
+| Default | transparent | `text-danger` #C10007 | `icon-danger` #C10007 |
+| Hover, Focus | `control-danger-subtlest-hover` #FFE2E2 (Focus adds the ring) | `text-on-danger-subtlest-hover` #9F0712 | `icon-on-danger-subtlest-hover` #9F0712 |
+| Pressed | `control-danger-subtlest-pressed` #FFC9C9 | `text-on-danger-subtlest-pressed` #82181A | `icon-on-danger-subtlest-pressed` #82181A |
 | Disabled | transparent | `text-disabled` #A1A1A1 | `icon-disabled` #A1A1A1 |
 
-Supporting text and meta on a destructive row keep the neutral `text-secondary`. A row is a fill, not a surface, so destructive rows share the red tint steps of destructive buttons.
+Supporting text and meta on a destructive row keep the neutral `text-secondary`. A row is a control, not a surface, so destructive rows share the red tint steps of destructive buttons.
 
 **Panel and parts**
 
 | Element | Token | Value |
 |---|---|---|
-| Panel | `menu/bg` → `bg-surface-secondary` | #FFFFFF |
+| Panel | `menu/bg` → `surface-secondary` | #FFFFFF |
 | Panel border | `menu/border` → `border-secondary` | #E5E5E5 |
 | Panel shadow | `shadow.overlay` (Figma effect style `shadow/overlay`) | 0 4 8 and 0 8 24, neutral 950 at 8% and 12% |
 | Section header | `menu/section-header-text` → `text-secondary` | #525252 |
 | Divider | `menu/divider` → `border-secondary` | #E5E5E5 |
 | Focus ring | `menu/focus-ring` → `border-focus` | #0088FF |
 
-The panel is `bg-surface-secondary`, the white container that the [canvas and container guide](../docs/design-decisions.md#canvas-and-container-pairing) pairs with menus. On a white page it is the same colour as the canvas, and the border and shadow separate it. Pressed uses `bg-fill-pressed-strong`, the same as List, because the subtle pressed grey matches hover and a press would show no change.
+The panel is `surface-secondary`, the white container that the [canvas and container guide](../docs/design-decisions.md#canvas-and-container-pairing) pairs with menus. On a white page it is the same colour as the canvas, and the border and shadow separate it. Pressed uses `control-pressed`, the same as List, because the subtle pressed grey matches hover and a press would show no change.
 
 This component adds no semantic roles. It adds two primitive widths, `spacing.200` and `spacing.320`, because the semantic space scale stops at 64.
 

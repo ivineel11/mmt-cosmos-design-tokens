@@ -45,7 +45,7 @@ export const Selection: Story = {
   ),
 };
 
-/** Border off, on the grey bg-secondary canvas. A selected borderless chip needs the check. */
+/** Border off, on the grey canvas-secondary canvas. A selected borderless chip needs the check. */
 export const Borderless: Story = { ...Selection, args: { bordered: false } };
 
 /** Every slot: leading icon or image, trailing icon, secondary line, remove button. */

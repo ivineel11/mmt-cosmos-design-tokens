@@ -30,8 +30,8 @@ export const journey = [
     "badge.dot-success",
   ),
   scene(
-    "badge.dot-warning",
-    "badge.bg-strong-warning",
+    "badge.dot-danger",
+    "badge.bg-strong-danger",
     "input.label-error",
     "checkbox.description-error",
   ),

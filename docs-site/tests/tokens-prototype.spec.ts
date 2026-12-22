@@ -229,7 +229,7 @@ test("Six automatic mind maps keep the current explorer and have no gesture targ
     await expect(art.locator(".tn-line")).toHaveCount(6);
     await expect(art.locator(".tn-label code")).toHaveText([
       "color.azure.700",
-      "color.bg-fill-brand",
+      "color.control-brand",
       "color.border-focus",
       "button.bg-primary-default",
       "switch.track-on-default",
@@ -444,7 +444,7 @@ test("Dolly + focus keeps active names sharp while the camera travels", async ({
   await page.clock.fastForward(1860);
   await expect(source).toHaveCSS("filter", "none");
   await expect(name("color.azure.700")).toHaveCSS("filter", "none");
-  await expect(name("color.bg-fill-brand")).toHaveCSS("filter", "none");
+  await expect(name("color.control-brand")).toHaveCSS("filter", "none");
   await expect(name("button.bg-primary-default")).toHaveCSS("filter", "none");
   const start = await position();
   await page.clock.fastForward(1260);
@@ -621,7 +621,7 @@ test("One connected network draws through every shared component and the loop", 
       "snackbar.icon-tinted-success",
       "color.icon-success",
     ],
-    ["badge.dot-success", "badge.dot-warning", "color.bg-fill-warning-strong"],
+    ["badge.dot-success", "badge.dot-danger", "color.control-danger"],
     ["checkbox.description-error", "checkbox.focus-ring", "color.border-focus"],
   ];
   for (const [from, to, semantic] of joins) {

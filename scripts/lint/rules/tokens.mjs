@@ -593,7 +593,7 @@ const noDisabledOpacity = {
     if (!t) return;
     for (const leaf of t.model.leaves) {
       if (leaf.type === "opacity" && /disabled/.test(leaf.id)) {
-        api.report({ ...at(leaf, "key"), message: `${label(leaf)} expresses a disabled state as opacity. Use the solid disabled roles (text-disabled, bg-fill-disabled-strong, border-disabled-subtle, icon-disabled) instead.` });
+        api.report({ ...at(leaf, "key"), message: `${label(leaf)} expresses a disabled state as opacity. Use the solid disabled roles (text-disabled, control-disabled-strongest, border-disabled-subtle, icon-disabled) instead.` });
       }
     }
   },
@@ -601,14 +601,35 @@ const noDisabledOpacity = {
 
 const canvasAsFill = {
   id: "tokens/canvas-as-fill",
-  description: "Component tokens never alias the canvas colours bg or bg-secondary; controls take their body colour from bg-fill (docs/design-decisions.md → Canvas and container pairing).",
+  description: "Component tokens never alias the canvas colours canvas or canvas-secondary; controls take their body colour from control (docs/design-decisions.md → Canvas and container pairing).",
   check(api) {
     const t = load(api);
     if (!t) return;
     for (const leaf of t.model.inTier("component")) {
       const target = aliasTarget(leaf.value);
-      if (target === "color.bg" || target === "color.bg-secondary") {
-        api.report({ ...at(leaf), message: `${label(leaf)} aliases the canvas {${target}}. A control must look the same on either canvas — use {color.bg-fill} (or another bg-fill-* role).` });
+      if (target === "color.canvas" || target === "color.canvas-secondary") {
+        api.report({ ...at(leaf), message: `${label(leaf)} aliases the canvas {${target}}. A control must look the same on either canvas — use {color.control} (or another control-* role).` });
+      }
+    }
+  },
+};
+
+/** The interaction words a colour name can carry. */
+const STATE_WORDS = ["hover", "pressed", "disabled"];
+
+const borrowedState = {
+  id: "tokens/borrowed-state",
+  description: "A component colour only aliases a semantic hover, pressed or disabled colour when its own name says the same state (docs/design-decisions.md → States).",
+  check(api) {
+    const t = load(api);
+    if (!t) return;
+    for (const leaf of t.model.inTier("component")) {
+      const target = aliasTarget(leaf.value);
+      if (!target?.startsWith("color.")) continue;
+      const own = leaf.path.join("-").split("-");
+      const borrowed = target.slice("color.".length).split("-").find((word) => STATE_WORDS.includes(word) && !own.includes(word));
+      if (borrowed) {
+        api.report({ ...at(leaf), message: `${label(leaf)} borrows the ${borrowed} colour {${target}} for something that is not ${borrowed}. If that state is later retuned this would change with it. Alias the matching state, or a resting role with the same colour.` });
       }
     }
   },
@@ -797,11 +818,11 @@ const colorRamp = {
 // --------------------------------------------------------- semantic names ---
 
 const SEMANTIC_COLOR_ROLE =
-  /^(?:bg|bg-secondary|bg-surface(?:-[a-z0-9]+)*|bg-fill(?:-[a-z0-9]+)*|text(?:-[a-z0-9]+)+|border(?:-[a-z0-9]+)*|icon(?:-[a-z0-9]+)*|exp-[a-z]+-\d+|transparent)$/;
+  /^(?:canvas(?:-secondary)?|surface(?:-[a-z0-9]+)*|control(?:-[a-z0-9]+)*|text(?:-[a-z0-9]+)+|border(?:-[a-z0-9]+)*|icon(?:-[a-z0-9]+)*|exp-[a-z]+-\d+|transparent)$/;
 
 const semanticColorRole = {
   id: "tokens/semantic-color-role",
-  description: "Semantic colours are named by role — bg, bg-surface-*, bg-fill-*, text-*, border-*, icon-*, or an exp-{hue}-{step} expressive alias (docs/design-decisions.md → Semantic color taxonomy). Anything else lands in the docs site's Other bucket.",
+  description: "Semantic colours are named by role — canvas, surface-*, control-*, text-*, icon-*, border-*, or an exp-{hue}-{step} expressive alias (docs/design-decisions.md → Semantic color taxonomy). Anything else lands in the docs site's Other bucket.",
   check(api) {
     const t = load(api);
     if (!t) return;
@@ -809,7 +830,7 @@ const semanticColorRole = {
       if (leaf.path[0] !== "color" || leaf.path.length !== 2) continue;
       const key = leaf.path[1];
       if (!SEMANTIC_COLOR_ROLE.test(key)) {
-        api.report({ ...at(leaf, "key"), message: `color.${key} does not fit the role taxonomy (bg, bg-secondary, bg-surface-*, bg-fill-*, text-*, border-*, icon-*, exp-{hue}-{step}). Name it by role, not by value.` });
+        api.report({ ...at(leaf, "key"), message: `color.${key} does not fit the role taxonomy (canvas, canvas-secondary, surface-*, control-*, text-*, icon-*, border-*, exp-{hue}-{step}). Name it by role, not by value.` });
       }
       if (/(^|-)(neutral|azure|brand|red|pomegranate|orange|thunderbird|amber|yellow|lime|green|blue|indigo|violet|purple|fuchsia)-\d+$/.test(key) && !key.startsWith("exp-")) {
         api.report({ ...at(leaf, "key"), message: `color.${key} is named after a palette value. Semantic names describe intent (text-caution, not text-yellow-700).` });
@@ -899,7 +920,7 @@ const COMPONENT_FOREGROUNDS = {
 
 const contrastRule = {
   id: "tokens/contrast",
-  description: "Paired foregrounds meet WCAG AA against their background: text-*-on-bg-fill*/on-bg-surface* against the matching fill (4.5:1), and each component's enabled label/description (4.5:1) and icon/dot (3:1) against the fill it sits on, or against both canvases when that fill is transparent. An -inverse component key uses bg-surface-inverse as its canvas, and a fill with a bg-opacity-* companion is blended over the canvas at that opacity first. Disabled states are exempt (WCAG 1.4.3). Text paired with an azure step, or with a brand role in myBiz or Goibibo, needs 3:1 (docs/design-decisions.md → Azure contrast exception), and a few component pairings are accepted below their floor by name.",
+  description: "Paired foregrounds meet WCAG AA against their background: text-on-* against the control it names and text-on-surface-* against that surface (4.5:1), and each component's enabled label/description (4.5:1) and icon/dot (3:1) against the fill it sits on, or against both canvases when that fill is transparent. An -inverse component key uses surface-inverse as its canvas, and a fill with a bg-opacity-* companion is blended over the canvas at that opacity first. Disabled states are exempt (WCAG 1.4.3). Text paired with an azure step, or with a brand role in myBiz or Goibibo, needs 3:1 (docs/design-decisions.md → Azure contrast exception), and a few component pairings are accepted below their floor by name.",
   check(api) {
     const t = load(api);
     if (!t) return;
@@ -919,10 +940,10 @@ export function checkContrast(model, brand, report = () => {}) {
     const v = model.resolve(id).value;
     return typeof v === "string" && HEX.test(v) ? v : null;
   };
-  const canvases = ["color.bg", "color.bg-secondary"].filter((id) => hex(id));
+  const canvases = ["color.canvas", "color.canvas-secondary"].filter((id) => hex(id));
 
   // A component key with an -inverse surface segment sits on the dark canvas instead.
-  const inverseCanvases = ["color.bg-surface-inverse"].filter((id) => hex(id));
+  const inverseCanvases = ["color.surface-inverse"].filter((id) => hex(id));
 
   const azure = new Set(
     model.inTier("primitives")
@@ -975,12 +996,12 @@ export function checkContrast(model, brand, report = () => {}) {
   for (const leaf of model.inTier("semantic")) {
     if (leaf.path[0] !== "color") continue;
     const key = leaf.path[1];
-    const m = /^text-([a-z]+)-on-(bg-fill|bg-surface)(-[a-z-]+)?$/.exec(key);
+    const m = /^text-on-(surface-)?([a-z-]+)$/.exec(key);
     if (!m) continue;
-    const bgKey = `${m[2]}-${m[1]}${m[3] ?? ""}`;
+    const bgKey = `${m[1] ? "surface" : "control"}-${m[2]}`;
     // A background split into -strong/-subtle keeps one on-* text role, which must
     // pass on every variant. No current pair uses it; the retired
-    // bg-surface-brand-pressed-* pair (tokens/retired.json) did, and may again.
+    // surface-brand-pressed-* pair (tokens/retired.json) did, and may again.
     const bgIds = model.byId.has(`color.${bgKey}`)
       ? [`color.${bgKey}`]
       : ["strong", "subtle"].map((s) => `color.${bgKey}-${s}`).filter((id) => model.byId.has(id));
@@ -1120,6 +1141,7 @@ export default [
   opacity,
   noDisabledOpacity,
   canvasAsFill,
+  borrowedState,
   typography,
   shadow,
   springRule,

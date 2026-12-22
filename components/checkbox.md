@@ -109,21 +109,21 @@ Token names follow `checkbox/{property}-{selection}-{intent}-{state}`, where `in
 
 | Selection | Intent | Default | Hover | Pressed | Disabled |
 |---|---|---|---|---|---|
-| Unchecked | Default | `color.bg-fill` | `color.bg-fill-brand-subtlest` | `color.bg-fill-brand-subtlest-hover` | `color.bg-fill-disabled-subtle` |
-| Unchecked | Error | `color.bg-fill` | `color.bg-fill-warning-subtlest` | `color.bg-fill-warning-subtlest-hover` | `color.bg-fill-disabled-subtle` |
-| Selected | Default | `color.bg-fill-brand` | `color.bg-fill-brand-hover` | `color.bg-fill-brand-pressed` | `color.bg-fill-disabled-strong` |
-| Selected | Error | `color.bg-fill-warning-strong` | `color.bg-fill-warning-strong-hover` | `color.bg-fill-warning-strong-pressed` | `color.bg-fill-disabled-strong` |
+| Unchecked | Default | `color.control` | `color.control-brand-subtlest` | `color.control-brand-subtle` | `color.control-disabled` |
+| Unchecked | Error | `color.control` | `color.control-danger-subtlest` | `color.control-danger-subtle` | `color.control-disabled` |
+| Selected | Default | `color.control-brand` | `color.control-brand-hover` | `color.control-brand-pressed` | `color.control-disabled-strongest` |
+| Selected | Error | `color.control-danger` | `color.control-danger-hover` | `color.control-danger-pressed` | `color.control-disabled-strongest` |
 
 ### Box border — `checkbox/border-*`
 
 | Selection | Intent | Default | Hover | Pressed | Disabled |
 |---|---|---|---|---|---|
 | Unchecked | Default | `color.border-strong` | `color.border-brand` | `color.border-brand-pressed` | `color.border-disabled-strong` |
-| Unchecked | Error | `color.border-warning-strong` | `color.border-warning-strong-hover` | `color.border-warning-strong-pressed` | `color.border-disabled-strong` |
+| Unchecked | Error | `color.border-danger-strong` | `color.border-danger-strong-hover` | `color.border-danger-strong-pressed` | `color.border-disabled-strong` |
 | Selected | Default | `color.border-brand` | `color.transparent` | `color.transparent` | `color.border-disabled-strong` |
-| Selected | Error | `color.border-warning-strong` | `color.transparent` | `color.transparent` | `color.border-disabled-strong` |
+| Selected | Error | `color.border-danger-strong` | `color.transparent` | `color.transparent` | `color.border-disabled-strong` |
 
-A checked box draws no stroke on Hover or Pressed: the fill darkening is the feedback, and a second change in the stroke adds nothing. At rest the stroke matches the fill (`border-brand` on `bg-fill-brand`), so the box reads as one solid shape in every checked state. The stroke stays bound, with its 1px width unchanged, so the box never shifts size between states.
+A checked box draws no stroke on Hover or Pressed: the fill darkening is the feedback, and a second change in the stroke adds nothing. At rest the stroke matches the fill (`border-brand` on `control-brand`), so the box reads as one solid shape in every checked state. The stroke stays bound, with its 1px width unchanged, so the box never shifts size between states.
 
 An unchecked box keeps its stroke on Hover and Pressed. Its fills there are pale tints (1.01 to 1.22:1 against the page), so without the outline the box would almost disappear.
 
@@ -131,7 +131,7 @@ Disabled collapses to the neutral ramp in both intents — an inert control shou
 
 ### Indicator glyph — `checkbox/icon-*`
 
-Only rendered when selected. Default / Hover / Pressed all use `color.icon-brand-on-bg-fill` (Default intent) or `color.icon-warning-on-bg-fill-strong` (Error); Disabled uses `color.icon-on-bg-fill-disabled-strong`.
+Only rendered when selected. Default / Hover / Pressed all use `color.icon-on-brand` (Default intent) or `color.icon-on-danger` (Error); Disabled uses `color.icon-on-disabled-strongest`.
 
 ### Text and focus
 
@@ -140,10 +140,10 @@ Only rendered when selected. Default / Hover / Pressed all use `color.icon-brand
 | `checkbox/label-default` | `color.text-primary` | Label, all states except Disabled |
 | `checkbox/label-disabled` | `color.text-disabled` | Label, Disabled |
 | `checkbox/description-default` | `color.text-secondary` | Description, Default intent |
-| `checkbox/description-error` | `color.text-warning` | Description, Error intent |
+| `checkbox/description-error` | `color.text-danger` | Description, Error intent |
 | `checkbox/description-disabled` | `color.text-disabled` | Description, Disabled |
 | `checkbox/focus-ring` | `color.border-focus` | Ring, Default intent |
-| `checkbox/focus-ring-error` | `color.border-warning-strong` | Ring, Error intent |
+| `checkbox/focus-ring-error` | `color.border-danger-strong` | Ring, Error intent |
 
 The label stays neutral in the Error intent. The box and the description carry the error so it reads as one message, not two.
 

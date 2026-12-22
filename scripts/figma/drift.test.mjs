@@ -21,12 +21,12 @@ function fixture() {
       durationScale: { 300: leaf("300ms", "duration") },
     },
     semantic: {
-      color: { bg: leaf("{color.white}") },
+      color: { canvas: leaf("{color.white}") },
       spring: { fast: leaf({ duration: "{durationScale.300}", bounce: "{bounceScale.10}" }, "spring") },
       shadow: { card: leaf([], "boxShadow") },
     },
-    component: { button: { bg: leaf("{color.bg}"), motion: leaf("{spring.fast}", "spring") } },
-    "brands/mybiz": { color: { bg: leaf("{color.black}") } },
+    component: { button: { bg: leaf("{color.canvas}"), motion: leaf("{spring.fast}", "spring") } },
+    "brands/mybiz": { color: { canvas: leaf("{color.black}") } },
     "brands/goibibo": {},
   };
   const base = (id, name) => ({ id, name, modes: [{ modeId: "base" }] });
@@ -47,7 +47,7 @@ function fixture() {
     easing: variable("p", "easingCurve/linear", "cubic-bezier(0, 0, 1, 1)"),
     bounce: variable("p", "bounceScale/10", 0.10000000149),
     duration: variable("p", "durationScale/300", 300),
-    bg: variable("s", "color/bg", alias("white")),
+    bg: variable("s", "color/canvas", alias("white")),
     springBounce: variable("s", "spring/fast/bounce", alias("bounce")),
     motionDuration: variable("c", "button/motion/duration", alias("spring")),
     motionBounce: variable("c", "button/motion/bounce", alias("springBounce")),
@@ -109,7 +109,7 @@ test("missing, unexpected, rebound and retired variables are distinguished", () 
   const { errors, notes } = compare();
   assert.match(errors.join("\n"), /Missing primitives\/durationScale/);
   assert.match(errors.join("\n"), /Unexpected MakeMyTrip\/color\/extra/);
-  assert.match(errors.join("\n"), /button\/bg expected → MakeMyTrip\/color\/bg/);
+  assert.match(errors.join("\n"), /button\/bg expected → MakeMyTrip\/color\/canvas/);
   assert.match(errors.join("\n"), /expected 32, found 0.32/);
   assert.deepEqual(notes, ["Retired MakeMyTrip/color/old"]);
 });
@@ -118,7 +118,7 @@ test("lost, redundant and misparented overrides fail", () => {
   const { compare, variableCollections: { b, g } } = fixture();
   delete b.variableOverrides.bg;
   g.variableOverrides.bg = { ext: alias("white") };
-  assert.deepEqual(compare().errors, ["Missing myBiz/color/bg", "Unexpected Goibibo/color/bg"]);
+  assert.deepEqual(compare().errors, ["Missing myBiz/color/canvas", "Unexpected Goibibo/color/canvas"]);
   g.modes[0].parentModeId = "other";
   assert.match(compare().errors[0], /must extend/);
 });
@@ -198,5 +198,5 @@ test("REST access is read-only and incomplete reads fail", async () => {
   });
   assert.equal(requests.length, 3);
   assert.ok(result.errors.some(e => e.includes("Button missing owner")));
-  assert.ok(result.errors.some(e => e.includes("Missing MakeMyTrip/color/bg")));
+  assert.ok(result.errors.some(e => e.includes("Missing MakeMyTrip/color/canvas")));
 });

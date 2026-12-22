@@ -11,7 +11,7 @@ const label = instance.getString("Label");
 const id = slug(label);
 const icon = swapIcon(instance, "Icon", "Show icon");
 const badgeLayer = instance.getBoolean("Show badge") ? instance.findInstance("Badge") : undefined;
-// The tab badge is a strong warning count, which is the <Badge> default, so only the count is written.
+// The tab badge is a strong danger count, which is the <Badge> default, so only the count is written.
 const count = badgeLayer && badgeLayer.type === "INSTANCE" ? firstNumber(badgeLayer.getString("Count")) : undefined;
 const selected = instance.getEnum("Selected", { False: false, True: true });
 // Hover, Pressed and Focus are browser states, not props. Only Disabled reaches code.

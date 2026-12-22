@@ -51,8 +51,8 @@ export const scenes = [
   scene(
     "input.label-error",
     "radio.description-error",
-    "badge.dot-warning",
-    "badge.bg-strong-warning",
+    "badge.dot-danger",
+    "badge.bg-strong-danger",
   ),
   scene("button.radius-md", "chip.radius-md", "tab.radius"),
   scene(

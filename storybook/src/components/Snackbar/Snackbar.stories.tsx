@@ -3,7 +3,7 @@ import { Button } from "../Button/Button";
 import { Matrix } from "../storybook-helpers";
 import { Snackbar, SnackbarViewport, useSnackbarQueue } from "./Snackbar";
 
-const INTENTS = ["neutral", "info", "success", "caution", "warning"] as const;
+const INTENTS = ["neutral", "info", "success", "caution", "danger"] as const;
 
 const meta = {
   title: "Components/Snackbar",
@@ -62,7 +62,7 @@ export const Examples: Story = {
     <div style={{ display: "grid", gap: "var(--space-md)" }}>
       <Snackbar appearance={args.appearance} message="Item removed from cart" action={{ label: "Undo" }} icon={false} duration="indefinite" />
       <Snackbar appearance={args.appearance} intent="success" title="Booking confirmed" message="Booking ID MMT-4821 sent to your email." showClose duration="indefinite" />
-      <Snackbar appearance={args.appearance} intent="warning" message="Payment failed. No money was deducted." action={{ label: "Retry" }} duration="indefinite" />
+      <Snackbar appearance={args.appearance} intent="danger" message="Payment failed. No money was deducted." action={{ label: "Retry" }} duration="indefinite" />
       <Snackbar appearance={args.appearance} intent="caution" message="Only 2 rooms left at this price" action={{ label: "Book" }} duration="indefinite" />
       <Snackbar appearance={args.appearance} intent="info" message="Fares for your dates may rise tomorrow" action={{ label: "Set a reminder" }} layout="stacked" showClose duration="indefinite" />
     </div>
@@ -75,7 +75,7 @@ function Live() {
     <div style={{ position: "relative", height: "260px", width: "100%", display: "flex", flexWrap: "wrap", gap: "var(--space-xs)", alignContent: "flex-start" }}>
       <Button label="Remove item" hierarchy="secondary" size="small" onClick={() => show({ message: "Item removed from cart", action: { label: "Undo" }, icon: false })} />
       <Button label="Confirm booking" hierarchy="secondary" size="small" onClick={() => show({ intent: "success", title: "Booking confirmed", message: "Booking ID MMT-4821 sent to your email.", showClose: true })} />
-      <Button label="Fail payment" hierarchy="secondary" size="small" onClick={() => show({ intent: "warning", message: "Payment failed. No money was deducted.", action: { label: "Retry", onAction: () => show({ message: "Retrying payment…", icon: false }) } })} />
+      <Button label="Fail payment" hierarchy="secondary" size="small" onClick={() => show({ intent: "danger", message: "Payment failed. No money was deducted.", action: { label: "Retry", onAction: () => show({ message: "Retrying payment…", icon: false }) } })} />
       <SnackbarViewport current={current} onDismiss={dismiss} contained />
     </div>
   );

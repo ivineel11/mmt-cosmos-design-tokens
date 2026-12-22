@@ -239,7 +239,7 @@ export function Palettes() {
             {alpha.map((step) => (
               <div key={step.path} className="doc-step doc-checker">
                 <div className="doc-step-fill" style={{ background: cssVar(step) }} />
-                <div className="doc-step-meta" style={{ background: "var(--color-bg)" }}>
+                <div className="doc-step-meta" style={{ background: "var(--color-canvas)" }}>
                   <strong>{step.key}</strong>
                   <div className="mono doc-muted">{formatValue(step)}</div>
                 </div>
@@ -329,12 +329,12 @@ export function ContrastTable() {
 /** The two canvases and the container that pairs with each. */
 export function CanvasPairing() {
   const pairs = [
-    { canvas: "bg", canvasVar: "var(--color-bg)", container: "bg-surface", containerVar: "var(--color-bg-surface)", note: "Grey wells and grouped sections on a white page" },
+    { canvas: "canvas", canvasVar: "var(--color-canvas)", container: "surface", containerVar: "var(--color-surface)", note: "Grey wells and grouped sections on a white page" },
     {
-      canvas: "bg-secondary",
-      canvasVar: "var(--color-bg-secondary)",
-      container: "bg-surface-secondary",
-      containerVar: "var(--color-bg-surface-secondary)",
+      canvas: "canvas-secondary",
+      canvasVar: "var(--color-canvas-secondary)",
+      container: "surface-secondary",
+      containerVar: "var(--color-surface-secondary)",
       note: "White cards, sheets and menus on a grey page",
     },
   ];
@@ -356,21 +356,21 @@ export function CanvasPairing() {
 }
 
 /** One card on the grey canvas, with every part labelled by the role its background takes. */
-function RoleTag({ kind, children }: { kind: "surface" | "fill"; children: ReactNode }) {
+function RoleTag({ kind, children }: { kind: "surface" | "control"; children: ReactNode }) {
   return (
     <span className="doc-sof-tag mono" data-role={kind}>
-      {kind === "surface" ? "Surface" : "Fill"} · {children}
+      {kind === "surface" ? "Surface" : "Control"} · {children}
     </span>
   );
 }
 
-export function SurfaceOrFill() {
+export function SurfaceOrControl() {
   return (
     <Doc>
-      <div className="doc-canvas" style={{ background: "var(--color-bg-secondary)" }}>
-        <div className="mono doc-small">bg-secondary (canvas)</div>
+      <div className="doc-canvas" style={{ background: "var(--color-canvas-secondary)" }}>
+        <div className="mono doc-small">canvas-secondary (canvas)</div>
         <div className="doc-sof-card">
-          <RoleTag kind="surface">bg-surface-secondary: the card holds content</RoleTag>
+          <RoleTag kind="surface">surface-secondary: the card holds content</RoleTag>
           <div className="doc-sof-row">
             <div className="doc-sof-row-text">
               <strong>Mumbai to Goa</strong>
@@ -379,8 +379,8 @@ export function SurfaceOrFill() {
             <Badge type="text" label="Cheapest" intent="brand" emphasis="subtle" />
           </div>
           <div className="doc-sof-notes">
-            <RoleTag kind="fill">bg-fill-hover: a hovered row takes a control state</RoleTag>
-            <RoleTag kind="fill">bg-fill-brand-subtlest: the badge is a mark</RoleTag>
+            <RoleTag kind="control">control-hover: a hovered row takes a control state</RoleTag>
+            <RoleTag kind="control">control-brand-subtlest: the badge is a mark</RoleTag>
           </div>
           <div className="doc-sof-controls">
             <Button label="Add traveller" hierarchy="tertiary" size="small" leadingIcon="plus" />
@@ -388,7 +388,7 @@ export function SurfaceOrFill() {
             <Checkbox label="Free cancellation" defaultChecked />
           </div>
           <div className="doc-sof-notes">
-            <RoleTag kind="fill">bg-fill-*: each control colours its own body</RoleTag>
+            <RoleTag kind="control">control-*: each control colours its own body</RoleTag>
           </div>
         </div>
       </div>
@@ -560,9 +560,9 @@ export function MotionScale({ kind }: { kind: MotionKind }) {
 
 // --------------------------------------------------------------- inverse ----
 
-/** Every semantic colour meant for dark sections, drawn on bg-surface-inverse. */
+/** Every semantic colour meant for dark sections, drawn on surface-inverse. */
 export function InverseSamples() {
-  const tokens = select("semantic", "color.").filter((token) => /inverse/.test(token.path) && !token.path.startsWith("color.bg-surface-inverse"));
+  const tokens = select("semantic", "color.").filter((token) => /inverse/.test(token.path) && !token.path.startsWith("color.surface-inverse"));
   return (
     <Doc>
       <div className="doc-inverse">

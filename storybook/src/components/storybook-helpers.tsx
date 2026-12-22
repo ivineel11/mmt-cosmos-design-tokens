@@ -42,13 +42,13 @@ export function Matrix<R extends string, C extends string>({
 
 /** A dark section for Inverse stories, drawn by the story so docs pages show it too. */
 export function InverseSection({ children }: { children: ReactNode }) {
-  return <div style={{ background: "var(--color-bg-surface-inverse)", padding: "var(--space-5xl)", borderRadius: "var(--radius-xl)" }}>{children}</div>;
+  return <div style={{ background: "var(--color-surface-inverse)", padding: "var(--space-5xl)", borderRadius: "var(--radius-xl)" }}>{children}</div>;
 }
 
-/** A white canvas or the grey bg-secondary canvas, for components that adapt to the page. */
+/** A white canvas or the grey canvas-secondary canvas, for components that adapt to the page. */
 export function Canvas({ tone = "white", children }: { tone?: "white" | "grey"; children: ReactNode }) {
   return (
-    <div style={{ background: tone === "grey" ? "var(--color-bg-secondary)" : "var(--color-bg)", padding: "var(--space-5xl)", borderRadius: "var(--radius-xl)", border: tone === "white" ? "var(--stroke-default) solid var(--color-border-secondary)" : undefined }}>
+    <div style={{ background: tone === "grey" ? "var(--color-canvas-secondary)" : "var(--color-canvas)", padding: "var(--space-5xl)", borderRadius: "var(--radius-xl)", border: tone === "white" ? "var(--stroke-default) solid var(--color-border-secondary)" : undefined }}>
       {children}
     </div>
   );

@@ -10,10 +10,10 @@ Every semantic token, component token and primitive colour carries a `descriptio
 
 ```json
 {
-  "bg-fill-brand": {
+  "control-brand": {
     "value": "{color.azure.700}",
     "type": "color",
-    "description": "Solid brand fill for the highest-emphasis action — primary button default. Pair the label with text-brand-on-bg-fill. For a tinted brand control use bg-fill-brand-subtlest, and for a tinted brand container use bg-surface-brand."
+    "description": "Solid brand fill for the highest-emphasis action — primary button default. Pair the label with text-on-brand. For a tinted brand control use control-brand-subtlest, and for a tinted brand container use surface-brand."
   }
 }
 ```
@@ -59,7 +59,7 @@ Composite typography tokens expand into four custom properties that all inherit 
 | Stage | Name | What it does |
 |-------|------|--------------|
 | Preprocessor | `mmt/validate-opacity` | Rejects an opacity value outside 0–1, a literal opacity outside the primitive tier, and any drift between the `opacityScale` ramp and its semantic mirrors. Runs **before** `tokens-studio`, the only point at which the three tiers are still distinguishable. The rules live in `scripts/lib/opacity.mjs`, shared with the linter's `tokens/opacity` rule |
-| Preprocessor | `tokens-studio` | Hoists the `primitives`, `semantic`, and `component` sets to the dictionary root so cross-set references like `{fontSize.16}` and `{color.bg-fill-brand}` resolve |
+| Preprocessor | `tokens-studio` | Hoists the `primitives`, `semantic`, and `component` sets to the dictionary root so cross-set references like `{fontSize.16}` and `{color.control-brand}` resolve |
 | Preprocessor | `mmt/rename-negative` | Renames keys like `spacing.-12` → `spacing.minus12` (and `shadowOffset.-4`) to avoid collisions after camelCase/kebab-case conversion, and rewrites `{…-4}` references to match |
 | Preprocessor | `mmt/resolve-gradient-colors` | Inlines `{color.azure.700}` references inside `linear-gradient(...)` strings before platform transforms run |
 | Preprocessor | `mmt/comment-anchor` | Marks the first property of an expanded composite to carry its description |
@@ -99,4 +99,4 @@ Web outputs keep token colors as hex strings (or CSS `linear-gradient(...)` if a
 | `#RRGGBBAA` (8-digit hex) | `Color(.sRGB, red: …, green: …, blue: …, opacity: …)` | `Color(0xAARRGGBB)` |
 | `linear-gradient(90deg, #FFD230 0%, …)` | `LinearGradient(gradient: Gradient(stops: […]), startPoint: …, endPoint: …)` | `Brush.linearGradient(0f to Color(…), …, start = Offset(…), end = Offset(…))` |
 
-**Affected tokens:** all 1196 color tokens (172 primitive — 166 palette steps plus `alpha.transparent` and the five shadow alphas — + 290 semantic roles + 734 component tokens). No colour is a gradient; gradient transforms stay wired for future use.
+**Affected tokens:** all 1199 color tokens (172 primitive — 166 palette steps plus `alpha.transparent` and the five shadow alphas — + 293 semantic roles + 734 component tokens). No colour is a gradient; gradient transforms stay wired for future use.
