@@ -8,7 +8,7 @@ See [mappings](token-mappings.md) for aliases. Edit the role descriptions and co
 
 [Primitives](#primitive-tokens-320) · [Semantic roles](#semantic-tokens-421) · [Components](#component-tokens-1121) · [Retired tokens](#retired-tokens)
 
-**Totals:** 320 primitive tokens · 421 semantic tokens (293 colors + 1 typeface + 4 weight + 36 typography + 10 radius + 3 stroke + 8 icon + 14 space + 29 opacity + 7 shadow + 8 duration + 5 easing + 3 spring) · 1121 component tokens (299 `button/*` + 65 `checkbox/*` + 57 `radio/*` + 82 `chip/*` + 117 `snackbar/*` + 42 `badge/*` + 45 `tab/*` + 62 `list/*` + 55 `switch/*` + 50 `segmented-control/*` + 47 `slider/*` + 68 `menu/*` + 72 `tooltip/*` + 60 `input/*`) · **1970 values on web** · **2054 on iOS and Android** · **0 gradients**
+**Totals:** 320 primitive tokens · 421 semantic tokens (293 colors + 1 typeface + 4 weight + 36 typography + 10 radius + 3 stroke + 8 icon + 14 space + 29 opacity + 7 shadow + 8 duration + 5 easing + 3 spring) · 1121 component tokens (299 `button/*` + 65 `checkbox/*` + 57 `radio/*` + 60 `input/*` + 82 `chip/*` + 117 `snackbar/*` + 42 `badge/*` + 45 `tab/*` + 62 `list/*` + 55 `switch/*` + 50 `segmented-control/*` + 68 `menu/*` + 47 `slider/*` + 72 `tooltip/*`) · **1970 values on web** · **2054 on iOS and Android** · **0 gradients**
 
 <!-- /generated:totals -->
 
@@ -22,20 +22,20 @@ Token path pattern: `color.{palette}.{step}`
 
 <!-- generated:palettes -->
 
-| Step | Neutral | Azure | Red | Pomegranate | Orange | Thunderbird | Amber | Yellow | Lime | Green | Blue | Indigo | Violet | Purple | Fuchsia |
+| Step | Neutral | Azure | Red | Orange | Amber | Yellow | Lime | Green | Blue | Indigo | Violet | Purple | Fuchsia | Pomegranate | Thunderbird |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `0` | #FFFFFF | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
-| `50` | #FAFAFA | #EDFAFF | #FEF2F2 | #FFF2ED | #FFF7ED | #FFF7EC | #FFFBEB | #FEFCE8 | #F7FEE7 | #F0FDF4 | #EFF6FF | #EEF2FF | #F5F3FF | #FAF5FF | #FDF4FF |
-| `100` | #F5F5F5 | #D6F3FF | #FFE2E2 | #FFE0D4 | #FFEDD4 | #FFEDD3 | #FEF3C6 | #FEF9C2 | #ECFCCA | #DCFCE7 | #DBEAFE | #E0E7FF | #EDE9FE | #F3E8FF | #FAE8FF |
-| `200` | #E5E5E5 | #B5EAFF | #FFC9C9 | #FFBCA8 | #FFD6A8 | #FFD7A5 | #FEE685 | #FFF085 | #D8F999 | #B9F8CF | #BEDBFF | #C6D2FF | #DDD6FF | #E9D4FF | #F6CFFF |
-| `300` | #D4D4D4 | #83DFFF | #FFA2A2 | #FF8F71 | #FFB86A | #FFBB6D | #FFD230 | #FFDF20 | #BBF451 | #7BF1A8 | #8EC5FF | #A3B3FF | #C4B4FF | #DAB2FF | #F4A8FF |
-| `400` | #A1A1A1 | #48BBFF | #FF6467 | #FF4929 | #FF8904 | #FF9332 | #FFB900 | #FDC700 | #9AE600 | #05DF72 | #51A2FF | #7C86FF | #A684FF | #C27AFF | #ED6AFF |
-| `500` | #737373 | #1EB0FF | #FB2C36 | #FE2B11 | #FF6900 | #FF740A | #FE9A00 | #F0B100 | #7CCF00 | #00C950 | #2B7FFF | #615FFF | #8E51FF | #AD46FF | #E12AFB |
-| `600` | #525252 | #0698FF | #E7000B | #EF1107 | #F54900 | #F45900 | #E17100 | #D08700 | #5EA500 | #00A63E | #155DFC | #4F39F6 | #7F22FE | #9810FA | #C800DE |
-| `700` | #404040 | #0088FF | #C10007 | #C6080A | #CA3500 | #CC4102 | #BB4D00 | #A65F00 | #497D00 | #008236 | #1447E6 | #432DD7 | #7008E7 | #8200DB | #A800B7 |
-| `800` | #262626 | #0868C5 | #9F0712 | #9D0F16 | #9F2D00 | #A1340B | #973C00 | #894B00 | #3C6300 | #016630 | #193CB8 | #372AAC | #5D0EC0 | #6E11B0 | #8A0194 |
-| `900` | #171717 | #0D589B | #82181A | #7E1015 | #7E2A0C | #822D0C | #7B3306 | #733E0A | #35530E | #0D542B | #1C398E | #312C85 | #4D179A | #59168B | #721378 |
-| `950` | #0A0A0A | #0E365D | #460809 | #44060B | #441306 | #461404 | #461901 | #432004 | #192E03 | #032E15 | #162456 | #1E1A4D | #2F0D68 | #3C0366 | #4B004F |
+| `50` | #FAFAFA | #EDFAFF | #FEF2F2 | #FFF7ED | #FFFBEB | #FEFCE8 | #F7FEE7 | #F0FDF4 | #EFF6FF | #EEF2FF | #F5F3FF | #FAF5FF | #FDF4FF | #FFF2ED | #FFF7EC |
+| `100` | #F5F5F5 | #D6F3FF | #FFE2E2 | #FFEDD4 | #FEF3C6 | #FEF9C2 | #ECFCCA | #DCFCE7 | #DBEAFE | #E0E7FF | #EDE9FE | #F3E8FF | #FAE8FF | #FFE0D4 | #FFEDD3 |
+| `200` | #E5E5E5 | #B5EAFF | #FFC9C9 | #FFD6A8 | #FEE685 | #FFF085 | #D8F999 | #B9F8CF | #BEDBFF | #C6D2FF | #DDD6FF | #E9D4FF | #F6CFFF | #FFBCA8 | #FFD7A5 |
+| `300` | #D4D4D4 | #83DFFF | #FFA2A2 | #FFB86A | #FFD230 | #FFDF20 | #BBF451 | #7BF1A8 | #8EC5FF | #A3B3FF | #C4B4FF | #DAB2FF | #F4A8FF | #FF8F71 | #FFBB6D |
+| `400` | #A1A1A1 | #48BBFF | #FF6467 | #FF8904 | #FFB900 | #FDC700 | #9AE600 | #05DF72 | #51A2FF | #7C86FF | #A684FF | #C27AFF | #ED6AFF | #FF4929 | #FF9332 |
+| `500` | #737373 | #1EB0FF | #FB2C36 | #FF6900 | #FE9A00 | #F0B100 | #7CCF00 | #00C950 | #2B7FFF | #615FFF | #8E51FF | #AD46FF | #E12AFB | #FE2B11 | #FF740A |
+| `600` | #525252 | #0698FF | #E7000B | #F54900 | #E17100 | #D08700 | #5EA500 | #00A63E | #155DFC | #4F39F6 | #7F22FE | #9810FA | #C800DE | #EF1107 | #F45900 |
+| `700` | #404040 | #0088FF | #C10007 | #CA3500 | #BB4D00 | #A65F00 | #497D00 | #008236 | #1447E6 | #432DD7 | #7008E7 | #8200DB | #A800B7 | #C6080A | #CC4102 |
+| `800` | #262626 | #0868C5 | #9F0712 | #9F2D00 | #973C00 | #894B00 | #3C6300 | #016630 | #193CB8 | #372AAC | #5D0EC0 | #6E11B0 | #8A0194 | #9D0F16 | #A1340B |
+| `900` | #171717 | #0D589B | #82181A | #7E2A0C | #7B3306 | #733E0A | #35530E | #0D542B | #1C398E | #312C85 | #4D179A | #59168B | #721378 | #7E1015 | #822D0C |
+| `950` | #0A0A0A | #0E365D | #460809 | #441306 | #461901 | #432004 | #192E03 | #032E15 | #162456 | #1E1A4D | #2F0D68 | #3C0366 | #4B004F | #44060B | #461404 |
 
 <!-- /generated:palettes -->
 

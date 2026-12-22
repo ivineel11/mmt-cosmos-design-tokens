@@ -31,6 +31,7 @@ data class CosmosBrand(
   val button: ButtonTokens,
   val checkbox: CheckboxTokens,
   val radio: RadioTokens,
+  val input: InputTokens,
   val chip: ChipTokens,
   val snackbar: SnackbarTokens,
   val badge: BadgeTokens,
@@ -38,10 +39,9 @@ data class CosmosBrand(
   val list: ListTokens,
   val switch: SwitchTokens,
   val segmentedControl: SegmentedControlTokens,
-  val slider: SliderTokens,
   val menu: MenuTokens,
+  val slider: SliderTokens,
   val tooltip: TooltipTokens,
-  val input: InputTokens,
 ) {
   @Immutable
   data class ColorTokens(
@@ -49,20 +49,20 @@ data class CosmosBrand(
     val colorControlBrand: Color,
     val colorControlBrandHover: Color,
     val colorControlBrandPressed: Color,
-    val colorControlBrandSubtle: Color,
-    val colorControlBrandSubtleHover: Color,
     val colorControlBrandSubtlest: Color,
     val colorControlBrandSubtlestHover: Color,
     val colorControlBrandSubtlestPressed: Color,
+    val colorControlBrandSubtle: Color,
+    val colorControlBrandSubtleHover: Color,
     val colorControlBrandInverse: Color,
     val colorTextBrand: Color,
     val colorTextBrandHover: Color,
     val colorTextBrandPressed: Color,
-    val colorTextOnBrandSubtlestHover: Color,
-    val colorTextOnBrandSubtlestPressed: Color,
     val colorTextBrandInverse: Color,
     val colorTextBrandInverseHover: Color,
     val colorTextBrandInversePressed: Color,
+    val colorTextOnBrandSubtlestHover: Color,
+    val colorTextOnBrandSubtlestPressed: Color,
     val colorBorderBrand: Color,
     val colorBorderBrandHover: Color,
     val colorBorderBrandPressed: Color,
@@ -72,11 +72,11 @@ data class CosmosBrand(
     val colorIconBrand: Color,
     val colorIconBrandHover: Color,
     val colorIconBrandPressed: Color,
-    val colorIconOnBrandSubtlestHover: Color,
-    val colorIconOnBrandSubtlestPressed: Color,
     val colorIconBrandInverse: Color,
     val colorIconBrandInverseHover: Color,
     val colorIconBrandInversePressed: Color,
+    val colorIconOnBrandSubtlestHover: Color,
+    val colorIconOnBrandSubtlestPressed: Color,
   )
 
   @Immutable
@@ -193,6 +193,24 @@ data class CosmosBrand(
     val buttonBgTextPressed: Color,
     val buttonBgTextInverseHover: Color,
     val buttonBgTextInversePressed: Color,
+    val buttonLabelSecondaryDefault: Color,
+    val buttonLabelSecondaryHover: Color,
+    val buttonLabelSecondaryPressed: Color,
+    val buttonLabelSecondaryInverseDefault: Color,
+    val buttonLabelSecondaryInverseHover: Color,
+    val buttonLabelSecondaryInversePressed: Color,
+    val buttonLabelTertiaryDefault: Color,
+    val buttonLabelTertiaryHover: Color,
+    val buttonLabelTertiaryPressed: Color,
+    val buttonLabelTertiaryInverseDefault: Color,
+    val buttonLabelTertiaryInverseHover: Color,
+    val buttonLabelTertiaryInversePressed: Color,
+    val buttonLabelTextDefault: Color,
+    val buttonLabelTextHover: Color,
+    val buttonLabelTextPressed: Color,
+    val buttonLabelTextInverseDefault: Color,
+    val buttonLabelTextInverseHover: Color,
+    val buttonLabelTextInversePressed: Color,
     val buttonBorderSecondaryDefault: Color,
     val buttonBorderSecondaryHover: Color,
     val buttonBorderSecondaryPressed: Color,
@@ -219,24 +237,6 @@ data class CosmosBrand(
     val buttonIconTextInverseDefault: Color,
     val buttonIconTextInverseHover: Color,
     val buttonIconTextInversePressed: Color,
-    val buttonLabelSecondaryDefault: Color,
-    val buttonLabelSecondaryHover: Color,
-    val buttonLabelSecondaryPressed: Color,
-    val buttonLabelSecondaryInverseDefault: Color,
-    val buttonLabelSecondaryInverseHover: Color,
-    val buttonLabelSecondaryInversePressed: Color,
-    val buttonLabelTertiaryDefault: Color,
-    val buttonLabelTertiaryHover: Color,
-    val buttonLabelTertiaryPressed: Color,
-    val buttonLabelTertiaryInverseDefault: Color,
-    val buttonLabelTertiaryInverseHover: Color,
-    val buttonLabelTertiaryInversePressed: Color,
-    val buttonLabelTextDefault: Color,
-    val buttonLabelTextHover: Color,
-    val buttonLabelTextPressed: Color,
-    val buttonLabelTextInverseDefault: Color,
-    val buttonLabelTextInverseHover: Color,
-    val buttonLabelTextInversePressed: Color,
   )
 
   @Immutable
@@ -253,8 +253,6 @@ data class CosmosBrand(
 
   @Immutable
   data class RadioTokens(
-    val radioBgHover: Color,
-    val radioBgPressed: Color,
     val radioBorderUnselectedHover: Color,
     val radioBorderUnselectedPressed: Color,
     val radioBorderSelectedDefault: Color,
@@ -263,7 +261,14 @@ data class CosmosBrand(
     val radioDotSelectedDefault: Color,
     val radioDotSelectedHover: Color,
     val radioDotSelectedPressed: Color,
+    val radioBgHover: Color,
+    val radioBgPressed: Color,
     val radioStateLayerSelected: Color,
+  )
+
+  @Immutable
+  data class InputTokens(
+    val inputBorderActive: Color,
   )
 
   @Immutable
@@ -295,8 +300,8 @@ data class CosmosBrand(
 
   @Immutable
   data class BadgeTokens(
-    val badgeBgStrongBrand: Color,
     val badgeBgSubtleBrand: Color,
+    val badgeBgStrongBrand: Color,
     val badgeLabelSubtleBrand: Color,
     val badgeDotBrand: Color,
   )
@@ -323,10 +328,10 @@ data class CosmosBrand(
     val switchTrackOnDefault: Color,
     val switchTrackOnHover: Color,
     val switchTrackOnPressed: Color,
+    val switchOutlinedIconOn: Color,
     val switchIconOnDefault: Color,
     val switchIconOnHover: Color,
     val switchIconOnPressed: Color,
-    val switchOutlinedIconOn: Color,
   )
 
   @Immutable
@@ -348,16 +353,16 @@ data class CosmosBrand(
   )
 
   @Immutable
+  data class MenuTokens(
+    val menuCheckDefault: Color,
+    val menuCheckPressed: Color,
+  )
+
+  @Immutable
   data class SliderTokens(
     val sliderTrackActive: Color,
     val sliderHaloHover: Color,
     val sliderHaloPressed: Color,
-  )
-
-  @Immutable
-  data class MenuTokens(
-    val menuCheckDefault: Color,
-    val menuCheckPressed: Color,
   )
 
   @Immutable
@@ -367,11 +372,6 @@ data class CosmosBrand(
     val tooltipPrimaryLabelLightPressed: Color,
     val tooltipControlBgLightHover: Color,
     val tooltipControlBgLightPressed: Color,
-  )
-
-  @Immutable
-  data class InputTokens(
-    val inputBorderActive: Color,
   )
 
   /** Brand-tinted container — selected list rows, brand callouts. This is a background behind content; for a tinted brand control such as the tertiary button use control-brand-subtlest, and for a solid brand element use control-brand. */
@@ -386,12 +386,6 @@ data class CosmosBrand(
   /** Pressed/active state for control-brand — primary button pressed. */
   val colorControlBrandPressed: Color get() = color.colorControlBrandPressed
 
-  /** Pale brand control, one step deeper than control-brand-subtlest — the press of brand controls that start white or transparent, such as checkbox, radio, text button and the slider halo. Pair the label with text-on-brand-subtlest-pressed. For the hover of a control that already starts tinted use control-brand-subtlest-hover. */
-  val colorControlBrandSubtle: Color get() = color.colorControlBrandSubtle
-
-  /** Hover state for control-brand-subtle — the remove button on a hovered selected chip, where the chip itself is already tinted. For the press of a tinted control use control-brand-subtlest-pressed. */
-  val colorControlBrandSubtleHover: Color get() = color.colorControlBrandSubtleHover
-
   /** Lightest brand fill for a tinted brand control — the tertiary button at rest, the selected chip, the tinted segmented thumb, low-emphasis brand badges and the brand icon well of a list row. It also colours the hover of brand controls that are transparent at rest, such as checkbox, radio and text button. Pair the label with text-brand. For a brand container behind content use surface-brand, and for a solid brand element use control-brand. */
   val colorControlBrandSubtlest: Color get() = color.colorControlBrandSubtlest
 
@@ -400,6 +394,12 @@ data class CosmosBrand(
 
   /** Pressed state for control-brand-subtlest — secondary and tertiary button presses, the pressed selected chip and its remove button, the pressed tinted segmented thumb. Pair the label with text-on-brand-subtlest-pressed. */
   val colorControlBrandSubtlestPressed: Color get() = color.colorControlBrandSubtlestPressed
+
+  /** Pale brand control, one step deeper than control-brand-subtlest — the press of brand controls that start white or transparent, such as checkbox, radio, text button and the slider halo. Pair the label with text-on-brand-subtlest-pressed. For the hover of a control that already starts tinted use control-brand-subtlest-hover. */
+  val colorControlBrandSubtle: Color get() = color.colorControlBrandSubtle
+
+  /** Hover state for control-brand-subtle — the remove button on a hovered selected chip, where the chip itself is already tinted. For the press of a tinted control use control-brand-subtlest-pressed. */
+  val colorControlBrandSubtleHover: Color get() = color.colorControlBrandSubtleHover
 
   /** Brand tint for a control on an inverted or dark background, always laid at an opacity token (the inverse tertiary fill and the inverse hover and pressed layers of Button). Never used solid; on light backgrounds use control-brand-subtlest. */
   val colorControlBrandInverse: Color get() = color.colorControlBrandInverse
@@ -413,12 +413,6 @@ data class CosmosBrand(
   /** Pressed/active state for text-brand. */
   val colorTextBrandPressed: Color get() = color.colorTextBrandPressed
 
-  /** Brand label colour on a tinted brand control while hovered (control-brand-subtlest-hover) — secondary, tertiary and text button labels and the selected chip. Darker than text-brand so the label keeps AA as the fill deepens. For brand marks such as the Radio dot use text-brand-hover. */
-  val colorTextOnBrandSubtlestHover: Color get() = color.colorTextOnBrandSubtlestHover
-
-  /** Brand label colour on a tinted brand control while pressed (control-brand-subtlest-pressed). One step darker than text-on-brand-subtlest-hover, matching the deeper fill underneath. */
-  val colorTextOnBrandSubtlestPressed: Color get() = color.colorTextOnBrandSubtlestPressed
-
   /** Brand text on an inverted or dark background, such as the label of a secondary, tertiary or text button on a dark banner. Lighter than text-brand so it holds AA on near black and navy; on light backgrounds use text-brand. For inline links use text-link-inverse. */
   val colorTextBrandInverse: Color get() = color.colorTextBrandInverse
 
@@ -427,6 +421,12 @@ data class CosmosBrand(
 
   /** Brand text on an inverted or dark background while its control is pressed. Two steps lighter than text-brand-inverse so the press reads against the deeper tint. */
   val colorTextBrandInversePressed: Color get() = color.colorTextBrandInversePressed
+
+  /** Brand label colour on a tinted brand control while hovered (control-brand-subtlest-hover) — secondary, tertiary and text button labels and the selected chip. Darker than text-brand so the label keeps AA as the fill deepens. For brand marks such as the Radio dot use text-brand-hover. */
+  val colorTextOnBrandSubtlestHover: Color get() = color.colorTextOnBrandSubtlestHover
+
+  /** Brand label colour on a tinted brand control while pressed (control-brand-subtlest-pressed). One step darker than text-on-brand-subtlest-hover, matching the deeper fill underneath. */
+  val colorTextOnBrandSubtlestPressed: Color get() = color.colorTextOnBrandSubtlestPressed
 
   /** Brand border on an unfilled control — secondary button default, selected card outline. */
   val colorBorderBrand: Color get() = color.colorBorderBrand
@@ -455,12 +455,6 @@ data class CosmosBrand(
   /** Pressed brand icon on a neutral background, tracking text-brand-pressed and border-brand-pressed. */
   val colorIconBrandPressed: Color get() = color.colorIconBrandPressed
 
-  /** Brand icon in a tinted brand control while hovered — icons in secondary, tertiary and text buttons, the selected chip, and the hovered on-switch check. Tracks text-on-brand-subtlest-hover so icon and label stay one colour. For a hovered brand icon on a neutral background use icon-brand-hover. */
-  val colorIconOnBrandSubtlestHover: Color get() = color.colorIconOnBrandSubtlestHover
-
-  /** Brand icon in a tinted brand control while pressed. Tracks text-on-brand-subtlest-pressed so icon and label stay one colour. For a pressed brand icon on a neutral background use icon-brand-pressed. */
-  val colorIconOnBrandSubtlestPressed: Color get() = color.colorIconOnBrandSubtlestPressed
-
   /** Brand icon on an inverted or dark background, such as the glyph of an inverse secondary, tertiary or text button. One step deeper than text-brand-inverse, like the other inverse icons; for an info status icon use icon-info-inverse. */
   val colorIconBrandInverse: Color get() = color.colorIconBrandInverse
 
@@ -469,6 +463,12 @@ data class CosmosBrand(
 
   /** Brand icon on an inverted or dark background while its control is pressed. Two steps lighter than icon-brand-inverse. */
   val colorIconBrandInversePressed: Color get() = color.colorIconBrandInversePressed
+
+  /** Brand icon in a tinted brand control while hovered — icons in secondary, tertiary and text buttons, the selected chip, and the hovered on-switch check. Tracks text-on-brand-subtlest-hover so icon and label stay one colour. For a hovered brand icon on a neutral background use icon-brand-hover. */
+  val colorIconOnBrandSubtlestHover: Color get() = color.colorIconOnBrandSubtlestHover
+
+  /** Brand icon in a tinted brand control while pressed. Tracks text-on-brand-subtlest-pressed so icon and label stay one colour. For a pressed brand icon on a neutral background use icon-brand-pressed. */
+  val colorIconOnBrandSubtlestPressed: Color get() = color.colorIconOnBrandSubtlestPressed
 
   /** Typeface of every text style, and the one token a brand changes to swap its font. Apply a text style rather than this token, so size, line height and weight come with it. */
   val typefaceDefault: String get() = typeface.typefaceDefault
@@ -722,6 +722,60 @@ data class CosmosBrand(
   /** Background of the text (no fill or outline) button on an inverted or dark surface, default intent, while pressed. A translucent tint: render it at button/bg-opacity-text-inverse-pressed so it works on near black, navy and photos under a scrim. */
   val buttonBgTextInversePressed: Color get() = button.buttonBgTextInversePressed
 
+  /** Colour of the text label in the secondary (outlined) button — default intent. The label keeps this colour on focus; hover and pressed have their own tokens. The icon slots bind to the matching button/icon-* tokens. */
+  val buttonLabelSecondaryDefault: Color get() = button.buttonLabelSecondaryDefault
+
+  /** Colour of the text label in the secondary (outlined) button — default intent, on hover. Darker than the resting label so it holds AA as the tinted background deepens. */
+  val buttonLabelSecondaryHover: Color get() = button.buttonLabelSecondaryHover
+
+  /** Colour of the text label in the secondary (outlined) button — default intent, while pressed. Darker than the resting label so it holds AA as the tinted background deepens. */
+  val buttonLabelSecondaryPressed: Color get() = button.buttonLabelSecondaryPressed
+
+  /** Colour of the text label in the secondary (outlined) button on an inverted or dark surface, default intent, at rest. The label keeps this colour on focus. The icon slots bind to the matching button/icon-* tokens. */
+  val buttonLabelSecondaryInverseDefault: Color get() = button.buttonLabelSecondaryInverseDefault
+
+  /** Colour of the text label in the secondary (outlined) button on an inverted or dark surface, default intent, on hover. Lighter than the resting label, the mirror of the light button, where hover and press darken. */
+  val buttonLabelSecondaryInverseHover: Color get() = button.buttonLabelSecondaryInverseHover
+
+  /** Colour of the text label in the secondary (outlined) button on an inverted or dark surface, default intent, while pressed. Lighter than the resting label, the mirror of the light button, where hover and press darken. */
+  val buttonLabelSecondaryInversePressed: Color get() = button.buttonLabelSecondaryInversePressed
+
+  /** Colour of the text label in the tertiary (tinted) button — default intent. The label keeps this colour on focus; hover and pressed have their own tokens. The icon slots bind to the matching button/icon-* tokens. */
+  val buttonLabelTertiaryDefault: Color get() = button.buttonLabelTertiaryDefault
+
+  /** Colour of the text label in the tertiary (tinted) button — default intent, on hover. Darker than the resting label so it holds AA as the tinted background deepens. */
+  val buttonLabelTertiaryHover: Color get() = button.buttonLabelTertiaryHover
+
+  /** Colour of the text label in the tertiary (tinted) button — default intent, while pressed. Darker than the resting label so it holds AA as the tinted background deepens. */
+  val buttonLabelTertiaryPressed: Color get() = button.buttonLabelTertiaryPressed
+
+  /** Colour of the text label in the tertiary (tinted) button on an inverted or dark surface, default intent, at rest. The label keeps this colour on focus. The icon slots bind to the matching button/icon-* tokens. */
+  val buttonLabelTertiaryInverseDefault: Color get() = button.buttonLabelTertiaryInverseDefault
+
+  /** Colour of the text label in the tertiary (tinted) button on an inverted or dark surface, default intent, on hover. Lighter than the resting label, the mirror of the light button, where hover and press darken. */
+  val buttonLabelTertiaryInverseHover: Color get() = button.buttonLabelTertiaryInverseHover
+
+  /** Colour of the text label in the tertiary (tinted) button on an inverted or dark surface, default intent, while pressed. Lighter than the resting label, the mirror of the light button, where hover and press darken. */
+  val buttonLabelTertiaryInversePressed: Color get() = button.buttonLabelTertiaryInversePressed
+
+  /** Colour of the text label in the text (no fill or outline) button — default intent. The label keeps this colour on focus; hover and pressed have their own tokens. The icon slots bind to the matching button/icon-* tokens. */
+  val buttonLabelTextDefault: Color get() = button.buttonLabelTextDefault
+
+  /** Colour of the text label in the text (no fill or outline) button — default intent, on hover. Darker than the resting label so it holds AA as the tinted background deepens. */
+  val buttonLabelTextHover: Color get() = button.buttonLabelTextHover
+
+  /** Colour of the text label in the text (no fill or outline) button — default intent, while pressed. Darker than the resting label so it holds AA as the tinted background deepens. */
+  val buttonLabelTextPressed: Color get() = button.buttonLabelTextPressed
+
+  /** Colour of the text label in the text (no fill or outline) button on an inverted or dark surface, default intent, at rest. The label keeps this colour on focus. The icon slots bind to the matching button/icon-* tokens. */
+  val buttonLabelTextInverseDefault: Color get() = button.buttonLabelTextInverseDefault
+
+  /** Colour of the text label in the text (no fill or outline) button on an inverted or dark surface, default intent, on hover. Lighter than the resting label, the mirror of the light button, where hover and press darken. */
+  val buttonLabelTextInverseHover: Color get() = button.buttonLabelTextInverseHover
+
+  /** Colour of the text label in the text (no fill or outline) button on an inverted or dark surface, default intent, while pressed. Lighter than the resting label, the mirror of the light button, where hover and press darken. */
+  val buttonLabelTextInversePressed: Color get() = button.buttonLabelTextInversePressed
+
   /** Outline of the secondary (outlined) button — default intent, at rest. */
   val buttonBorderSecondaryDefault: Color get() = button.buttonBorderSecondaryDefault
 
@@ -800,60 +854,6 @@ data class CosmosBrand(
   /** Colour of the leading, trailing and loading icons in the text (no fill or outline) button on an inverted or dark surface, default intent, while pressed. One step deeper than the label, like the other inverse icons. */
   val buttonIconTextInversePressed: Color get() = button.buttonIconTextInversePressed
 
-  /** Colour of the text label in the secondary (outlined) button — default intent. The label keeps this colour on focus; hover and pressed have their own tokens. The icon slots bind to the matching button/icon-* tokens. */
-  val buttonLabelSecondaryDefault: Color get() = button.buttonLabelSecondaryDefault
-
-  /** Colour of the text label in the secondary (outlined) button — default intent, on hover. Darker than the resting label so it holds AA as the tinted background deepens. */
-  val buttonLabelSecondaryHover: Color get() = button.buttonLabelSecondaryHover
-
-  /** Colour of the text label in the secondary (outlined) button — default intent, while pressed. Darker than the resting label so it holds AA as the tinted background deepens. */
-  val buttonLabelSecondaryPressed: Color get() = button.buttonLabelSecondaryPressed
-
-  /** Colour of the text label in the secondary (outlined) button on an inverted or dark surface, default intent, at rest. The label keeps this colour on focus. The icon slots bind to the matching button/icon-* tokens. */
-  val buttonLabelSecondaryInverseDefault: Color get() = button.buttonLabelSecondaryInverseDefault
-
-  /** Colour of the text label in the secondary (outlined) button on an inverted or dark surface, default intent, on hover. Lighter than the resting label, the mirror of the light button, where hover and press darken. */
-  val buttonLabelSecondaryInverseHover: Color get() = button.buttonLabelSecondaryInverseHover
-
-  /** Colour of the text label in the secondary (outlined) button on an inverted or dark surface, default intent, while pressed. Lighter than the resting label, the mirror of the light button, where hover and press darken. */
-  val buttonLabelSecondaryInversePressed: Color get() = button.buttonLabelSecondaryInversePressed
-
-  /** Colour of the text label in the tertiary (tinted) button — default intent. The label keeps this colour on focus; hover and pressed have their own tokens. The icon slots bind to the matching button/icon-* tokens. */
-  val buttonLabelTertiaryDefault: Color get() = button.buttonLabelTertiaryDefault
-
-  /** Colour of the text label in the tertiary (tinted) button — default intent, on hover. Darker than the resting label so it holds AA as the tinted background deepens. */
-  val buttonLabelTertiaryHover: Color get() = button.buttonLabelTertiaryHover
-
-  /** Colour of the text label in the tertiary (tinted) button — default intent, while pressed. Darker than the resting label so it holds AA as the tinted background deepens. */
-  val buttonLabelTertiaryPressed: Color get() = button.buttonLabelTertiaryPressed
-
-  /** Colour of the text label in the tertiary (tinted) button on an inverted or dark surface, default intent, at rest. The label keeps this colour on focus. The icon slots bind to the matching button/icon-* tokens. */
-  val buttonLabelTertiaryInverseDefault: Color get() = button.buttonLabelTertiaryInverseDefault
-
-  /** Colour of the text label in the tertiary (tinted) button on an inverted or dark surface, default intent, on hover. Lighter than the resting label, the mirror of the light button, where hover and press darken. */
-  val buttonLabelTertiaryInverseHover: Color get() = button.buttonLabelTertiaryInverseHover
-
-  /** Colour of the text label in the tertiary (tinted) button on an inverted or dark surface, default intent, while pressed. Lighter than the resting label, the mirror of the light button, where hover and press darken. */
-  val buttonLabelTertiaryInversePressed: Color get() = button.buttonLabelTertiaryInversePressed
-
-  /** Colour of the text label in the text (no fill or outline) button — default intent. The label keeps this colour on focus; hover and pressed have their own tokens. The icon slots bind to the matching button/icon-* tokens. */
-  val buttonLabelTextDefault: Color get() = button.buttonLabelTextDefault
-
-  /** Colour of the text label in the text (no fill or outline) button — default intent, on hover. Darker than the resting label so it holds AA as the tinted background deepens. */
-  val buttonLabelTextHover: Color get() = button.buttonLabelTextHover
-
-  /** Colour of the text label in the text (no fill or outline) button — default intent, while pressed. Darker than the resting label so it holds AA as the tinted background deepens. */
-  val buttonLabelTextPressed: Color get() = button.buttonLabelTextPressed
-
-  /** Colour of the text label in the text (no fill or outline) button on an inverted or dark surface, default intent, at rest. The label keeps this colour on focus. The icon slots bind to the matching button/icon-* tokens. */
-  val buttonLabelTextInverseDefault: Color get() = button.buttonLabelTextInverseDefault
-
-  /** Colour of the text label in the text (no fill or outline) button on an inverted or dark surface, default intent, on hover. Lighter than the resting label, the mirror of the light button, where hover and press darken. */
-  val buttonLabelTextInverseHover: Color get() = button.buttonLabelTextInverseHover
-
-  /** Colour of the text label in the text (no fill or outline) button on an inverted or dark surface, default intent, while pressed. Lighter than the resting label, the mirror of the light button, where hover and press darken. */
-  val buttonLabelTextInversePressed: Color get() = button.buttonLabelTextInversePressed
-
   /** Fill of the checkbox box — unchecked, on hover. */
   val checkboxBgUnselectedHover: Color get() = checkbox.checkboxBgUnselectedHover
 
@@ -877,12 +877,6 @@ data class CosmosBrand(
 
   /** Outline of the checkbox box — checked, at rest. */
   val checkboxBorderSelectedDefault: Color get() = checkbox.checkboxBorderSelectedDefault
-
-  /** Fill of the radio circle in both selected and unselected states — on hover. */
-  val radioBgHover: Color get() = radio.radioBgHover
-
-  /** Fill of the radio circle in both selected and unselected states — while pressed. */
-  val radioBgPressed: Color get() = radio.radioBgPressed
 
   /** Outline of the radio circle — unselected, on hover. */
   val radioBorderUnselectedHover: Color get() = radio.radioBorderUnselectedHover
@@ -908,8 +902,17 @@ data class CosmosBrand(
   /** Colour of the selected dot inside the circle — selected, while pressed. */
   val radioDotSelectedPressed: Color get() = radio.radioDotSelectedPressed
 
+  /** Fill of the radio circle in both selected and unselected states — on hover. */
+  val radioBgHover: Color get() = radio.radioBgHover
+
+  /** Fill of the radio circle in both selected and unselected states — while pressed. */
+  val radioBgPressed: Color get() = radio.radioBgPressed
+
   /** Colour of the focus state layer while the radio is selected. */
   val radioStateLayerSelected: Color get() = radio.radioStateLayerSelected
+
+  /** Outline of the active field, the one that has focus and receives typing, in the Active and Typing states. Drawn at border-width-active. A field in the error state keeps border-error-active instead. */
+  val inputBorderActive: Color get() = input.inputBorderActive
 
   /** Fill of the chip container — selected, at rest and on keyboard focus. A tint rather than a solid brand fill, so a row of selected chips stays calm; the label and border carry the brand colour. */
   val chipBgSelectedDefault: Color get() = chip.chipBgSelectedDefault
@@ -968,11 +971,11 @@ data class CosmosBrand(
   /** Action label on a tinted neutral snackbar, while pressed. Brand coloured, since a neutral message has no intent colour to follow; darkens with the fill so it keeps AA contrast. */
   val snackbarLabelControlTintedNeutralPressed: Color get() = snackbar.snackbarLabelControlTintedNeutralPressed
 
-  /** Solid fill of a strong brand badge, used for promotional tags such as New, Deal or MMT Exclusive. Count badges default to strong; for a calmer tag use bg-subtle-brand. */
-  val badgeBgStrongBrand: Color get() = badge.badgeBgStrongBrand
-
   /** Tinted fill of a subtle brand badge, the calm option for status tags beside content. Not used for dots, which are strong only. */
   val badgeBgSubtleBrand: Color get() = badge.badgeBgSubtleBrand
+
+  /** Solid fill of a strong brand badge, used for promotional tags such as New, Deal or MMT Exclusive. Count badges default to strong; for a calmer tag use bg-subtle-brand. */
+  val badgeBgStrongBrand: Color get() = badge.badgeBgStrongBrand
 
   /** Count or text colour on a subtle brand badge. Paired with bg-subtle-brand and holds AA contrast on it. */
   val badgeLabelSubtleBrand: Color get() = badge.badgeLabelSubtleBrand
@@ -1016,6 +1019,9 @@ data class CosmosBrand(
   /** Track of a switch that is on, while held. */
   val switchTrackOnPressed: Color get() = switch.switchTrackOnPressed
 
+  /** Outlined backup style only, not for product use. Check glyph inside the white thumb of a switch that is on, in every enabled state. Use outlined-icon-disabled when the switch is disabled. */
+  val switchOutlinedIconOn: Color get() = switch.switchOutlinedIconOn
+
   /** Check glyph inside the white thumb of a switch that is on, at rest and on focus. Tracks track-on-default so glyph and track read as one colour. */
   val switchIconOnDefault: Color get() = switch.switchIconOnDefault
 
@@ -1024,9 +1030,6 @@ data class CosmosBrand(
 
   /** Check glyph of a switch that is on, while held. Tracks track-on-pressed. */
   val switchIconOnPressed: Color get() = switch.switchIconOnPressed
-
-  /** Outlined backup style only, not for product use. Check glyph inside the white thumb of a switch that is on, in every enabled state. Use outlined-icon-disabled when the switch is disabled. */
-  val switchOutlinedIconOn: Color get() = switch.switchOutlinedIconOn
 
   /** Neutral thumb style, under test against the Brand thumb. Brand label of the selected segment at rest and on keyboard focus. For the pressed thumb use neutral-label-selected-pressed, because this colour falls below AA on the pressed grey. For a disabled segment use label-disabled. */
   val segmentedControlNeutralLabelSelectedDefault: Color get() = segmentedControl.segmentedControlNeutralLabelSelectedDefault
@@ -1070,6 +1073,12 @@ data class CosmosBrand(
   /** Tinted thumb style, under test against the Neutral and Brand thumbs. Optional leading icon on the tinted thumb while it is held. Matches tinted-label-selected-pressed. */
   val segmentedControlTintedIconSelectedPressed: Color get() = segmentedControl.segmentedControlTintedIconSelectedPressed
 
+  /** Trailing check on the selected row of a single-select menu, such as Sort by, at rest, on hover and with focus. It is the only mark of selection, so the label stays label-default. Use check-pressed while the row is pressed. */
+  val menuCheckDefault: Color get() = menu.menuCheckDefault
+
+  /** Trailing check on the selected row while the row is pressed. One step darker than check-default, which is too light on item-bg-pressed. */
+  val menuCheckPressed: Color get() = menu.menuCheckPressed
+
   /** Part of the track between the start and the thumb, or between the two thumbs of a range. Stays the same while the thumb is hovered or held; the thumb and halo show the state. Use track-active-disabled when disabled. */
   val sliderTrackActive: Color get() = slider.sliderTrackActive
 
@@ -1078,12 +1087,6 @@ data class CosmosBrand(
 
   /** Soft circle behind a thumb while it is held or dragged, drawn under the track, so the touch point stays visible around a finger. Halo press only; the Grow press enlarges the thumb to thumb-size-pressed instead. Use halo-hover for the pointer. */
   val sliderHaloPressed: Color get() = slider.sliderHaloPressed
-
-  /** Trailing check on the selected row of a single-select menu, such as Sort by, at rest, on hover and with focus. It is the only mark of selection, so the label stays label-default. Use check-pressed while the row is pressed. */
-  val menuCheckDefault: Color get() = menu.menuCheckDefault
-
-  /** Trailing check on the selected row while the row is pressed. One step darker than check-default, which is too light on item-bg-pressed. */
-  val menuCheckPressed: Color get() = menu.menuCheckPressed
 
   /** Label of the primary text action, such as Next or Got it, on a Light Rich tooltip, at rest and on focus. Brand blue, so it reads as the main action beside the grey Skip. Use primary-label-light-hover and primary-label-light-pressed as the fill changes. */
   val tooltipPrimaryLabelLight: Color get() = tooltip.tooltipPrimaryLabelLight
@@ -1100,9 +1103,6 @@ data class CosmosBrand(
   /** Fill of the primary and secondary text actions and the close button on a Light Rich tooltip while pressed, on touch and web: one brand step deeper than hover, the same as a pressed Text Button. Use control-bg-light-hover under the pointer. */
   val tooltipControlBgLightPressed: Color get() = tooltip.tooltipControlBgLightPressed
 
-  /** Outline of the active field, the one that has focus and receives typing, in the Active and Typing states. Drawn at border-width-active. A field in the error state keeps border-error-active instead. */
-  val inputBorderActive: Color get() = input.inputBorderActive
-
   companion object {
     val MakeMyTrip = CosmosBrand(
       id = "mmt",
@@ -1112,20 +1112,20 @@ data class CosmosBrand(
         colorControlBrand = Color(0xFF0088FF),
         colorControlBrandHover = Color(0xFF0868C5),
         colorControlBrandPressed = Color(0xFF0D589B),
-        colorControlBrandSubtle = Color(0xFFD6F3FF),
-        colorControlBrandSubtleHover = Color(0xFFB5EAFF),
         colorControlBrandSubtlest = Color(0xFFEDFAFF),
         colorControlBrandSubtlestHover = Color(0xFFD6F3FF),
         colorControlBrandSubtlestPressed = Color(0xFFB5EAFF),
+        colorControlBrandSubtle = Color(0xFFD6F3FF),
+        colorControlBrandSubtleHover = Color(0xFFB5EAFF),
         colorControlBrandInverse = Color(0xFF48BBFF),
         colorTextBrand = Color(0xFF0088FF),
         colorTextBrandHover = Color(0xFF0698FF),
         colorTextBrandPressed = Color(0xFF0868C5),
-        colorTextOnBrandSubtlestHover = Color(0xFF0868C5),
-        colorTextOnBrandSubtlestPressed = Color(0xFF0D589B),
         colorTextBrandInverse = Color(0xFF83DFFF),
         colorTextBrandInverseHover = Color(0xFFB5EAFF),
         colorTextBrandInversePressed = Color(0xFFD6F3FF),
+        colorTextOnBrandSubtlestHover = Color(0xFF0868C5),
+        colorTextOnBrandSubtlestPressed = Color(0xFF0D589B),
         colorBorderBrand = Color(0xFF0088FF),
         colorBorderBrandHover = Color(0xFF0698FF),
         colorBorderBrandPressed = Color(0xFF0868C5),
@@ -1135,11 +1135,11 @@ data class CosmosBrand(
         colorIconBrand = Color(0xFF0088FF),
         colorIconBrandHover = Color(0xFF0698FF),
         colorIconBrandPressed = Color(0xFF0868C5),
-        colorIconOnBrandSubtlestHover = Color(0xFF0868C5),
-        colorIconOnBrandSubtlestPressed = Color(0xFF0D589B),
         colorIconBrandInverse = Color(0xFF48BBFF),
         colorIconBrandInverseHover = Color(0xFF83DFFF),
         colorIconBrandInversePressed = Color(0xFFB5EAFF),
+        colorIconOnBrandSubtlestHover = Color(0xFF0868C5),
+        colorIconOnBrandSubtlestPressed = Color(0xFF0D589B),
       ),
       typeface = TypefaceTokens(
         typefaceDefault = "Lato",
@@ -1240,6 +1240,24 @@ data class CosmosBrand(
         buttonBgTextPressed = Color(0xFFD6F3FF),
         buttonBgTextInverseHover = Color(0xFF48BBFF),
         buttonBgTextInversePressed = Color(0xFF48BBFF),
+        buttonLabelSecondaryDefault = Color(0xFF0088FF),
+        buttonLabelSecondaryHover = Color(0xFF0868C5),
+        buttonLabelSecondaryPressed = Color(0xFF0D589B),
+        buttonLabelSecondaryInverseDefault = Color(0xFF83DFFF),
+        buttonLabelSecondaryInverseHover = Color(0xFFB5EAFF),
+        buttonLabelSecondaryInversePressed = Color(0xFFD6F3FF),
+        buttonLabelTertiaryDefault = Color(0xFF0088FF),
+        buttonLabelTertiaryHover = Color(0xFF0868C5),
+        buttonLabelTertiaryPressed = Color(0xFF0D589B),
+        buttonLabelTertiaryInverseDefault = Color(0xFF83DFFF),
+        buttonLabelTertiaryInverseHover = Color(0xFFB5EAFF),
+        buttonLabelTertiaryInversePressed = Color(0xFFD6F3FF),
+        buttonLabelTextDefault = Color(0xFF0088FF),
+        buttonLabelTextHover = Color(0xFF0868C5),
+        buttonLabelTextPressed = Color(0xFF0D589B),
+        buttonLabelTextInverseDefault = Color(0xFF83DFFF),
+        buttonLabelTextInverseHover = Color(0xFFB5EAFF),
+        buttonLabelTextInversePressed = Color(0xFFD6F3FF),
         buttonBorderSecondaryDefault = Color(0xFF0088FF),
         buttonBorderSecondaryHover = Color(0xFF0698FF),
         buttonBorderSecondaryPressed = Color(0xFF0868C5),
@@ -1266,24 +1284,6 @@ data class CosmosBrand(
         buttonIconTextInverseDefault = Color(0xFF48BBFF),
         buttonIconTextInverseHover = Color(0xFF83DFFF),
         buttonIconTextInversePressed = Color(0xFFB5EAFF),
-        buttonLabelSecondaryDefault = Color(0xFF0088FF),
-        buttonLabelSecondaryHover = Color(0xFF0868C5),
-        buttonLabelSecondaryPressed = Color(0xFF0D589B),
-        buttonLabelSecondaryInverseDefault = Color(0xFF83DFFF),
-        buttonLabelSecondaryInverseHover = Color(0xFFB5EAFF),
-        buttonLabelSecondaryInversePressed = Color(0xFFD6F3FF),
-        buttonLabelTertiaryDefault = Color(0xFF0088FF),
-        buttonLabelTertiaryHover = Color(0xFF0868C5),
-        buttonLabelTertiaryPressed = Color(0xFF0D589B),
-        buttonLabelTertiaryInverseDefault = Color(0xFF83DFFF),
-        buttonLabelTertiaryInverseHover = Color(0xFFB5EAFF),
-        buttonLabelTertiaryInversePressed = Color(0xFFD6F3FF),
-        buttonLabelTextDefault = Color(0xFF0088FF),
-        buttonLabelTextHover = Color(0xFF0868C5),
-        buttonLabelTextPressed = Color(0xFF0D589B),
-        buttonLabelTextInverseDefault = Color(0xFF83DFFF),
-        buttonLabelTextInverseHover = Color(0xFFB5EAFF),
-        buttonLabelTextInversePressed = Color(0xFFD6F3FF),
       ),
       checkbox = CheckboxTokens(
         checkboxBgUnselectedHover = Color(0xFFEDFAFF),
@@ -1296,8 +1296,6 @@ data class CosmosBrand(
         checkboxBorderSelectedDefault = Color(0xFF0088FF),
       ),
       radio = RadioTokens(
-        radioBgHover = Color(0xFFEDFAFF),
-        radioBgPressed = Color(0xFFD6F3FF),
         radioBorderUnselectedHover = Color(0xFF0088FF),
         radioBorderUnselectedPressed = Color(0xFF0868C5),
         radioBorderSelectedDefault = Color(0xFF0088FF),
@@ -1306,7 +1304,12 @@ data class CosmosBrand(
         radioDotSelectedDefault = Color(0xFF0088FF),
         radioDotSelectedHover = Color(0xFF0698FF),
         radioDotSelectedPressed = Color(0xFF0868C5),
+        radioBgHover = Color(0xFFEDFAFF),
+        radioBgPressed = Color(0xFFD6F3FF),
         radioStateLayerSelected = Color(0xFF0088FF),
+      ),
+      input = InputTokens(
+        inputBorderActive = Color(0xFF0088FF),
       ),
       chip = ChipTokens(
         chipBgSelectedDefault = Color(0xFFEDFAFF),
@@ -1332,8 +1335,8 @@ data class CosmosBrand(
         snackbarLabelControlTintedNeutralPressed = Color(0xFF0D589B),
       ),
       badge = BadgeTokens(
-        badgeBgStrongBrand = Color(0xFF0088FF),
         badgeBgSubtleBrand = Color(0xFFEDFAFF),
+        badgeBgStrongBrand = Color(0xFF0088FF),
         badgeLabelSubtleBrand = Color(0xFF0088FF),
         badgeDotBrand = Color(0xFF0088FF),
       ),
@@ -1354,10 +1357,10 @@ data class CosmosBrand(
         switchTrackOnDefault = Color(0xFF0088FF),
         switchTrackOnHover = Color(0xFF0868C5),
         switchTrackOnPressed = Color(0xFF0D589B),
+        switchOutlinedIconOn = Color(0xFF0088FF),
         switchIconOnDefault = Color(0xFF0088FF),
         switchIconOnHover = Color(0xFF0868C5),
         switchIconOnPressed = Color(0xFF0D589B),
-        switchOutlinedIconOn = Color(0xFF0088FF),
       ),
       segmentedControl = SegmentedControlTokens(
         segmentedControlNeutralLabelSelectedDefault = Color(0xFF0088FF),
@@ -1375,14 +1378,14 @@ data class CosmosBrand(
         segmentedControlTintedIconSelectedDefault = Color(0xFF0088FF),
         segmentedControlTintedIconSelectedPressed = Color(0xFF0D589B),
       ),
+      menu = MenuTokens(
+        menuCheckDefault = Color(0xFF0088FF),
+        menuCheckPressed = Color(0xFF0868C5),
+      ),
       slider = SliderTokens(
         sliderTrackActive = Color(0xFF0088FF),
         sliderHaloHover = Color(0xFFEDFAFF),
         sliderHaloPressed = Color(0xFFD6F3FF),
-      ),
-      menu = MenuTokens(
-        menuCheckDefault = Color(0xFF0088FF),
-        menuCheckPressed = Color(0xFF0868C5),
       ),
       tooltip = TooltipTokens(
         tooltipPrimaryLabelLight = Color(0xFF0088FF),
@@ -1390,9 +1393,6 @@ data class CosmosBrand(
         tooltipPrimaryLabelLightPressed = Color(0xFF0D589B),
         tooltipControlBgLightHover = Color(0xFFEDFAFF),
         tooltipControlBgLightPressed = Color(0xFFD6F3FF),
-      ),
-      input = InputTokens(
-        inputBorderActive = Color(0xFF0088FF),
       ),
     )
 
@@ -1404,20 +1404,20 @@ data class CosmosBrand(
         colorControlBrand = Color(0xFFFF4929),
         colorControlBrandHover = Color(0xFFFE2B11),
         colorControlBrandPressed = Color(0xFFEF1107),
-        colorControlBrandSubtle = Color(0xFFFFE0D4),
-        colorControlBrandSubtleHover = Color(0xFFFFBCA8),
         colorControlBrandSubtlest = Color(0xFFFFF2ED),
         colorControlBrandSubtlestHover = Color(0xFFFFE0D4),
         colorControlBrandSubtlestPressed = Color(0xFFFFBCA8),
+        colorControlBrandSubtle = Color(0xFFFFE0D4),
+        colorControlBrandSubtleHover = Color(0xFFFFBCA8),
         colorControlBrandInverse = Color(0xFFFF8F71),
         colorTextBrand = Color(0xFFFF4929),
         colorTextBrandHover = Color(0xFFFE2B11),
         colorTextBrandPressed = Color(0xFFEF1107),
-        colorTextOnBrandSubtlestHover = Color(0xFFEF1107),
-        colorTextOnBrandSubtlestPressed = Color(0xFFC6080A),
         colorTextBrandInverse = Color(0xFFFFBCA8),
         colorTextBrandInverseHover = Color(0xFFFFE0D4),
         colorTextBrandInversePressed = Color(0xFFFFF2ED),
+        colorTextOnBrandSubtlestHover = Color(0xFFEF1107),
+        colorTextOnBrandSubtlestPressed = Color(0xFFC6080A),
         colorBorderBrand = Color(0xFFFF4929),
         colorBorderBrandHover = Color(0xFFFE2B11),
         colorBorderBrandPressed = Color(0xFFEF1107),
@@ -1427,11 +1427,11 @@ data class CosmosBrand(
         colorIconBrand = Color(0xFFFF4929),
         colorIconBrandHover = Color(0xFFFE2B11),
         colorIconBrandPressed = Color(0xFFEF1107),
-        colorIconOnBrandSubtlestHover = Color(0xFFEF1107),
-        colorIconOnBrandSubtlestPressed = Color(0xFFC6080A),
         colorIconBrandInverse = Color(0xFFFF8F71),
         colorIconBrandInverseHover = Color(0xFFFFBCA8),
         colorIconBrandInversePressed = Color(0xFFFFE0D4),
+        colorIconOnBrandSubtlestHover = Color(0xFFEF1107),
+        colorIconOnBrandSubtlestPressed = Color(0xFFC6080A),
       ),
       typeface = TypefaceTokens(
         typefaceDefault = "Lato",
@@ -1532,6 +1532,24 @@ data class CosmosBrand(
         buttonBgTextPressed = Color(0xFFFFE0D4),
         buttonBgTextInverseHover = Color(0xFFFF8F71),
         buttonBgTextInversePressed = Color(0xFFFF8F71),
+        buttonLabelSecondaryDefault = Color(0xFFFF4929),
+        buttonLabelSecondaryHover = Color(0xFFEF1107),
+        buttonLabelSecondaryPressed = Color(0xFFC6080A),
+        buttonLabelSecondaryInverseDefault = Color(0xFFFFBCA8),
+        buttonLabelSecondaryInverseHover = Color(0xFFFFE0D4),
+        buttonLabelSecondaryInversePressed = Color(0xFFFFF2ED),
+        buttonLabelTertiaryDefault = Color(0xFFFF4929),
+        buttonLabelTertiaryHover = Color(0xFFEF1107),
+        buttonLabelTertiaryPressed = Color(0xFFC6080A),
+        buttonLabelTertiaryInverseDefault = Color(0xFFFFBCA8),
+        buttonLabelTertiaryInverseHover = Color(0xFFFFE0D4),
+        buttonLabelTertiaryInversePressed = Color(0xFFFFF2ED),
+        buttonLabelTextDefault = Color(0xFFFF4929),
+        buttonLabelTextHover = Color(0xFFEF1107),
+        buttonLabelTextPressed = Color(0xFFC6080A),
+        buttonLabelTextInverseDefault = Color(0xFFFFBCA8),
+        buttonLabelTextInverseHover = Color(0xFFFFE0D4),
+        buttonLabelTextInversePressed = Color(0xFFFFF2ED),
         buttonBorderSecondaryDefault = Color(0xFFFF4929),
         buttonBorderSecondaryHover = Color(0xFFFE2B11),
         buttonBorderSecondaryPressed = Color(0xFFEF1107),
@@ -1558,24 +1576,6 @@ data class CosmosBrand(
         buttonIconTextInverseDefault = Color(0xFFFF8F71),
         buttonIconTextInverseHover = Color(0xFFFFBCA8),
         buttonIconTextInversePressed = Color(0xFFFFE0D4),
-        buttonLabelSecondaryDefault = Color(0xFFFF4929),
-        buttonLabelSecondaryHover = Color(0xFFEF1107),
-        buttonLabelSecondaryPressed = Color(0xFFC6080A),
-        buttonLabelSecondaryInverseDefault = Color(0xFFFFBCA8),
-        buttonLabelSecondaryInverseHover = Color(0xFFFFE0D4),
-        buttonLabelSecondaryInversePressed = Color(0xFFFFF2ED),
-        buttonLabelTertiaryDefault = Color(0xFFFF4929),
-        buttonLabelTertiaryHover = Color(0xFFEF1107),
-        buttonLabelTertiaryPressed = Color(0xFFC6080A),
-        buttonLabelTertiaryInverseDefault = Color(0xFFFFBCA8),
-        buttonLabelTertiaryInverseHover = Color(0xFFFFE0D4),
-        buttonLabelTertiaryInversePressed = Color(0xFFFFF2ED),
-        buttonLabelTextDefault = Color(0xFFFF4929),
-        buttonLabelTextHover = Color(0xFFEF1107),
-        buttonLabelTextPressed = Color(0xFFC6080A),
-        buttonLabelTextInverseDefault = Color(0xFFFFBCA8),
-        buttonLabelTextInverseHover = Color(0xFFFFE0D4),
-        buttonLabelTextInversePressed = Color(0xFFFFF2ED),
       ),
       checkbox = CheckboxTokens(
         checkboxBgUnselectedHover = Color(0xFFFFF2ED),
@@ -1588,8 +1588,6 @@ data class CosmosBrand(
         checkboxBorderSelectedDefault = Color(0xFFFF4929),
       ),
       radio = RadioTokens(
-        radioBgHover = Color(0xFFFFF2ED),
-        radioBgPressed = Color(0xFFFFE0D4),
         radioBorderUnselectedHover = Color(0xFFFF4929),
         radioBorderUnselectedPressed = Color(0xFFEF1107),
         radioBorderSelectedDefault = Color(0xFFFF4929),
@@ -1598,7 +1596,12 @@ data class CosmosBrand(
         radioDotSelectedDefault = Color(0xFFFF4929),
         radioDotSelectedHover = Color(0xFFFE2B11),
         radioDotSelectedPressed = Color(0xFFEF1107),
+        radioBgHover = Color(0xFFFFF2ED),
+        radioBgPressed = Color(0xFFFFE0D4),
         radioStateLayerSelected = Color(0xFFFF4929),
+      ),
+      input = InputTokens(
+        inputBorderActive = Color(0xFFFF4929),
       ),
       chip = ChipTokens(
         chipBgSelectedDefault = Color(0xFFFFF2ED),
@@ -1624,8 +1627,8 @@ data class CosmosBrand(
         snackbarLabelControlTintedNeutralPressed = Color(0xFFC6080A),
       ),
       badge = BadgeTokens(
-        badgeBgStrongBrand = Color(0xFFFF4929),
         badgeBgSubtleBrand = Color(0xFFFFF2ED),
+        badgeBgStrongBrand = Color(0xFFFF4929),
         badgeLabelSubtleBrand = Color(0xFFFF4929),
         badgeDotBrand = Color(0xFFFF4929),
       ),
@@ -1646,10 +1649,10 @@ data class CosmosBrand(
         switchTrackOnDefault = Color(0xFFFF4929),
         switchTrackOnHover = Color(0xFFFE2B11),
         switchTrackOnPressed = Color(0xFFEF1107),
+        switchOutlinedIconOn = Color(0xFFFF4929),
         switchIconOnDefault = Color(0xFFFF4929),
         switchIconOnHover = Color(0xFFEF1107),
         switchIconOnPressed = Color(0xFFC6080A),
-        switchOutlinedIconOn = Color(0xFFFF4929),
       ),
       segmentedControl = SegmentedControlTokens(
         segmentedControlNeutralLabelSelectedDefault = Color(0xFFFF4929),
@@ -1667,14 +1670,14 @@ data class CosmosBrand(
         segmentedControlTintedIconSelectedDefault = Color(0xFFFF4929),
         segmentedControlTintedIconSelectedPressed = Color(0xFFC6080A),
       ),
+      menu = MenuTokens(
+        menuCheckDefault = Color(0xFFFF4929),
+        menuCheckPressed = Color(0xFFEF1107),
+      ),
       slider = SliderTokens(
         sliderTrackActive = Color(0xFFFF4929),
         sliderHaloHover = Color(0xFFFFF2ED),
         sliderHaloPressed = Color(0xFFFFE0D4),
-      ),
-      menu = MenuTokens(
-        menuCheckDefault = Color(0xFFFF4929),
-        menuCheckPressed = Color(0xFFEF1107),
       ),
       tooltip = TooltipTokens(
         tooltipPrimaryLabelLight = Color(0xFFFF4929),
@@ -1682,9 +1685,6 @@ data class CosmosBrand(
         tooltipPrimaryLabelLightPressed = Color(0xFFC6080A),
         tooltipControlBgLightHover = Color(0xFFFFF2ED),
         tooltipControlBgLightPressed = Color(0xFFFFE0D4),
-      ),
-      input = InputTokens(
-        inputBorderActive = Color(0xFFFF4929),
       ),
     )
 
@@ -1696,20 +1696,20 @@ data class CosmosBrand(
         colorControlBrand = Color(0xFFF45900),
         colorControlBrandHover = Color(0xFFCC4102),
         colorControlBrandPressed = Color(0xFFA1340B),
-        colorControlBrandSubtle = Color(0xFFFFEDD3),
-        colorControlBrandSubtleHover = Color(0xFFFFD7A5),
         colorControlBrandSubtlest = Color(0xFFFFF7EC),
         colorControlBrandSubtlestHover = Color(0xFFFFEDD3),
         colorControlBrandSubtlestPressed = Color(0xFFFFD7A5),
+        colorControlBrandSubtle = Color(0xFFFFEDD3),
+        colorControlBrandSubtleHover = Color(0xFFFFD7A5),
         colorControlBrandInverse = Color(0xFFFF9332),
         colorTextBrand = Color(0xFFF45900),
         colorTextBrandHover = Color(0xFFCC4102),
         colorTextBrandPressed = Color(0xFFA1340B),
-        colorTextOnBrandSubtlestHover = Color(0xFFA1340B),
-        colorTextOnBrandSubtlestPressed = Color(0xFF822D0C),
         colorTextBrandInverse = Color(0xFFFFBB6D),
         colorTextBrandInverseHover = Color(0xFFFFD7A5),
         colorTextBrandInversePressed = Color(0xFFFFEDD3),
+        colorTextOnBrandSubtlestHover = Color(0xFFA1340B),
+        colorTextOnBrandSubtlestPressed = Color(0xFF822D0C),
         colorBorderBrand = Color(0xFFF45900),
         colorBorderBrandHover = Color(0xFFCC4102),
         colorBorderBrandPressed = Color(0xFFA1340B),
@@ -1719,11 +1719,11 @@ data class CosmosBrand(
         colorIconBrand = Color(0xFFF45900),
         colorIconBrandHover = Color(0xFFCC4102),
         colorIconBrandPressed = Color(0xFFA1340B),
-        colorIconOnBrandSubtlestHover = Color(0xFFA1340B),
-        colorIconOnBrandSubtlestPressed = Color(0xFF822D0C),
         colorIconBrandInverse = Color(0xFFFF9332),
         colorIconBrandInverseHover = Color(0xFFFFBB6D),
         colorIconBrandInversePressed = Color(0xFFFFD7A5),
+        colorIconOnBrandSubtlestHover = Color(0xFFA1340B),
+        colorIconOnBrandSubtlestPressed = Color(0xFF822D0C),
       ),
       typeface = TypefaceTokens(
         typefaceDefault = "Rubik",
@@ -1824,6 +1824,24 @@ data class CosmosBrand(
         buttonBgTextPressed = Color(0xFFFFEDD3),
         buttonBgTextInverseHover = Color(0xFFFF9332),
         buttonBgTextInversePressed = Color(0xFFFF9332),
+        buttonLabelSecondaryDefault = Color(0xFFF45900),
+        buttonLabelSecondaryHover = Color(0xFFA1340B),
+        buttonLabelSecondaryPressed = Color(0xFF822D0C),
+        buttonLabelSecondaryInverseDefault = Color(0xFFFFBB6D),
+        buttonLabelSecondaryInverseHover = Color(0xFFFFD7A5),
+        buttonLabelSecondaryInversePressed = Color(0xFFFFEDD3),
+        buttonLabelTertiaryDefault = Color(0xFFF45900),
+        buttonLabelTertiaryHover = Color(0xFFA1340B),
+        buttonLabelTertiaryPressed = Color(0xFF822D0C),
+        buttonLabelTertiaryInverseDefault = Color(0xFFFFBB6D),
+        buttonLabelTertiaryInverseHover = Color(0xFFFFD7A5),
+        buttonLabelTertiaryInversePressed = Color(0xFFFFEDD3),
+        buttonLabelTextDefault = Color(0xFFF45900),
+        buttonLabelTextHover = Color(0xFFA1340B),
+        buttonLabelTextPressed = Color(0xFF822D0C),
+        buttonLabelTextInverseDefault = Color(0xFFFFBB6D),
+        buttonLabelTextInverseHover = Color(0xFFFFD7A5),
+        buttonLabelTextInversePressed = Color(0xFFFFEDD3),
         buttonBorderSecondaryDefault = Color(0xFFF45900),
         buttonBorderSecondaryHover = Color(0xFFCC4102),
         buttonBorderSecondaryPressed = Color(0xFFA1340B),
@@ -1850,24 +1868,6 @@ data class CosmosBrand(
         buttonIconTextInverseDefault = Color(0xFFFF9332),
         buttonIconTextInverseHover = Color(0xFFFFBB6D),
         buttonIconTextInversePressed = Color(0xFFFFD7A5),
-        buttonLabelSecondaryDefault = Color(0xFFF45900),
-        buttonLabelSecondaryHover = Color(0xFFA1340B),
-        buttonLabelSecondaryPressed = Color(0xFF822D0C),
-        buttonLabelSecondaryInverseDefault = Color(0xFFFFBB6D),
-        buttonLabelSecondaryInverseHover = Color(0xFFFFD7A5),
-        buttonLabelSecondaryInversePressed = Color(0xFFFFEDD3),
-        buttonLabelTertiaryDefault = Color(0xFFF45900),
-        buttonLabelTertiaryHover = Color(0xFFA1340B),
-        buttonLabelTertiaryPressed = Color(0xFF822D0C),
-        buttonLabelTertiaryInverseDefault = Color(0xFFFFBB6D),
-        buttonLabelTertiaryInverseHover = Color(0xFFFFD7A5),
-        buttonLabelTertiaryInversePressed = Color(0xFFFFEDD3),
-        buttonLabelTextDefault = Color(0xFFF45900),
-        buttonLabelTextHover = Color(0xFFA1340B),
-        buttonLabelTextPressed = Color(0xFF822D0C),
-        buttonLabelTextInverseDefault = Color(0xFFFFBB6D),
-        buttonLabelTextInverseHover = Color(0xFFFFD7A5),
-        buttonLabelTextInversePressed = Color(0xFFFFEDD3),
       ),
       checkbox = CheckboxTokens(
         checkboxBgUnselectedHover = Color(0xFFFFF7EC),
@@ -1880,8 +1880,6 @@ data class CosmosBrand(
         checkboxBorderSelectedDefault = Color(0xFFF45900),
       ),
       radio = RadioTokens(
-        radioBgHover = Color(0xFFFFF7EC),
-        radioBgPressed = Color(0xFFFFEDD3),
         radioBorderUnselectedHover = Color(0xFFF45900),
         radioBorderUnselectedPressed = Color(0xFFA1340B),
         radioBorderSelectedDefault = Color(0xFFF45900),
@@ -1890,7 +1888,12 @@ data class CosmosBrand(
         radioDotSelectedDefault = Color(0xFFF45900),
         radioDotSelectedHover = Color(0xFFCC4102),
         radioDotSelectedPressed = Color(0xFFA1340B),
+        radioBgHover = Color(0xFFFFF7EC),
+        radioBgPressed = Color(0xFFFFEDD3),
         radioStateLayerSelected = Color(0xFFF45900),
+      ),
+      input = InputTokens(
+        inputBorderActive = Color(0xFFF45900),
       ),
       chip = ChipTokens(
         chipBgSelectedDefault = Color(0xFFFFF7EC),
@@ -1916,8 +1919,8 @@ data class CosmosBrand(
         snackbarLabelControlTintedNeutralPressed = Color(0xFF822D0C),
       ),
       badge = BadgeTokens(
-        badgeBgStrongBrand = Color(0xFFF45900),
         badgeBgSubtleBrand = Color(0xFFFFF7EC),
+        badgeBgStrongBrand = Color(0xFFF45900),
         badgeLabelSubtleBrand = Color(0xFFF45900),
         badgeDotBrand = Color(0xFFF45900),
       ),
@@ -1938,10 +1941,10 @@ data class CosmosBrand(
         switchTrackOnDefault = Color(0xFFF45900),
         switchTrackOnHover = Color(0xFFCC4102),
         switchTrackOnPressed = Color(0xFFA1340B),
+        switchOutlinedIconOn = Color(0xFFF45900),
         switchIconOnDefault = Color(0xFFF45900),
         switchIconOnHover = Color(0xFFA1340B),
         switchIconOnPressed = Color(0xFF822D0C),
-        switchOutlinedIconOn = Color(0xFFF45900),
       ),
       segmentedControl = SegmentedControlTokens(
         segmentedControlNeutralLabelSelectedDefault = Color(0xFFF45900),
@@ -1959,14 +1962,14 @@ data class CosmosBrand(
         segmentedControlTintedIconSelectedDefault = Color(0xFFF45900),
         segmentedControlTintedIconSelectedPressed = Color(0xFF822D0C),
       ),
+      menu = MenuTokens(
+        menuCheckDefault = Color(0xFFF45900),
+        menuCheckPressed = Color(0xFFA1340B),
+      ),
       slider = SliderTokens(
         sliderTrackActive = Color(0xFFF45900),
         sliderHaloHover = Color(0xFFFFF7EC),
         sliderHaloPressed = Color(0xFFFFEDD3),
-      ),
-      menu = MenuTokens(
-        menuCheckDefault = Color(0xFFF45900),
-        menuCheckPressed = Color(0xFFA1340B),
       ),
       tooltip = TooltipTokens(
         tooltipPrimaryLabelLight = Color(0xFFF45900),
@@ -1974,9 +1977,6 @@ data class CosmosBrand(
         tooltipPrimaryLabelLightPressed = Color(0xFF822D0C),
         tooltipControlBgLightHover = Color(0xFFFFF7EC),
         tooltipControlBgLightPressed = Color(0xFFFFEDD3),
-      ),
-      input = InputTokens(
-        inputBorderActive = Color(0xFFF45900),
       ),
     )
 
