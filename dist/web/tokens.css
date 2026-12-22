@@ -2372,10 +2372,12 @@
   --input-supporting-gap: 4px;
   /** Height of the field container. The label and value column is centred inside it, so the container has no vertical padding. Clears the 48px touch target. */
   --input-height: 56px;
-  /** Horizontal padding inside the container, on both sides. Icons and text both start this far from the edge. */
-  --input-padding-x: 12px;
-  /** Horizontal gap between an icon and the label and value column. */
-  --input-gap: 12px;
+  /** Horizontal padding between the edge of the container and whatever sits outermost, on both sides. The text column and the country segment add content-padding-x on top, so an icon sits 4px closer to the edge than text does and the two sides look even. */
+  --input-padding-x: 8px;
+  /** Left and right padding around the label and value column, and before the flag of the country segment. It adds to padding-x, so text and the flag keep 12px from the edge while an icon sits closer, which offsets the empty space inside the glyph box. It also adds to gap beside an icon. For the space outside the icons use padding-x. */
+  --input-content-padding-x: 4px;
+  /** Horizontal gap between an icon, or the country divider, and the label and value column. The column adds content-padding-x, so the space comes to 12px. Also the gap between the Clear button and a trailing icon. */
+  --input-gap: 8px;
   /** Fixed text before the value, such as a +91 country code, in both intents. Shown when the field has a value or is active. Use prefix-disabled when the field is disabled. */
   --input-prefix-default: #525252;
   /** Fixed text before the value in a disabled field. */
@@ -2450,7 +2452,7 @@
   --input-country-divider-width: 1px;
   /** Height of the rule between the country segment and the number, centred in the field. */
   --input-country-divider-height: 24px;
-  /** Gap between the country selector (flag, dial code and chevron) and the divider. The divider then sits input/gap away from the text column. */
+  /** Gap between the country selector (flag, dial code and chevron) and the divider. The divider then sits input/gap plus content-padding-x away from the text. */
   --input-country-divider-gap: 8px;
   /** Colour of the optional secondary line under the chip label, in every enabled state and both selection states. Use it for supporting detail such as a price or a date, never for the chip name. */
   --chip-secondary-text-default: #525252;

@@ -112,8 +112,10 @@ The Input examples frame (`1013:8`) shows realistic copy:
 | Measure | Token | Value |
 |---|---|---|
 | Container height | `input/height` | 56 |
-| Horizontal padding | `input/padding-x` | 12 |
-| Icon to text gap | `input/gap` | 12 |
+| Edge to icon | `input/padding-x` | 8 |
+| Edge to text or flag | `input/padding-x` (8) + `input/content-padding-x` (4) | 12 |
+| Icon to text gap | `input/gap` (8) + `input/content-padding-x` (4) | 12 |
+| Clear to trailing icon gap | `input/gap` | 8 |
 | Prefix to value gap | `input/prefix-gap` | 4 |
 | Icon size | `input/icon-size` | 24 |
 | Corner radius | `input/radius` | 12 |
@@ -125,7 +127,9 @@ The Input examples frame (`1013:8`) shows realistic copy:
 | Trailing button hit area | `input/touch-target` | 48 |
 
 - The text column is centred vertically: the 16 px label and the 24 px value row make 40, leaving 8 above and below.
-- Text and icons both start 12 from the edge. The supporting text starts at the container edge, not under the text.
+- **Icons sit 4 px closer to the edge than text does.** A 24 px glyph has 2 to 9 px of empty space inside its box, so at the same padding it looks further in than text. Text starts 12 from the edge. Search and calendar glyphs are now drawn 11.4 and 11.5 from it (15.4 and 15.5 before), and the read-only chevron 14.7 (18.7 before). The visibility glyph nearly fills its box, so it ends up slightly tight at 9.8. In Figma the text column carries the extra 4, and so does the start of Input / Country, because a flag fills its box. See [Optical side padding](../docs/design-decisions.md#17-optical-side-padding).
+- **Text beside a leading icon starts 44 from the edge**, 4 less than before. Text in a field without one does not move.
+- The supporting text starts at the container edge, not under the text.
 - The outline is drawn inside the container and stays 1 px in every state; the active field changes only its outline colour. `input/border-width-active` is kept as its own token so Active can thicken again without touching components.
 - **Web optical centring.** Browsers draw 12 px Lato half a pixel higher than Figma, so the small label and the supporting text shift down a quarter of `space-3xs`. 16 px text matches.
 
@@ -225,7 +229,8 @@ A mobile number field is the Input with **Show Country** on. A country segment s
 | Chevron | `input/country-chevron-size`, coloured `input/icon-default` / `input/icon-disabled` | 20 |
 | Divider | `input/country-divider` → `color.border`; disabled `input/country-divider-disabled` → `border-disabled-subtle`; `input/country-divider-width` × `input/country-divider-height` | #D4D4D4, 1 × 24 |
 | Selector to divider | `input/country-divider-gap` | 8 |
-| Divider to text | `input/gap` | 12 |
+| Edge to flag | `input/padding-x` (8) + `input/content-padding-x` (4) | 12 |
+| Divider to text | `input/gap` (8) + `input/content-padding-x` (4) | 12 |
 
 - **Flags** are flag-icons 7.5.0 (MIT licence), 4 by 3. The flag has no outline. Its height is the one size with no token: it follows the artwork from `input/country-flag-width`, in Figma as an 18 px height and in CSS as `aspect-ratio: 4 / 3`. The Figma Icons page holds 14 as `Flag / XX` components in a Flags frame: IN, AE, US, GB, SG, QA, KW, BH, TH, MY, AU, CA, NP and LK. Code bundles every country. A flag keeps its colours when the field is disabled; only the code, chevron and divider grey out.
 - **The dial code stays regular and `text-primary`.** It is the selected value of the segment, not a hint, but regular weight keeps the typed number, in bold, as the focus. This is different from the Input `prefix`, which stays `text-secondary`; a phone field does not also use the prefix.
@@ -252,7 +257,7 @@ A mobile number field is the Input with **Show Country** on. A country segment s
 
 ## Token reference
 
-60 tokens under `component.input` in `tokens/tokens.json`, mirrored 1:1 as `input/*` in the Figma `component` collection:
+61 tokens under `component.input` in `tokens/tokens.json`, mirrored 1:1 as `input/*` in the Figma `component` collection:
 
 | Group | Count |
 |---|---|
@@ -261,7 +266,7 @@ A mobile number field is the Input with **Show Country** on. A country segment s
 | Text: `label-{default,error,disabled}`, `value-{default,disabled}`, `placeholder`, `prefix-{default,disabled}`, `caret-{default,error}` | 10 |
 | Icons: `icon-{default,disabled}` | 2 |
 | Supporting: `supporting-{default,error,disabled}`, `supporting-icon-error` | 4 |
-| Dimensions: `height`, `padding-x`, `gap`, `prefix-gap`, `icon-size`, `radius`, `border-width`, `border-width-active`, `caret-width`, `supporting-padding-top`, `supporting-gap`, `supporting-icon-size` | 12 |
+| Dimensions: `height`, `padding-x`, `content-padding-x`, `gap`, `prefix-gap`, `icon-size`, `radius`, `border-width`, `border-width-active`, `caret-width`, `supporting-padding-top`, `supporting-gap`, `supporting-icon-size` | 13 |
 | Trailing button: `touch-target`, `focus-ring`, `focus-ring-width`, `focus-ring-offset`, `focus-ring-radius` | 5 |
 | Country segment: `country-gap`, `country-chevron-gap`, `country-divider-gap`, `country-flag-container-size`, `country-flag-width`, `country-flag-radius`, `country-code`, `country-code-disabled`, `country-chevron-size`, `country-divider`, `country-divider-disabled`, `country-divider-{width,height}` | 13 |
 

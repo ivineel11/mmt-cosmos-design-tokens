@@ -34,12 +34,18 @@
   cursor: text;
 }
 
+/*
+ * Side padding is split in two. The field holds the part every edge shares, and the text column
+ * adds the rest. A glyph has empty space inside its own box, so an icon skips the second part and
+ * looks as far from the edge as the text does.
+ */
 .content {
   display: flex;
   flex: 1;
   flex-direction: column;
   justify-content: center;
   min-width: 0;
+  padding-inline: var(--input-content-padding-x);
 }
 
 /*

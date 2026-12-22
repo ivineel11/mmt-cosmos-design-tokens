@@ -1120,6 +1120,7 @@ object CosmosTokens {
   val inputCaretDefault = Color(0xFF0A0A0A)
   val inputCaretError = Color(0xFFC10007)
   val inputCaretWidth = 2.dp
+  val inputContentPaddingX = 4.dp
   val inputCountryChevronGap = 4.dp
   val inputCountryChevronSize = 20.dp
   val inputCountryCode = Color(0xFF0A0A0A)
@@ -1137,7 +1138,7 @@ object CosmosTokens {
   val inputFocusRingOffset = 2.dp
   val inputFocusRingRadius = 999.dp
   val inputFocusRingWidth = 2.dp
-  val inputGap = 12.dp
+  val inputGap = 8.dp
   val inputHeight = 56.dp
   val inputIconDefault = Color(0xFF525252)
   val inputIconDisabled = Color(0xFFA1A1A1)
@@ -1145,7 +1146,7 @@ object CosmosTokens {
   val inputLabelDefault = Color(0xFF525252)
   val inputLabelDisabled = Color(0xFFA1A1A1)
   val inputLabelError = Color(0xFFC10007)
-  val inputPaddingX = 12.dp
+  val inputPaddingX = 8.dp
   val inputPlaceholder = Color(0xFF525252)
   val inputPrefixDefault = Color(0xFF525252)
   val inputPrefixDisabled = Color(0xFFA1A1A1)

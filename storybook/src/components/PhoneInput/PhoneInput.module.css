@@ -1,6 +1,6 @@
 /*
  * PhoneInput country segment: components/input.md, "Phone number field". Every value is an
- * input/* or semantic token. The segment sits in Input's start slot, input/gap from the text,
+ * input/* or semantic token. The segment sits in Input's start slot, input/gap plus input/content-padding-x from the text,
  * with input/country-divider-gap between the selector and the divider.
  */
 
@@ -9,6 +9,8 @@
   flex: none;
   align-items: center;
   gap: var(--input-country-divider-gap);
+  /* The flag fills its box, so it keeps the full side padding, as text does. */
+  padding-inline-start: var(--input-content-padding-x);
   --_code: var(--input-country-code);
   --_chevron: var(--input-icon-default);
   --_divider: var(--input-country-divider);
