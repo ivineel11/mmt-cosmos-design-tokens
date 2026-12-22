@@ -2,7 +2,7 @@
 
 [Cosmos](../README.md) / [Documentation](../README.md#documentation)
 
-Use this guide to choose roles and review changes. Jump to [colour roles](#3-semantic-color-taxonomy), [typography](#which-text-role), [brands](#14-brands-makemytrip-mybiz-and-goibibo), [contrast exceptions](#15-azure-contrast-exception-31-following-apple) or [motion](#16-motion-tokens).
+Use this guide to choose roles and review changes. Jump to [colour roles](#3-semantic-color-taxonomy), [typography](#which-text-role), [brands](#14-brands-makemytrip-mybiz-and-goibibo), [contrast exceptions](#15-azure-contrast-exception-31-following-apple), [motion](#16-motion-tokens) or [optical side padding](#17-optical-side-padding).
 
 ## 1. Three-tier token model (primitives → semantic → component)
 
@@ -14,7 +14,7 @@ Use this guide to choose roles and review changes. Jump to [colour roles](#3-sem
 
 **Why:** Primitives can be updated globally (e.g. re-tint the brand palette) without touching component code. Semantic tokens give engineers stable, meaningful API names that survive palette changes. Component tokens give each component a complete, enumerable surface that Figma variables bind to 1:1 — which is what lets a design and its implementation be checked against the same key names.
 
-A component tier is only worth the key count when a component has enough variant × state combinations to make the mapping non-obvious. Button (299 tokens), Checkbox (65 tokens), Radio (57 tokens) and Chip (82 tokens, shared by the horizontal and vertical sets) qualify; a one-off layout does not — use semantic tokens there.
+A component tier is only worth the key count when a component has enough variant × state combinations to make the mapping non-obvious. Button (300 tokens), Checkbox (65 tokens), Radio (57 tokens) and Chip (85 tokens, shared by the horizontal and vertical sets) qualify; a one-off layout does not — use semantic tokens there.
 
 ## 2. Tokens Studio as the authoring format
 
@@ -400,3 +400,68 @@ Entrances on the web are CSS transitions started with `@starting-style`, not key
 **No animation library needed.** CSS transitions, `@starting-style` and the Web Animations API cover every current component, and the spring tokens work in plain CSS. A library such as Motion (motion.dev) is worth adding only for gesture-driven or layout animations CSS cannot do, such as drag-to-dismiss or shared-element transitions. `tokens.ts` already hands it each spring in the shape it takes.
 
 **In Figma** the tokens are number and string variables in the primitives and MakeMyTrip collections. No Figma property can bind a duration or a curve, so they have no scopes: they are a reference in the Variables panel and Dev Mode, not something to apply to a layer. Brands share the same motion.
+
+## 17. Optical side padding
+
+**An icon sits 4px closer to the edge than text does.** Equal padding on both sides of a control looks uneven when one side ends in an icon, because a glyph has empty space inside its own box. Decided for [Chip](../components/chip.md#dimensions) and [Button](../components/button.md#side-padding) on 2026-12-22.
+
+**The cause.** Empty space on each side of a glyph, in px, measured from the icon paths. Text has about 0 to 1px of its own.
+
+| Glyph | 16 | 20 | 24 |
+|---|---|---|---|
+| Chevron right (right side) | 6.2 | 7.8 | 9.3 |
+| Close | 3.8 | 4.7 | 5.7 |
+| Plus, minus, bookmark | 3.7 | 4.6 | 5.5 |
+| Check, person, bell | 3.0 | 3.8 | 4.5 |
+| Search (left side), calendar, edit | 2.3 | 2.8 to 2.9 | 3.4 to 3.5 |
+| Info, flight, spinner | 1.7 | 2.1 | 2.5 |
+
+**Why 4px, for every icon and size.** It is the closest spacing step to the space inside the glyphs used most: plus, close and check. The chevron ends up slightly loose, and glyphs that nearly fill their box, such as info and the spinner, slightly tight. Both are closer to even than a value per icon is worth: people swap icons freely, and the padding must not change when they do.
+
+### How it is built
+
+The padding is split in two, so nothing has to know whether an icon is showing.
+
+| Part | Token | Holds |
+|---|---|---|
+| Control | `{component}/padding-x-*` | The space every edge shares, 4px less than the text needs |
+| Content, around the text | `{component}/content-padding-x` | The other 4px. Also separates the text from an icon beside it |
+| Between the two | `{component}/gap-*` | Only what the text-to-icon gap needs beyond that 4px, often 0 |
+
+| | Button, S / M / L | Chip, S / M / L |
+|---|---|---|
+| Edge to text | 12 / 16 / 20 | 8 / 12 / 16 |
+| Edge to icon | 8 / 12 / 16 | 4 / 8 / 12 |
+| Text to icon | 4 / 4 / 4 | 4 / 4 / 8 |
+
+- **Figma:** wrap the text in a `Content` auto layout frame and bind its left and right padding to `content-padding-x`. A boolean property can hide an icon but cannot change padding, so this avoids extra variants.
+- **Web:** `padding-inline` on the label or content element.
+- **SwiftUI and Compose:** horizontal padding on the `Text`, inside the padding of the row.
+- **Images are content.** A photo or avatar fills its box, so it goes inside `Content` and keeps the full padding.
+
+### When to use it
+
+Use it when all three are true:
+
+1. An icon sits beside text at the padded edge of a control.
+2. Its usual glyphs have about 4px or more of empty space.
+3. Nothing above or below needs to line up with that edge.
+
+| Component | Decision |
+|---|---|
+| Button, Chip | Applied |
+| Snackbar and Rich tooltip close buttons | Same problem, not fixed yet. The extra space also comes from the invisible hit area, so each needs its own layout change |
+| Chip / Vertical trailing icon, Input read-only chevron | Small cases, not fixed yet |
+| Menu, List | Leave. Icons share an edge with checks, shortcuts, badges and switches in other rows |
+| Segmented control | Leave. Its content is centred, so the shift is only about 1px |
+| Badge, Tab, Plain tooltip, Checkbox, Radio, Switch, Slider | Leave. No icon beside text at a padded edge |
+
+### Rejected alternatives
+
+- **Trim the glyph boxes.** Every icon would get a different width, so swapping one would resize the control and break icon columns.
+- **Set the padding per icon.** More exact, but every new glyph would need a value on every platform.
+- **Reduce the padding only when an icon shows.** It works in code, but Figma would need a variant for each icon combination.
+
+### If you build your own control from these tokens
+
+Text needs **both** paddings. Using `button/padding-x-*` or `chip/padding-x-*` alone puts the text 4px too close to the edge.

@@ -25,6 +25,7 @@ const label = token("label.large.bold").value as {
 const fill = value("button.bg-primary-default");
 const white = value("button.label-primary-default");
 const padding = px("button.padding-x-lg");
+const labelPadding = px("button.content-padding-x");
 const radius = px("button.radius-lg");
 const gap = px("button.gap-sm");
 const height = px("button.min-height-lg");
@@ -47,7 +48,9 @@ export const assembly: Study = () => {
     const size = parseFloat(label.fontSize) * 2;
     const caption = compact ? "Search" : "Search flights";
     c.font = label.fontWeight + " " + size + "px " + s.lato;
-    const width = c.measureText(caption).width + 2 * (icon + gap + padding * 2);
+    const width =
+      c.measureText(caption).width +
+      2 * (icon + gap + (padding + labelPadding) * 2);
     const left = -width / 2,
       right = width / 2;
     c.globalAlpha = ease(s.enter * 4);

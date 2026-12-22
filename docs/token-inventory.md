@@ -6,9 +6,9 @@ See [mappings](token-mappings.md) for aliases. Edit the role descriptions and co
 
 <!-- generated:totals -->
 
-[Primitives](#primitive-tokens-320) · [Semantic roles](#semantic-tokens-421) · [Components](#component-tokens-1124) · [Retired tokens](#retired-tokens)
+[Primitives](#primitive-tokens-320) · [Semantic roles](#semantic-tokens-421) · [Components](#component-tokens-1125) · [Retired tokens](#retired-tokens)
 
-**Totals:** 320 primitive tokens · 421 semantic tokens (293 colors + 1 typeface + 4 weight + 36 typography + 10 radius + 3 stroke + 8 icon + 14 space + 29 opacity + 7 shadow + 8 duration + 5 easing + 3 spring) · 1124 component tokens (299 `button/*` + 65 `checkbox/*` + 57 `radio/*` + 60 `input/*` + 85 `chip/*` + 117 `snackbar/*` + 42 `badge/*` + 45 `tab/*` + 62 `list/*` + 55 `switch/*` + 50 `segmented-control/*` + 68 `menu/*` + 47 `slider/*` + 72 `tooltip/*`) · **1973 values on web** · **2057 on iOS and Android** · **0 gradients**
+**Totals:** 320 primitive tokens · 421 semantic tokens (293 colors + 1 typeface + 4 weight + 36 typography + 10 radius + 3 stroke + 8 icon + 14 space + 29 opacity + 7 shadow + 8 duration + 5 easing + 3 spring) · 1125 component tokens (300 `button/*` + 65 `checkbox/*` + 57 `radio/*` + 60 `input/*` + 85 `chip/*` + 117 `snackbar/*` + 42 `badge/*` + 45 `tab/*` + 62 `list/*` + 55 `switch/*` + 50 `segmented-control/*` + 68 `menu/*` + 47 `slider/*` + 72 `tooltip/*`) · **1974 values on web** · **2058 on iOS and Android** · **0 gradients**
 
 <!-- /generated:totals -->
 
@@ -659,13 +659,13 @@ Composite `{ duration, bounce }` springs, for motion that follows a gesture or c
 | `spring.smooth` | Sheets, panels and cards settling after a drag, with no overshoot |
 | `spring.bouncy` | Rare moments only: a drag-to-dismiss release, a success confirmation |
 
-## Component tokens (1124)
+## Component tokens (1125)
 
 Component tokens are aliases onto the semantic tier, one key per property × variant × state. They exist so a Figma component can bind every visual property to a named variable and a code component can consume the identical key. Each group mirrors a Figma component set 1:1 and lives in the `component` variable collection.
 
 | Group | Tokens | Figma component set | Spec |
 |-------|--------|---------------------|------|
-| `button/*` | 299 | Button (`58:202`, 240 variants: Hierarchy x State x Size x Intent x Surface, with the Inverse surface for dark sections) | [`components/button.md`](../components/button.md) |
+| `button/*` | 300 | Button (`58:202`, 240 variants: Hierarchy x State x Size x Intent x Surface, with the Inverse surface for dark sections) | [`components/button.md`](../components/button.md) |
 | `checkbox/*` | 65 | Checkbox (`427:62`, 90 variants) | [`components/checkbox.md`](../components/checkbox.md) |
 | `radio/*` | 57 | Radio (`442:415`, 60 variants) | [`components/radio.md`](../components/radio.md) |
 | `chip/*` | 85 | Chip (`559:2943`, 60 variants) and Chip / Vertical (`592:327`, 60 variants) | [`components/chip.md`](../components/chip.md), [`components/chip-vertical.md`](../components/chip-vertical.md) |

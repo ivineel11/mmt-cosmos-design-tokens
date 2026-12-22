@@ -46,7 +46,7 @@ The set is **Button** (`58:202`) on the Button page. It has 240 variants across 
 ### Composition
 
 - **Container**: the fill, the outline (Secondary only) and the corner radius.
-- **Content row**, centred: spinner, leading icon, label, trailing icon, in that order. Only the label is always present.
+- **Content row**, centred: spinner, leading icon, label, trailing icon, in that order. Only the label is always present. It sits in its own `Content` frame, which adds the side padding that icons skip (see [Side padding](#side-padding)).
 - **Focus ring**: a separate rounded rectangle 4 px outside the container, shown only on keyboard focus.
 - **Tint** (Inverse only): a layer whose opacity binds a `button/bg-opacity-*` token, for the translucent inverse fills.
 
@@ -112,7 +112,7 @@ The code component also passes through native button attributes such as `onClick
 | 3 | Focus ring | `Focus Ring` | Focus only, 4 px outside the container |
 | 4 | Spinner | `Spinner` (Icon / spinner) | Optional |
 | 5 | Leading icon | `Icon Leading` (Icon / plus by default) | Optional |
-| 6 | Label | `Label` | Always shown |
+| 6 | Label | `Label`, inside `Content` | Always shown. `Content` adds 4 px on each side |
 | 7 | Trailing icon | `Icon Trailing` (Icon / chevron-right by default) | Optional |
 
 ### Dimensions
@@ -122,8 +122,11 @@ The code component also passes through native button attributes such as `onClick
 | Minimum height | `button/min-height-*` | 48 | 40 | 32 |
 | Minimum width | `button/min-width` | 86 | 86 | 86 |
 | Vertical padding | `button/padding-y-*` | 12 | 8 | 4 |
-| Horizontal padding | `button/padding-x-*` | 20 | 16 | 12 |
-| Gap between content | `button/gap-sm` | 4 | 4 | 4 |
+| Edge to label | `button/padding-x-*` + `button/content-padding-x` | 20 | 16 | 12 |
+| Edge to icon or spinner | `button/padding-x-*` | 16 | 12 | 8 |
+| Label side padding | `button/content-padding-x` | 4 | 4 | 4 |
+| Gap between label and icon | `button/content-padding-x` + `button/gap-sm` (0) | 4 | 4 | 4 |
+| Gap between spinner and leading icon | `button/gap-sm` | 0 | 0 | 0 |
 | Icon and spinner size | `button/icon-size-*` | 24 | 20 | 16 |
 | Corner radius | `button/radius-*` | 12 (`lg`) | 8 (`md`) | 8 (`md`) |
 | Label size and line height | `label/*/bold` | 16/24 | 14/20 | 12/16 |
@@ -137,6 +140,25 @@ The code component also passes through native button attributes such as `onClick
 - **The focus ring** sits 4 px outside the container on every side: a 2 px gap, then the 2 px ring. Its radius is the button radius plus 4, so it stays concentric with the corner.
 - **Label weight** uses `weight.button-label` at every size and in every hierarchy. Keep the family, size and line height from `label/*/bold` and bind the weight to this role. MakeMyTrip and myBiz use Lato Heavy (800). Goibibo uses Rubik SemiBold (600).
 - **Web optical centring.** Browsers draw 12 px Lato half a pixel higher and 14 px Lato half a pixel lower than Figma, so the Small and Medium labels shift by a quarter of `space-3xs`. 16 px text matches.
+
+### Side padding
+
+**Icons and the spinner sit 4 px closer to the edge than the label does.** A glyph does not fill its box: at Medium the plus has 4.6 px of empty space on each side and the chevron almost 8. With equal padding the icon side looks wider than the text side. The button keeps the smaller padding at its edge and the label adds the other 4 px, so both sides look even and a text-only button keeps its size.
+
+Visible space in px, from the edge to the painted glyph or letter:
+
+| Medium button | Text side | Icon side before | Icon side now |
+|---|---|---|---|
+| Leading plus, "Add traveller" | 16.0 | 20.6 | 16.6 |
+| Trailing chevron, "View details" | 15.9 | 23.8 | 19.8 |
+| Spinner, "Paying" | 16.2 | 18.1 | 14.1 |
+
+- **Each icon makes the button 4 px narrower** than equal padding would, unless it is held at `button/min-width` or fills its container.
+- **The chevron stays about 4 px loose and the spinner about 2 px tight.** One value covers every glyph, so swapping an icon never changes the padding.
+- **The gap stays 4 px at Large.** The visible space between icon and label is then about 0.6 of the font size at all three sizes. Chip uses 8 at Large.
+- **The spinner and a leading icon touch box to box.** With a plus, their own empty space leaves 5 to 8 px between them, slightly less than the 8 to 9 px before the label, so they read as a pair.
+
+[Optical side padding](../docs/design-decisions.md#17-optical-side-padding) has the reasoning and the rule for other components.
 
 ---
 
@@ -329,7 +351,7 @@ The brand blue and the myBiz and Goibibo primaries use the 3:1 floor of the azur
 ## Known gaps
 
 - **Medium and Small miss the touch target.** At 40 and 32 they rely on the layout for the rest of the 44 / 48 hit area (`button/min-height-md` and `-sm` say so in their descriptions).
-- **`button/gap-xs`, `gap-md` and `gap-lg` are defined but unused.** The Figma component applies `gap-sm` (4) at every size, so the space between icon and label does not grow with the button. Decide whether Large should take `gap-md` (8) before using the other steps.
+- **`button/gap-xs`, `gap-md` and `gap-lg` are defined but unused.** The Figma component applies `gap-sm` (0) at every size, on top of `content-padding-x` (4). The unused steps keep their old values (2, 8 and 12), so the four no longer form a scale. Do not pick from them.
 - **Inverse Primary pressed is 2.72:1 against near-black.** Primary hover and pressed reuse the light fills, which get darker. The white label keeps the button readable (3.52:1 at rest, 5.53:1 or more on hover and press), and the fill is a momentary state. Accepted so Primary stays one button on every surface.
 - **No truncation rule.** A label longer than its container overflows rather than ending in an ellipsis. Keep labels short; there is no multi-line button.
 - **No icon-only button.** A glyph without a label (close, share, favourite) needs its own component with an accessible name and a 48 hit area.
@@ -339,7 +361,7 @@ The brand blue and the myBiz and Goibibo primaries use the 3:1 floor of the azur
 
 ## Token reference
 
-299 tokens under `component.button` in `tokens/tokens.json`, mirrored 1:1 as `button/*` in the Figma `component` collection:
+300 tokens under `component.button` in `tokens/tokens.json`, mirrored 1:1 as `button/*` in the Figma `component` collection:
 
 | Group | Count |
 |---|---|
@@ -349,7 +371,7 @@ The brand blue and the myBiz and Goibibo primaries use the 3:1 floor of the azur
 | Labels: `label-{hierarchy}[-destructive]-{state}`, light and inverse | 64 |
 | Icons: `icon-{hierarchy}[-destructive]-{state}`, light and inverse | 64 |
 | Focus ring: `focus-ring`, `focus-ring-destructive`, `focus-ring-inverse`, `focus-ring-inverse-destructive`, `focus-ring-width`, `focus-ring-offset` | 6 |
-| Dimensions: `min-height-{lg,md,sm}`, `min-width`, `padding-x-{lg,md,sm}`, `padding-y-{lg,md,sm}`, `gap-{lg,md,sm,xs}`, `icon-size-{lg,md,sm}`, `radius-{xl,lg,md}`, `border-width` | 21 |
+| Dimensions: `min-height-{lg,md,sm}`, `min-width`, `padding-x-{lg,md,sm}`, `content-padding-x`, `padding-y-{lg,md,sm}`, `gap-{lg,md,sm,xs}`, `icon-size-{lg,md,sm}`, `radius-{xl,lg,md}`, `border-width` | 22 |
 | Motion: `spinner-duration`, `spinner-easing` | 2 |
 
 Platform names follow the standard pipeline: `button/bg-primary-hover` → `--button-bg-primary-hover` (CSS) → `buttonBgPrimaryHover` (Swift / Kotlin) → `tokens.button["bg-primary-hover"]` (TS, the default export of `dist/web/tokens.ts`). The brand colours above are brandable: on iOS read them from the `\.cosmosBrand` environment value and on Android from `LocalCosmosBrand`, not from `CosmosTokens`, so the button follows myBiz and Goibibo ([Brand switching](../docs/platform-usage.md#brands)).

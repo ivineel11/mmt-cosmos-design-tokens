@@ -250,6 +250,7 @@ object CosmosTokens {
   val buttonBorderTextInversePressed = Color(0x00FFFFFF)
   val buttonBorderTextPressed = Color(0x00FFFFFF)
   val buttonBorderWidth = 1.dp
+  val buttonContentPaddingX = 4.dp
   val buttonFocusRing = Color(0xFF0088FF)
   val buttonFocusRingDestructive = Color(0xFFC10007)
   val buttonFocusRingInverse = Color(0xFF48BBFF)
@@ -258,7 +259,7 @@ object CosmosTokens {
   val buttonFocusRingWidth = 2.dp
   val buttonGapLg = 12.dp
   val buttonGapMd = 8.dp
-  val buttonGapSm = 4.dp
+  val buttonGapSm = 0.dp
   val buttonGapXs = 2.dp
   val buttonIconPrimaryDefault = Color(0xFFFFFFFF)
   val buttonIconPrimaryDestructiveDefault = Color(0xFFFFFFFF)
@@ -395,9 +396,9 @@ object CosmosTokens {
   val buttonMinHeightMd = 40.dp
   val buttonMinHeightSm = 32.dp
   val buttonMinWidth = 86.dp
-  val buttonPaddingXLg = 20.dp
-  val buttonPaddingXMd = 16.dp
-  val buttonPaddingXSm = 12.dp
+  val buttonPaddingXLg = 16.dp
+  val buttonPaddingXMd = 12.dp
+  val buttonPaddingXSm = 8.dp
   val buttonPaddingYLg = 12.dp
   val buttonPaddingYMd = 8.dp
   val buttonPaddingYSm = 4.dp

@@ -129,8 +129,8 @@ test("browse categories and type-specific previews in each tier", async ({
   await expect(
     page.getByRole("link", { name: "color.azure.700" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: /Component 1,124/ }).click();
-  await categories.getByRole("button", { name: /Button 299/ }).click();
+  await page.getByRole("button", { name: /Component 1,125/ }).click();
+  await categories.getByRole("button", { name: /Button 300/ }).click();
   await expect(
     page.getByRole("link", { name: /\bbutton\.bg-primary-default(?=\s|$)/ }),
   ).toBeVisible();

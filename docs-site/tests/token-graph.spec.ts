@@ -64,7 +64,7 @@ test("Typography usage follows real component code through groups and Focus", as
   const used = edge(page, "label.medium.bold", buttonGroup);
   await expect(used).toHaveCount(1);
   await expect(edge(page, "label.medium.heavy", buttonGroup)).toHaveCount(0);
-  await button(page, "Component Button (299)").click();
+  await button(page, "Component Button (300)").click();
   await expect(used).toHaveAttribute("data-kind", "usage");
   await search(page).fill("label.medium.bold");
   await search(page).press("Enter");
@@ -192,7 +192,7 @@ test("large component groups open one level at a time and keep the full branch",
   page,
 }) => {
   const tokens = canvas(page).locator(".tg-token");
-  await button(page, "Component Button (299)").click();
+  await button(page, "Component Button (300)").click();
   await button(page, "Component Colours (260)").click();
   await expect(tokens).toHaveCount(0);
   await button(page, "Component Background (64)").click();

@@ -131,7 +131,7 @@ The root is a horizontal auto-layout row, `counterAxisAlignItems = CENTER`, hug 
 | Focus ring outset | 4 | 4 | 4 | `chip/focus-ring-offset` (2) + `chip/focus-ring-width` (2) |
 | Focus ring radius | 8 | 12 | 16 | `chip/focus-ring-radius-{sm,md,lg}` — always the chip radius plus 4, so the ring stays concentric |
 
-**Icons sit 4 px closer to the edge than text does.** A glyph does not fill its box: the Medium remove icon has almost 5 px of empty space on each side. With equal padding the icon side looks wider than the text side. The chip keeps the smaller padding at its edge and `Content` adds the other 4 px around the text, so both sides look even and a text-only chip is unchanged. The leading image fills its box, so it sits inside `Content` and keeps the full padding. Icons that nearly fill their box, such as info, end up slightly closer to the edge than the text.
+**Icons sit 4 px closer to the edge than text does.** A glyph does not fill its box: the Medium remove icon has almost 5 px of empty space on each side. With equal padding the icon side looks wider than the text side. The chip keeps the smaller padding at its edge and `Content` adds the other 4 px around the text, so both sides look even and a text-only chip is unchanged. The leading image fills its box, so it sits inside `Content` and keeps the full padding. Icons that nearly fill their box, such as info, end up slightly closer to the edge than the text. The same rule applies to Button; see [Optical side padding](../docs/design-decisions.md#17-optical-side-padding).
 
 Glyphs never set the height: Medium 20 px glyphs sit inside a 24 px content box (32 − 4 − 4) and Large 24 px glyphs fill theirs exactly (40 − 8 − 8), so both chips keep their min-height.
 

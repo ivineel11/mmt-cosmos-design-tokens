@@ -1928,12 +1928,12 @@
   --button-min-height-lg: 48px;
   /** Minimum width of every button, the same at all three sizes. One shared value means a stretched button keeps its width when its size changes; buttons still grow to fit longer labels, and short labels such as OK render at this width. */
   --button-min-width: 86px;
-  /** Horizontal padding of the small button. */
-  --button-padding-x-sm: 12px;
-  /** Horizontal padding of the medium button. */
-  --button-padding-x-md: 16px;
-  /** Horizontal padding of the large button. */
-  --button-padding-x-lg: 20px;
+  /** Left and right padding between the edge of the small button and whatever sits outermost. The label adds content-padding-x on top, so an icon or the spinner sits 4px closer to the edge than text does and the two sides look even. */
+  --button-padding-x-sm: 8px;
+  /** Left and right padding between the edge of the medium button and whatever sits outermost. The label adds content-padding-x on top, so an icon or the spinner sits 4px closer to the edge than text does and the two sides look even. */
+  --button-padding-x-md: 12px;
+  /** Left and right padding between the edge of the large button and whatever sits outermost. The label adds content-padding-x on top, so an icon or the spinner sits 4px closer to the edge than text does and the two sides look even. */
+  --button-padding-x-lg: 16px;
   /** Vertical padding of the small button. The rendered height comes from min-height-sm rather than from this padding. */
   --button-padding-y-sm: 4px;
   /** Vertical padding of the medium button. The rendered height comes from min-height-md rather than from this padding. */
@@ -1942,8 +1942,8 @@
   --button-padding-y-lg: 12px;
   /** Defined but unused: the Figma component applies gap-sm at every size. Check components/button.md before introducing it. */
   --button-gap-xs: 2px;
-  /** Gap between the spinner, leading icon, label and trailing icon. The Figma component applies this token at all three sizes, so despite the -sm suffix it does not ramp with size. */
-  --button-gap-sm: 4px;
+  /** Extra gap between the spinner, leading icon, label and trailing icon, on top of content-padding-x. It is zero because content-padding-x already puts 4px between the label and the icon beside it. The Figma component applies this token at all three sizes, so despite the -sm suffix it does not ramp with size. */
+  --button-gap-sm: 0px;
   /** Defined but unused: the Figma component applies gap-sm at every size. Check components/button.md before introducing it. */
   --button-gap-md: 8px;
   /** Defined but unused: the Figma component applies gap-sm at every size. Check components/button.md before introducing it. */
@@ -2086,6 +2086,8 @@
   --button-spinner-duration: 800ms;
   /** Constant speed for the loading spinner, which turns without stopping. */
   --button-spinner-easing: cubic-bezier(0, 0, 1, 1);
+  /** Left and right padding around the button label, at every size. It adds to padding-x, so text keeps the full side padding while an icon sits closer to the edge, which offsets the empty space inside the glyph box. It also sets the space between the label and the icon beside it. For the space outside the icons use padding-x-sm, -md or -lg. */
+  --button-content-padding-x: 4px;
   /** Fill of the checkbox box — unchecked, at rest. */
   --checkbox-bg-unselected-default: #FFFFFF;
   /** Fill of the checkbox box — unchecked, on hover. */

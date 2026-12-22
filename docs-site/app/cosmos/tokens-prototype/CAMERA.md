@@ -4,7 +4,7 @@ Dolly + focus follows one network for 42 seconds. The camera pulls back and slow
 
 ## How to read the network
 
-Solid lines follow real token references. For example, `button.bg-primary-default` uses `color.control-brand`, which references `color.azure.700`. A dotted line follows the same component to another property, such as `button.padding-x-md`. The camera can follow a reference in either direction.
+Solid lines follow real token references. For example, `button.bg-primary-default` uses `color.control-brand`, which references `color.azure.700`. A dotted line follows the same component to another property, such as `button.padding-x-lg`. The camera can follow a reference in either direction.
 
 Front and Readable are the defaults. A small light travels along each solid line. When it reaches the node, a single thin ripple expands to just over twice the node’s diameter and fades over about 0.8 seconds. The glow fades beneath it. Dotted lines stay neutral.
 
