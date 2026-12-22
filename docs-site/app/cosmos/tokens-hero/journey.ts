@@ -16,10 +16,10 @@ export const journey = [
     "button.padding-x-md",
     "switch.thumb-size-sm",
     "tab.primary-padding-x",
-    "chip.padding-x-lg",
+    "tooltip.screen-margin",
   ),
   scene(
-    "chip.radius-md",
+    "tooltip.radius",
     "tab.radius",
     "button.radius-md",
     "snackbar.control-radius",

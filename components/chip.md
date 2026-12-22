@@ -102,7 +102,7 @@ Chip (component set · 559:2943)
    or Remove (instance · Chip / Remove) · Type=Removable · its own focus stop
 ```
 
-The root is a horizontal auto-layout row, `counterAxisAlignItems = CENTER`, hug width, `minHeight` bound, `clipsContent = false` so the focus ring can overhang. Its gap is `chip/gap-icon-{sm,md,lg}`, which spaces the leading icon, the trailing icon and the remove button from the label. The leading image sits inside `Content` with the text, so it takes `chip/gap-image` instead; when the image is hidden, `Content` holds only the text and adds no gap. With the secondary line on, icons, the image and the remove button stay centred on the two-line text block.
+The root is a horizontal auto-layout row, `counterAxisAlignItems = CENTER`, hug width, `minHeight` bound, `clipsContent = false` so the focus ring can overhang. Its side padding is `chip/padding-x-*`, and `Content` adds `chip/content-padding-x` (4) on both of its sides. Its gap is `chip/gap-icon-{sm,md,lg}`, which adds to `content-padding-x` to space the leading icon, the trailing icon and the remove button from the label. The leading image sits inside `Content` with the text, so it takes `chip/gap-image` instead; when the image is hidden, `Content` holds only the text and adds no gap. With the secondary line on, icons, the image and the remove button stay centred on the two-line text block.
 
 ### Dimensions
 
@@ -112,9 +112,11 @@ The root is a horizontal auto-layout row, `counterAxisAlignItems = CENTER`, hug 
 |---|---|---|---|---|
 | Min height (one line) | 28 | 32 | 40 | `chip/min-height-{sm,md,lg}` |
 | Height with secondary line | 40 | 44 | 60 | hugs content |
-| Padding x | 8 | 12 | 16 | `chip/padding-x-*` |
+| Edge to text or leading image | 8 | 12 | 16 | `chip/padding-x-*` + `chip/content-padding-x` |
+| Edge to icon or remove button | 4 | 8 | 12 | `chip/padding-x-*` |
+| Content padding x | 4 | 4 | 4 | `chip/content-padding-x` |
 | Padding y | 4 | 4 | 8 | `chip/padding-y-*` |
-| Gap between the label and the leading icon, trailing icon or remove button | 4 | 4 | 8 | `chip/gap-icon-{sm,md,lg}` |
+| Gap between the label and the leading icon, trailing icon or remove button | 4 | 4 | 8 | `chip/content-padding-x` (4) + `chip/gap-icon-{sm,md,lg}` (0 / 0 / 4) |
 | Gap between the leading image and the label | 8 | 8 | 8 | `chip/gap-image` |
 | Icon and remove glyph | 16 | 20 | 24 | `chip/icon-size-*` |
 | Leading image | 16 | 20 | 24 | `chip/image-size-*` |
@@ -122,12 +124,14 @@ The root is a horizontal auto-layout row, `counterAxisAlignItems = CENTER`, hug 
 | Label type, selected | 12 / 16 bold | 14 / 20 bold | 16 / 24 bold | `label/{small,medium,large}/bold` |
 | Secondary type | 12 / 16 regular | 12 / 16 regular | 14 / 20 regular | `body/{small,small,medium}/regular` |
 | Label to secondary gap | 0 | 0 | 0 | `chip/gap-text` |
-| Corner radius | 8 | 8 | 12 | `chip/radius-{sm,md,lg}` |
+| Corner radius | 4 | 8 | 12 | `chip/radius-{sm,md,lg}` |
 | Leading image radius, Circle | full | full | full | `chip/image-radius` |
 | Leading image radius, Square | 4 | 4 | 4 | `chip/image-radius-square` |
 | Border width | 1 | 1 | 1 | `chip/border-width` |
 | Focus ring outset | 4 | 4 | 4 | `chip/focus-ring-offset` (2) + `chip/focus-ring-width` (2) |
-| Focus ring radius | 12 | 12 | 16 | `chip/focus-ring-radius-{sm,md,lg}` — always the chip radius plus 4, so the ring stays concentric |
+| Focus ring radius | 8 | 12 | 16 | `chip/focus-ring-radius-{sm,md,lg}` — always the chip radius plus 4, so the ring stays concentric |
+
+**Icons sit 4 px closer to the edge than text does.** A glyph does not fill its box: the Medium remove icon has almost 5 px of empty space on each side. With equal padding the icon side looks wider than the text side. The chip keeps the smaller padding at its edge and `Content` adds the other 4 px around the text, so both sides look even and a text-only chip is unchanged. The leading image fills its box, so it sits inside `Content` and keeps the full padding. Icons that nearly fill their box, such as info, end up slightly closer to the edge than the text.
 
 Glyphs never set the height: Medium 20 px glyphs sit inside a 24 px content box (32 − 4 − 4) and Large 24 px glyphs fill theirs exactly (40 − 8 − 8), so both chips keep their min-height.
 
@@ -253,7 +257,7 @@ The secondary text joins the accessible name after the label ("Fri, 12 Dec, Rs 4
 
 ## Token reference
 
-66 tokens under `component.chip` in `tokens/tokens.json` are used by this set, mirrored 1:1 as `chip/*` in the Figma `component` collection. The remaining 16 `chip/vertical-*` tokens belong to [Chip / Vertical](chip-vertical.md).
+67 tokens under `component.chip` in `tokens/tokens.json` are used by this set, mirrored 1:1 as `chip/*` in the Figma `component` collection. The remaining 18 `chip/vertical-*` tokens belong to [Chip / Vertical](chip-vertical.md).
 
 | Group | Count |
 |---|---|
@@ -263,7 +267,7 @@ The secondary text joins the accessible name after the label ("Fri, 12 Dec, Rs 4
 | `icon-*` (colour) | 5 |
 | `remove-bg-*` | 4 |
 | `focus-ring` (colour) | 1 |
-| dimensions (`min-height`, `padding-x`, `padding-y`, `gap-icon`, `gap-image`, `icon-size`, `image-size`, `radius`, `image-radius`, `image-radius-square`, `gap-text`, `border-width`, `focus-ring-width`, `focus-ring-offset`, `focus-ring-radius`, `min-touch-target`, `remove-min-touch-target`) | 33 |
+| dimensions (`min-height`, `padding-x`, `content-padding-x`, `padding-y`, `gap-icon`, `gap-image`, `icon-size`, `image-size`, `radius`, `image-radius`, `image-radius-square`, `gap-text`, `border-width`, `focus-ring-width`, `focus-ring-offset`, `focus-ring-radius`, `min-touch-target`, `remove-min-touch-target`) | 34 |
 
 Platform names follow the standard pipeline: `chip/bg-selected-hover` → `--chip-bg-selected-hover` (CSS) → `CosmosTokens.chipBgSelectedHover` (Swift / Kotlin) → `tokens.chip["bg-selected-hover"]` (TS).
 

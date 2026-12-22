@@ -15,7 +15,7 @@
 
 .root[data-size="small"] {
   --_nudge: calc(var(--space-3xs) / 4);
-  padding: var(--chip-vertical-padding-y-sm) var(--chip-padding-x-sm);
+  padding: var(--chip-vertical-padding-y-sm) var(--chip-vertical-padding-x-sm);
   border-radius: var(--chip-radius-sm);
   --_gap: var(--chip-vertical-gap-sm);
   --_glyph: var(--chip-vertical-icon-size-sm);
@@ -28,7 +28,7 @@
 }
 .root[data-size="medium"] {
   --_nudge: calc(var(--space-3xs) / -4);
-  padding: var(--chip-vertical-padding-y-md) var(--chip-padding-x-md);
+  padding: var(--chip-vertical-padding-y-md) var(--chip-vertical-padding-x-md);
   border-radius: var(--chip-vertical-radius-md);
   --_gap: var(--chip-vertical-gap-md);
   --_glyph: var(--chip-vertical-icon-size-md);

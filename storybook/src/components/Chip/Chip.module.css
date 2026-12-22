@@ -94,14 +94,18 @@
 
 /* ---------------------------------------------------------------- Chip */
 
-/* The row is spaced for glyphs, per size; `.content` puts the image gap between the image and the text. */
+/*
+ * Side padding is split in two. The row holds the part every edge shares, and `.content` adds
+ * the rest around the text and image. A glyph has empty space inside its own box, so an icon or
+ * the remove button skips the second part and looks as far from the edge as the text does.
+ */
 .root {
   display: inline-flex;
   align-items: center;
   vertical-align: middle;
   white-space: nowrap;
 }
-.content { display: inline-flex; align-items: center; gap: var(--chip-gap-image); min-width: 0; }
+.content { display: inline-flex; align-items: center; gap: var(--chip-gap-image); min-width: 0; padding-inline: var(--chip-content-padding-x); }
 
 .root[data-size="small"] {
   --_nudge: calc(var(--space-3xs) / 4);

@@ -473,8 +473,8 @@ test("The spacing reveal eases out and keeps both arms in view", async ({
   page,
 }) => {
   const art = await startJourney(page);
-  const chip = art.locator('[data-path="chip.padding-x-lg"]');
-  const position = async () => (await chip.boundingBox())!;
+  const tooltip = art.locator('[data-path="tooltip.screen-margin"]');
+  const position = async () => (await tooltip.boundingBox())!;
   const movement = (a: { x: number; y: number }, b: typeof a) =>
     Math.hypot(a.x - b.x, a.y - b.y);
 
@@ -497,7 +497,7 @@ test("The spacing reveal eases out and keeps both arms in view", async ({
       "spacing.16",
       "space.md",
       "tab.primary-padding-x",
-      "chip.padding-x-lg",
+      "tooltip.screen-margin",
     ]) {
       const caption = art.locator(`[data-caption="${path}"]`);
       await expect(caption).toBeInViewport({ ratio: 1 });
@@ -615,7 +615,7 @@ test("One connected network draws through every shared component and the loop", 
   const sizes: number[] = [];
   const joins = [
     ["button.bg-primary-default", "button.padding-x-md", "space.md"],
-    ["chip.padding-x-lg", "chip.radius-md", "radius.md"],
+    ["tooltip.screen-margin", "tooltip.radius", "radius.md"],
     [
       "snackbar.control-radius",
       "snackbar.icon-tinted-success",
@@ -634,7 +634,7 @@ test("One connected network draws through every shared component and the loop", 
     );
     await expect(bridge).toBeInViewport({ ratio: 0.999 });
     // A branch transition should span roughly half the artwork on its
-    // longer axis, including the vertical turn between the two Chip nodes.
+    // longer axis, including the vertical turn between the two Tooltip nodes.
     const gap = (await bridge.boundingBox())!;
     expect(
       Math.max(gap.width / frame.width, gap.height / frame.height),

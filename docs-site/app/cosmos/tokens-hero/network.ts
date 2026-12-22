@@ -47,7 +47,11 @@ export const scenes = [
     "checkbox.focus-ring",
     "tab.focus-ring",
   ),
-  scene("button.padding-x-md", "chip.padding-x-lg", "snackbar.margin-mobile"),
+  scene(
+    "button.padding-x-md",
+    "tab.primary-padding-x",
+    "snackbar.margin-mobile",
+  ),
   scene(
     "input.label-error",
     "radio.description-error",
