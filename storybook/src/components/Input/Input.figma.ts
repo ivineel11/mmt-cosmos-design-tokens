@@ -46,30 +46,31 @@ if (isPhone) {
   }
 }
 
+const sharedAttrs = [
+  str("placeholder", placeholder),
+  str("supportingText", supportingText),
+  str("leadingIcon", swapIcon(instance, "Leading Icon", "Show Leading Icon")),
+  str("trailingIcon", trailingIcon),
+  // A read-only icon replaces the chevron. The picker already has a label.
+  trailingIcon && state !== "readOnly" && str("trailingIconLabel", trailingIcon === "cancel" ? "Clear" : "Describe the action"),
+  flag("clearable", state === "typing"),
+  flag("readOnly", state === "readOnly"),
+  flag("invalid", invalid),
+  flag("disabled", state === "disabled"),
+];
+
 const phoneAttrs = [
   label !== "Mobile number" && str("label", label),
   country !== "IN" && str("defaultCountry", country),
   str("defaultValue", populated ? instance.getString("Input text").replace(/\D/g, "") : undefined),
-  str("supportingText", supportingText),
-  flag("clearable", state === "typing"),
-  flag("invalid", invalid),
-  flag("disabled", state === "disabled"),
+  ...sharedAttrs,
 ];
 
 const attrs = [
   str("label", label),
   str("defaultValue", populated ? instance.getString("Input text") : undefined),
-  str("placeholder", placeholder),
   str("prefix", prefix),
-  str("supportingText", supportingText),
-  str("leadingIcon", swapIcon(instance, "Leading Icon", "Show Leading Icon")),
-  str("trailingIcon", trailingIcon),
-  // A trailing icon is usually an action, such as clear, which needs a spoken name.
-  trailingIcon && str("trailingIconLabel", trailingIcon === "cancel" ? "Clear" : "Describe the action"),
-  flag("clearable", state === "typing"),
-  flag("readOnly", state === "readOnly"),
-  flag("invalid", invalid),
-  flag("disabled", state === "disabled"),
+  ...sharedAttrs,
 ];
 
 export default {

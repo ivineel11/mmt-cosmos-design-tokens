@@ -7,7 +7,7 @@ const stories = [
   "button--hierarchies", "button--icons-and-loading", "button--inverse", "button--destructive",
   "checkbox--selection", "checkbox--invalid",
   "chip--selection", "chip--slots", "chip-vertical--leading",
-  "input--states", "input--slots", "list--leading-slot", "list--trailing-slot",
+  "input--states", "input--slots", "input--long-content", "list--leading-slot", "list--trailing-slot",
   "menu--comfortable", "menu--compact", "phone-input--states", "phone-input--validation",
   "radio--selection", "radio--invalid", "segmented-control--segments",
   "slider--types", "snackbar--appearance-and-intent", "switch--states",

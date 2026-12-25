@@ -96,13 +96,14 @@ test("units, style exclusions, sparse overrides and aliases match", () => {
 test("private optical insets follow Goibibo and remain inherited in myBiz", () => {
   const { compare, source, variable, variables, variableCollections: { b, g } } = fixture();
   source.component.tooltip = {};
+  source.component.input = {};
   source.component["segmented-control"] = {};
   source.primitives.spacing = {};
   for (const value of [0, 2, 4]) {
     source.primitives.spacing[value] = leaf(value + "px", "spacing");
     variables[value] = variable("p", "spacing/" + value, value);
   }
-  for (const value of [1, 7, 7.5, 8.5, 9]) {
+  for (const value of [0.5, 1, 7, 7.5, 8.5, 9]) {
     const id = String(value).replace(".", "-");
     variables[id] = { ...variable("p", "optical-inset/" + id, value), hiddenFromPublishing: true };
   }
@@ -110,6 +111,8 @@ test("private optical insets follow Goibibo and remain inherited in myBiz", () =
     ["tooltip-top", "7", "7-5"],
     ["tooltip-bottom", "9", "8-5"],
     ["tooltip-action-bottom", "2", "0"],
+    ["input-supporting-top", "7", "7-5"],
+    ["input-supporting-bottom", "1", "0-5"],
     ["segment-label-bottom-sm", "2", "1"],
     ["segment-label-bottom", "1", "1"],
   ]) {
@@ -122,12 +125,14 @@ test("private optical insets follow Goibibo and remain inherited in myBiz", () =
   variables["segment-label-bottom"].hiddenFromPublishing = false;
   variables["segment-label-bottom-sm"].valuesByMode.base = alias("1");
   g.variableOverrides["tooltip-action-bottom"].ext = alias("2");
+  g.variableOverrides["input-supporting-bottom"].ext = alias("1");
   const errors = compare().errors.join("\n");
   assert.match(errors, /Missing Goibibo\/optical-inset\/tooltip-top/);
   assert.match(errors, /Unexpected myBiz\/optical-inset\/tooltip-bottom/);
   assert.match(errors, /segment-label-bottom must be private/);
   assert.match(errors, /MakeMyTrip\/optical-inset\/segment-label-bottom-sm expected/);
   assert.match(errors, /Goibibo\/optical-inset\/tooltip-action-bottom expected/);
+  assert.match(errors, /Goibibo\/optical-inset\/input-supporting-bottom expected/);
 });
 
 test("a component spring must preserve the semantic preset on both fields", () => {

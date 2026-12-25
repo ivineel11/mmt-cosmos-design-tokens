@@ -1,7 +1,7 @@
 /*
  * Input: components/input.md. Every value is an input/* or semantic token.
- * The field is empty and resting when its input shows the placeholder and has no focus:
- * the label then sits large in the middle and the value row collapses.
+ * Empty pickers keep the resting label even on focus. Only an editable
+ * field needs space for a placeholder and caret before it has a value.
  */
 
 .root {
@@ -48,10 +48,7 @@
   padding-inline: var(--input-content-padding-x);
 }
 
-/*
- * Optical centring on the web: browsers draw 12px Lato half a pixel above where Figma
- * draws it, so 12px text shifts down a quarter of space-3xs. 16px text matches.
- */
+/* Keep the floating label's optical offset within the label and value pair. */
 .label {
   color: var(--_label);
   font-weight: var(--body-small-regular-font-weight);
@@ -67,21 +64,22 @@
 .label::after { content: ""; position: absolute; inset: 0; }
 
 .row {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: var(--input-prefix-gap);
   font-weight: var(--body-large-regular-font-weight);
   font-size: var(--body-large-regular-font-size);
   line-height: var(--body-large-regular-line-height);
 }
 
-.prefix { flex: none; color: var(--_prefix); }
+.prefix { grid-area: 1 / 1; padding-inline-end: var(--input-prefix-gap); color: var(--_prefix); }
+
+.input, .placeholder { grid-area: 1 / 2; min-width: 0; }
 
 .input {
   position: relative;
   z-index: 1;
-  flex: 1;
-  min-width: 0;
+  width: 100%;
   height: var(--body-large-regular-line-height);
   margin: 0;
   padding: 0;
@@ -94,17 +92,32 @@
   font-weight: var(--body-large-bold-font-weight);
   outline: none;
 }
-.input::placeholder { color: transparent; opacity: 1; font-weight: var(--body-large-regular-font-weight); }
-.input:focus::placeholder { color: var(--input-placeholder); }
+/* Leave focused values to the browser so the caret can scroll to either end. */
+.input:not(:focus) { text-overflow: ellipsis; }
+/* Chromium clips native placeholders on focus. Keep the native attribute and
+ * show an aria-hidden copy in the same grid cell, leaving room for the caret. */
+.input::placeholder { opacity: 0; }
+.placeholder {
+  display: none;
+  pointer-events: none;
+  padding-inline-start: var(--input-caret-width);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--input-placeholder);
+}
+.input:focus:placeholder-shown:not([readonly]) + .placeholder { display: block; }
 
 /* Resting and empty: the label takes the value's place and size, and the row collapses. */
-.field:has(.input:placeholder-shown:not(:focus)) .labelText { top: 0; }
-.field:has(.input:placeholder-shown:not(:focus)) .label {
-  font-weight: var(--body-large-regular-font-weight);
-  font-size: var(--body-large-regular-font-size);
-  line-height: var(--body-large-regular-line-height);
+.field:has(.input:placeholder-shown:is(:not(:focus), [readonly])) {
+  .labelText { top: 0; }
+  .label {
+    font-weight: var(--body-large-regular-font-weight);
+    font-size: var(--body-large-regular-font-size);
+    line-height: var(--body-large-regular-line-height);
+  }
+  .row { height: 0; overflow: hidden; }
 }
-.field:has(.input:placeholder-shown:not(:focus)) .row { height: 0; overflow: hidden; }
 
 .icon { color: var(--_icon); }
 
@@ -130,7 +143,7 @@
 
 .supporting {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--input-supporting-gap);
   margin: 0;
   padding-top: var(--input-supporting-padding-top);
@@ -139,12 +152,19 @@
   font-size: var(--body-small-regular-font-size);
   line-height: var(--body-small-regular-line-height);
 }
-.supportingText { position: relative; top: calc(var(--space-3xs) / 4); }
+.supportingText { overflow-wrap: anywhere; }
 .errorIcon { color: var(--input-supporting-icon-error); }
 
 /* Typing: the Clear button shows only while the field is active and has a value. */
 .clear { display: none; }
-.field:focus-within:has(.input:not(:placeholder-shown)) .clear { display: grid; }
+.field:focus-within:has(.input:not(:placeholder-shown)) {
+  .clear { display: grid; }
+  /* Centre adjacent glyphs in separate touch targets. Keep single icons at their usual inset. */
+  .clear + * {
+    margin-inline-start: calc(var(--input-touch-target) - var(--input-icon-size) - var(--input-gap));
+    margin-inline-end: calc((var(--input-touch-target) - var(--input-icon-size)) / 2 - var(--input-padding-x));
+  }
+}
 
 /* Read-only is a picker trigger: it opens a sheet on tap and never shows a caret. */
 .root[data-readonly="true"] .field,

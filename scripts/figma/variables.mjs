@@ -85,6 +85,10 @@ export function compareVariables(source, retired, { variableCollections, variabl
     opticalInset("segment-label-bottom-sm", 2, 1);
     opticalInset("segment-label-bottom", 1, 1);
   }
+  if (source.component.input) {
+    opticalInset("input-supporting-top", 7, 7.5);
+    opticalInset("input-supporting-bottom", 1, 0.5);
+  }
 
   const names = [...new Set([...Object.values(tiers), ...brands.map(b => b.name)])];
   for (const collection of collections) {

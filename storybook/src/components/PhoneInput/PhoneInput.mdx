@@ -14,6 +14,10 @@ A mobile number field: the Input with a country segment inside it, holding the f
 
 Every Input state applies: Hover, Pressed, Active and Typing come from the browser, `invalid` is the Error intent and `disabled` greys the code, chevron and divider. The flag keeps its colours.
 
+An empty read-only field keeps its label centred on focus. Clear and a second trailing action each have a 48 px target. Hints and errors start 8 px below the field, with the error icon beside the first 16 px line.
+
+Long labels and resting numbers use an ellipsis. While editing, the number scrolls with the caret and the country selector stays in place. A custom trailing icon replaces the read-only chevron at the end of the field. The chevron beside the dial code belongs to the country selector.
+
 <Canvas of={Stories.States} />
 
 ## Formatting and validation
@@ -26,10 +30,13 @@ The number is grouped as it is typed, the way the country writes it (98765 43210
 
 Every country with a dialling code is offered: a Popular group first (India, UAE, US, UK, Singapore, Saudi Arabia and the Gulf, Thailand, Malaysia, Australia, Canada, Nepal, Sri Lanka), then A to Z. Until the country picker sheet exists, the segment opens the native select.
 
+Server-rendered fields start with the selected country and dial code, such as AE (+971). The browser fills in the country names without replacing the number field or moving focus.
+
 <Canvas of={Stories.Countries} />
 
 ## Accessibility
 
+- The number field keeps external hints alongside its supporting text. When an error wraps, its icon aligns with the first line. Use the field’s `ref` to focus the number after validation.
 - The country segment is a native `select` named "Country code"; it reaches a 48px hit area and shows the Input focus ring on keyboard focus.
 - The number is an `input type="tel"` with `inputmode="tel"` and `autocomplete="tel-national"`, so phones show the dial pad and can fill it.
 - The flag image is decorative; the select announces the country name and dial code.
