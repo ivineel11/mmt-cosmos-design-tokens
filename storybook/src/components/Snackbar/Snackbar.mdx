@@ -18,9 +18,13 @@ A brief, non-blocking message about something the app just did or could not do: 
 
 ## Layout
 
-Inline keeps the action beside the message. Stacked moves it to its own row for long labels. `auto` stacks when the action would squeeze the message below about 60% of the width.
+Inline keeps the action beside the message. Stacked moves it below. With `auto`, the action moves down when it would take more than 40% of the width or push the message past two lines.
 
 <Canvas of={Stories.Layouts} />
+
+Resize the booking change example to compare the two arrangements. Keyboard focus stays on the same control as it moves.
+
+<Canvas of={Stories.BookingChange} />
 
 ## Examples
 
@@ -28,7 +32,7 @@ Inline keeps the action beside the message. Stacked moves it to its own row for 
 
 ## Live queue
 
-One snackbar at a time, first in first out. A message alone leaves after 4 s, one with an action after 7 s, and hovering or focusing it pauses the timer. Esc dismisses it.
+Messages appear in order. A short message stays for 4 seconds. More than 12 words or an action gets 7 seconds by default. The timer restarts in full once both hover and focus have left. Escape dismisses the message. If focus was inside, it returns to the previous control.
 
 <Canvas of={Stories.Queue} />
 

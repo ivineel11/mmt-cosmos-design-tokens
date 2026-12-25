@@ -83,16 +83,17 @@ Every variant ships placeholder copy only. Realistic copy lives in the `Tab exam
 |---|---|---|
 | 1 | `type=primary`, items Flights, Hotels, Homestays (badge dot), Trains (badge count 2), Buses; value Flights | The home screen lines of business, over the track line. At 375 px the row scrolls. |
 | 2 | `type=secondary`, items Overview, Rooms (badge count 3, Subtle Neutral), Reviews, Location; value Overview | Sections of a hotel page, over the track line. |
+| 3 | Booking status, Upcoming (count 2), Completed, Cancelled, Refunds | At 343 px the row scrolls. At 520 px each tab is 130 px wide in all three brands. |
 
 ---
 
 ## Behaviour
 
-- **One tab is always selected.** There is no unselected state for the list.
+- **Availability.** With at least one enabled choice, an uncontrolled list keeps a selection. If a selected tab becomes disabled, the nearest enabled tab takes over, preferring the earlier tab in a tie. If the selection disappears, enter at the first enabled tab. These changes do not fire `onChange`. A controlled list keeps the supplied value and gives keyboard users an enabled entry point, even if that value is unavailable. When all tabs are disabled or the list is empty, there is no keyboard stop.
 - **Selection follows activation, not focus.** On web, arrow keys move focus and Enter or Space selects (manual activation). This avoids loading a panel on every key press. If panels are instant and cheap, automatic activation is allowed.
 - **Keyboard (web):** Tab moves into the list and lands on the selected tab. Left and Right move between tabs and wrap at the ends. Home and End jump to the first and last tab. Disabled tabs are skipped. Tab again moves into the panel.
 - **Layout:**
-  - *Fixed:* tabs share the width equally. Use it only when every tab fits at its hug width, for example three or four short Primary labels on a phone.
+  - *Fixed:* tabs share the width equally when possible. Protect the label, badge and both 16 px insets before dividing the remaining space. If the row still does not fit, scroll it.
   - *Scrollable:* tabs hug their content and the row scrolls horizontally. Keep the selected tab in view by scrolling it to the start edge plus 16 px when it changes. Let the last visible tab be cut by the screen edge, so the row reads as scrollable.
   - The five lines of business in the examples (Flights, Hotels, Homestays with a dot, Trains, Buses) need 390 px, so on a 375 px phone the row scrolls.
 - **Label copy:** one or two words in title case. Do not truncate. If the labels do not fit, switch to scrollable.

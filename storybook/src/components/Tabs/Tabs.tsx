@@ -36,25 +36,54 @@ const badgeText = (badge: TabItem["badge"]) => (!badge ? "" : badge.type === "do
 
 /** Tabs: components/tab.md (Figma 694:2811 and 697:59). */
 export function Tabs({ type = "secondary", items, value, defaultValue, onChange, layout = "auto", showTrack = true, idPrefix, ...rest }: TabsProps) {
-  const firstEnabled = items.find((item) => !item.disabled)?.id ?? items[0]?.id;
-  const [inner, setInner] = useState(defaultValue ?? firstEnabled);
-  const selected = value ?? inner;
+  const [inner, setInner] = useState(defaultValue);
+  const requested = items.findIndex((item) => item.id === (value ?? inner));
+  // Enter at the nearest available tab, preferring the earlier one in a tie.
+  // A missing choice starts at the first enabled tab. Only the host can change value.
+  const entry = items.reduce((nearest, item, index) => {
+    if (item.disabled) return nearest;
+    return nearest < 0 || Math.abs(index - requested) < Math.abs(nearest - requested) ? index : nearest;
+  }, -1);
+  const selected = value ?? items[entry]?.id;
+  if (value === undefined && selected !== undefined && selected !== inner) setInner(selected);
   const listRef = useRef<HTMLDivElement>(null);
   const [indicator, setIndicator] = useState<{ x: number; width: number } | null>(null);
 
   // Size the indicator to the selected tab, inset by the tab padding, and keep it in view.
   useLayoutEffect(() => {
     const list = listRef.current;
-    const tab = list?.querySelector<HTMLElement>('[aria-selected="true"]');
-    if (!list || !tab) return;
+    if (!list) return;
+    const tabs = Array.from(list.querySelectorAll<HTMLElement>('[role="tab"]'));
+    const index = tabs.findIndex(item => item.getAttribute("aria-selected") === "true");
+    if (index < 0) return;
+    const tab = tabs[index];
     const measure = () => {
-      const inset = parseFloat(getComputedStyle(tab).paddingLeft);
-      setIndicator({ x: tab.offsetLeft + inset, width: tab.offsetWidth - 2 * inset });
+      if (!list.clientWidth) return;
+      // Tabs sit edge to edge. Sum their fractional CSS widths in the list's
+      // own coordinates so ancestor zoom and rotation cannot distort the result.
+      const row = getComputedStyle(list);
+      const rowWidth = parseFloat(row.width);
+      const rtl = row.direction === "rtl";
+      const style = getComputedStyle(tab);
+      const inset = parseFloat(style.paddingLeft);
+      const tabWidth = parseFloat(style.width);
+      let start = 0;
+      for (let i = 0; i < index; i++) start += parseFloat(getComputedStyle(tabs[i]).width);
+      const x = (rtl ? rowWidth - start - tabWidth : start) + inset;
+      const width = tabWidth - 2 * inset;
+      setIndicator(previous => previous?.x === x && previous.width === width ? previous : { x, width });
+      const scroll = rtl ? -list.scrollLeft : list.scrollLeft;
+      if (start < scroll || start + tabWidth > scroll + rowWidth) {
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const target = Math.max(0, start - inset);
+        list.scrollTo({ left: rtl ? -target : target, behavior: reduced ? "instant" : "smooth" });
+      }
     };
     measure();
-    if (list.scrollWidth > list.clientWidth) list.scrollTo({ left: Math.max(0, tab.offsetLeft - parseFloat(getComputedStyle(tab).paddingLeft)), behavior: "smooth" });
     const observer = new ResizeObserver(measure);
     observer.observe(list);
+    // Font and badge changes can move the selected tab without resizing the list.
+    tabs.forEach(item => observer.observe(item));
     return () => observer.disconnect();
   }, [selected, items, type, layout]);
 
@@ -80,7 +109,7 @@ export function Tabs({ type = "secondary", items, value, defaultValue, onChange,
   return (
     <div className={styles.bar} data-track={showTrack}>
       <div ref={listRef} role="tablist" aria-label={rest["aria-label"]} className={styles.list} data-type={type} data-layout={layout}>
-        {items.map((item) => {
+        {items.map((item, index) => {
           const isSelected = item.id === selected;
           const badge = !item.disabled && item.badge && (item.badge.type === "dot" || (item.badge.count ?? 0) > 0) ? item.badge : undefined;
           return (
@@ -94,7 +123,7 @@ export function Tabs({ type = "secondary", items, value, defaultValue, onChange,
               // A badge adds to the name: "Rooms, 3 new". The visual badge is hidden.
               aria-label={badge ? `${item.label}, ${badgeText(badge)}` : undefined}
               onKeyDown={onKeyDown}
-              tabIndex={isSelected ? 0 : -1}
+              tabIndex={index === entry ? 0 : -1}
               disabled={item.disabled}
               className={styles.tab}
               onClick={() => select(item.id)}
@@ -110,8 +139,8 @@ export function Tabs({ type = "secondary", items, value, defaultValue, onChange,
             </button>
           );
         })}
-        {indicator && (
-          <span className={styles.indicator} data-disabled={Boolean(selectedItem?.disabled)} style={{ width: indicator.width, transform: `translateX(${indicator.x}px)` }} />
+        {indicator && selectedItem && (
+          <span className={styles.indicator} data-disabled={Boolean(selectedItem.disabled)} style={{ width: indicator.width, transform: `translateX(${indicator.x}px)` }} />
         )}
       </div>
     </div>

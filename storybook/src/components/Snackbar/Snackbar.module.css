@@ -39,16 +39,29 @@
 
 .content { display: flex; flex: 1 1 auto; align-items: center; gap: var(--snackbar-gap); min-width: 0; padding-right: var(--snackbar-content-padding-end); }
 .icon { flex: none; color: var(--_icon); }
-.text { display: grid; gap: var(--snackbar-gap-text); min-width: 0; }
+.text { display: grid; gap: var(--snackbar-gap-text); min-width: 0; overflow-wrap: anywhere; }
 .title, .message { position: relative; top: var(--_nudge); }
 .title { font-weight: var(--title-small-bold-font-weight); font-size: var(--title-small-bold-font-size); line-height: var(--title-small-bold-line-height); }
 .message { font-weight: var(--body-medium-regular-font-weight); font-size: var(--body-medium-regular-font-size); line-height: var(--body-medium-regular-line-height); }
 
 /* Stacked: the action gets its own row, right-aligned. */
-.root[data-layout="stacked"] { flex-direction: column; align-items: stretch; gap: var(--snackbar-stacked-gap); }
-.top { display: flex; align-items: flex-start; gap: var(--snackbar-gap-controls); }
+.root[data-layout="stacked"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  row-gap: var(--snackbar-stacked-gap);
+}
+.root[data-layout="stacked"]:has(.close) { grid-template-columns: minmax(0, 1fr) auto; }
 .root[data-layout="stacked"] .content { align-items: flex-start; padding-top: var(--snackbar-content-padding-top-stacked); }
-.actions { display: flex; justify-content: flex-end; }
+.root[data-layout="stacked"] .action {
+  grid-area: 2 / 1 / auto / -1;
+  justify-self: end;
+  max-width: 100%;
+  height: auto;
+  min-height: var(--snackbar-control-height);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 
 /* Action and close. At rest the fill equals the snackbar, so the action reads as text. */
 .control {
