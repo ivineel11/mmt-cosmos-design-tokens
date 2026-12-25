@@ -1,9 +1,9 @@
-import { useId, useRef, type InputHTMLAttributes, type ReactNode, type Ref } from "react";
+import { useId, useImperativeHandle, useRef, type InputHTMLAttributes, type ReactNode, type Ref } from "react";
 import { Icon, type IconName } from "../Icon/Icon";
 import styles from "./Input.module.css";
 
 export type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "size" | "prefix"> & {
-  /** Visible label. It rests inside an empty field and moves above the value once the field is active or has a value. */
+  /** The label floats when the field has a value or an editable field receives focus. */
   label: string;
   /** Hint under the field, such as a format or a character count. Carries the error message when invalid. */
   supportingText?: string;
@@ -49,20 +49,19 @@ export function Input({
   readOnly = false,
   start,
   ref: forwardedRef,
+  "aria-describedby": describedBy,
   placeholder,
   className,
   id,
   ...rest
 }: InputProps) {
   const ref = useRef<HTMLInputElement | null>(null);
-  const setRef = (node: HTMLInputElement | null) => {
-    ref.current = node;
-    if (typeof forwardedRef === "function") forwardedRef(node);
-    else if (forwardedRef) forwardedRef.current = node;
-  };
+  useImperativeHandle(forwardedRef, () => ref.current!, []);
   const autoId = useId();
   const inputId = id ?? autoId;
   const supportingId = supportingText ? `${inputId}-supporting` : undefined;
+  const descriptionIds = new Set(describedBy?.split(/\s+/).filter(Boolean));
+  if (supportingId) descriptionIds.add(supportingId);
   const showError = invalid && !disabled;
   const trailing = trailingIcon ?? (readOnly ? "chevron-down" : undefined);
   const clear = () => {
@@ -91,7 +90,7 @@ export function Input({
             )}
             <input
               {...rest}
-              ref={setRef}
+              ref={ref}
               id={inputId}
               className={styles.input}
               disabled={disabled}
@@ -99,8 +98,9 @@ export function Input({
               // :placeholder-shown tells CSS the field is empty, so an input without a placeholder gets a blank one.
               placeholder={placeholder ?? " "}
               aria-invalid={showError ? true : undefined}
-              aria-describedby={supportingId}
+              aria-describedby={[...descriptionIds].join(" ") || undefined}
             />
+            {placeholder && <span className={styles.placeholder} aria-hidden="true">{placeholder}</span>}
           </div>
         </div>
         {clearable && !disabled && !readOnly && (

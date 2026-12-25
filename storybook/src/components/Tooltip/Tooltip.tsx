@@ -258,11 +258,16 @@ export function Tooltip({ children, open, onOpenChange, delay = 300, duration = 
       if (!rich && touchOpened.current) setOpen(false);
       else update();
     };
+    // A brand change can measure a fallback font between resize notifications.
+    // If both brand fonts have the same width, ResizeObserver misses the swap.
+    const fonts = trigger.ownerDocument.fonts;
+    fonts.addEventListener("loadingdone", update);
     window.addEventListener("resize", update);
     window.addEventListener("scroll", onScroll, true);
     return () => {
       resize.disconnect();
       context.disconnect();
+      fonts.removeEventListener("loadingdone", update);
       window.removeEventListener("resize", update);
       window.removeEventListener("scroll", onScroll, true);
     };

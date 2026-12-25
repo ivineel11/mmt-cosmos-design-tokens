@@ -6,7 +6,7 @@ Use [Button](../components/button.md) as the reference for every component page 
 
 ## Private optical insets
 
-Tooltip and Segmented control use private Figma bindings under `optical-inset/` in MakeMyTrip. The Goibibo extension overrides them and myBiz inherits the defaults. These variables stay hidden from publishing and variable pickers. They are local layout adjustments with no exported token equivalents. Keep the public typography styles and component properties intact.
+Tooltip, Segmented control and Input (including PhoneInput) use private Figma bindings under `optical-inset/` in MakeMyTrip. The Goibibo extension overrides them and myBiz inherits the defaults. These variables stay hidden from publishing and variable pickers. They are local layout adjustments with no exported token equivalents. Keep the public typography styles and component properties intact.
 
 | Binding | MakeMyTrip and myBiz | Goibibo | Where to bind |
 |---|---|---|---|
@@ -15,6 +15,10 @@ Tooltip and Segmented control use private Figma bindings under `optical-inset/` 
 | `tooltip-action-bottom` | `spacing/2` | `spacing/0` | Primary and Secondary control bottom padding |
 | `segment-label-bottom-sm` | `spacing/2` | `optical-inset/1` | Small Label alignment frame bottom padding |
 | `segment-label-bottom` | `optical-inset/1` | `optical-inset/1` | Medium Label alignment frame bottom padding |
+| `input-supporting-top` | `optical-inset/7` | `optical-inset/7-5` | Input supporting text alignment frame top padding |
+| `input-supporting-bottom` | `optical-inset/1` | `optical-inset/0-5` | Input supporting text alignment frame bottom padding |
+
+In Input, the two insets total 8 px. Check a wrapped error with Show Country on and off. The icon keeps its own `input/supporting-padding-top` binding and the field height stays 56 px.
 
 Every value aliases a primitive. Keep the optical primitives private too. The Medium Goibibo override stays explicit so future Lato edits cannot change Rubik. The [drift check](../scripts/figma/variables.mjs) verifies these exact exceptions. Test brand switching with a wrapped Tooltip, a rich footer with both actions, and both segment sizes with icons.
 

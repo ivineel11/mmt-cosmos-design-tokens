@@ -1,9 +1,9 @@
 import "flag-icons/css/flag-icons.min.css";
-import { useLayoutEffect, useRef, useState, type ChangeEvent } from "react";
+import { useImperativeHandle, useLayoutEffect, useRef, useState, useSyncExternalStore, type ChangeEvent, type SelectHTMLAttributes } from "react";
 import { AsYouType, getCountryCallingCode, parsePhoneNumberFromString, validatePhoneNumberLength } from "libphonenumber-js";
 import { Icon } from "../Icon/Icon";
 import { Input, type InputProps } from "../Input/Input";
-import { ALL_COUNTRIES, POPULAR_COUNTRIES, countryOf, type CountryCode } from "./countries";
+import { getCountryGroups, type CountryCode } from "./countries";
 import styles from "./PhoneInput.module.css";
 
 export type PhoneValue = {
@@ -35,6 +35,26 @@ export type PhoneInputProps = Omit<InputProps, "label" | "prefix" | "start" | "v
 };
 
 const digitsOf = (text: string) => text.replace(/\D/g, "");
+
+// Intl region names and ordering can differ between the server and the browser.
+// Only the select should rerender when the names load, so early typing survives hydration.
+const subscribe = () => () => {};
+function CountrySelect({ country, ...props }: SelectHTMLAttributes<HTMLSelectElement> & { country: CountryCode }) {
+  const groups = useSyncExternalStore(subscribe, getCountryGroups, () => null);
+  return (
+    <select {...props} value={country}>
+      {groups ? groups.map(({ label, countries }) => (
+        <optgroup key={label} label={label}>
+          {countries.map((c) => (
+            <option key={c.code} value={c.code}>{`${c.name} (${c.dialCode})`}</option>
+          ))}
+        </optgroup>
+      )) : (
+        <option value={country}>{`${country} (+${getCountryCallingCode(country)})`}</option>
+      )}
+    </select>
+  );
+}
 
 /** The national significant number: drops a trunk prefix such as the 0 in 07400 for the UK. */
 const nationalOf = (country: CountryCode, digits: string) => {
@@ -87,6 +107,7 @@ export function PhoneInput({
   countryLabel = "Country code",
   disabled = false,
   readOnly = false,
+  ref: forwardedRef,
   onBlur,
   ...rest
 }: PhoneInputProps) {
@@ -95,9 +116,9 @@ export function PhoneInput({
   const country = countryProp ?? countryState;
   const digits = valueProp !== undefined ? nationalOf(country, digitsOf(valueProp)) : digitsState;
   const inputRef = useRef<HTMLInputElement>(null);
+  useImperativeHandle(forwardedRef, () => inputRef.current!, []);
   const caretDigits = useRef<number | null>(null);
   const formatted = formatNational(country, digits);
-  const current = countryOf(country);
 
   const report = (nextCountry: CountryCode, nextDigits: string) => {
     const parsed = nextDigits ? parsePhoneNumberFromString(`+${getCountryCallingCode(nextCountry)}${nextDigits}`) : undefined;
@@ -157,21 +178,10 @@ export function PhoneInput({
           <span className={`${styles.flag} fi fi-${country.toLowerCase()}`} aria-hidden="true" />
         </span>
         <span className={styles.codeRow}>
-          <span className={styles.code}>{current.dialCode}</span>
+          <span className={styles.code}>{`+${getCountryCallingCode(country)}`}</span>
           <Icon name="chevron-down" size="var(--input-country-chevron-size)" className={styles.chevron} />
         </span>
-        <select className={styles.select} aria-label={countryLabel} value={country} onChange={pickCountry} disabled={disabled || readOnly}>
-          <optgroup label="Popular">
-            {POPULAR_COUNTRIES.map((c) => (
-              <option key={`p-${c.code}`} value={c.code}>{`${c.name} (${c.dialCode})`}</option>
-            ))}
-          </optgroup>
-          <optgroup label="All countries">
-            {ALL_COUNTRIES.map((c) => (
-              <option key={c.code} value={c.code}>{`${c.name} (${c.dialCode})`}</option>
-            ))}
-          </optgroup>
-        </select>
+        <CountrySelect className={styles.select} aria-label={countryLabel} country={country} onChange={pickCountry} disabled={disabled || readOnly} />
       </span>
       <span className={styles.divider} aria-hidden="true" />
     </div>

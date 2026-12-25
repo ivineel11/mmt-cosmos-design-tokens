@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
+import { useId, useState } from "react";
+import { PhoneInput } from "../PhoneInput/PhoneInput";
 import { Matrix } from "../storybook-helpers";
 import { Input } from "./Input";
 
@@ -13,6 +14,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {
+  argTypes: { id: { control: "text" }, "aria-describedby": { control: "text" } },
   decorators: [(Story) => <div style={{ width: "var(--spacing-320)" }}>{Story()}</div>],
 };
 
@@ -45,11 +47,12 @@ export const States: Story = {
   ),
 };
 
-function Password() {
+function Password({ clearable = false }: { clearable?: boolean }) {
   const [shown, setShown] = useState(false);
   return (
     <Input
       label="Password"
+      clearable={clearable}
       type={shown ? "text" : "password"}
       autoComplete="current-password"
       defaultValue="trip2goa!"
@@ -72,8 +75,60 @@ export const Slots: Story = {
     <div style={{ display: "grid", gap: "var(--space-md)", width: "var(--spacing-320)" }}>
       <Input label="Mobile number" type="tel" inputMode="numeric" autoComplete="tel-national" prefix="+91" supportingText="We will send a 6-digit OTP to this number." />
       <Search />
-      <Password />
+      <Password clearable />
       <Input label="Departure" leadingIcon="calendar" defaultValue="Fri, 24 Oct" readOnly aria-haspopup="dialog" />
+    </div>
+  ),
+};
+
+const emailError = "Check the part after @. Enter a full email address such as name@example.com.";
+
+function ContactDetails() {
+  const hint = useId();
+  const [emailInvalid, setEmailInvalid] = useState(true);
+  const [phoneInvalid, setPhoneInvalid] = useState(true);
+  return (
+    <div role="group" aria-label="Booking contacts" style={{ display: "grid", gap: "var(--space-md)", width: "var(--spacing-320)", maxWidth: "100%" }}>
+      <span id={hint}>We’ll send booking updates to these contacts.</span>
+      <Input
+        label="Email"
+        type="email"
+        autoComplete="email"
+        defaultValue="priya.sharma@gmail"
+        aria-describedby={hint}
+        invalid={emailInvalid}
+        supportingText={emailInvalid ? emailError : undefined}
+        onChange={() => setEmailInvalid(false)}
+      />
+      <PhoneInput
+        defaultCountry="AE"
+        defaultValue="50123456"
+        aria-describedby={hint}
+        invalid={phoneInvalid}
+        supportingText={phoneInvalid ? "Enter a 9-digit UAE mobile number without the country code (+971)." : undefined}
+        onValueChange={() => setPhoneInvalid(false)}
+      />
+    </div>
+  );
+}
+
+/** Editing a field clears its error and keeps the shared booking hint. */
+export const SupportingText: Story = { render: () => <ContactDetails /> };
+
+/** Narrow fields keep long text on one line and leave room for the controls. */
+export const LongContent: Story = {
+  render: () => (
+    <div role="group" aria-label="Travel details" style={{ display: "grid", gap: "var(--space-md)", width: "var(--spacing-240)", maxWidth: "100%" }}>
+      <Input
+        label="Destination airport or metropolitan area"
+        leadingIcon="search"
+        placeholder="Search by city, airport or station code"
+        defaultValue="Chhatrapati Shivaji Maharaj International Airport (BOM)"
+        clearable
+      />
+      <PhoneInput label="Passenger mobile number" defaultCountry="AE" defaultValue="501234567" clearable />
+      <Input label="Departure date for the return flight" readOnly trailingIcon="calendar" defaultValue="Friday, 24 October" />
+      <PhoneInput label="Saved mobile number" readOnly trailingIcon="person" defaultValue="9876543210" />
     </div>
   ),
 };
@@ -90,7 +145,7 @@ export const Examples: Story = {
       </div>
       <div style={{ display: "grid", gap: "var(--space-md)", width: "var(--spacing-320)" }}>
         <Input label="Full name as on ID" autoComplete="name" defaultValue="Priya Sharma" />
-        <Input label="Email" type="email" autoComplete="email" defaultValue="priya.sharma@gmail" invalid supportingText="Enter a valid email address, such as name@example.com." />
+        <Input label="Email" type="email" autoComplete="email" defaultValue="priya.sharma@gmail" invalid supportingText={emailError} />
         <Password />
       </div>
       <div style={{ display: "grid", gap: "var(--space-md)", width: "var(--spacing-320)" }}>

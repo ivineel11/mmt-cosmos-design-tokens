@@ -8,7 +8,7 @@
 
 ## Overview
 
-An input is a single-line text field: a mobile number at login, a passenger name, an email address, a promo code. Its label sits inside the field. While the field is empty and at rest the label is large, in the place of the value. Once the field has focus or a value, the label moves to the top of the field in small type and the value appears under it. There is no notch in the outline, and fields always stand alone; related fields such as From and To keep a gap between them instead of merging into one block.
+An input is a single-line text field for a mobile number, passenger name, email address or promo code. Its label sits inside the field. The label floats above the value when the field has text or an editable field receives focus. An empty read-only picker keeps its large label centred on focus. Related fields such as From and To keep a gap between them.
 
 The set is **Input** (`1011:900`) on the Input page (`1011:899`). It is Exploration 2 from the Input fields · Exploration 2 page, at the 12px radius. The Material 3 version was not taken forward and its page has been deleted.
 
@@ -56,7 +56,7 @@ Three variant axes drive the set:
 
 - **State Hover, Pressed and Active** exist for mocks. In code they are `:hover` (pointer devices only), `:active` before the field takes focus, and `:focus`.
 - **State Typing** is an active field with a value, where a clearable field shows its Clear button (the `Clear` layer, Icon / cancel). In code the button appears by itself while `clearable` is set, the field is active and it holds text.
-- **State Read-only** is a picker trigger, such as Departure or Travellers. It looks like Default with a `Chevron` layer (Icon / chevron-down) at the end. In code it is `readOnly`: no caret and no typing, and a click opens the picker. Hover, Pressed and keyboard focus still apply.
+- **State Read-only** is a picker trigger, such as Departure or Travellers. The 24 px `Picker icon` slot shows the chevron by default. Turning on Show Trailing Icon replaces it with the selected icon. The country selector keeps its own chevron. In code, `readOnly` suppresses the caret and typing. Hover, Pressed and keyboard focus still apply.
 - **Value** is drawn as a variant so mocks can show both layouts. In code it follows whether the input holds text.
 - The **Caret** layer marks an active field in mocks. Code uses the platform caret, coloured with `input/caret-*`.
 
@@ -66,19 +66,21 @@ The Input examples frame (`1013:8`) shows realistic copy:
 
 | Pattern | Setup |
 |---|---|
-| Mobile number at login | Active, `Prefix` +91, value 98765 43210, hint "We will send a 6-digit OTP to this number." |
+| Mobile number at login | Show Country is on for both fields. The active field shows +91 and 98765 43210. The UAE field shows the error “Enter a 9-digit UAE mobile number without the country code (+971).” |
 | Flight search | From and To with Icon / flight; Departure (Icon / calendar) and Travellers (Icon / person) as Read-only pickers |
 | Stay search | Typing "Goa" with Icon / search and the Clear button |
-| Passenger details | Name; Email in Error with "Enter a valid email address, such as name@example.com."; Password with the Icon / visibility button |
+| Passenger details | Name, Email with the error “Check the part after @. Enter a full email address such as name@example.com.” and Password with the Icon / visibility button |
 | Offers and payment | Promo code empty with a hint; Wallet balance disabled |
 
 ---
 
 ## Behaviour
 
-- **Label motion.** Empty and at rest, the label is `body/large/regular` in the place of the value. While the field is active, or once there is a value, it is `body/small/regular` at the top of the text column. A field with a value keeps the small label when it loses focus.
+- **Label motion.** Empty and at rest, the label is `body/large/regular` with its line centred 28 px from the top. Focus keeps this position for an empty read-only picker and changes its outline. In a focused editable field or any populated field the label is `body/small/regular` above the value row. Their line centres sit 16 and 36 px from the top.
 - **Type.** The entered value is `body/large/bold` in every populated state, Disabled included, so its width never changes between states. The resting label, the prefix and the placeholder stay `body/large/regular`, and the small label and supporting text `body/small/regular`. In myBiz and Goibibo the bold weight follows the brand `weight.bold`.
 - **Placeholder** shows only while an empty field is active. It never stands in for the label.
+- **Long content.** Labels, placeholders and resting values stay on one line with an ending ellipsis when space runs out. Keep the full label and value in the component properties and native input. While editing, let the browser scroll the value with the caret. The prefix, country selector and action icons stay in place.
+- **Figma editing states.** Active and Typing show the caret after the last character. The `Editing viewport` clips the start of a long value. The flexible spacer after the caret keeps short text aligned to the start. An empty active field reserves the 2 px caret width before the placeholder.
 - **Prefix** shows with the value row, so it is hidden while the field is empty and at rest.
 - **Pressed** shows while a finger or pointer is down and the field is not yet active. On touch screens that is the moment before focus lands; with a mouse the field takes focus on press, so Active shows instead.
 - **Typing and Clear.** With `clearable`, the Clear button appears while the field is active and holds text. It empties the value, fires `onChange`, then `onClear`, and returns focus to the input.
@@ -115,7 +117,7 @@ The Input examples frame (`1013:8`) shows realistic copy:
 | Edge to icon | `input/padding-x` | 8 |
 | Edge to text or flag | `input/padding-x` (8) + `input/content-padding-x` (4) | 12 |
 | Icon to text gap | `input/gap` (8) + `input/content-padding-x` (4) | 12 |
-| Clear to trailing icon gap | `input/gap` | 8 |
+| Clear to trailing icon gap | `input/touch-target` − `input/icon-size` | 24 |
 | Prefix to value gap | `input/prefix-gap` | 4 |
 | Icon size | `input/icon-size` | 24 |
 | Corner radius | `input/radius` | 12 |
@@ -129,9 +131,12 @@ The Input examples frame (`1013:8`) shows realistic copy:
 - The text column is centred vertically: the 16 px label and the 24 px value row make 40, leaving 8 above and below.
 - **Icons sit 4 px closer to the edge than text does.** A 24 px glyph has 2 to 9 px of empty space inside its box, so at the same padding it looks further in than text. Text starts 12 from the edge. Search and calendar glyphs are now drawn 11.4 and 11.5 from it (15.4 and 15.5 before), and the read-only chevron 14.7 (18.7 before). The visibility glyph nearly fills its box, so it ends up slightly tight at 9.8. In Figma the text column carries the extra 4, and so does the start of Input / Country, because a flag fills its box. See [Optical side padding](../docs/design-decisions.md#17-optical-side-padding).
 - **Text beside a leading icon starts 44 from the edge**, 4 less than before. Text in a field without one does not move.
+- Exclude the inside stroke from Figma auto layout. The web inset shadow already leaves the full width available. The flag starts 12 px from the edge when Show Country is on.
+- With Clear and a trailing icon visible together, keep the 24 px icon boxes 48 px apart centre to centre. The last icon has a 12 px edge inset. In Figma the conditional frame adds 16 px before the second icon and 4 px after it. A single icon keeps the usual 8 px edge inset.
 - The supporting text starts at the container edge, not under the text.
+- For Input and PhoneInput, align the 16 px error icon with the first 16 px line of the message. Keep the 8 px top inset and 4 px gap as the text wraps. Subsequent lines start under the first word.
 - The outline is drawn inside the container and stays 1 px in every state; the active field changes only its outline colour. `input/border-width-active` is kept as its own token so Active can thicken again without touching components.
-- **Web optical centring.** Browsers draw 12 px Lato half a pixel higher than Figma, so the small label and the supporting text shift down a quarter of `space-3xs`. 16 px text matches.
+- **Supporting text alignment.** On web the message and error icon share the same top edge. Only the floating label keeps its 0.5 px downward offset. In Figma the [private insets](../docs/figma.md#private-optical-insets) above and below supporting text are 7 and 1 px for MakeMyTrip and myBiz, or 7.5 and 0.5 px for Goibibo. This raises Lato by 1 px and Rubik by 0.5 px without moving the icon or changing the row height.
 
 ---
 
@@ -198,6 +203,7 @@ Disabled states are exempt from WCAG 1.4.3 and 1.4.11. For reference, disabled t
 
 - **Picker triggers.** Departure and Travellers in the examples open a sheet instead of taking typing. On the web, render them as a `button` styled with the Input tokens, or as a read-only input with `aria-haspopup="dialog"`. Never leave a focusable input that ignores typing.
 - **Trailing icon button.** A trailing icon that does something is a `button` with its own name, such as "Clear", "Show password" or "Hide password". Its hit area reaches `input/touch-target` (48 × 48) around the 24 px glyph. On keyboard focus it shows a ring in `input/focus-ring` at `input/focus-ring-width`, `input/focus-ring-offset` out, with `input/focus-ring-radius`. A leading icon is decorative and hidden from assistive technology.
+- **Hints and errors.** Input and PhoneInput keep the IDs supplied in `aria-describedby` in order and add the supporting text ID once. When the message clears, external hints stay connected. With no descriptions, the attribute is omitted. A forwarded `ref` targets the native input so a form can focus it after validation.
 - **Touch target.** The 56 px field clears the 48 px minimum on its own.
 
 ---
@@ -235,6 +241,7 @@ A mobile number field is the Input with **Show Country** on. A country segment s
 - **Flags** are flag-icons 7.5.0 (MIT licence), 4 by 3. The flag has no outline. Its height is the one size with no token: it follows the artwork from `input/country-flag-width`, in Figma as an 18 px height and in CSS as `aspect-ratio: 4 / 3`. The Figma Icons page holds 14 as `Flag / XX` components in a Flags frame: IN, AE, US, GB, SG, QA, KW, BH, TH, MY, AU, CA, NP and LK. Code bundles every country. A flag keeps its colours when the field is disabled; only the code, chevron and divider grey out.
 - **The dial code stays regular and `text-primary`.** It is the selected value of the segment, not a hint, but regular weight keeps the typed number, in bold, as the focus. This is different from the Input `prefix`, which stays `text-secondary`; a phone field does not also use the prefix.
 - **Countries.** Every country with a dialling code: a Popular group first (India, UAE, US, UK, Singapore, Saudi Arabia, Qatar, Kuwait, Oman, Bahrain, Thailand, Malaysia, Australia, Canada, Nepal, Sri Lanka), then A to Z. India is the default.
+- **Server rendering.** The native selector starts with the selected country code and dial code. The browser supplies full names and their English sort order after hydration. Keep the number field mounted so it retains focus and any text entered before JavaScript loads.
 - **Formatting.** The number is grouped as it is typed, the way the country writes it without the dial code: 98765 43210, 50 123 4567, 7400 123456, 201 555 0123. A trunk 0 typed out of habit (07400 for the UK, 050 for the UAE) is dropped. Input is cut at the longest number the country allows, so India stops at 10 digits, and a pasted number with its dial code (919876543210) loses it. A pasted international number such as +971 50 123 4567 switches the country.
 - **Validation** checks the length and pattern for the country (libphonenumber-js). `onValueChange` reports the national digits, the E.164 number and `isValid`. Show the Error intent on blur, not while typing; the message names the problem, for example "Enter a valid 10-digit mobile number."
 - **Picking a country.** Tapping the segment opens the country picker. Until the picker sheet is built, code uses an invisible native `select` over the segment, named "Country code", reaching `input/touch-target` (48) in height and showing the `input/focus-ring` on keyboard focus.

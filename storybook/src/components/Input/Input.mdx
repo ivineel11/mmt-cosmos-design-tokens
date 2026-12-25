@@ -5,7 +5,7 @@ import * as Stories from "./Input.stories";
 
 # Input
 
-A single-line text field with its label inside the box: large while the field is empty, small above the value once it has focus or text. There is no notch in the outline, and fields always stand alone. Figma set `1011:900`. Full spec: [components/input.md](https://github.com/ivineel11/mmt-cosmos-design-tokens/blob/main/components/input.md).
+A single-line field with a centred label. The label floats when the field has a value or an editable field receives focus. An empty read-only picker keeps the label centred on focus. See [the Input spec](https://github.com/ivineel11/mmt-cosmos-design-tokens/blob/main/components/input.md) and [the Figma set](https://www.figma.com/design/byPBTSedTYOO0AYwmIlncH/?node-id=1011-900).
 
 <Canvas of={Stories.Playground} />
 <Controls of={Stories.Playground} />
@@ -18,9 +18,21 @@ Figma draws Value (Empty, Populated) and State (Default, Hover, Pressed, Active,
 
 ## Prefix, icons, Clear and the trailing button
 
-A `prefix` such as +91 appears with the value. With `clearable`, a Clear button appears while the field is active and holds text; it empties the field, fires `onChange`, then `onClear`, and returns focus. A leading icon is decorative. A trailing icon becomes a button when it has `onTrailingIconClick`, and then needs `trailingIconLabel`; its hit area reaches `input/touch-target` (48) without moving the glyph.
+A `prefix` such as +91 appears with the value. With `clearable`, a Clear button appears while the field is active and holds text. It empties the field, fires `onChange`, then `onClear`, and returns focus. A leading icon is decorative. A trailing icon becomes a button when it has `onTrailingIconClick` and needs a `trailingIconLabel`. Focus Password below to see Clear and Show password in separate 48 px targets.
 
 <Canvas of={Stories.Slots} />
+
+## Long labels and values
+
+Labels, placeholders and resting values stay on one line. An ellipsis marks overflow. Focus the destination or phone number and press Home or End to see the value scroll. The full label remains the accessible name. A custom trailing icon replaces the read-only chevron and keeps the same space.
+
+<Canvas of={Stories.LongContent} />
+
+## Hints and errors
+
+Hints and errors start 8 px below the field in all three brands. When an error wraps, its icon stays beside the first 16 px line. Both fields below share a booking hint through `aria-describedby`. Edit either field to clear its error. The hint stays connected.
+
+<Canvas of={Stories.SupportingText} />
 
 ## Examples
 
@@ -29,7 +41,7 @@ A `prefix` such as +91 appears with the value. With `clearable`, a Clear button 
 ## Accessibility
 
 - A native `input` with a real `label`. Clicking anywhere in the field focuses it.
-- The supporting text is wired with `aria-describedby`, and invalid sets `aria-invalid`, so the error message is read with the field.
+- The input keeps the IDs in `aria-describedby` in their original order and adds the supporting text ID once. The visible label names the field. An invalid field sets `aria-invalid`.
 - The placeholder only shows while the field is focused and never replaces the label.
 - Pass the right `type`, `inputMode` and `autoComplete`, such as `tel` and `tel-national` for a mobile number.
 - The resting outline is 1.48:1 on white, below WCAG 1.4.11. This is an accepted deviation: the label inside the field identifies it, and every interactive state clears 3:1.
