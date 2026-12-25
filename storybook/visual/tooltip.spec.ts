@@ -143,11 +143,15 @@ test("a floating Tooltip mirrors a short edge and follows nested brand changes",
     return offset - length / 2;
   };
   await expect.poll(delta).toBeCloseTo(-2, 1);
-  await root.evaluate(node => {
+  await root.evaluate(async node => {
+    // Switch just after layout so Rubik can replace the fallback between two
+    // ResizeObserver deliveries. Both final fonts render "I" at the same width on Linux.
+    await new Promise<void>(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)));
     node.setAttribute("dir", "rtl");
     node.dataset.brand = "goibibo";
   });
   await expect(bubble).toHaveCSS("font-family", /Rubik/);
+  await page.evaluate(async () => { await document.fonts.ready; });
   await expect.poll(delta).toBeCloseTo(2, 1);
   await root.evaluate(node => {
     node.setAttribute("dir", "ltr");
