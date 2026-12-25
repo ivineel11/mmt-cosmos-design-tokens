@@ -64,6 +64,47 @@ const SECTIONS: TabItem[] = [
   { id: "location", label: "Location" },
 ];
 
+/** Change the available services without resetting the current selection. */
+export const Availability: Story = {
+  parameters: { layout: "padded" },
+  args: { type: "primary", defaultValue: "hotels", "aria-label": "Travel services" },
+  render: function AvailabilityExample(args) {
+    const [state, setState] = useState("all");
+    const items = LOB.filter(({ id }) => state !== "loading" && !(state === "removed" && id === "hotels"))
+      .map((item) => ({ ...item, disabled: state === "none" || (state === "limited" && item.id === "hotels") }));
+    return (
+      <div style={{ display: "grid", gap: "var(--space-md)" }}>
+        <label>
+          Availability{" "}
+          <select value={state} onChange={(event) => setState(event.target.value)}>
+            <option value="all">All services</option>
+            <option value="limited">Hotels sold out</option>
+            <option value="removed">No hotel listings</option>
+            <option value="none">All sold out</option>
+            <option value="loading">Loading</option>
+          </select>
+        </label>
+        <Tabs {...args} items={items} />
+      </div>
+    );
+  },
+};
+
+/** Narrow the preview to see how the badge and labels share the available space. */
+export const BookingStatus: Story = {
+  parameters: { layout: "padded" },
+  args: {
+    layout: "fixed",
+    "aria-label": "Booking status",
+    items: [
+      { id: "upcoming", label: "Upcoming", badge: { count: 2 } },
+      { id: "completed", label: "Completed" },
+      { id: "cancelled", label: "Cancelled" },
+      { id: "refunds", label: "Refunds" },
+    ],
+  },
+};
+
 function HotelPage() {
   const [value, setValue] = useState("overview");
   const panel = { padding: "var(--space-md)", color: "var(--color-text-secondary)", font: "var(--body-medium-regular-font-weight) var(--body-medium-regular-font-size)/var(--body-medium-regular-line-height) var(--typeface-default)" } as const;

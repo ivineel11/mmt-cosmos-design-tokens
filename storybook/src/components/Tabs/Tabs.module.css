@@ -26,7 +26,8 @@
 
 /* auto: tabs share spare width but never shrink below their hug width, else the row scrolls. */
 .list[data-layout="auto"] .tab { flex: 1 0 auto; }
-.list[data-layout="fixed"] .tab { flex: 1 1 0; min-width: 0; }
+/* Equal shares can grow to protect the full label, badge and both insets. */
+.list[data-layout="fixed"] .tab { flex: 1 1 0; min-width: max-content; }
 .list[data-layout="scrollable"] .tab { flex: none; }
 
 .tab {

@@ -28,6 +28,16 @@ The indicator slides to the new tab over `tab/indicator-duration` (200 ms). With
 
 <Canvas of={Stories.Examples} />
 
+### Changing width and availability
+
+Fixed tabs share the width equally when they fit. A longer label can use extra space. The row scrolls before either 16 px inset is lost.
+
+<Canvas of={Stories.BookingStatus} />
+
+Try making Hotels unavailable. An uncontrolled list selects a nearby available service. A controlled list keeps the supplied value and still provides an enabled keyboard entry point.
+
+<Canvas of={Stories.Availability} />
+
 ## Accessibility
 
 - `role="tablist"` with an `aria-label`, `role="tab"` with `aria-selected`, and roving focus.

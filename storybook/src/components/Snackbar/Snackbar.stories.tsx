@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { StrictMode, useState } from "react";
 import { Button } from "../Button/Button";
 import { Matrix } from "../storybook-helpers";
 import { Snackbar, SnackbarViewport, useSnackbarQueue } from "./Snackbar";
@@ -25,6 +26,17 @@ type Story = StoryObj<typeof meta>;
 const mock: NonNullable<Story["decorators"]> = [(Story) => <div style={{ width: "360px" }}><Story /></div>];
 
 export const Playground: Story = { decorators: mock };
+
+/** Narrow the preview to see when the action moves below the message. */
+export const BookingChange: Story = {
+  parameters: { layout: "padded" },
+  args: {
+    message: "Your booking has changed. Review the updated pickup time.",
+    action: { label: "View details" },
+    intent: "success",
+    showClose: true,
+  },
+};
 
 /** Under trial: both appearances for every intent, with placeholder copy. Only one appearance will ship. */
 export const AppearanceAndIntent: Story = {
@@ -70,23 +82,27 @@ export const Examples: Story = {
 };
 
 function Live() {
-  const { current, show, dismiss } = useSnackbarQueue();
+  const { current, show, replace, dismiss } = useSnackbarQueue();
+  const [history, setHistory] = useState<string[]>([]);
+  const record = (reason: string) => setHistory(previous => [...previous.slice(-2), reason]);
   return (
     <div style={{ position: "relative", height: "260px", width: "100%", display: "flex", flexWrap: "wrap", gap: "var(--space-xs)", alignContent: "flex-start" }}>
-      <Button label="Remove item" hierarchy="secondary" size="small" onClick={() => show({ message: "Item removed from cart", action: { label: "Undo" }, icon: false })} />
-      <Button label="Confirm booking" hierarchy="secondary" size="small" onClick={() => show({ intent: "success", title: "Booking confirmed", message: "Booking ID MMT-4821 sent to your email.", showClose: true })} />
-      <Button label="Fail payment" hierarchy="secondary" size="small" onClick={() => show({ intent: "danger", message: "Payment failed. No money was deducted.", action: { label: "Retry", onAction: () => show({ message: "Retrying payment…", icon: false }) } })} />
+      <Button label="Remove item" hierarchy="secondary" size="small" onClick={() => show({ message: "Item removed from cart", action: { label: "Undo" }, icon: false, onDismiss: record })} />
+      <Button label="Confirm booking" hierarchy="secondary" size="small" onClick={() => show({ intent: "success", title: "Booking confirmed", message: "Booking ID MMT-4821 sent to your email.", showClose: true, onDismiss: record })} />
+      <Button label="Fail payment" hierarchy="secondary" size="small" onClick={() => show({ intent: "danger", message: "Payment failed. No money was deducted.", action: { label: "Retry", onAction: () => show({ message: "Retrying payment…", icon: false, onDismiss: record }) }, onDismiss: record })} />
+      <Button label="Replace with update" hierarchy="secondary" size="small" onClick={() => replace({ message: "Your driver will meet you at the pickup point outside the main arrival hall.", showClose: true, onDismiss: record })} />
+      {history.length > 0 && <p>Recent dismissals · {history.join(", ")}</p>}
       <SnackbarViewport current={current} onDismiss={dismiss} contained />
     </div>
   );
 }
 
 /**
- * Live: one at a time, queued first in first out. Message-only snackbars leave after 4 s,
- * with an action after 7 s; hovering or focusing one pauses its timer. Esc dismisses it.
+ * Short notices last four seconds. Long messages and actions get seven seconds.
+ * Try queuing several messages, replacing the first, then pressing Escape.
  */
 export const Queue: Story = {
-  decorators: [(Story) => <div style={{ width: "640px" }}><Story /></div>],
+  decorators: [(Story) => <div style={{ width: "min(640px, 100vw)" }}><Story /></div>],
   parameters: { docs: { story: { inline: false, height: "320px" } } },
-  render: () => <Live />,
+  render: () => <StrictMode><Live /></StrictMode>,
 };

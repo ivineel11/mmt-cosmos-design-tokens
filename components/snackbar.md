@@ -52,8 +52,8 @@ Three variant axes drive it:
 | `icon` | icon \| false | (icon) | per intent | Defaults to the intent glyph. Pass `false` to hide it; the Neutral glyph is often dropped. The icon is decorative, because the message carries the meaning. |
 | `action` | `{ label, onAction }` | (object) | `none` | One action at most. Tapping it also dismisses the snackbar with reason `action`. Never "Dismiss" or "OK"; use `showClose` instead. |
 | `showClose` | boolean | true \| false | `false` | Adds a close button. Required when `duration` is `indefinite`. |
-| `duration` | enum \| ms | short \| long \| indefinite \| (number) | `short` | short = 4 s, long = 7 s. Any snackbar with an action is at least `long`, and becomes `indefinite` while a screen reader is running. See Behaviour. |
-| `layout` | enum | auto \| inline \| stacked | `auto` | `auto` stacks when the action label would squeeze the message below about 60% of the width, or would wrap. |
+| `duration` | enum \| ms | short \| long \| indefinite \| (number) | Based on copy and action | Short is 4 s. More than 12 words defaults to 7 s. An action always gets at least 7 s. For persistent actions, pass `indefinite` and show the close button. |
+| `layout` | enum | auto \| inline \| stacked | `auto` | Stack when the action would take more than 40% of the width or the inline message would exceed two lines. Explicit layouts take priority. |
 | `placement` | enum | bottom \| bottom-start \| bottom-center | `bottom` | Mobile: bottom, full width minus margins. Web: bottom-center on narrow viewports, bottom-start on wide layouts with a side navigation. |
 | `onDismiss` | callback | `(reason) => void` | – | reason: `timeout`, `action`, `close`, `swipe`, `escape`, `replaced` or `programmatic`. |
 
@@ -81,8 +81,9 @@ Every variant ships placeholder copy only (Title, Message, Action), so no sample
 | 3 | `intent=danger`, `message="Payment failed. No money was deducted."`, `action={label:"Retry"}` | Error with a recovery path. |
 | 4 | `intent=caution`, `message="Only 2 rooms left at this price"`, `action={label:"Book"}` | Urgency nudge. Use sparingly. |
 | 5 | `intent=info`, `layout=stacked`, `action={label:"Set a reminder"}`, `showClose` | Long action label on its own row. |
+| 6 | A booking change with View details and Close | Stacked at 343 px and inline at 480 px. The message takes two lines in both Lato and Rubik. |
 
-The Figma page has these as a live `Snackbar examples` frame (`637:3330`).
+The Figma `Snackbar Examples` frame (`637:3330`) includes both widths. Choose Inline or Stacked in Figma. Web auto layout measures the inline message again when the available width or font changes.
 
 ---
 

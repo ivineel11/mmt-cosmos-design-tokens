@@ -20,9 +20,9 @@ export type SnackbarProps = {
   /** One action at most. Activating it also dismisses with reason "action". */
   action?: { label: string; onAction?: () => void };
   showClose?: boolean;
-  /** short = 4 s, long = 7 s. With an action it is at least long. */
+  /** Defaults to 7 s above 12 words or with an action, otherwise 4 s. */
   duration?: "short" | "long" | "indefinite" | number;
-  /** auto stacks when the action would squeeze the message below about 60% of the width. */
+  /** auto stacks if the action takes over 40% of the bar or the message needs a third line. */
   layout?: "auto" | "inline" | "stacked";
   onDismiss?: (reason: DismissReason) => void;
 };
@@ -39,12 +39,26 @@ const durationMs = (duration: SnackbarProps["duration"], hasAction: boolean) => 
  * Snackbar: components/snackbar.md (Figma 637:3233). It never takes focus. The timer
  * pauses while the pointer is over it or focus is inside it, and restarts in full.
  */
-export function Snackbar({ message, title, appearance = "inverse", intent = "neutral", icon, action, showClose = false, duration = "short", layout = "auto", onDismiss }: SnackbarProps) {
+export function Snackbar({ message, title, appearance = "inverse", intent = "neutral", icon, action, showClose = false, duration, layout = "auto", onDismiss }: SnackbarProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const [paused, setPaused] = useState(false);
+  const returnFocus = useRef<HTMLElement | null>(null);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const paused = hovered || focused;
   const [autoStacked, setAutoStacked] = useState(false);
   const glyph = icon === false ? null : (icon ?? INTENT_ICON[intent]);
-  const ms = durationMs(duration, Boolean(action));
+  const ms = durationMs(duration ?? (message.trim().split(/\s+/).length > 12 ? "long" : "short"), Boolean(action));
+  const active = Boolean(onDismiss);
+
+  // A queued snackbar becomes inert before unmount. Restore focus on that
+  // transition (or removal), but leave the user alone if they already moved on.
+  useLayoutEffect(() => {
+    const root = ref.current;
+    if (!active || !root) return;
+    return () => {
+      if (root.contains(root.ownerDocument.activeElement)) returnFocus.current?.focus({ preventScroll: true });
+    };
+  }, [active]);
 
   useEffect(() => {
     if (ms === null || paused || !onDismiss) return;
@@ -52,14 +66,34 @@ export function Snackbar({ message, title, appearance = "inverse", intent = "neu
     return () => window.clearTimeout(timer);
   }, [ms, paused, onDismiss]);
 
-  // auto: stack when the action takes more than 40% of the width, leaving the message under 60%.
+  // Always test the inline layout, even after stacking. Otherwise the wider text
+  // column can immediately undo the switch. Keep the same focused button in both.
   useLayoutEffect(() => {
-    if (layout !== "auto" || !action) return;
+    if (layout !== "auto" || action?.label === undefined) return;
     const root = ref.current;
     const actionEl = root?.querySelector<HTMLElement>("[data-action]");
-    if (!root || !actionEl) return;
-    setAutoStacked(actionEl.offsetWidth > root.clientWidth * 0.4);
-  }, [layout, action, message]);
+    const messageEl = root?.querySelector<HTMLElement>(`.${styles.message}`);
+    if (!root || !actionEl || !messageEl) return;
+    const measure = () => {
+      const previous = root.dataset.layout;
+      root.dataset.layout = "inline";
+      const line = parseFloat(getComputedStyle(messageEl).lineHeight);
+      const crowded = messageEl.offsetHeight > 2 * line || actionEl.offsetWidth > root.clientWidth * 0.4;
+      root.dataset.layout = previous;
+      setAutoStacked(crowded);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(root);
+    observer.observe(actionEl);
+    observer.observe(messageEl);
+    const fonts = root.ownerDocument.fonts;
+    fonts.addEventListener("loadingdone", measure);
+    return () => {
+      observer.disconnect();
+      fonts.removeEventListener("loadingdone", measure);
+    };
+  }, [layout, action?.label, message, title, glyph, showClose]);
 
   const stacked = layout === "stacked" || (layout === "auto" && Boolean(action) && autoStacked);
 
@@ -109,28 +143,20 @@ export function Snackbar({ message, title, appearance = "inverse", intent = "neu
       data-appearance={appearance}
       data-intent={intent}
       data-layout={stacked ? "stacked" : "inline"}
-      onPointerEnter={() => setPaused(true)}
-      onPointerLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
+      onPointerEnter={() => setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
+      onFocus={(event) => {
+        const from = event.relatedTarget;
+        if (!event.currentTarget.contains(from)) returnFocus.current = from instanceof HTMLElement ? from : null;
+        setFocused(true);
+      }}
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node)) setPaused(false);
+        if (!event.currentTarget.contains(event.relatedTarget as Node)) setFocused(false);
       }}
     >
-      {stacked ? (
-        <>
-          <div className={styles.top}>
-            {content}
-            {closeButton}
-          </div>
-          {actionButton && <div className={styles.actions}>{actionButton}</div>}
-        </>
-      ) : (
-        <>
-          {content}
-          {actionButton}
-          {closeButton}
-        </>
-      )}
+      {content}
+      {actionButton}
+      {closeButton}
     </div>
   );
 }
@@ -142,22 +168,27 @@ type Queued = SnackbarProps & { key: number };
  * of the current one (reason "replaced"), such as "Retrying…" after "Payment failed".
  */
 export function useSnackbarQueue() {
-  const [queue, setQueue] = useState<Queued[]>([]);
+  // Queue commands may be batched or enqueue a follow-up from onDismiss.
+  // Advance the queue before notifying callers, outside replayable state updaters.
+  const queue = useRef<Queued[]>([]);
+  const [current, setCurrent] = useState<Queued | null>(null);
   const counter = useRef(0);
-  const show = useCallback((props: SnackbarProps) => setQueue((q) => [...q, { ...props, key: ++counter.current }]), []);
+  const show = useCallback((props: SnackbarProps) => {
+    queue.current.push({ ...props, key: ++counter.current });
+    setCurrent(queue.current[0]);
+  }, []);
   const replace = useCallback((props: SnackbarProps) => {
-    setQueue((q) => {
-      q[0]?.onDismiss?.("replaced");
-      return [{ ...props, key: ++counter.current }, ...q.slice(1)];
-    });
+    const previous = queue.current[0];
+    queue.current[0] = { ...props, key: ++counter.current };
+    setCurrent(queue.current[0]);
+    previous?.onDismiss?.("replaced");
   }, []);
   const dismiss = useCallback((reason: DismissReason = "programmatic") => {
-    setQueue((q) => {
-      q[0]?.onDismiss?.(reason);
-      return q.slice(1);
-    });
+    const previous = queue.current.shift();
+    setCurrent(queue.current[0] ?? null);
+    previous?.onDismiss?.(reason);
   }, []);
-  return { current: queue[0] ?? null, show, replace, dismiss };
+  return { current, show, replace, dismiss };
 }
 
 /**
@@ -198,7 +229,7 @@ export function SnackbarViewport({ current, onDismiss, contained = false }: { cu
   const region = (assertive: boolean): ReactNode => {
     const here = visible && (visible.intent === "danger") === assertive;
     return (
-      <div role={assertive ? "alert" : "status"} style={visible ? size : undefined} data-exiting={(here && leaving) || undefined} inert={(here && leaving) || undefined}>
+      <div role={assertive ? "alert" : "status"} style={here ? size : undefined} data-exiting={(here && leaving) || undefined} inert={(here && leaving) || undefined}>
         {here && <Snackbar key={key} {...(props as SnackbarProps)} onDismiss={leaving ? undefined : onDismiss} />}
       </div>
     );
