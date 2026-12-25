@@ -102,15 +102,13 @@ test("private optical insets follow Goibibo and remain inherited in myBiz", () =
     source.primitives.spacing[value] = leaf(value + "px", "spacing");
     variables[value] = variable("p", "spacing/" + value, value);
   }
-  for (const value of [1, 3, 5, 7, 7.5, 8.5, 9]) {
+  for (const value of [1, 7, 7.5, 8.5, 9]) {
     const id = String(value).replace(".", "-");
     variables[id] = { ...variable("p", "optical-inset/" + id, value), hiddenFromPublishing: true };
   }
   for (const [role, base, rubik] of [
     ["tooltip-top", "7", "7-5"],
     ["tooltip-bottom", "9", "8-5"],
-    ["tooltip-step-top", "3", "4"],
-    ["tooltip-step-bottom", "5", "4"],
     ["tooltip-action-bottom", "2", "0"],
     ["segment-label-bottom-sm", "2", "1"],
     ["segment-label-bottom", "1", "1"],

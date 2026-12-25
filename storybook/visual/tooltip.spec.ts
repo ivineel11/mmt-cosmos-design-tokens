@@ -53,14 +53,22 @@ for (const brand of Object.keys(brands)) {
     await expect(bubble).toBeHidden();
   });
 
-  test(`${brand} · long actions reflow without splitting the step or clipping focus`, async ({ page }) => {
+  test(`${brand} · the action-only footer wraps only when necessary and keeps focus visible`, async ({ page }) => {
     const root = await openStory(page, "tooltip--long-actions", brand);
     const bubble = root.getByRole("dialog");
     for (const width of [1440, 343, 260]) {
       await page.setViewportSize({ width, height: 720 });
-      expect((await bubble.getByText("2 of 3").boundingBox())!.height).toBe(24);
       const box = (await bubble.boundingBox())!;
       expect(box.width).toBeLessThanOrEqual(Math.min(320, width - 16));
+      const secondary = (await bubble.getByRole("button", { name: "Continue without alerts" }).boundingBox())!;
+      const primary = (await bubble.getByRole("button", { name: "Turn on price alerts" }).boundingBox())!;
+      expect(box.x + box.width - primary.x - primary.width).toBeCloseTo(8, 1);
+      if (width === 260) {
+        expect(primary.y - secondary.y).toBeGreaterThanOrEqual(48);
+      } else {
+        expect(primary.y).toBe(secondary.y);
+        expect(primary.x - secondary.x - secondary.width).toBeCloseTo(8, 1);
+      }
       for (const button of await bubble.getByRole("button").all()) {
         await button.focus();
         await expect(button).toHaveCSS("outline-width", "2px");
@@ -78,13 +86,15 @@ for (const brand of Object.keys(brands)) {
     const root = await openStory(page, "tooltip--examples", brand);
     const trigger = root.getByRole("button", { name: "Airlines" });
     const dialog = page.getByRole("dialog");
+    await expect(root.getByRole("status")).toHaveCount(0);
     await trigger.press("Enter");
     await expect(dialog).toBeFocused();
-    await expect(dialog).toHaveAccessibleName(/1 of 3 New/);
+    await expect(dialog).toHaveAccessibleName("New: Filter by airline");
+    await expect(dialog).not.toContainText(/\d+ of \d+/);
     await page.keyboard.press("Tab");
     await expect(dialog.getByRole("button", { name: "Skip" })).toBeFocused();
     await page.keyboard.press("Tab");
-    for (const title of [/2 of 3,? Sort/, /3 of 3,? Save/]) {
+    for (const title of ["Sort your way", "Save a search"]) {
       await expect(dialog.getByRole("button", { name: "Next" })).toBeFocused();
       await page.keyboard.press("Enter");
       await expect(dialog).toHaveAccessibleName(title);
@@ -93,6 +103,7 @@ for (const brand of Object.keys(brands)) {
     await expect(dialog.getByRole("button", { name: "Done" })).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(dialog).toBeHidden();
+    await expect(root.getByRole("status")).toHaveCount(0);
     await expect(trigger).toBeFocused();
     await trigger.click();
     await dialog.getByRole("button", { name: "Skip" }).click();
@@ -104,6 +115,24 @@ for (const brand of Object.keys(brands)) {
     await expect(dialog).toBeHidden();
   });
 }
+
+test("one Rich action stays at the trailing edge and omitting both removes the footer gap", async ({ page }) => {
+  const root = await openStory(page, "tooltip--examples", "mybiz");
+  const dialog = page.getByRole("dialog");
+  await root.getByRole("button", { name: "About zero cancellation" }).click();
+  const onlyAction = dialog.getByRole("button", { name: "Got it" });
+  const frame = (await dialog.boundingBox())!;
+  const action = (await onlyAction.boundingBox())!;
+  expect(frame.x + frame.width - action.x - action.width).toBeCloseTo(8, 1);
+  await onlyAction.click();
+  await root.getByRole("button", { name: "Saved travellers" }).click();
+  await expect(dialog.getByRole("button")).toHaveCount(1);
+  await expect(dialog.getByRole("button", { name: "Close" })).toBeVisible();
+  const message = (await dialog.getByText(/Pick a traveller/).boundingBox())!;
+  const box = (await dialog.boundingBox())!;
+  // The message has a 0.5 px optical shift within its 12 px bottom inset.
+  expect(box.y + box.height - message.y - message.height).toBeCloseTo(11.5, 1);
+});
 
 test("a floating Tooltip mirrors a short edge and follows nested brand changes", async ({ page }) => {
   const root = await openStory(page, "tooltip--placement", "mmt", "side:top;caret:start;label:I");

@@ -32,7 +32,15 @@ for (const brand of Object.keys(brands)) {
     const bubbles = root.getByRole("dialog");
     await expect(bubbles).toHaveCount(3);
     for (const bubble of await bubbles.all()) {
-      expect(await centreOffset(bubble.getByText("1 of 3"))).toBe(0);
+      await expect(bubble).toHaveAccessibleName("Title");
+      await expect(bubble).toHaveAccessibleDescription("Message");
+      const skip = bubble.getByRole("button", { name: "Skip" });
+      const next = bubble.getByRole("button", { name: "Next" });
+      const footer = next.locator("..");
+      await expect(footer.locator(":scope > *")).toHaveCount(2);
+      const [a, b, frame] = await Promise.all([skip.boundingBox(), next.boundingBox(), bubble.boundingBox()]);
+      expect(b!.x - a!.x - a!.width).toBeCloseTo(8, 1);
+      expect(frame!.x + frame!.width - b!.x - b!.width).toBeCloseTo(8, 1);
       for (const name of ["Skip", "Next"]) {
         const action = bubble.getByRole("button", { name });
         await expect(action).toHaveCSS("height", "32px");

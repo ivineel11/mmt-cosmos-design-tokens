@@ -80,8 +80,6 @@ export function compareVariables(source, retired, { variableCollections, variabl
     opticalInset("tooltip-top", 7, 7.5);
     opticalInset("tooltip-bottom", 9, 8.5);
     opticalInset("tooltip-action-bottom", 2, 0);
-    opticalInset("tooltip-step-top", 3, 4);
-    opticalInset("tooltip-step-bottom", 5, 4);
   }
   if (source.component["segmented-control"]) {
     opticalInset("segment-label-bottom-sm", 2, 1);

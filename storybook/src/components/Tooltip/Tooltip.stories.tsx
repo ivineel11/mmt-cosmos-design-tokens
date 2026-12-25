@@ -39,7 +39,7 @@ export const Surfaces: Story = {
         type === "plain" ? (
           <TooltipBubble surface={surface} label="Label" side="bottom" />
         ) : (
-          <TooltipBubble type="rich" surface={surface} side="bottom" icon="auto-awesome" title="Title" message="Message" step={{ current: 1, total: 3 }} secondaryAction={{ label: "Skip" }} primaryAction={{ label: "Next" }} />
+          <TooltipBubble type="rich" surface={surface} side="bottom" icon="auto-awesome" title="Title" message="Message" secondaryAction={{ label: "Skip" }} primaryAction={{ label: "Next" }} />
         )
       }
     />
@@ -71,12 +71,11 @@ export const Placement: Story = {
   render: (args) => <Tooltip {...args}>{infoTrigger("More information")}</Tooltip>,
 };
 
-/** The counter stays together when long actions need a second row. */
+/** Long actions wrap onto separate rows when they cannot fit side by side. */
 export const LongActions: Story = {
   args: {
     type: "rich", surface: "light", icon: "bell", title: "Track this price",
     message: "Get a notification when the fare for this flight drops.",
-    step: { current: 2, total: 3 },
     secondaryAction: { label: "Continue without alerts" },
     primaryAction: { label: "Turn on price alerts" },
   },
@@ -101,10 +100,15 @@ function Tour() {
       icon="auto-awesome"
       title={current.title}
       message={current.message}
-      step={{ current: step, total: steps.length }}
       showClose={false}
       secondaryAction={{ label: "Skip" }}
-      primaryAction={step === steps.length ? { label: "Done" } : { label: "Next", onAction: () => setStep(step + 1) }}
+      primaryAction={step === steps.length ? { label: "Done" } : {
+        label: "Next",
+        onAction: event => {
+          event.preventDefault();
+          setStep(step + 1);
+        },
+      }}
       open={open}
       onOpenChange={(next) => {
         if (next) setStep(1);

@@ -96,8 +96,8 @@
 /* ----------------------------------------------------------------- rich */
 
 /*
- * Padding is split in two. The bubble holds the part every edge shares, and the media, the
- * header and the step add rich-content-padding. The close button and the text actions have
+ * Padding is split in two. The bubble holds the part every edge shares, and the media and
+ * header add rich-content-padding. The close button and the text actions have
  * empty space of their own, so they skip the second part and look as far from the edge.
  */
 
@@ -121,17 +121,16 @@
 .text { display: grid; flex: 1 1 auto; gap: var(--tooltip-rich-gap-text); min-width: 0; }
 .title { position: relative; top: var(--_nudge-14); color: var(--_label); font-weight: var(--title-small-bold-font-weight); font-size: var(--title-small-bold-font-size); line-height: var(--title-small-bold-line-height); }
 .message { position: relative; top: var(--_nudge-12); color: var(--_desc); font-weight: var(--body-small-regular-font-weight); font-size: var(--body-small-regular-font-size); line-height: var(--body-small-regular-line-height); }
-/* Move actions together below the counter before splitting them onto separate lines. */
-.footer, .actions {
+.footer {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: var(--tooltip-rich-gap-actions);
+  column-gap: var(--tooltip-rich-gap-actions);
+  /* Keep the hit areas separate when long actions wrap onto their own rows. */
+  row-gap: calc(var(--tooltip-min-touch-target) - var(--tooltip-control-height));
   min-width: 0;
 }
-.actions { row-gap: calc(var(--tooltip-min-touch-target) - var(--tooltip-control-height)); }
-.step { flex: 1 0 auto; white-space: nowrap; padding: var(--tooltip-rich-content-padding); color: var(--_desc); font-weight: var(--label-small-regular-font-weight); font-size: var(--label-small-regular-font-size); line-height: var(--label-small-regular-line-height); }
 
 .control {
   position: relative;
@@ -171,7 +170,7 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
-/* The step and Lato actions share a baseline. Only Rubik needs an action offset. */
+/* Only Rubik needs an action offset. */
 .action > span { position: relative; top: var(--cosmos-tooltip-action-top, 0); }
 .primary { color: var(--_primary); }
 .primary:hover { color: var(--_primary-hover); }

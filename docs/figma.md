@@ -13,12 +13,10 @@ Tooltip and Segmented control use private Figma bindings under `optical-inset/` 
 | `tooltip-top` | `optical-inset/7` | `optical-inset/7-5` (7.5 px) | Plain Bubble top padding |
 | `tooltip-bottom` | `optical-inset/9` | `optical-inset/8-5` (8.5 px) | Plain Bubble bottom padding |
 | `tooltip-action-bottom` | `spacing/2` | `spacing/0` | Primary and Secondary control bottom padding |
-| `tooltip-step-top` | `optical-inset/3` | `spacing/4` | Step Slot top padding |
-| `tooltip-step-bottom` | `optical-inset/5` | `spacing/4` | Step Slot bottom padding |
 | `segment-label-bottom-sm` | `spacing/2` | `optical-inset/1` | Small Label alignment frame bottom padding |
 | `segment-label-bottom` | `optical-inset/1` | `optical-inset/1` | Medium Label alignment frame bottom padding |
 
-Every value aliases a primitive. Keep the optical primitives private too. The Medium Goibibo override stays explicit so future Lato edits cannot change Rubik. The [drift check](../scripts/figma/variables.mjs) verifies these exact exceptions. Test brand switching with a wrapped Tooltip, a rich footer with both actions and a step, and both segment sizes with icons.
+Every value aliases a primitive. Keep the optical primitives private too. The Medium Goibibo override stays explicit so future Lato edits cannot change Rubik. The [drift check](../scripts/figma/variables.mjs) verifies these exact exceptions. Test brand switching with a wrapped Tooltip, a rich footer with both actions, and both segment sizes with icons.
 
 ## 1. Page
 

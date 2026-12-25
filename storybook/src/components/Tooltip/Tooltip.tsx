@@ -1,11 +1,15 @@
-import { forwardRef, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type ReactNode, type RefObject } from "react";
+import { forwardRef, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type MouseEvent, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { Icon, type IconName } from "../Icon/Icon";
 import { placeTooltip, type Side, type Caret } from "./placement";
 import "../label-alignment.css";
 import styles from "./Tooltip.module.css";
 
-type Action = { label: string; onAction?: () => void };
+type Action = {
+  label: string;
+  /** Call event.preventDefault() to keep the dialog open while updating its content. */
+  onAction?: (event: MouseEvent<HTMLButtonElement>) => void;
+};
 
 export type TooltipBubbleProps = {
   type?: "plain" | "rich";
@@ -21,7 +25,6 @@ export type TooltipBubbleProps = {
   icon?: IconName;
   /** Rich only: an image across the top, 2:1. Decorative. */
   media?: string;
-  step?: { current: number; total: number };
   secondaryAction?: Action;
   primaryAction?: Action;
   showClose?: boolean;
@@ -34,7 +37,7 @@ export type TooltipBubbleProps = {
 
 /** The bubble with its caret: components/tooltip.md (Figma 881:362). */
 export const TooltipBubble = forwardRef<HTMLDivElement, TooltipBubbleProps>(function TooltipBubble(
-  { type = "plain", surface = "dark", side = "top", caret = "center", label, title, message, icon, media, step, secondaryAction, primaryAction, showClose = true, onClose, id: idProp, caretPosition, style },
+  { type = "plain", surface = "dark", side = "top", caret = "center", label, title, message, icon, media, secondaryAction, primaryAction, showClose = true, onClose, id: idProp, caretPosition, style },
   ref,
 ) {
   const autoId = useId();
@@ -42,15 +45,13 @@ export const TooltipBubble = forwardRef<HTMLDivElement, TooltipBubbleProps>(func
   const rich = type === "rich";
   const titleId = `${id}-title`;
   const messageId = `${id}-message`;
-  const stepId = step ? `${id}-step` : undefined;
   const caretStyle = caretPosition === undefined ? undefined : ({ "--_caret-pos": `${caretPosition}px` } as CSSProperties);
   return (
     <div
       ref={ref}
       id={id}
       role={rich ? "dialog" : "tooltip"}
-      // A tour step is part of the name: "1 of 3, New: Filter by airline".
-      aria-labelledby={rich ? [stepId, title ? titleId : messageId].filter(Boolean).join(" ") : undefined}
+      aria-labelledby={rich ? (title ? titleId : messageId) : undefined}
       aria-describedby={rich && title && message ? messageId : undefined}
       tabIndex={rich ? -1 : undefined}
       className={styles.bubble}
@@ -77,22 +78,17 @@ export const TooltipBubble = forwardRef<HTMLDivElement, TooltipBubbleProps>(func
                 {message && <span id={messageId} className={styles.message}>{message}</span>}
               </div>
             </div>
-            {(step || secondaryAction || primaryAction) && (
+            {(secondaryAction || primaryAction) && (
               <div className={styles.footer}>
-                {step && <span id={stepId} className={styles.step}>{`${step.current} of ${step.total}`}</span>}
-                {(secondaryAction || primaryAction) && (
-                  <div className={styles.actions}>
-                    {secondaryAction && (
-                      <button type="button" className={`${styles.control} ${styles.action} ${styles.secondary}`} onClick={secondaryAction.onAction}>
-                        <span>{secondaryAction.label}</span>
-                      </button>
-                    )}
-                    {primaryAction && (
-                      <button type="button" className={`${styles.control} ${styles.action} ${styles.primary}`} onClick={primaryAction.onAction}>
-                        <span>{primaryAction.label}</span>
-                      </button>
-                    )}
-                  </div>
+                {secondaryAction && (
+                  <button type="button" className={`${styles.control} ${styles.action} ${styles.secondary}`} onClick={secondaryAction.onAction}>
+                    <span>{secondaryAction.label}</span>
+                  </button>
+                )}
+                {primaryAction && (
+                  <button type="button" className={`${styles.control} ${styles.action} ${styles.primary}`} onClick={primaryAction.onAction}>
+                    <span>{primaryAction.label}</span>
+                  </button>
                 )}
               </div>
             )}
@@ -221,13 +217,13 @@ export function Tooltip({ children, open, onOpenChange, delay = 300, duration = 
 
   // When focus stays on Next or outside an automatic tour, announce the new content.
   // A newly focused dialog already supplies its own name and description.
-  const { primaryAction, secondaryAction, step, title, message } = bubble;
-  const stepText = rich && step && isOpen ? [`${step.current} of ${step.total}`, title, message].filter(Boolean).join(", ") : "";
+  const { primaryAction, secondaryAction, title, message } = bubble;
+  const announcementText = rich && isOpen ? [title, message].filter(Boolean).join(", ") : "";
   useEffect(() => {
     if (portal && announcement.current) {
-      announcement.current.textContent = document.activeElement === bubbleRef.current ? "" : stepText;
+      announcement.current.textContent = document.activeElement === bubbleRef.current ? "" : announcementText;
     }
-  }, [portal, stepText]);
+  }, [portal, announcementText]);
 
   useLayoutEffect(() => {
     const trigger = triggerRef.current;
@@ -305,18 +301,17 @@ export function Tooltip({ children, open, onOpenChange, delay = 300, duration = 
     },
   };
 
-  const finish = (item: Action) => {
-    item.onAction?.();
-    dismiss();
+  const handleAction = (action: Action, event: MouseEvent<HTMLButtonElement>) => {
+    action.onAction?.(event);
+    if (!event.defaultPrevented) dismiss();
   };
-  const advance = step && step.current < step.total && primaryAction?.onAction;
   const side = place?.side ?? bubble.side ?? "top";
   const enter: CSSProperties = side === "top" ? { "--_enter-y": "var(--tooltip-offset)" } as CSSProperties : side === "bottom" ? { "--_enter-y": "calc(-1 * var(--tooltip-offset))" } as CSSProperties : side === "left" ? { "--_enter-x": "var(--tooltip-offset)" } as CSSProperties : { "--_enter-x": "calc(-1 * var(--tooltip-offset))" } as CSSProperties;
 
   return (
     <>
       {children(triggerProps)}
-      {rich && step && <span ref={announcement} className={styles.announcement} role="status" />}
+      {rich && isOpen && <span ref={announcement} className={styles.announcement} role="status" />}
       {/* Both stay mounted and hidden when closed: Plain so aria-describedby always resolves,
           and both so the bubble can fade out (CSS keeps it displayed until the fade ends).
           A closed Rich bubble is inert, so its buttons leave the tab order at once. */}
@@ -336,8 +331,8 @@ export function Tooltip({ children, open, onOpenChange, delay = 300, duration = 
             side={side}
             caretPosition={place?.caret}
             onClose={dismiss}
-            secondaryAction={secondaryAction && { ...secondaryAction, onAction: () => finish(secondaryAction) }}
-            primaryAction={primaryAction && { ...primaryAction, onAction: advance || (() => finish(primaryAction)) }}
+            secondaryAction={secondaryAction && { ...secondaryAction, onAction: event => handleAction(secondaryAction, event) }}
+            primaryAction={primaryAction && { ...primaryAction, onAction: event => handleAction(primaryAction, event) }}
           />
         </div>,
         portal,
