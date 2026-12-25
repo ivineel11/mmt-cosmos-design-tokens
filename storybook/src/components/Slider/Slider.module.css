@@ -75,7 +75,7 @@
   padding-top: calc(2 * var(--slider-tooltip-padding-y) + var(--label-small-bold-line-height) + var(--slider-tooltip-gap) + var(--slider-tooltip-caret-width) / 2 - (var(--_row) - var(--_thumb)) / 2);
 }
 
-.row { position: relative; height: var(--_row); touch-action: pan-y; cursor: pointer; }
+.row { position: relative; container-type: inline-size; height: var(--_row); touch-action: pan-y; cursor: pointer; }
 .root[data-disabled="true"] .row { cursor: not-allowed; }
 
 /* The thumb centre travels between the ends inset by half a thumb. */
@@ -137,7 +137,6 @@
   background: var(--slider-thumb-default);
   box-shadow: var(--slider-thumb-shadow);
   transition: scale var(--slider-thumb-duration) var(--slider-thumb-easing);
-  touch-action: none;
 }
 /* Hit area: at least the row height in both directions. */
 .thumb::after {
@@ -157,7 +156,15 @@
 .thumb[data-focus-visible="true"] { outline: var(--slider-focus-ring-width) solid var(--slider-focus-ring); outline-offset: var(--slider-focus-ring-offset); }
 
 .tooltip {
+  /* cqw measures the track, % measures the bubble. Stop its left edge
+   * at either end and leave the caret on the thumb centre. */
+  --_center: 50cqw;
+  --_left: clamp(0%, var(--_center) - 50%, 100cqw - 100%);
   position: absolute;
+  left: 0;
+  width: max-content;
+  box-sizing: border-box;
+  max-width: 100%;
   bottom: calc(50% + var(--_thumb) / 2 + var(--slider-tooltip-gap));
   z-index: 3;
   padding: var(--slider-tooltip-padding-y) var(--slider-tooltip-padding-x);
@@ -167,8 +174,8 @@
   font-weight: var(--label-small-bold-font-weight);
   font-size: var(--label-small-bold-font-size);
   line-height: var(--label-small-bold-line-height);
-  white-space: nowrap;
-  transform: translateX(-50%);
+  overflow-wrap: anywhere;
+  transform: translateX(var(--_left));
   pointer-events: none;
 }
 /* The bubble sits a caret height above the gap, with or without the caret, so it never moves. */
@@ -177,7 +184,7 @@
   content: "";
   position: absolute;
   top: 100%;
-  left: 50%;
+  left: calc(var(--_center) - var(--_left));
   border-style: solid;
   border-width: calc(var(--slider-tooltip-caret-width) / 2) calc(var(--slider-tooltip-caret-width) / 2) 0;
   border-color: var(--slider-tooltip-bg) transparent transparent;

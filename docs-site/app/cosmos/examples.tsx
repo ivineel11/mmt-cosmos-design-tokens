@@ -707,14 +707,13 @@ export const examples: Record<string, PlaygroundExample> = {
       tinted: "Use a tint and outline for a lighter selection cue.",
     },
     usage:
-      "Offer two to five short, mutually exclusive labels. Keep the selection visible and update the view immediately.",
+      "Offer two to five short, mutually exclusive labels. Optional icons hide together when a label needs more room.",
     interaction:
       "Tap a segment, drag the thumb or use arrow keys to change views. Disabled options are skipped.",
     experimental:
       "Thumb styles and the rounded and pill shapes are experimental.",
     render: (v) => (
       <SegmentedControl
-        key={String(v["Disable map"])}
         aria-label="Hotel results view"
         items={[
           { id: "list", label: "List", icon: v.Icons ? "list" : undefined },
@@ -751,7 +750,7 @@ export const examples: Record<string, PlaygroundExample> = {
     usage:
       "Show units and the current value while dragging. Reserve ticks for scales with twelve steps or fewer. Offer a field when people need an exact amount.",
     interaction:
-      "Use arrow keys for small changes and Home or End for the limits. Tab between the two handles to adjust each bound.",
+      "Use arrow keys for small changes and Home or End for the limits. The value bubble stays within the track. Tab between the two handles to adjust each bound.",
     experimental: "Halo and grow press feedback are experimental.",
     render: (v) => (
       <div className="cg-wide">

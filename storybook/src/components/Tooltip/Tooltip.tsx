@@ -1,10 +1,10 @@
 import { forwardRef, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { Icon, type IconName } from "../Icon/Icon";
+import { placeTooltip, type Side, type Caret } from "./placement";
+import "../label-alignment.css";
 import styles from "./Tooltip.module.css";
 
-type Side = "top" | "bottom" | "left" | "right";
-type Caret = "center" | "start" | "end" | "none";
 type Action = { label: string; onAction?: () => void };
 
 export type TooltipBubbleProps = {
@@ -41,6 +41,7 @@ export const TooltipBubble = forwardRef<HTMLDivElement, TooltipBubbleProps>(func
   const id = idProp ?? autoId;
   const rich = type === "rich";
   const titleId = `${id}-title`;
+  const messageId = `${id}-message`;
   const stepId = step ? `${id}-step` : undefined;
   const caretStyle = caretPosition === undefined ? undefined : ({ "--_caret-pos": `${caretPosition}px` } as CSSProperties);
   return (
@@ -49,8 +50,8 @@ export const TooltipBubble = forwardRef<HTMLDivElement, TooltipBubbleProps>(func
       id={id}
       role={rich ? "dialog" : "tooltip"}
       // A tour step is part of the name: "1 of 3, New: Filter by airline".
-      aria-labelledby={rich && title ? [stepId, titleId].filter(Boolean).join(" ") : undefined}
-      aria-label={rich && !title ? message : undefined}
+      aria-labelledby={rich ? [stepId, title ? titleId : messageId].filter(Boolean).join(" ") : undefined}
+      aria-describedby={rich && title && message ? messageId : undefined}
       tabIndex={rich ? -1 : undefined}
       className={styles.bubble}
       data-type={type}
@@ -73,21 +74,25 @@ export const TooltipBubble = forwardRef<HTMLDivElement, TooltipBubbleProps>(func
                     {title}
                   </span>
                 )}
-                {message && <span className={styles.message}>{message}</span>}
+                {message && <span id={messageId} className={styles.message}>{message}</span>}
               </div>
             </div>
             {(step || secondaryAction || primaryAction) && (
               <div className={styles.footer}>
                 {step && <span id={stepId} className={styles.step}>{`${step.current} of ${step.total}`}</span>}
-                {secondaryAction && (
-                  <button type="button" className={`${styles.control} ${styles.action} ${styles.secondary}`} onClick={secondaryAction.onAction}>
-                    <span>{secondaryAction.label}</span>
-                  </button>
-                )}
-                {primaryAction && (
-                  <button type="button" className={`${styles.control} ${styles.action} ${styles.primary}`} onClick={primaryAction.onAction}>
-                    <span>{primaryAction.label}</span>
-                  </button>
+                {(secondaryAction || primaryAction) && (
+                  <div className={styles.actions}>
+                    {secondaryAction && (
+                      <button type="button" className={`${styles.control} ${styles.action} ${styles.secondary}`} onClick={secondaryAction.onAction}>
+                        <span>{secondaryAction.label}</span>
+                      </button>
+                    )}
+                    {primaryAction && (
+                      <button type="button" className={`${styles.control} ${styles.action} ${styles.primary}`} onClick={primaryAction.onAction}>
+                        <span>{primaryAction.label}</span>
+                      </button>
+                    )}
+                  </div>
                 )}
               </div>
             )}
@@ -129,33 +134,45 @@ export type TooltipProps = Omit<TooltipBubbleProps, "id" | "caretPosition" | "st
 };
 
 const OPEN_EVENT = "cosmos-tooltip-open";
-const OPPOSITE: Record<Side, Side> = { top: "bottom", bottom: "top", left: "right", right: "left" };
 
 /**
  * Tooltip with its trigger and behaviour (components/tooltip.md, Behaviour). Plain opens on
  * hover after `delay`, on focus at once, and on tap; it stays open while the pointer is over
  * the bubble. Rich opens on click, moves focus in, and closes on Esc, outside click, close
- * or an action. One tooltip is open at a time.
+ * or a finishing action. A tour's intermediate primary action advances in place.
  */
 export function Tooltip({ children, open, onOpenChange, delay = 300, duration = 4000, ...bubble }: TooltipProps) {
   const rich = bubble.type === "rich";
   const id = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const bubbleRef = useRef<HTMLDivElement>(null);
+  const announcement = useRef<HTMLSpanElement>(null);
   const [innerOpen, setInnerOpen] = useState(false);
   const isOpen = open ?? innerOpen;
   const timer = useRef<number | undefined>(undefined);
-  const [place, setPlace] = useState<{ left: number; top: number; side: Side; caret?: number } | null>(null);
+  const [place, setPlace] = useState<ReturnType<typeof placeTooltip>>(null);
+  const [portal, setPortal] = useState<HTMLElement | null>(null);
+  const focusOnOpen = useRef(false);
+  const touchOpened = useRef(false);
+
+  // Server rendering and the first hydration pass both render just the trigger.
+  useLayoutEffect(() => {
+    setPortal(triggerRef.current?.ownerDocument.body ?? document.body);
+    return () => window.clearTimeout(timer.current);
+  }, []);
 
   const setOpen = useCallback(
     (next: boolean) => {
       window.clearTimeout(timer.current);
-      if (next) window.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: id }));
       if (open === undefined) setInnerOpen(next);
       onOpenChange?.(next);
     },
-    [id, open, onOpenChange],
+    [open, onOpenChange],
   );
+  const dismiss = useCallback(() => {
+    setOpen(false);
+    if (rich) triggerRef.current?.focus({ preventScroll: true });
+  }, [rich, setOpen]);
   const later = (next: boolean, ms: number) => {
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setOpen(next), ms);
@@ -164,19 +181,23 @@ export function Tooltip({ children, open, onOpenChange, delay = 300, duration = 
   // One at a time: close when another tooltip opens.
   useEffect(() => {
     const onOther = (event: Event) => {
-      if ((event as CustomEvent).detail !== id) setOpen(false);
+      if ((event as CustomEvent).detail === id) return;
+      window.clearTimeout(timer.current);
+      if (isOpen) setOpen(false);
     };
     window.addEventListener(OPEN_EVENT, onOther);
     return () => window.removeEventListener(OPEN_EVENT, onOther);
-  }, [id, setOpen]);
+  }, [id, isOpen, setOpen]);
+
+  useEffect(() => {
+    if (isOpen) window.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: id }));
+  }, [id, isOpen]);
 
   // Esc closes; Rich returns focus to the trigger. Rich also closes on an outside press.
   useEffect(() => {
     if (!isOpen) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      setOpen(false);
-      if (rich) triggerRef.current?.focus();
+      if (event.key === "Escape") dismiss();
     };
     const onDown = (event: PointerEvent) => {
       const target = event.target as Node;
@@ -188,48 +209,70 @@ export function Tooltip({ children, open, onOpenChange, delay = 300, duration = 
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerdown", onDown);
     };
-  }, [isOpen, rich, setOpen]);
+  }, [isOpen, rich, setOpen, dismiss]);
 
-  // Rich moves focus into the bubble when opened from the trigger.
-  useEffect(() => {
-    if (isOpen && rich && open === undefined) bubbleRef.current?.focus();
-  }, [isOpen, rich, open]);
-
-  // Place: the preferred side, flipped when it would cross the margin, shifted along the edge;
-  // the caret keeps aiming at the trigger centre.
+  // Controlled tours opened by the user behave like any other dialog. Automatically
+  // shown steps leave focus alone, and changing steps keeps focus on the same button.
   useLayoutEffect(() => {
-    if (!isOpen) return;
-    const t = triggerRef.current?.getBoundingClientRect();
-    const b = bubbleRef.current;
-    if (!t || !b) return;
-    const cs = getComputedStyle(b);
-    const px = (name: string) => parseFloat(cs.getPropertyValue(name));
-    const gap = px("--tooltip-offset") + px("--tooltip-caret-width") / 2; // trigger to bubble edge
-    const margin = px("--tooltip-viewport-margin");
-    const inset = px("--tooltip-caret-inset") + px("--tooltip-caret-width") / 2;
-    const w = b.offsetWidth;
-    const h = b.offsetHeight;
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const fits = (side: Side) =>
-      side === "top" ? t.top - gap - h >= margin : side === "bottom" ? t.bottom + gap + h <= vh - margin : side === "left" ? t.left - gap - w >= margin : t.right + gap + w <= vw - margin;
-    const preferred = bubble.side ?? "top";
-    const side = fits(preferred) || !fits(OPPOSITE[preferred]) ? preferred : OPPOSITE[preferred];
-    const vertical = side === "top" || side === "bottom";
-    const cx = t.left + t.width / 2;
-    const cy = t.top + t.height / 2;
-    const along = vertical ? w : h;
-    const caretAt = bubble.caret === "start" ? inset : bubble.caret === "end" ? along - inset : along / 2;
-    let left = vertical ? cx - caretAt : side === "left" ? t.left - gap - w : t.right + gap;
-    let top = vertical ? (side === "top" ? t.top - gap - h : t.bottom + gap) : cy - caretAt;
-    left = Math.min(Math.max(margin, left), vw - margin - w);
-    top = Math.min(Math.max(margin, top), vh - margin - h);
-    const caret = Math.min(Math.max(inset, (vertical ? cx - left : cy - top)), along - inset);
-    setPlace({ left, top, side, caret });
-  }, [isOpen, bubble.side, bubble.caret, bubble.label, bubble.title, bubble.message]);
+    if (!portal || !rich || !isOpen || !focusOnOpen.current) return;
+    bubbleRef.current?.focus({ preventScroll: true });
+    focusOnOpen.current = false;
+  }, [portal, rich, isOpen]);
+
+  // When focus stays on Next or outside an automatic tour, announce the new content.
+  // A newly focused dialog already supplies its own name and description.
+  const { primaryAction, secondaryAction, step, title, message } = bubble;
+  const stepText = rich && step && isOpen ? [`${step.current} of ${step.total}`, title, message].filter(Boolean).join(", ") : "";
+  useEffect(() => {
+    if (portal && announcement.current) {
+      announcement.current.textContent = document.activeElement === bubbleRef.current ? "" : stepText;
+    }
+  }, [portal, stepText]);
+
+  useLayoutEffect(() => {
+    const trigger = triggerRef.current;
+    const node = bubbleRef.current;
+    if (!isOpen || !portal || !trigger || !node) return;
+
+    // A portal under body would otherwise lose a nested preview's brand and direction.
+    const layer = node.parentElement!;
+    const update = () => {
+      const scope = trigger.closest<HTMLElement>("[data-brand]");
+      const brand = scope !== document.documentElement ? scope?.dataset.brand : undefined;
+      if (brand) layer.dataset.brand = brand;
+      else delete layer.dataset.brand;
+      layer.dir = getComputedStyle(trigger).direction;
+      const next = placeTooltip(trigger.getBoundingClientRect(), node, bubble.side, bubble.caret);
+      if (!next) {
+        setOpen(false);
+        return;
+      }
+      setPlace(prev => prev && prev.left === next.left && prev.top === next.top &&
+        prev.caret === next.caret && prev.side === next.side ? prev : next);
+    };
+    update();
+    const resize = new ResizeObserver(update);
+    resize.observe(trigger);
+    resize.observe(node);
+    const context = new MutationObserver(update);
+    for (let parent: HTMLElement | null = trigger; parent; parent = parent.parentElement) {
+      context.observe(parent, { attributeFilter: ["data-brand", "dir"] });
+    }
+    const onScroll = () => {
+      if (!rich && touchOpened.current) setOpen(false);
+      else update();
+    };
+    window.addEventListener("resize", update);
+    window.addEventListener("scroll", onScroll, true);
+    return () => {
+      resize.disconnect();
+      context.disconnect();
+      window.removeEventListener("resize", update);
+      window.removeEventListener("scroll", onScroll, true);
+    };
+  }, [portal, isOpen, rich, bubble.side, bubble.caret, setOpen]);
 
   // Plain on touch auto-dismisses.
-  const touchOpened = useRef(false);
   useEffect(() => {
     if (!isOpen || rich || !touchOpened.current) return;
     const t = window.setTimeout(() => setOpen(false), duration);
@@ -257,20 +300,27 @@ export function Tooltip({ children, open, onOpenChange, delay = 300, duration = 
       if (!rich) setOpen(false);
     },
     onClick: () => {
+      if (rich) focusOnOpen.current = !isOpen;
       if (rich || touchOpened.current) setOpen(!isOpen);
     },
   };
 
+  const finish = (item: Action) => {
+    item.onAction?.();
+    dismiss();
+  };
+  const advance = step && step.current < step.total && primaryAction?.onAction;
   const side = place?.side ?? bubble.side ?? "top";
   const enter: CSSProperties = side === "top" ? { "--_enter-y": "var(--tooltip-offset)" } as CSSProperties : side === "bottom" ? { "--_enter-y": "calc(-1 * var(--tooltip-offset))" } as CSSProperties : side === "left" ? { "--_enter-x": "var(--tooltip-offset)" } as CSSProperties : { "--_enter-x": "calc(-1 * var(--tooltip-offset))" } as CSSProperties;
 
   return (
     <>
       {children(triggerProps)}
+      {rich && step && <span ref={announcement} className={styles.announcement} role="status" />}
       {/* Both stay mounted and hidden when closed: Plain so aria-describedby always resolves,
           and both so the bubble can fade out (CSS keeps it displayed until the fade ends).
           A closed Rich bubble is inert, so its buttons leave the tab order at once. */}
-      {createPortal(
+      {portal && createPortal(
         <div
           className={styles.floating}
           hidden={!isOpen}
@@ -285,15 +335,12 @@ export function Tooltip({ children, open, onOpenChange, delay = 300, duration = 
             id={id}
             side={side}
             caretPosition={place?.caret}
-            onClose={() => {
-              setOpen(false);
-              triggerRef.current?.focus();
-            }}
-            secondaryAction={bubble.secondaryAction && { ...bubble.secondaryAction, onAction: () => { bubble.secondaryAction?.onAction?.(); setOpen(false); triggerRef.current?.focus(); } }}
-            primaryAction={bubble.primaryAction && { ...bubble.primaryAction, onAction: () => { bubble.primaryAction?.onAction?.(); setOpen(false); triggerRef.current?.focus(); } }}
+            onClose={dismiss}
+            secondaryAction={secondaryAction && { ...secondaryAction, onAction: () => finish(secondaryAction) }}
+            primaryAction={primaryAction && { ...primaryAction, onAction: advance || (() => finish(primaryAction)) }}
           />
         </div>,
-        document.body,
+        portal,
       )}
     </>
   );

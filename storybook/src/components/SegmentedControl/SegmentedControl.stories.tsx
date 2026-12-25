@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
 import { Matrix } from "../storybook-helpers";
 import { SegmentedControl, type SegmentItem } from "./SegmentedControl";
 
@@ -22,6 +23,40 @@ type Story = StoryObj<typeof meta>;
 const narrow: NonNullable<Story["decorators"]> = [(Story) => <div style={{ width: "var(--spacing-320)" }}><Story /></div>];
 
 export const Playground: Story = { decorators: narrow };
+
+const services: SegmentItem[] = [
+  { id: "flights", label: "Flights", icon: "flight" },
+  { id: "hotels", label: "Hotels", icon: "hotel" },
+  { id: "trains", label: "Trains", icon: "train" },
+  { id: "buses", label: "Buses", icon: "bus" },
+];
+
+/** Resize the panel or change availability while Hotels is selected. */
+export const Availability: Story = {
+  parameters: { layout: "padded" },
+  args: { defaultValue: "hotels", "aria-label": "Travel service" },
+  render: function AvailabilityExample(args) {
+    const [availability, setAvailability] = useState("all");
+    const items = services
+      .filter(({ id }) => availability !== "loading" && !(availability === "removed" && id === "hotels"))
+      .map((item) => ({ ...item, disabled: availability === "none" || (availability === "limited" && item.id === "hotels") }));
+    return (
+      <div style={{ display: "grid", gap: "var(--space-xl)" }}>
+        <label>
+          Availability{" "}
+          <select value={availability} onChange={(event) => setAvailability(event.target.value)}>
+            <option value="all">All services</option>
+            <option value="limited">Hotels sold out</option>
+            <option value="removed">No hotel listings</option>
+            <option value="none">All sold out</option>
+            <option value="loading">Loading</option>
+          </select>
+        </label>
+        <SegmentedControl {...args} items={items} />
+      </div>
+    );
+  },
+};
 
 /** Two to five segments, with an icon and a disabled segment. */
 export const Segments: Story = {

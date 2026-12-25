@@ -93,6 +93,45 @@ test("units, style exclusions, sparse overrides and aliases match", () => {
   assert.deepEqual(fixture().compare(), { errors: [], notes: [], checked: 13 });
 });
 
+test("private optical insets follow Goibibo and remain inherited in myBiz", () => {
+  const { compare, source, variable, variables, variableCollections: { b, g } } = fixture();
+  source.component.tooltip = {};
+  source.component["segmented-control"] = {};
+  source.primitives.spacing = {};
+  for (const value of [0, 2, 4]) {
+    source.primitives.spacing[value] = leaf(value + "px", "spacing");
+    variables[value] = variable("p", "spacing/" + value, value);
+  }
+  for (const value of [1, 3, 5, 7, 7.5, 8.5, 9]) {
+    const id = String(value).replace(".", "-");
+    variables[id] = { ...variable("p", "optical-inset/" + id, value), hiddenFromPublishing: true };
+  }
+  for (const [role, base, rubik] of [
+    ["tooltip-top", "7", "7-5"],
+    ["tooltip-bottom", "9", "8-5"],
+    ["tooltip-step-top", "3", "4"],
+    ["tooltip-step-bottom", "5", "4"],
+    ["tooltip-action-bottom", "2", "0"],
+    ["segment-label-bottom-sm", "2", "1"],
+    ["segment-label-bottom", "1", "1"],
+  ]) {
+    variables[role] = { ...variable("s", "optical-inset/" + role, alias(base)), hiddenFromPublishing: true };
+    g.variableOverrides[role] = { ext: alias(rubik) };
+  }
+  assert.deepEqual(compare().errors, []);
+  delete g.variableOverrides["tooltip-top"];
+  b.variableOverrides["tooltip-bottom"] = { ext: alias("8-5") };
+  variables["segment-label-bottom"].hiddenFromPublishing = false;
+  variables["segment-label-bottom-sm"].valuesByMode.base = alias("1");
+  g.variableOverrides["tooltip-action-bottom"].ext = alias("2");
+  const errors = compare().errors.join("\n");
+  assert.match(errors, /Missing Goibibo\/optical-inset\/tooltip-top/);
+  assert.match(errors, /Unexpected myBiz\/optical-inset\/tooltip-bottom/);
+  assert.match(errors, /segment-label-bottom must be private/);
+  assert.match(errors, /MakeMyTrip\/optical-inset\/segment-label-bottom-sm expected/);
+  assert.match(errors, /Goibibo\/optical-inset\/tooltip-action-bottom expected/);
+});
+
 test("a component spring must preserve the semantic preset on both fields", () => {
   const { variables, compare } = fixture();
   variables.motionBounce.valuesByMode.base = alias("bounce");
@@ -152,6 +191,26 @@ test("property types, defaults, variant matrix, token and layer bindings", () =>
   variant.boundVariables.fills = [alias("missing")];
   assert.equal(check().length, 4);
   assert.match(check().join("\n"), /layer characters/);
+});
+
+test("an optical inset must stay bound to the intended child in the sample", () => {
+  const contract = {
+    Segment: {
+      id: "set", sample: "segment", count: 1, bindings: {}, properties: {}, references: {},
+      childBindings: { wrapper: { paddingBottom: "optical-inset/segment-label-bottom" } },
+    },
+  };
+  const wrapper = { id: "wrapper", boundVariables: { paddingBottom: alias("inset"), width: alias("other") } };
+  const nodes = {
+    set: { document: { type: "COMPONENT_SET", children: [{ id: "segment", type: "COMPONENT" }] } },
+    segment: { document: { children: [wrapper] } },
+  };
+  const check = () => compareComponents(contract, nodes, { inset: { name: "optical-inset/segment-label-bottom" } });
+  assert.deepEqual(check(), []);
+  wrapper.boundVariables.paddingBottom = alias("other");
+  assert.match(check().join("\n"), /wrapper.*paddingBottom/);
+  nodes.segment.document.children = [];
+  assert.match(check().join("\n"), /wrapper/);
 });
 
 test("REST border weights map to their own edges and still report a changed or missing binding", () => {

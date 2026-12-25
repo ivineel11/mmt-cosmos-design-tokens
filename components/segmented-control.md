@@ -68,7 +68,7 @@ Five variant axes drive Segment:
 | Property | Type | Values | Default | Notes |
 |---|---|---|---|---|
 | `label` | string | (string) | – | Required. One or two words. Truncates with an ellipsis if it does not fit. |
-| `icon` | icon | (icon) | – | Optional 16 px leading glyph. Always paired with a label; there are no icon-only segments. |
+| `icon` | icon | (icon) | – | Optional 16 px leading glyph. The label takes priority when space is tight. |
 | `disabled` | boolean | true \| false | `false` | The segment stays in place but cannot be selected, and the thumb skips it. |
 
 ### Figma-only properties
@@ -107,7 +107,9 @@ Each example is shown in all three thumb styles and both shapes, so they can be 
   - Each time the thumb crosses into a new segment, play a selection haptic: `UISelectionFeedbackGenerator.selectionChanged()` on iOS, `HapticFeedbackConstants.SEGMENT_TICK` on Android (`CLOCK_TICK` before API 34).
   - Dragging vertically more than a few points cancels the drag and returns the thumb, so a scroll that starts on the control still scrolls the page.
 - **Disabled segments** keep their place so the control does not shift. The thumb skips them when it snaps, and taps on them do nothing. Explain why nearby when the reason is not obvious.
+- **Changing options on web.** An uncontrolled selection moves to the nearest enabled option when disabled and to the first enabled option when removed. A controlled group keeps the supplied value. If it is unavailable, an enabled option still receives Tab and arrow navigation starts there. An empty group has no thumb. A group with no enabled options has no tab stop.
 - **Width.** The control fills the width it is given, usually the screen width minus 16 on each side. Segments share it equally. Keep labels short enough to fit; the truncation is a safety net, not a layout.
+- **Optional icons.** If any icon and its gap would truncate its label, hide the icons across the whole group. Restore them together when the labels fit again. Check the rendered brand font and available width, including after a resize. Keep the segment padding and the thumb size unchanged. If the text alone still truncates, shorten the labels or choose a radio list.
 - **Background.** The grey track is made for white surfaces (`canvas`, `surface-secondary`). On the grey page (`canvas-secondary`) the track has the same grey and disappears, so place the control inside a white card there.
 
 ### Motion
@@ -130,7 +132,8 @@ Segmented control (component set · 765:186)
 Segmented control / Segment (component set · 764:131)
 ├─ Thumb (fill of the segment frame when Selected=True) · radius 8 / 4, or full on Pill · Neutral adds shadow.card · Tinted adds a 1 px brand stroke inside
 ├─ Icon (instance · Icon 500 / plus · 16 × 16) · a11y-hidden · Show icon · swap: Icon
-├─ Label (text · label/medium/bold or label/small/bold) · truncates
+├─ Label alignment (Figma only · hugs the label)
+│  └─ Label (text · label/medium/bold or label/small/bold) · truncates
 └─ Focus ring (rectangle) · decorative · absolute, 4 px outside the segment on every side, 2 px stroke inside it, track radius (full on Pill) · State=Focus only
 ```
 
@@ -155,6 +158,10 @@ In Figma each selected segment paints its own thumb, so a mock can show any sele
 | Focus ring | 2 thick, 2 outside the segment, radius 12 | 2 thick, 2 outside, radius 8 | `segmented-control/focus-ring-width`, `focus-ring-offset`, `track-radius-md`, `track-radius-sm` |
 
 On the Rounded shape the track radius is the thumb radius plus the 4 px padding, so the corners are concentric at both sizes. On the Pill shape every radius is full, and full semicircles are always concentric.
+
+**Vertical alignment.** The centred Label alignment frame uses [private Figma insets](../docs/figma.md#private-optical-insets). At Small, `optical-inset/segment-label-bottom-sm` adds 2 px under Lato and 1 px under Rubik. At Medium, `optical-inset/segment-label-bottom` adds 1 px under both fonts. The label moves up by half that inset. Apply the same alignment to every option, including prices and airport codes. The icon and thumb stay centred on the segment.
+
+On the web Small labels use flex centring. Medium labels keep a −0.5 px top offset and translate after layout by −0.5 px for Lato and +0.5 px for Rubik. Chromium can round a half-pixel shift to the same pixel row at 1×. Check both 1× and 2× and preserve the full line height so accents and descenders survive truncation.
 
 **Icons are weight 500** in every state, because the label is always bold. At Medium the label strokes are 1.73 px, against 1.53 for a weight 500 icon and 1.00 for weight 300. In React this is built in. See [Icon weight](../docs/design-decisions.md#18-icon-weight).
 

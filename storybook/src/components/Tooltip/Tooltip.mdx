@@ -22,6 +22,16 @@ Side is where the bubble sits; the caret sits at the start, centre or end of the
 
 <Canvas of={Stories.SideAndCaret} />
 
+On a 32 px edge the caret centres sit at 14, 16 and 18 px. Focus the trigger below and resize the viewport to check placement.
+
+<Canvas of={Stories.Placement} />
+
+## Long actions
+
+The step count stays on one line. If space runs out, the actions move together below it and stack only when they can no longer fit side by side.
+
+<Canvas of={Stories.LongActions} />
+
 ## Examples
 
 Hover or focus an info icon for a Plain tooltip: hover waits 300 ms, focus opens at once, and the bubble stays while the pointer is over it. Click a trigger for a Rich tooltip. Only one tooltip is open at a time.
@@ -32,7 +42,7 @@ Hover or focus an info icon for a Plain tooltip: hover waits 300 ms, focus opens
 
 - Plain: `role="tooltip"`, referenced by the trigger with `aria-describedby`. It never takes focus, never holds anything interactive, and Esc closes it.
 - Rich: a non-modal `role="dialog"` named by its title. Opened from its trigger, focus moves in; Esc, close or an action returns it to the trigger. Tab order is secondary action, primary action, close.
-- A tour step is part of the name, such as "1 of 3, New: Filter by airline".
+- A tour step is part of the name, such as "1 of 3, New: Filter by airline". Spread the trigger props onto the button and update `step` in the primary action handler. Next keeps focus inside the dialog. Done and Skip return it to the trigger. Automatically opened steps leave focus where it is.
 - The trigger is a real button with an accessible name, with a 48 hit area even when its icon is 16.
 - Never hide information the user needs to finish the task in a tooltip.
 

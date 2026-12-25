@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
 import { Matrix } from "../storybook-helpers";
 import { Slider } from "./Slider";
 
@@ -21,6 +22,22 @@ const narrow: NonNullable<Story["decorators"]> = [(Story) => <div style={{ width
 
 /** Drag a thumb, tap the track, or focus a thumb and use the arrow keys. */
 export const Playground: Story = { decorators: narrow };
+
+/** The preview follows the thumb. Only a completed interaction applies the price filter. */
+export const Budget: Story = {
+  decorators: narrow,
+  args: { label: "Maximum fare", min: 1000, max: 125000, defaultValue: 63000, step: 1000, formatValue: (v) => `₹${v.toLocaleString("en-IN")}` },
+  render: function BudgetExample(args) {
+    const [fare, setFare] = useState(args.defaultValue);
+    const [applied, setApplied] = useState(args.defaultValue);
+    return (
+      <div style={{ display: "grid", gap: "var(--space-md)" }}>
+        <Slider {...args} value={fare} onChange={setFare} onChangeEnd={setApplied} />
+        <output>Applied fare: {typeof applied === "number" && args.formatValue?.(applied)}</output>
+      </div>
+    );
+  },
+};
 
 /** Type by steps, with placeholder labels. Hover, press and focus a thumb to see its states. */
 export const Types: Story = {
@@ -78,7 +95,7 @@ export const Examples: Story = {
     <div style={{ display: "grid", gap: "var(--space-5xl)", width: "var(--spacing-320)" }}>
       <Slider label="Price per night" min={500} max={20000} step={500} defaultValue={[2000, 8000]} formatValue={rupees} showLimits />
       <Slider label="Departure time" min={0} max={24} step={6} showTicks defaultValue={[6, 18]} formatValue={clock} showLimits />
-      <Slider label="Distance from centre" min={0} max={10} step={0.5} defaultValue={6} formatValue={(v) => `${v} km`} showLimits />
+      <Slider label="Distance from centre" min={0} max={10} step={0.1} defaultValue={6} formatValue={(v) => `${v} km`} showLimits />
       <div style={{ width: "var(--spacing-240)" }}>
         <Slider label="Guest rating" size="small" min={1} max={5} step={1} showTicks defaultValue={4} formatValue={(v) => `${v}`} showLimits />
       </div>

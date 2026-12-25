@@ -1,0 +1,11 @@
+/* Private offsets for labels that opt in. Inheritance follows the nearest brand,
+ * including a Lato preview nested in a Goibibo page. */
+[data-brand] {
+  --cosmos-tooltip-action-top: initial;
+  --cosmos-label-translate-14: initial;
+}
+
+[data-brand="goibibo"] {
+  --cosmos-tooltip-action-top: calc(var(--space-3xs) / 4);
+  --cosmos-label-translate-14: 0 calc(var(--space-3xs) / 4);
+}

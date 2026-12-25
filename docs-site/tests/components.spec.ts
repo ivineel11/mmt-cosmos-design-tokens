@@ -142,6 +142,12 @@ test("Choose travel options using the keyboard and interact with the preview", a
   await show(page, "segmented-control");
   await demo.getByRole("radio").first().press("ArrowRight");
   await expect(demo.getByRole("radio").last()).toBeChecked();
+  await page.getByLabel("Disable map").check();
+  await expect(demo.getByRole("radio", { name: "List" })).toBeChecked();
+  await expect(demo.getByRole("radio", { name: "List" })).toHaveAttribute(
+    "tabindex",
+    "0",
+  );
   await show(page, "slider");
   const lower = demo.getByRole("slider").first();
   await lower.press("ArrowRight");

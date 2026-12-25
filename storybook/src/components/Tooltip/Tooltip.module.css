@@ -21,6 +21,9 @@
   --_control-hover: var(--tooltip-control-bg-dark-hover);
   --_control-pressed: var(--tooltip-control-bg-dark-pressed);
   --_caret-depth: calc(var(--tooltip-caret-width) / 2);
+  /* The Figma spacers share short edges, keeping Start and End either side of centre. */
+  --_caret-start: min(var(--tooltip-caret-inset) + var(--_caret-depth), 50% - var(--space-3xs));
+  --_available: calc(100vw - 2 * var(--tooltip-viewport-margin));
   --_caret-pos: 50%;
   /* Half-pixel optical shifts: see storybook/README.md, Component rules. */
   --_nudge-12: calc(var(--space-3xs) / 4);
@@ -29,7 +32,8 @@
   position: relative;
   box-sizing: border-box;
   width: max-content;
-  max-width: var(--tooltip-max-width);
+  max-width: min(var(--tooltip-max-width), var(--_available));
+  overflow-wrap: anywhere;
   padding: var(--tooltip-padding-y) var(--tooltip-padding-x);
   border-radius: var(--tooltip-radius);
   background: var(--_bg);
@@ -55,8 +59,6 @@
 
 .label {
   display: block;
-  position: relative;
-  top: var(--_nudge-12);
   font-weight: var(--body-small-regular-font-weight);
   font-size: var(--body-small-regular-font-size);
   line-height: var(--body-small-regular-line-height);
@@ -86,9 +88,10 @@
 .bubble[data-side="bottom"] .caret { top: var(--_edge); left: var(--_caret-pos); transform: translate(-50%, -50%) rotate(45deg); border-bottom-color: transparent; border-right-color: transparent; }
 .bubble[data-side="left"] .caret { right: var(--_edge); top: var(--_caret-pos); transform: translate(50%, -50%) rotate(45deg); border-bottom-color: transparent; border-left-color: transparent; }
 .bubble[data-side="right"] .caret { left: var(--_edge); top: var(--_caret-pos); transform: translate(-50%, -50%) rotate(45deg); border-top-color: transparent; border-right-color: transparent; }
-/* Start and End sit caret-inset from the bubble edge to the near side of the caret. */
-.bubble[data-caret="start"] { --_caret-pos: calc(var(--tooltip-caret-inset) + var(--tooltip-caret-width) / 2); }
-.bubble[data-caret="end"] { --_caret-pos: calc(100% - var(--tooltip-caret-inset) - var(--tooltip-caret-width) / 2); }
+.bubble[data-caret="start"] { --_caret-pos: var(--_caret-start); }
+.bubble[data-caret="end"] { --_caret-pos: calc(100% - var(--_caret-start)); }
+.bubble:is([data-side="top"], [data-side="bottom"]):dir(rtl)[data-caret="start"] { --_caret-pos: calc(100% - var(--_caret-start)); }
+.bubble:is([data-side="top"], [data-side="bottom"]):dir(rtl)[data-caret="end"] { --_caret-pos: var(--_caret-start); }
 
 /* ----------------------------------------------------------------- rich */
 
@@ -101,14 +104,16 @@
 .bubble[data-type="rich"] {
   display: grid;
   gap: var(--tooltip-rich-gap-section);
-  max-width: var(--tooltip-rich-max-width);
+  grid-template-columns: minmax(0, 1fr);
+  max-width: min(var(--tooltip-rich-max-width), var(--_available));
   padding: var(--tooltip-rich-padding-y) var(--tooltip-rich-padding-x);
   border-radius: var(--tooltip-rich-radius);
 }
 .bubble[data-type="rich"]:focus { outline: none; }
 .media { display: block; box-sizing: border-box; width: calc(100% - 2 * var(--tooltip-rich-content-padding)); margin: var(--tooltip-rich-content-padding) var(--tooltip-rich-content-padding) 0; aspect-ratio: 2 / 1; object-fit: cover; border-radius: var(--tooltip-media-radius); background: var(--_media); }
-.body { display: grid; grid-template-columns: 1fr auto; row-gap: var(--tooltip-rich-gap-footer); column-gap: var(--tooltip-rich-gap-inline); align-items: start; }
+.body { display: grid; grid-template-columns: minmax(0, 1fr) auto; row-gap: var(--tooltip-rich-gap-footer); column-gap: var(--tooltip-rich-gap-inline); align-items: start; }
 .body > .header { grid-row: 1; grid-column: 1; }
+.body:not(:has(> .close)) > .header { grid-column: 1 / -1; }
 .body > .footer { grid-row: 2; grid-column: 1 / -1; }
 .body > .close { grid-row: 1; grid-column: 2; }
 .header { display: flex; align-items: flex-start; gap: var(--tooltip-rich-gap-inline); padding: var(--tooltip-rich-content-padding); }
@@ -116,8 +121,17 @@
 .text { display: grid; flex: 1 1 auto; gap: var(--tooltip-rich-gap-text); min-width: 0; }
 .title { position: relative; top: var(--_nudge-14); color: var(--_label); font-weight: var(--title-small-bold-font-weight); font-size: var(--title-small-bold-font-size); line-height: var(--title-small-bold-line-height); }
 .message { position: relative; top: var(--_nudge-12); color: var(--_desc); font-weight: var(--body-small-regular-font-weight); font-size: var(--body-small-regular-font-size); line-height: var(--body-small-regular-line-height); }
-.footer { display: flex; align-items: center; justify-content: flex-end; gap: var(--tooltip-rich-gap-actions); }
-.step { flex: 1 1 auto; padding: var(--tooltip-rich-content-padding); color: var(--_desc); font-weight: var(--label-small-regular-font-weight); font-size: var(--label-small-regular-font-size); line-height: var(--label-small-regular-line-height); }
+/* Move actions together below the counter before splitting them onto separate lines. */
+.footer, .actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--tooltip-rich-gap-actions);
+  min-width: 0;
+}
+.actions { row-gap: calc(var(--tooltip-min-touch-target) - var(--tooltip-control-height)); }
+.step { flex: 1 0 auto; white-space: nowrap; padding: var(--tooltip-rich-content-padding); color: var(--_desc); font-weight: var(--label-small-regular-font-weight); font-size: var(--label-small-regular-font-size); line-height: var(--label-small-regular-line-height); }
 
 .control {
   position: relative;
@@ -147,14 +161,18 @@
 .control:focus { outline: none; }
 .control:focus-visible { outline: var(--tooltip-focus-ring-width) solid var(--tooltip-focus-ring); outline-offset: var(--tooltip-focus-ring-offset); }
 .action {
-  height: var(--tooltip-control-height);
+  box-sizing: border-box;
+  min-height: var(--tooltip-control-height);
+  max-width: 100%;
   padding: 0 var(--tooltip-control-padding-x);
   font-weight: var(--label-small-bold-font-weight);
   font-size: var(--label-small-bold-font-size);
   line-height: var(--label-small-bold-line-height);
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
-.action > span { position: relative; top: var(--_nudge-12); }
+/* The step and Lato actions share a baseline. Only Rubik needs an action offset. */
+.action > span { position: relative; top: var(--cosmos-tooltip-action-top, 0); }
 .primary { color: var(--_primary); }
 .primary:hover { color: var(--_primary-hover); }
 .primary:active { color: var(--_primary-pressed); }
@@ -162,6 +180,8 @@
 .close { width: var(--tooltip-close-size); height: var(--tooltip-close-size); padding: 0; color: var(--_close); }
 
 /* ------------------------------------------------------------- floating */
+
+.announcement { position: fixed; clip-path: inset(50%); white-space: nowrap; }
 
 .floating {
   --_enter-x: 0px; /* the enter slide, set by the component towards the trigger */

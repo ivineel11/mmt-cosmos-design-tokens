@@ -140,15 +140,18 @@
   height: max(100%, var(--segmented-control-min-touch-target));
   transform: translateY(-50%);
 }
-/*
- * Optical centring on the web: browsers round Lato's ascent and descent to whole pixels,
- * which draws 12px text half a pixel above where Figma draws it and 14px text half a
- * pixel below (16px matches). Labels shift by half a pixel, a quarter of space-3xs, to
- * land on the Figma glyph bounds.
- */
-.label { position: relative; top: calc(var(--space-3xs) / -4); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.root[data-size="small"] .label { top: calc(var(--space-3xs) / 4); }
+.label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Small is centred by flex. Keep Medium's existing baseline and apply the
+ * half-pixel correction after layout so rounding cannot move the icon or thumb. */
+.root[data-size="medium"] .label {
+  position: relative;
+  top: calc(var(--space-3xs) / -4);
+  translate: var(--cosmos-label-translate-14, 0 calc(var(--space-3xs) / -4));
+}
+
 .icon { color: var(--_icon); flex: none; }
+.root[data-hide-icons="true"] .icon { position: absolute; visibility: hidden; }
 
 .segment[data-pressed="true"]:not([data-active="true"]) {
   --_bg: var(--segmented-control-bg-unselected-pressed);

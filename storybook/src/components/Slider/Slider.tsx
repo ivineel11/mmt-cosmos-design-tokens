@@ -30,11 +30,20 @@ export type SliderProps = {
   pressStyle?: "halo" | "grow";
   /** Fires as the value changes during a drag. */
   onChange?: (value: Value) => void;
-  /** Fires once on release. Use it to fetch new results. */
+  /** Fires once per completed tap, drag or keyboard change. Cancelled gestures restore the preview without committing. */
   onChangeEnd?: (value: Value) => void;
 };
 
 type ThumbState = "default" | "hover" | "pressed";
+
+// A short last interval still ends at max. Round grid arithmetic at the
+// precision of its inputs so that e.g. 3 × 0.1 is announced as 0.3.
+function decimalPlaces(value: number) {
+  const [digits, exponent = "0"] = String(value).split("e");
+  return Math.max(0, (digits.split(".")[1]?.length ?? 0) - Number(exponent));
+}
+
+const DRAG_THRESHOLD = 4;
 
 /** Slider: components/slider.md (Figma 811:1622). */
 export function Slider({
@@ -63,32 +72,44 @@ export function Slider({
   const current = value ?? inner;
   const isRange = Array.isArray(current);
   const values = isRange ? current : [current];
-  const gap = isRange ? (minGap ?? step ?? 0) : 0;
+  const gap = isRange ? Math.min(max - min, Math.max(0, minGap ?? step ?? 0)) : 0;
 
   const labelId = useId();
   const rowRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState<number | null>(null); // thumb being dragged
   const [hovered, setHovered] = useState<number | null>(null);
   const [focused, setFocused] = useState<number | null>(null); // thumb showing the focus ring
-  // A press focuses its thumb from script, which some browsers count as :focus-visible.
-  // The slider tracks the input itself so a press never shows the keyboard focus ring.
-  const pointerFocus = useRef(false);
-  const latest = useRef<Value>(current);
+  const press = useRef<{ id: number; x: number; y: number; index: number; dragging: boolean; initial: Value; latest: Value } | null>(null);
 
   const pct = (v: number) => (max === min ? 0 : (v - min) / (max - min));
-  const snap = (v: number) => {
-    const clamped = Math.min(max, Math.max(min, v));
-    return step ? Math.round((clamped - min) / step) * step + min : clamped;
+  const precision = Math.min(100, Math.max(...[min, max, step ?? 0, gap].map(decimalPlaces)));
+  const clean = (v: number) => step ? Number(v.toFixed(precision)) : v;
+  const stepAt = (i: number) => clean(min + i * (step ?? 0));
+  const lower = (index: number) => isRange && index === 1 ? Math.max(min, clean(values[0] + gap)) : min;
+  const upper = (index: number) => isRange && index === 0 ? Math.min(max, clean(values[1] - gap)) : max;
+  const snap = (index: number, raw: number) => {
+    const low = lower(index);
+    const high = upper(index);
+    if (raw <= low) return low;
+    if (raw >= high) return high;
+    if (!step) return raw;
+    const i = Math.floor((raw - min) / step);
+    const left = Math.max(low, stepAt(i));
+    const right = Math.min(high, stepAt(i + 1));
+    return raw < (left + right) / 2 ? left : right;
+  };
+
+  const change = (next: Value) => {
+    if (value === undefined) setInner(next);
+    onChange?.(next);
   };
 
   const update = (index: number, raw: number) => {
-    let next = snap(raw);
-    if (isRange) next = index === 0 ? Math.min(next, values[1] - gap) : Math.max(next, values[0] + gap);
-    if (next === values[index]) return;
+    const next = snap(index, raw);
+    if (next === values[index]) return current;
     const nextValue: Value = isRange ? (index === 0 ? [next, values[1]] : [values[0], next]) : next;
-    latest.current = nextValue;
-    if (value === undefined) setInner(nextValue);
-    onChange?.(nextValue);
+    change(nextValue);
+    return nextValue;
   };
 
   /** Value under a viewport x, mapped onto the inset travel. */
@@ -101,26 +122,44 @@ export function Slider({
   };
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (disabled || event.button !== 0) return;
+    if (disabled || event.button !== 0 || press.current) return;
     const target = valueAt(event.clientX);
     // A tap moves the nearest thumb; between two thumbs at the same point, the one that can move that way.
     const index = !isRange ? 0 : Math.abs(target - values[0]) < Math.abs(target - values[1]) || (values[0] === values[1] && target < values[0]) ? 0 : 1;
     event.currentTarget.setPointerCapture(event.pointerId);
+    press.current = { id: event.pointerId, x: event.clientX, y: event.clientY, index, dragging: false, initial: current, latest: current };
     setActive(index);
-    latest.current = current;
-    update(index, target);
-    pointerFocus.current = true;
     setFocused(null); // a press hides a ring the keyboard left, as :focus-visible does
     (rowRef.current?.querySelectorAll<HTMLElement>('[role="slider"]')[index])?.focus({ preventScroll: true });
   };
-  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (active !== null) update(active, valueAt(event.clientX));
-  };
-  const onPointerUp = () => {
-    pointerFocus.current = false;
-    if (active === null) return;
+  const cancelPress = (event: PointerEvent<HTMLDivElement>) => {
+    const p = press.current;
+    if (!p || p.id !== event.pointerId) return;
+    press.current = null;
     setActive(null);
-    onChangeEnd?.(latest.current);
+    // Undo the live preview for controlled and uncontrolled sliders alike.
+    if (p.latest !== p.initial) change(p.initial);
+  };
+  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    const p = press.current;
+    if (!p || p.id !== event.pointerId) return;
+    if (!p.dragging) {
+      const dx = Math.abs(event.clientX - p.x);
+      const dy = Math.abs(event.clientY - p.y);
+      if (dy > DRAG_THRESHOLD && dy > dx) return cancelPress(event);
+      if (dx < DRAG_THRESHOLD) return;
+      p.dragging = true;
+    }
+    p.latest = update(p.index, valueAt(event.clientX));
+  };
+  const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
+    const p = press.current;
+    if (!p || p.id !== event.pointerId) return;
+    press.current = null;
+    setActive(null);
+    // A tap waits for release so a vertical scroll never changes the filter.
+    const result = p.dragging ? p.latest : update(p.index, valueAt(p.x));
+    onChangeEnd?.(result);
   };
 
   const onKeyDown = (index: number) => (event: KeyboardEvent<HTMLSpanElement>) => {
@@ -128,9 +167,16 @@ export function Slider({
     const unit = step ?? (max - min) / 100;
     const page = Math.max(unit, (max - min) / 10);
     const v = values[index];
+    // From a partial endpoint, go back to the adjacent grid stop.
+    const adjacent = (direction: number) => {
+      if (!step) return v + direction * unit;
+      const i = Math.round((v - min) / step);
+      const nearest = stepAt(i);
+      return (nearest - v) * direction > 0 ? nearest : stepAt(i + direction);
+    };
     const next =
-      event.key === "ArrowRight" || event.key === "ArrowUp" ? v + unit
-        : event.key === "ArrowLeft" || event.key === "ArrowDown" ? v - unit
+      event.key === "ArrowRight" || event.key === "ArrowUp" ? adjacent(1)
+        : event.key === "ArrowLeft" || event.key === "ArrowDown" ? adjacent(-1)
           : event.key === "PageUp" ? v + page
             : event.key === "PageDown" ? v - page
               : event.key === "Home" ? min
@@ -139,16 +185,16 @@ export function Slider({
     if (next === null) return;
     event.preventDefault();
     setFocused(index); // the keyboard took over from a press, as :focus-visible does
-    latest.current = current;
-    update(index, next);
-    onChangeEnd?.(latest.current);
+    const result = update(index, next);
+    onChangeEnd?.(result);
   };
 
   const headerValue = isRange ? `${format(values[0])} – ${format(values[1])}` : format(values[0]);
   const fillStart = isRange ? pct(values[0]) : 0;
   const fillEnd = pct(values[values.length - 1]);
-  const at = (ratio: number) => `calc(var(--_thumb) / 2 + (100% - var(--_thumb)) * ${ratio})`;
-  const ticks = showTicks && step ? Array.from({ length: Math.floor((max - min) / step) + 1 }, (_, i) => min + i * step) : [];
+  const at = (ratio: number, width = "100%") => `calc(var(--_thumb) / 2 + (${width} - var(--_thumb)) * ${ratio})`;
+  const ticks = showTicks && step ? Array.from({ length: Math.floor((max - min) / step) + 1 }, (_, i) => stepAt(i)) : [];
+  if (ticks.length && ticks[ticks.length - 1] < max) ticks.push(max);
   const thumbState = (index: number): ThumbState => (disabled ? "default" : active === index ? "pressed" : hovered === index && active === null ? "hover" : "default");
 
   return (
@@ -163,7 +209,7 @@ export function Slider({
         </div>
       )}
       <div className={styles.body} data-tooltip={showTooltip}>
-        <div ref={rowRef} className={styles.row} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
+        <div ref={rowRef} className={styles.row} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={cancelPress} onLostPointerCapture={cancelPress}>
           <span className={styles.track} />
           {/* Single: from the track start to the thumb. Range: between the two thumbs. */}
           <span
@@ -183,8 +229,8 @@ export function Slider({
                   role="slider"
                   tabIndex={disabled ? -1 : 0}
                   aria-label={name}
-                  aria-valuemin={isRange && index === 1 ? values[0] + gap : min}
-                  aria-valuemax={isRange && index === 0 ? values[1] - gap : max}
+                  aria-valuemin={lower(index)}
+                  aria-valuemax={upper(index)}
                   aria-valuenow={v}
                   aria-valuetext={format(v)}
                   aria-disabled={disabled || undefined}
@@ -195,11 +241,11 @@ export function Slider({
                   onKeyDown={onKeyDown(index)}
                   onPointerEnter={() => setHovered(index)}
                   onPointerLeave={() => setHovered((h) => (h === index ? null : h))}
-                  onFocus={(event) => setFocused(!pointerFocus.current && event.currentTarget.matches(":focus-visible") ? index : null)}
+                  onFocus={(event) => setFocused(!press.current && event.currentTarget.matches(":focus-visible") ? index : null)}
                   onBlur={() => setFocused((f) => (f === index ? null : f))}
                 />
                 {showTooltip && !disabled && (active === index || focused === index) && (
-                  <span className={styles.tooltip} data-caret={tooltipCaret} data-lifted={active === index} style={{ left: at(pct(v)) }} aria-hidden="true">
+                  <span className={styles.tooltip} data-caret={tooltipCaret} data-lifted={active === index} style={{ "--_center": at(pct(v), "100cqw") } as CSSProperties} aria-hidden="true">
                     <span className={styles.tooltipText}>{format(v)}</span>
                   </span>
                 )}

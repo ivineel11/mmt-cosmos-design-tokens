@@ -29,6 +29,12 @@ Three thumb styles (neutral, brand, tinted) and two shapes (rounded, pill) are b
 
 <Canvas of={Stories.Examples} />
 
+## Changing width and availability
+
+Reduce the width until a label would truncate. All optional icons hide together, then return when there is room. Try changing availability with Hotels selected. An uncontrolled group moves to an enabled choice. A controlled group preserves its value and keeps an enabled keyboard entry point whenever possible.
+
+<Canvas of={Stories.Availability} />
+
 ## Accessibility
 
 - `role="radiogroup"` named by `aria-label`, with `role="radio"` segments. Arrow keys move and select.

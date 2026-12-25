@@ -65,6 +65,29 @@ export function compareVariables(source, retired, { variableCollections, variabl
     for (const [keys, node] of overridesIn(source[set])) add(name + "/" + keys.join("/"), leafValue(node));
   }
 
+  // Private Figma insets opt in by role. Reuse shared spacing when it exists.
+  function opticalAlias(inset) {
+    if (Object.hasOwn(source.primitives.spacing, inset)) return "→ primitives/spacing/" + inset;
+    const primitive = "primitives/optical-inset/" + String(inset).replace(".", "-");
+    expected.set(primitive, inset);
+    return "→ " + primitive;
+  }
+  function opticalInset(role, lato, rubik) {
+    expected.set(base + "/optical-inset/" + role, opticalAlias(lato));
+    expected.set("Goibibo/optical-inset/" + role, opticalAlias(rubik));
+  }
+  if (source.component.tooltip) {
+    opticalInset("tooltip-top", 7, 7.5);
+    opticalInset("tooltip-bottom", 9, 8.5);
+    opticalInset("tooltip-action-bottom", 2, 0);
+    opticalInset("tooltip-step-top", 3, 4);
+    opticalInset("tooltip-step-bottom", 5, 4);
+  }
+  if (source.component["segmented-control"]) {
+    opticalInset("segment-label-bottom-sm", 2, 1);
+    opticalInset("segment-label-bottom", 1, 1);
+  }
+
   const names = [...new Set([...Object.values(tiers), ...brands.map(b => b.name)])];
   for (const collection of collections) {
     if (collection.isExtension && collection.parentVariableCollectionId === byName.get(base)?.id &&
@@ -106,6 +129,7 @@ export function compareVariables(source, retired, { variableCollections, variabl
         if (v.variableCollectionId !== collection.id || v.remote || v.deletedButReferenced) continue;
         const key = name + "/" + v.name;
         if (actual.has(key)) errors.push("Duplicate variable " + key);
+        if (v.name.startsWith("optical-inset/") && !v.hiddenFromPublishing) errors.push(key + " must be private");
         actual.set(key, figmaValue(v.valuesByMode[mode.modeId], variableName));
       }
     }

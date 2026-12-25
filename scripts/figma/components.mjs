@@ -70,6 +70,12 @@ export function compareComponents(contracts, nodes, variables) {
       continue;
     }
     compare("binding", contract.bindings, bindingsOf(sample, variables));
+    for (const [id, expected] of Object.entries(contract.childBindings ?? {})) {
+      const child = sample.children?.find(node => node.id === id);
+      const bindings = child ? bindingsOf(child, variables) : {};
+      const picked = Object.fromEntries(Object.keys(expected).map(key => [key, bindings[key]]));
+      compare("child " + id, expected, picked);
+    }
     compare("layer", contract.references, referencesOf(sample));
   }
   return errors;

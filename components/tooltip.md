@@ -125,10 +125,12 @@ In every scene the caret tip sits exactly `offset` (4) from its trigger, and the
 - **One at a time.** Opening a tooltip closes any other.
 - **Hoverable (web).** Moving the pointer from the trigger onto a Plain bubble keeps it open, so its text can be read and selected. A 100 ms grace period covers the gap.
 - **Never essential.** Anything the user must know to finish the task is on the page. A tooltip adds context; it never holds the only copy.
-- **Placement and collision.** The tooltip prefers its `side`. When it would cross the margin it flips to the opposite side, then shifts along the edge. The caret keeps pointing at the centre of the trigger and never gets closer than `caret-inset` to the bubble edge. If the trigger scrolls out of view, the tooltip closes.
+- **Placement and collision.** Try the preferred side, then the opposite side. If neither fits, try a perpendicular edge. Keep the bubble within the viewport margin and aim the caret at the trigger centre as far as the inset allows. Reposition on scroll, resize and content changes. Close when the trigger leaves the viewport.
+- **Short edges.** Start and End normally put the caret centre 18 px from the nearest corner. Below 40 px, place them 2 px either side of centre to match the Figma spacers. On a 32 px edge, Start, Center and End sit at 14, 16 and 18 px respectively.
 - **Scroll.** On mobile a scroll closes a Plain tooltip. A Rich tooltip follows its trigger and closes once the trigger leaves the screen.
 - **Text.** Plain wraps at `max-width` (240); copy that needs more than two lines belongs in Rich. Rich wraps at `rich-max-width` (320). Text never truncates.
-- **Onboarding tour.** Each step is a Rich tooltip with `step`. The primary action moves to the next step ("Next"), and reads "Done" on the last. Skip ends the tour. Remember the tour once it ends or is skipped.
+- **Rich footer.** Keep the step count on one line. When the footer runs out of room, move both actions together to the next row. If the actions alone are too wide, stack them with enough room for their 48 px hit areas.
+- **Onboarding tour.** Supply `step` and advance it in the primary action handler. Before the last step, Next keeps the dialog open and preserves button focus. Done and Skip close the dialog and return focus to its trigger. Remember the tour once it ends or is skipped.
 - **Font scaling.** With Dynamic Type or Android font scaling the width stays capped and the bubble grows taller. At the largest sizes on a small phone a Rich tooltip may fill the width minus `screen-margin` on each side.
 - **Right-to-left.** Start and End mirror, Left and Right swap, and the close button and footer mirror.
 - **Trigger.** On touch the trigger is usually an info icon or a text link with a dotted underline. Give it `min-touch-target` of hit area, even when the icon is 16.
@@ -197,13 +199,17 @@ The caret row comes after the bubble for Top and Left, and before it for Bottom 
 | Primary and secondary actions | – | 32 tall, padding 8, radius 8 | `tooltip/control-height`, `control-padding-x`, `control-radius` |
 | Close button and glyph | – | 24, glyph 16, radius 8 | `tooltip/close-size`, `close-icon-size`, `control-radius` |
 | Caret | 12 x 6 visible | 12 x 6 visible | `tooltip/caret-width` (height is half). Figma draws it 7 deep and overlaps the bubble by 1 so no seam shows |
-| Caret inset at Start and End | 12 | 12 | `tooltip/caret-inset`, from the bubble edge to the near side of the caret |
+| Caret inset at Start and End | Up to 12 | Up to 12 | `tooltip/caret-inset`, measured to the near side of the caret. See [Short edges](#behaviour) |
 | Gap: trigger to caret tip | 4 | 4 | `tooltip/offset` |
 | Gap: trigger to bubble, Caret None | 10 | 10 | `tooltip/offset` plus the caret height |
 | Border, Light and Info | 1 | 1 | `tooltip/border-width` |
 | Focus ring | 2 thick, 2 outside, radius 12 | same | `tooltip/focus-ring-width`, `focus-ring-offset`, `focus-ring-radius` |
 | Hit area: trigger, Skip, close | 48 | 48 | `tooltip/min-touch-target` |
 | Edge margin | 16 mobile, 8 web | same | `tooltip/screen-margin`, `viewport-margin` |
+
+**Plain label alignment.** Measure against the bubble without the caret. Figma uses private `optical-inset/tooltip-top` and `optical-inset/tooltip-bottom` bindings. MakeMyTrip and myBiz use 7 px above and 9 px below, lifting Lato by 1 px. Goibibo uses 7.5 px above and 8.5 px below, lifting Rubik by 0.5 px. On the web all brands use 8 px vertical padding with no extra label offset. The bubble stays 32 px high for one line and grows by 16 px per additional line.
+
+**Rich footer alignment.** In Figma, [private insets](../docs/figma.md#private-optical-insets) lift Lato by 1 px across the step and both actions. The Step Slot uses 3 px above and 5 px below. Primary and Secondary use 2 px of bottom padding within their 32 px height. Rubik keeps 4 px above and below the step and zero action inset. On the web the step is already centred. Lato actions share its baseline, while Rubik actions retain a 0.5 px downward offset. Keep the header, Close control and focus geometry fixed.
 
 **The close button and text actions of a Rich tooltip sit 4 px closer to the edge than its content does.** The close glyph has empty space in its box and its button, and the text actions have padding of their own. With 12 px all round they looked further in than the text. Now the close glyph is drawn 15.8 px from the top and side (19.8 before) and the primary label ends 16 from the side (20 before). The media, icon, text and step keep 12. See [Optical side padding](../docs/design-decisions.md#17-optical-side-padding).
 
