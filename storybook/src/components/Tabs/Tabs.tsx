@@ -52,26 +52,38 @@ export function Tabs({ type = "secondary", items, value, defaultValue, onChange,
   // Size the indicator to the selected tab, inset by the tab padding, and keep it in view.
   useLayoutEffect(() => {
     const list = listRef.current;
-    const tab = list?.querySelector<HTMLElement>('[aria-selected="true"]');
-    if (!list || !tab) return;
+    if (!list) return;
+    const tabs = Array.from(list.querySelectorAll<HTMLElement>('[role="tab"]'));
+    const index = tabs.findIndex(item => item.getAttribute("aria-selected") === "true");
+    if (index < 0) return;
+    const tab = tabs[index];
     const measure = () => {
-      const row = list.getBoundingClientRect();
-      const rect = tab.getBoundingClientRect();
-      const inset = parseFloat(getComputedStyle(tab).paddingLeft);
-      const left = rect.left - row.left + list.scrollLeft;
-      const x = left + inset;
-      const width = rect.width - 2 * inset;
+      if (!list.clientWidth) return;
+      // Tabs sit edge to edge. Sum their fractional CSS widths in the list's
+      // own coordinates so ancestor zoom and rotation cannot distort the result.
+      const row = getComputedStyle(list);
+      const rowWidth = parseFloat(row.width);
+      const rtl = row.direction === "rtl";
+      const style = getComputedStyle(tab);
+      const inset = parseFloat(style.paddingLeft);
+      const tabWidth = parseFloat(style.width);
+      let start = 0;
+      for (let i = 0; i < index; i++) start += parseFloat(getComputedStyle(tabs[i]).width);
+      const x = (rtl ? rowWidth - start - tabWidth : start) + inset;
+      const width = tabWidth - 2 * inset;
       setIndicator(previous => previous?.x === x && previous.width === width ? previous : { x, width });
-      if (rect.left < row.left || rect.right > row.right) {
+      const scroll = rtl ? -list.scrollLeft : list.scrollLeft;
+      if (start < scroll || start + tabWidth > scroll + rowWidth) {
         const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        list.scrollTo({ left: Math.max(0, left - inset), behavior: reduced ? "instant" : "smooth" });
+        const target = Math.max(0, start - inset);
+        list.scrollTo({ left: rtl ? -target : target, behavior: reduced ? "instant" : "smooth" });
       }
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(list);
     // Font and badge changes can move the selected tab without resizing the list.
-    list.querySelectorAll('[role="tab"]').forEach(item => observer.observe(item));
+    tabs.forEach(item => observer.observe(item));
     return () => observer.disconnect();
   }, [selected, items, type, layout]);
 

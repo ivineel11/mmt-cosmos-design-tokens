@@ -43,6 +43,41 @@ test("a controlled tab can stay selected while keyboard users reach an enabled t
   await expect(root.getByRole("tab", { name: "Flights" })).toBeFocused();
 });
 
+// The docs reel zooms the controls and rotates the split-screen preview.
+const projection = "rotateX(46deg) rotateZ(-28deg)";
+for (const [context, zoom, transform, direction] of [
+  ["zoomed", 1.56, "none", "ltr"],
+  ["projected", 1, projection, "ltr"],
+  ["zoomed and projected RTL", 2.35, projection, "rtl"],
+] as const) {
+  test(`Tabs keep the indicator and scroll insets inside a ${context} parent`, async ({ page }) => {
+    const root = await openStory(page, "tabs--booking-status", "goibibo");
+    const list = root.getByRole("tablist");
+    await root.evaluate((node, styles) => { Object.assign(node.style, styles); }, { zoom: String(zoom), transform, direction });
+    await list.evaluate(node => { node.style.width = "190px"; });
+    // Let Tabs reveal the selection without Playwright first scrolling the button into view.
+    const tab = list.getByRole("tab", { name: "Cancelled" });
+    await tab.dispatchEvent("click");
+    await expect(tab).toHaveAttribute("aria-selected", "true");
+    // Remove only the projection to read the edges along the row. This does not reflow it.
+    await root.evaluate(node => { node.style.transform = "none"; });
+    const insets = await list.evaluate((node, zoom) => {
+      const selected = node.querySelector('[aria-selected="true"]')!.getBoundingClientRect();
+      const mark = node.querySelector(":scope > span")!.getBoundingClientRect();
+      const row = node.getBoundingClientRect();
+      return {
+        left: (mark.left - selected.left) / zoom,
+        right: (selected.right - mark.right) / zoom,
+        scroll: (getComputedStyle(node).direction === "rtl" ? row.right - selected.right : selected.left - row.left) / zoom,
+      };
+    }, zoom);
+    expect(insets.left).toBeCloseTo(16, 1);
+    expect(insets.right).toBeCloseTo(16, 1);
+    // The browser rounds scrolling to device pixels.
+    expect(Math.abs(insets.scroll - 16)).toBeLessThan(0.6);
+  });
+}
+
 for (const brand of Object.keys(brands)) {
   test(`${brand} · fixed Tabs keep the label and badge insets and scroll only when needed`, async ({ page }) => {
     const root = await openStory(page, "tabs--booking-status", brand);
