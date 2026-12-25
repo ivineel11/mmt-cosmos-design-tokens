@@ -39,7 +39,7 @@ export const Surfaces: Story = {
         type === "plain" ? (
           <TooltipBubble surface={surface} label="Label" side="bottom" />
         ) : (
-          <TooltipBubble type="rich" surface={surface} side="bottom" icon="auto-awesome" title="Title" message="Message" step={{ current: 1, total: 3 }} secondaryAction={{ label: "Skip" }} primaryAction={{ label: "Next" }} />
+          <TooltipBubble type="rich" surface={surface} side="bottom" icon="auto-awesome" title="Title" message="Message" secondaryAction={{ label: "Skip" }} primaryAction={{ label: "Next" }} />
         )
       }
     />
@@ -53,7 +53,7 @@ export const SideAndCaret: Story = {
     <Matrix
       rows={["top", "bottom", "left", "right"] as const}
       columns={["start", "center", "end", "none"] as const}
-      cell={(side, caret) => <TooltipBubble surface={args.surface} side={side} caret={caret} label="Label" />}
+      cell={(side, caret) => <TooltipBubble {...args} side={side} caret={caret} />}
     />
   ),
 };
@@ -64,6 +64,22 @@ const infoTrigger = (name: string) => (props: TooltipTriggerProps) => (
     <Icon name="info" size="var(--icon-xs)" />
   </button>
 );
+
+/** Change Side and Caret in Controls, then focus the trigger or resize the viewport. */
+export const Placement: Story = {
+  args: { side: "left", caret: "start", surface: "light" },
+  render: (args) => <Tooltip {...args}>{infoTrigger("More information")}</Tooltip>,
+};
+
+/** Long actions wrap onto separate rows when they cannot fit side by side. */
+export const LongActions: Story = {
+  args: {
+    type: "rich", surface: "light", icon: "bell", title: "Track this price",
+    message: "Get a notification when the fare for this flight drops.",
+    secondaryAction: { label: "Continue without alerts" },
+    primaryAction: { label: "Turn on price alerts" },
+  },
+};
 
 const row = { display: "flex", alignItems: "center", gap: "var(--space-2xs)", font: "var(--body-medium-regular-font-weight) var(--body-medium-regular-font-size)/var(--body-medium-regular-line-height) var(--typeface-default)", color: "var(--color-text-primary)" } as const;
 
@@ -84,14 +100,22 @@ function Tour() {
       icon="auto-awesome"
       title={current.title}
       message={current.message}
-      step={{ current: step, total: steps.length }}
       showClose={false}
-      secondaryAction={{ label: "Skip", onAction: () => setStep(1) }}
-      primaryAction={{ label: step === steps.length ? "Done" : "Next", onAction: () => setStep(step === steps.length ? 1 : step + 1) }}
+      secondaryAction={{ label: "Skip" }}
+      primaryAction={step === steps.length ? { label: "Done" } : {
+        label: "Next",
+        onAction: event => {
+          event.preventDefault();
+          setStep(step + 1);
+        },
+      }}
       open={open}
-      onOpenChange={setOpen}
+      onOpenChange={(next) => {
+        if (next) setStep(1);
+        setOpen(next);
+      }}
     >
-      {(props) => <Chip {...props} label="Airlines" trailingIcon="chevron-down" selectionRole="none" aria-haspopup="dialog" onClick={() => setOpen(!open)} />}
+      {(props) => <Chip {...props} label="Airlines" trailingIcon="chevron-down" selectionRole="none" aria-haspopup="dialog" />}
     </Tooltip>
   );
 }

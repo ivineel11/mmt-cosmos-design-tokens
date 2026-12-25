@@ -3628,17 +3628,17 @@
   --tooltip-border-info: #83DFFF;
   /** Width of the hairline around a Light or Info tooltip and its caret. Dark tooltips have no border. */
   --tooltip-border-width: 1px;
-  /** Plain tooltip text and the Rich title on a Light tooltip. Use description-light for the Rich message and the step count. */
+  /** Plain tooltip text and the Rich title on a Light tooltip. Use description-light for the Rich message. */
   --tooltip-label-light: #0A0A0A;
-  /** Plain tooltip text and the Rich title on an Info tooltip. Use description-info for the Rich message and the step count. */
+  /** Plain tooltip text and the Rich title on an Info tooltip. Use description-info for the Rich message. */
   --tooltip-label-info: #0A0A0A;
-  /** Plain tooltip text and the Rich title on a Dark tooltip. Use description-dark for the Rich message and the step count. */
+  /** Plain tooltip text and the Rich title on a Dark tooltip. Use description-dark for the Rich message. */
   --tooltip-label-dark: #FFFFFF;
-  /** Rich message and step count on a Light tooltip, quieter than the title. Keeps the same colour with or without a title. Use label-light for the title and for Plain text. */
+  /** Rich message on a Light tooltip, quieter than the title. Keeps the same colour with or without a title. Use label-light for the title and for Plain text. */
   --tooltip-description-light: #525252;
-  /** Rich message and step count on an Info tooltip, quieter than the title. Keeps the same colour with or without a title. Use label-info for the title and for Plain text. */
+  /** Rich message on an Info tooltip, quieter than the title. Keeps the same colour with or without a title. Use label-info for the title and for Plain text. */
   --tooltip-description-info: #525252;
-  /** Rich message and step count on a Dark tooltip, quieter than the title. Keeps the same colour with or without a title. Use label-dark for the title and for Plain text. */
+  /** Rich message on a Dark tooltip, quieter than the title. Keeps the same colour with or without a title. Use label-dark for the title and for Plain text. */
   --tooltip-description-dark: #A1A1A1;
   /** Optional leading icon of a Rich tooltip on Light, level with the title. Use close-icon-light for the close glyph. */
   --tooltip-icon-light: #0A0A0A;
@@ -3700,11 +3700,11 @@
   --tooltip-radius: 8px;
   /** Widest a Plain tooltip gets before its text wraps. Plain copy should fit in two lines; anything longer belongs in a Rich tooltip. */
   --tooltip-max-width: 240px;
-  /** Left and right padding between the edge of a Rich tooltip bubble and whatever sits outermost. The media, icon, text and step count add rich-content-padding on top, so the close button and text actions sit 4px closer to the edge and look even with the text. Plain tooltips use padding-x. */
+  /** Left and right padding between the edge of a Rich tooltip bubble and whatever sits outermost. The media, icon and text add rich-content-padding on top, so the close button and text actions sit 4px closer to the edge and look even with the text. Plain tooltips use padding-x. */
   --tooltip-rich-padding-x: 8px;
-  /** Top and bottom padding inside a Rich tooltip bubble, the same as rich-padding-x. The media, icon, text and step count add rich-content-padding on top. Plain tooltips use padding-y. */
+  /** Top and bottom padding inside a Rich tooltip bubble, the same as rich-padding-x. The media, icon and text add rich-content-padding on top. Plain tooltips use padding-y. */
   --tooltip-rich-padding-y: 8px;
-  /** Padding around the media, the icon and text block, and the step count of a Rich tooltip. It adds to rich-padding-x and rich-padding-y, so content keeps 12px from the edge while the close button and text actions sit closer, which offsets their own inner space. For the space outside the controls use rich-padding-x and rich-padding-y. */
+  /** Extra padding around the media, leading icon and text in a Rich tooltip. It adds to rich-padding-x and rich-padding-y, so content keeps 12px from the edge while the close button and text actions sit closer, which offsets their own inner space. For the space outside the controls use rich-padding-x and rich-padding-y. */
   --tooltip-rich-content-padding: 4px;
   /** Corner radius of a Rich tooltip bubble, larger to suit the larger bubble. Plain tooltips use radius. */
   --tooltip-rich-radius: 12px;
@@ -3716,7 +3716,7 @@
   --tooltip-rich-gap-inline: 8px;
   /** Vertical gap between the media and the content below it in a Rich tooltip. The icon and text add rich-content-padding, so they start 12px below the media. Use rich-gap-footer between the header and the footer. Hidden sections leave no gap. */
   --tooltip-rich-gap-section: 8px;
-  /** Horizontal gap between the secondary and primary text actions in the Rich footer, and the least space between the step count and the actions. */
+  /** Horizontal gap between the secondary and primary text actions in the Rich footer. Use rich-gap-footer between the header and the actions. */
   --tooltip-rich-gap-actions: 8px;
   /** Vertical gap between the header (title and message) and the footer of a Rich tooltip. The text adds rich-content-padding, so the visible gap is 16px, larger than the one below the media, and the actions read as their own group. Hidden footers leave no gap. */
   --tooltip-rich-gap-footer: 12px;

@@ -536,6 +536,9 @@
     },
     "count": 96,
     "sample": "764:3",
+    "childBindings": {
+      "3566:612": { "paddingBottom": "optical-inset/segment-label-bottom" }
+    },
     "bindings": {
       "itemSpacing": "segmented-control/gap-icon",
       "paddingLeft": "segmented-control/segment-padding-x-md",
@@ -735,14 +738,12 @@
       "Label": "TEXT",
       "Title": "TEXT",
       "Message": "TEXT",
-      "Step": "TEXT",
       "Show media": "BOOLEAN",
       "Show icon": "BOOLEAN",
       "Icon": "INSTANCE_SWAP",
       "Show title": "BOOLEAN",
       "Show close": "BOOLEAN",
       "Show footer": "BOOLEAN",
-      "Show step": "BOOLEAN",
       "Show secondary action": "BOOLEAN",
       "Show primary action": "BOOLEAN",
       "Type": { "default": "Plain", "options": ["Plain", "Rich"] },
@@ -752,6 +753,9 @@
     },
     "count": 96,
     "sample": "878:10",
+    "childBindings": {
+      "878:11": { "paddingTop": "optical-inset/tooltip-top", "paddingBottom": "optical-inset/tooltip-bottom" }
+    },
     "bindings": {},
     "references": {
       "878:12 characters": "Label"

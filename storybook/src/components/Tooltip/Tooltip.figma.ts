@@ -2,7 +2,7 @@
 // source=https://github.com/ivineel11/mmt-cosmos-design-tokens/blob/main/storybook/src/components/Tooltip/Tooltip.tsx
 // component=Tooltip
 import figma from "figma";
-import { code, expr, literal, numbers, openTag, str, swapIcon } from "../../code-connect/helpers";
+import { code, expr, literal, openTag, str, swapIcon } from "../../code-connect/helpers";
 
 const instance = figma.selectedInstance;
 
@@ -21,8 +21,6 @@ let attrs;
 if (!rich) {
   attrs = [str("label", instance.getString("Label")), str("surface", surface), str("side", side), str("caret", caret)];
 } else {
-  // Step copy such as "2 of 4" becomes { current: 2, total: 4 }.
-  const step = instance.getBoolean("Show footer") && instance.getBoolean("Show step") ? numbers(instance.getString("Step")) : [];
   const secondary = actionLabel("Secondary action", "Show secondary action");
   const primary = actionLabel("Primary action", "Show primary action");
   attrs = [
@@ -34,7 +32,6 @@ if (!rich) {
     instance.getBoolean("Show media") && str("media", "/path/to/image.jpg"),
     instance.getBoolean("Show title") && str("title", instance.getString("Title")),
     str("message", instance.getString("Message")),
-    step.length >= 2 && expr("step", literal({ current: step[0], total: step[1] })),
     secondary !== undefined && expr("secondaryAction", literal({ label: secondary, onAction: code("() => {}") })),
     primary !== undefined && expr("primaryAction", literal({ label: primary, onAction: code("() => {}") })),
     // Rich tooltips show the close button unless told not to.

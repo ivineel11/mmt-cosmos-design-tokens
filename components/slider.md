@@ -67,7 +67,7 @@ Four variant axes drive Slider:
 | `size` | enum | medium \| small | `medium` | Small only on web. |
 | `disabled` | boolean | true \| false | `false` | |
 | `onChange` | callback | `(value) => void` | – | Fires as the value changes during a drag. |
-| `onChangeEnd` | callback | `(value) => void` | – | Fires once on release. Use it to fetch new results. |
+| `onChangeEnd` | callback | `(value) => void` | – | Fires once per completed tap, drag or keyboard change. Use it to fetch new results. A cancelled gesture never calls it. |
 
 ### Figma-only properties
 
@@ -104,11 +104,11 @@ Every variant ships placeholder copy only. Realistic copy lives in the `Slider e
 - **Press feedback (under test).** With the halo press, a held thumb shows `halo-pressed` behind it. With the grow press, the held thumb grows to `thumb-size-pressed` (32 on Medium, 20 on Small) and shows no halo. Either way the thumb returns to its default look as soon as the finger or pointer lifts. The hit area stays 48 × 48, and the thumb centre does not move.
 - **Tap the track.** A tap moves the nearest thumb to that point, then it behaves like a drag until release. In a range, a tap between the thumbs moves the nearer one.
 - **Hit area.** Each thumb takes touches in a 48 × 48 area (Medium) or 24 × 24 (Small, web only), whatever its visual size. The whole track row is also tappable.
-- **Steps.** A Discrete slider snaps to the nearest step while dragging. On iOS each new step plays a selection haptic (`UISelectionFeedbackGenerator.selectionChanged()`); on Android use `HapticFeedbackConstants.SEGMENT_TICK` (`CLOCK_TICK` before API 34).
+- **Steps.** A Discrete slider snaps to the nearest step while dragging. Keep both endpoints reachable, including a shorter final step. For example, a slider from 0 to 10 with step 6 stops at 0, 6 and 10. Round step arithmetic before displaying, announcing or sending the value. On iOS each new step plays a selection haptic (`UISelectionFeedbackGenerator.selectionChanged()`); on Android use `HapticFeedbackConstants.SEGMENT_TICK` (`CLOCK_TICK` before API 34).
 - **Range thumbs never cross.** A thumb stops `minGap` away from the other one. When both sit at the same end, the thumb that can move in the drag direction takes the drag.
-- **Tooltip.** It shows while a thumb is held, dragged or keyboard-focused, and hides on release. With the caret off, the bubble keeps the same position, centred over the thumb. On touch the header value is the main readout, because a finger covers the thumb. Near the ends of the track the tooltip shifts sideways to stay on screen, and only its caret stays over the thumb.
+- **Tooltip.** It shows while a thumb is held, dragged or keyboard-focused, and hides on release. Centre the bubble over the thumb until it meets either track edge. Keep the bubble inside the track width and the caret over the thumb. Hiding the caret leaves the bubble in the same position. On touch the header value is the main readout, because a finger covers the thumb.
 - **Keyboard (web, and hardware keyboards on mobile).** Arrow keys move one step (1% when Continuous). Page Up and Page Down move 10%. Home and End go to `min` and `max`. Each thumb of a range is its own tab stop.
-- **Scroll.** Inside a scrolling sheet, a drag that starts mostly vertical scrolls the sheet and does not move the thumb.
+- **Scroll and cancellation.** A mostly vertical gesture scrolls the sheet without moving the thumb. A tap applies on release. If a horizontal drag is interrupted, restore the starting value through `onChange` so controlled previews also revert. Only completed interactions call `onChangeEnd`.
 - **Right-to-left.** The track mirrors, so `min` is on the right.
 - **Width.** The slider fills the width it is given. The thumb centre travels between the two ends of the track inset by half a thumb, so the thumb never hangs past the track. The first and last tick sit at those two positions.
 - **Disabled.** Nothing responds, and the track, thumb and text grey out. Explain why nearby when it is not obvious.

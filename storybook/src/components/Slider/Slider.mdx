@@ -27,10 +27,16 @@ The halo press shows a tint behind the held thumb; the grow press scales the thu
 
 <Canvas of={Stories.Examples} />
 
+## Preview and apply a budget
+
+Drag to preview a price. Release to apply it. Cancelling the gesture restores the earlier price without applying the filter. Try Home and End to see the bubble stay within the track while its caret follows the thumb.
+
+<Canvas of={Stories.Budget} />
+
 ## Accessibility
 
 - Each thumb is a `role="slider"` with `aria-valuemin`, `aria-valuemax`, `aria-valuenow` and `aria-valuetext` from `formatValue`. Range thumbs are named "Minimum …" and "Maximum …".
-- Keyboard: arrows move one step (1% when continuous), Page Up and Page Down move 10%, Home and End go to the ends.
+- Arrow keys move one step (1% when continuous), Page Up and Page Down move 10%, and Home and End reach both limits. A shorter final step still reaches the maximum.
 - The header value, limits and tooltip are hidden from assistive tech; the slider value already says it.
 - Each thumb takes pointer input in a 48 × 48 area (24 × 24 on Small).
 - **Known gap:** the white thumb is 1.48:1 on the inactive track; the shadow carries its edge.

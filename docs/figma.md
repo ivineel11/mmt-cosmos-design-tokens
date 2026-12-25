@@ -4,6 +4,20 @@
 
 Use [Button](../components/button.md) as the reference for every component page in the [Cosmos Figma file](https://www.figma.com/design/byPBTSedTYOO0AYwmIlncH/Cosmos). For components with two top-level sets such as Chip and Chip / Vertical, lay out a separate column for each set and align their first showcases. The [inventory](token-inventory.md) links each set to its spec.
 
+## Private optical insets
+
+Tooltip and Segmented control use private Figma bindings under `optical-inset/` in MakeMyTrip. The Goibibo extension overrides them and myBiz inherits the defaults. These variables stay hidden from publishing and variable pickers. They are local layout adjustments with no exported token equivalents. Keep the public typography styles and component properties intact.
+
+| Binding | MakeMyTrip and myBiz | Goibibo | Where to bind |
+|---|---|---|---|
+| `tooltip-top` | `optical-inset/7` | `optical-inset/7-5` (7.5 px) | Plain Bubble top padding |
+| `tooltip-bottom` | `optical-inset/9` | `optical-inset/8-5` (8.5 px) | Plain Bubble bottom padding |
+| `tooltip-action-bottom` | `spacing/2` | `spacing/0` | Primary and Secondary control bottom padding |
+| `segment-label-bottom-sm` | `spacing/2` | `optical-inset/1` | Small Label alignment frame bottom padding |
+| `segment-label-bottom` | `optical-inset/1` | `optical-inset/1` | Medium Label alignment frame bottom padding |
+
+Every value aliases a primitive. Keep the optical primitives private too. The Medium Goibibo override stays explicit so future Lato edits cannot change Rubik. The [drift check](../scripts/figma/variables.mjs) verifies these exact exceptions. Test brand switching with a wrapped Tooltip, a rich footer with both actions, and both segment sizes with icons.
+
 ## 1. Page
 
 - One page per component, named after it, such as `Snackbar`. Its sub-components, such as Snackbar / Control, live on the same page.

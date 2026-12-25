@@ -13,7 +13,7 @@ A tooltip is a small bubble that explains the thing it points at. One design and
 There are two types:
 
 - **Plain** is one short label, up to two lines, with nothing to tap inside. It explains an icon or a control and goes away by itself.
-- **Rich** can hold media, a leading icon, a title, a message, a close button and a footer with a step count, a quiet secondary text action (such as Skip) and a primary text action (such as Next or Got it). Because it holds things to tap, it stays open until it is dismissed. Several Rich tooltips in a row make an onboarding tour.
+- **Rich** can hold media, a leading icon, a title, a message, a close button and a footer with a quiet secondary text action (such as Skip) and a primary text action (such as Next or Got it). Because it holds things to tap, it stays open until it is dismissed. Several Rich tooltips in a row make an onboarding tour.
 
 Each type comes in three surfaces:
 
@@ -76,7 +76,6 @@ Only one tooltip is open at a time; opening another closes the first. A tooltip 
 | `message` | string | (string) | – | Rich only. Required. |
 | `icon` | icon | (glyph) | none | Rich only. Optional leading glyph, level with the title. |
 | `media` | image | (image) | none | Rich only. Optional image or illustration across the top, 2:1. |
-| `step` | `{ current, total }` | – | none | Rich only. Shows "1 of 3" in the footer for an onboarding tour. |
 | `secondaryAction` | `{ label, onAction }` | – | none | Rich only. A quiet text action, such as Skip. |
 | `primaryAction` | `{ label, onAction }` | – | none | Rich only. A blue text action, such as Next, Done or Got it. Never "OK" or "Close"; use `showClose` instead. |
 | `showClose` | boolean | true \| false | `true` | Rich only. Hide it only when an action already dismisses, such as Got it. A Rich tooltip always has at least one way to close. |
@@ -93,12 +92,12 @@ Only one tooltip is open at a time; opening another closes the first. A tooltip 
 | `Side` | VARIANT | Top | Top, Bottom, Left, Right: where the bubble sits relative to its trigger, so Top has the caret on its bottom edge, pointing down. |
 | `Caret` | VARIANT | Center | Center, Start, End, None. |
 | `Label` | TEXT | `"Label"` | Plain only. |
-| `Title`, `Message`, `Step` | TEXT | `"Title"`, `"Message"`, `"Step"` | Rich only. |
+| `Title`, `Message` | TEXT | `"Title"`, `"Message"` | Rich only. |
 | `Show media` | BOOLEAN | `false` | Rich only. Replace the Media fill with an image in your mock. |
 | `Show icon` | BOOLEAN | `false` | Rich only. |
 | `Icon` | INSTANCE_SWAP | Icon / auto-awesome | Rich only. |
 | `Show title`, `Show close`, `Show footer` | BOOLEAN | `true` | Rich only. Show footer hides the whole footer row. |
-| `Show step`, `Show secondary action`, `Show primary action` | BOOLEAN | `true` | Rich only, inside the footer. |
+| `Show secondary action`, `Show primary action` | BOOLEAN | `true` | Rich only, inside the footer. |
 | `Close`, `Secondary action`, `Primary action` | Nested instance | exposed | Set their `State` and `Label` from the Tooltip panel. |
 
 Tooltip / Control has `Type` (Primary, Secondary, Close), `Surface` (Dark, Light, Info), `State` (Default, Hover, Pressed, Focus) and a `Label` text property. State is design-only: in code it comes from `:hover`, `:active` and `:focus-visible` on web and from the press state on mobile.
@@ -110,7 +109,7 @@ Every variant ships placeholder copy. Realistic copy lives in the `Tooltip examp
 | # | Configuration | Scene |
 |---|---|---|
 | 1 | Plain, Dark, Bottom, Center, "Cancel up to 24 hrs before check-in for a full refund" | iOS hotel card, on the info icon beside "Free cancellation". Wraps to two lines at 240. `885:331` |
-| 2 | Rich, Dark, Bottom, Start, icon, title "New: Filter by airline", message "Pick the airlines you prefer and we will show their flights first.", step "1 of 3", Skip, Next, no close | Android flight results, the first step of a tour under the Airlines chip. `885:345` |
+| 2 | Rich, Dark, Bottom, Start, icon, title "New: Filter by airline", message "Pick the airlines you prefer and we will show their flights first.", Skip, Next, no close | Android flight results, the first step of a tour under the Airlines chip. `885:345` |
 | 3 | Plain, Light, Top, Start, "Includes GST and the hotel service fee" | iOS room selection, on the info icon beside the price in the sticky bar. Light keeps it quiet beside the page's brand Button. `885:401` |
 | 4 | Plain, Dark, Top, Center, "Charged per traveller for booking online" | Web fare summary, on hover of the info icon. `885:430` |
 | 5 | Rich, Light, Right, Center, media, title "Zero cancellation", message, Got it, close | Web flight add-ons, beside the add-on card. `885:447` |
@@ -125,10 +124,12 @@ In every scene the caret tip sits exactly `offset` (4) from its trigger, and the
 - **One at a time.** Opening a tooltip closes any other.
 - **Hoverable (web).** Moving the pointer from the trigger onto a Plain bubble keeps it open, so its text can be read and selected. A 100 ms grace period covers the gap.
 - **Never essential.** Anything the user must know to finish the task is on the page. A tooltip adds context; it never holds the only copy.
-- **Placement and collision.** The tooltip prefers its `side`. When it would cross the margin it flips to the opposite side, then shifts along the edge. The caret keeps pointing at the centre of the trigger and never gets closer than `caret-inset` to the bubble edge. If the trigger scrolls out of view, the tooltip closes.
+- **Placement and collision.** Try the preferred side, then the opposite side. If neither fits, try a perpendicular edge. Keep the bubble within the viewport margin and aim the caret at the trigger centre as far as the inset allows. Reposition on scroll, resize and content changes. Close when the trigger leaves the viewport.
+- **Short edges.** Start and End normally put the caret centre 18 px from the nearest corner. Below 40 px, place them 2 px either side of centre to match the Figma spacers. On a 32 px edge, Start, Center and End sit at 14, 16 and 18 px respectively.
 - **Scroll.** On mobile a scroll closes a Plain tooltip. A Rich tooltip follows its trigger and closes once the trigger leaves the screen.
 - **Text.** Plain wraps at `max-width` (240); copy that needs more than two lines belongs in Rich. Rich wraps at `rich-max-width` (320). Text never truncates.
-- **Onboarding tour.** Each step is a Rich tooltip with `step`. The primary action moves to the next step ("Next"), and reads "Done" on the last. Skip ends the tour. Remember the tour once it ends or is skipped.
+- **Rich footer.** Align the actions to the trailing edge with an 8 px gap. If both labels cannot fit, stack them with enough room for their 48 px hit areas. Omit the footer when there are no actions.
+- **Onboarding tour.** The host owns the tour sequence. In the Next action handler, call `event.preventDefault()` and update the title and message to keep the dialog open and preserve button focus. Done and Skip close the dialog and return focus to its trigger. Remember the tour once it ends or is skipped.
 - **Font scaling.** With Dynamic Type or Android font scaling the width stays capped and the bubble grows taller. At the largest sizes on a small phone a Rich tooltip may fill the width minus `screen-margin` on each side.
 - **Right-to-left.** Start and End mirror, Left and Right swap, and the close button and footer mirror.
 - **Trigger.** On touch the trigger is usually an info icon or a text link with a dotted underline. Give it `min-touch-target` of hit area, even when the icon is 16.
@@ -161,7 +162,6 @@ Tooltip (component set · 881:362 · Type x Surface x Side x Caret = 96 variants
 │        │  │     └─ Message (text · body/small/regular, 12 / 16)
 │        │  └─ Close (exposed instance · Tooltip / Control, Close) · Show close
 │        └─ Footer (horizontal, gap 8, centred, right-aligned) · Show footer
-│           ├─ Step (padding 4, fills · text · label/small/regular, 12 / 16) · Show step
 │           ├─ Secondary action (exposed instance · Tooltip / Control, Secondary) · Show secondary action
 │           └─ Primary action (exposed instance · Tooltip / Control, Primary) · Show primary action
 └─ Caret row (Top and Bottom) or Caret column (Left and Right) · 7 deep, overlapping the bubble by 1
@@ -182,7 +182,7 @@ The caret row comes after the bubble for Top and Left, and before it for Bottom 
 | Property | Plain | Rich | Token |
 |---|---|---|---|
 | Padding (top and bottom x sides) | 8 x 12 | 8 x 8 | `tooltip/padding-y`, `padding-x`, `rich-padding-y`, `rich-padding-x` |
-| Extra padding around the media, icon and text, and step | – | 4, so they sit 12 from the edge | `tooltip/rich-content-padding` |
+| Extra padding around the media, icon and text | – | 4, so they sit 12 from the edge | `tooltip/rich-content-padding` |
 | Corner radius | 8 | 12 | `tooltip/radius`, `rich-radius` |
 | Maximum width | 240 | 320 | `tooltip/max-width`, `rich-max-width`. Figma draws Rich at a fixed 320, because wrapping text needs a width; in code it hugs up to 320 |
 | Height, one line, no caret | 32 | 106 with title, message and footer | 16 line plus padding |
@@ -191,13 +191,13 @@ The caret row comes after the bubble for Top and Left, and before it for Bottom 
 | Gap: icon to text | – | 8 | `tooltip/rich-gap-inline` |
 | Gap: text to close | – | 12 | `tooltip/rich-gap-inline` (8) + `rich-content-padding` (4) |
 | Gap: title to message | – | 2 | `tooltip/rich-gap-text` |
-| Gap: step, secondary and primary actions | – | 8 | `tooltip/rich-gap-actions` |
+| Gap between secondary and primary actions | – | 8 | `tooltip/rich-gap-actions` |
 | Leading icon | – | 20 | `tooltip/icon-size` |
 | Media | – | full width, 2:1 (296 x 148 at 320), radius 8 | `tooltip/media-radius` |
 | Primary and secondary actions | – | 32 tall, padding 8, radius 8 | `tooltip/control-height`, `control-padding-x`, `control-radius` |
 | Close button and glyph | – | 24, glyph 16, radius 8 | `tooltip/close-size`, `close-icon-size`, `control-radius` |
 | Caret | 12 x 6 visible | 12 x 6 visible | `tooltip/caret-width` (height is half). Figma draws it 7 deep and overlaps the bubble by 1 so no seam shows |
-| Caret inset at Start and End | 12 | 12 | `tooltip/caret-inset`, from the bubble edge to the near side of the caret |
+| Caret inset at Start and End | Up to 12 | Up to 12 | `tooltip/caret-inset`, measured to the near side of the caret. See [Short edges](#behaviour) |
 | Gap: trigger to caret tip | 4 | 4 | `tooltip/offset` |
 | Gap: trigger to bubble, Caret None | 10 | 10 | `tooltip/offset` plus the caret height |
 | Border, Light and Info | 1 | 1 | `tooltip/border-width` |
@@ -205,7 +205,11 @@ The caret row comes after the bubble for Top and Left, and before it for Bottom 
 | Hit area: trigger, Skip, close | 48 | 48 | `tooltip/min-touch-target` |
 | Edge margin | 16 mobile, 8 web | same | `tooltip/screen-margin`, `viewport-margin` |
 
-**The close button and text actions of a Rich tooltip sit 4 px closer to the edge than its content does.** The close glyph has empty space in its box and its button, and the text actions have padding of their own. With 12 px all round they looked further in than the text. Now the close glyph is drawn 15.8 px from the top and side (19.8 before) and the primary label ends 16 from the side (20 before). The media, icon, text and step keep 12. See [Optical side padding](../docs/design-decisions.md#17-optical-side-padding).
+**Plain label alignment.** Measure against the bubble without the caret. Figma uses private `optical-inset/tooltip-top` and `optical-inset/tooltip-bottom` bindings. MakeMyTrip and myBiz use 7 px above and 9 px below, lifting Lato by 1 px. Goibibo uses 7.5 px above and 8.5 px below, lifting Rubik by 0.5 px. On the web all brands use 8 px vertical padding with no extra label offset. The bubble stays 32 px high for one line and grows by 16 px per additional line.
+
+**Rich footer alignment.** In Figma, [private insets](../docs/figma.md#private-optical-insets) lift both Lato actions by 1 px using 2 px of bottom padding within their 32 px height. Rubik uses zero action inset. On the web Lato actions are centred and Rubik actions retain a 0.5 px downward offset. Keep the header, Close control and focus geometry fixed.
+
+**The close button and text actions of a Rich tooltip sit 4 px closer to the edge than its content does.** The close glyph has empty space in its box and its button, and the text actions have padding of their own. With 12 px all round they looked further in than the text. Now the close glyph is drawn 15.8 px from the top and side (19.8 before) and the primary label ends 16 from the side (20 before). The media, icon and text keep 12 px. See [Optical side padding](../docs/design-decisions.md#17-optical-side-padding).
 
 ---
 
@@ -219,7 +223,7 @@ Token names follow `tooltip/{part}-{surface}[-{state}]`, with `dark`, `light` or
 | Border | none | `border-light` → `border-secondary` #E5E5E5 | `border-info` → `border-info` #83DFFF |
 | Shadow | none | `shadow-light` → `shadow.overlay` | `shadow-info` → `shadow.overlay` |
 | Plain label and Rich title | `label-dark` → `text-inverse` #FFFFFF | `label-light` → `text-primary` #0A0A0A | `label-info` → `text-primary` #0A0A0A |
-| Rich message and step | `description-dark` → `text-inverse-secondary` #A1A1A1 | `description-light` → `text-secondary` #525252 | `description-info` → `text-secondary` #525252 |
+| Rich message | `description-dark` → `text-inverse-secondary` #A1A1A1 | `description-light` → `text-secondary` #525252 | `description-info` → `text-secondary` #525252 |
 | Leading icon | `icon-dark` → `icon-inverse` #FFFFFF | `icon-light` → `icon-primary` #0A0A0A | `icon-info` → `icon-info` #0088FF |
 | Media placeholder | `media-bg-dark` → `surface-inverse-secondary` #262626 | `media-bg-light` → `surface` #F5F5F5 | `media-bg-info` → `surface-secondary` #FFFFFF |
 | Primary action label | `primary-label-dark` → `text-link-inverse` #83DFFF, every state | `primary-label-light` → `text-brand` #0088FF; Hover `-hover` → `text-on-brand-subtlest-hover` #0868C5; Pressed `-pressed` → `text-on-brand-subtlest-pressed` #0D589B | `primary-label-info` → `text-info` #0088FF; Hover `-hover` → `text-on-info-subtlest-hover` #0868C5; Pressed `-pressed` → `text-on-info-subtlest-pressed` #0D589B |
@@ -242,18 +246,18 @@ This component adds no semantic roles.
 | Pair | Ratio | Required | Result |
 |---|---|---|---|
 | Dark: label and title #FFFFFF on #0A0A0A | 19.80:1 | 4.5:1 (1.4.3) | Pass |
-| Dark: message, step and Skip #A1A1A1 on #0A0A0A | 7.66:1 | 4.5:1 | Pass |
+| Dark: message and Skip #A1A1A1 on #0A0A0A | 7.66:1 | 4.5:1 | Pass |
 | Dark: Skip on Hover #171717 / Pressed #262626 | 6.94 / 5.86:1 | 4.5:1 | Pass |
 | Dark: close glyph #A1A1A1 on #0A0A0A / #171717 / #262626 | 7.66 / 6.94 / 5.86:1 | 3:1 (1.4.11) | Pass |
 | Dark: primary action #83DFFF on #0A0A0A / Hover #171717 / Pressed #262626 | 13.16 / 11.92 / 10.06:1 | 4.5:1 | Pass |
 | Light: primary action #0088FF on #FFFFFF / Hover #0868C5 on #EDFAFF / Pressed #0D589B on #D6F3FF | 3.52 / 5.19 / 6.28:1 | 3:1 (azure exception) | Pass |
 | Dark bubble #0A0A0A on a white or grey page | 19.80 / 18.16:1 | 3:1 | Pass |
 | Light: label and title #0A0A0A on #FFFFFF | 19.80:1 | 4.5:1 | Pass |
-| Light: message, step and Skip #525252 on #FFFFFF | 7.81:1 | 4.5:1 | Pass |
+| Light: message and Skip #525252 on #FFFFFF | 7.81:1 | 4.5:1 | Pass |
 | Light: Skip and close on Hover #EDFAFF / Pressed #D6F3FF | 7.34 / 6.74:1 | 4.5:1 | Pass |
 | Light: border #E5E5E5 on white | 1.26:1 | – | Decorative. The overlay shadow carries the edge, as on Menu |
 | Info: label and title #0A0A0A on #EDFAFF | 18.59:1 | 4.5:1 | Pass |
-| Info: message, step and Skip #525252 on #EDFAFF | 7.33:1 | 4.5:1 | Pass |
+| Info: message and Skip #525252 on #EDFAFF | 7.33:1 | 4.5:1 | Pass |
 | Info: Skip and close on Hover #D6F3FF / Pressed #B5EAFF | 6.74 / 6.01:1 | 4.5:1 | Pass |
 | Info: leading icon #0088FF on #EDFAFF | 3.30:1 | 3:1 | Pass |
 | Info: primary action #0088FF on #EDFAFF / Hover #0868C5 on #D6F3FF / Pressed #0D589B on #B5EAFF | 3.30 / 4.77 / 5.60:1 | 3:1 (azure exception) | Pass |
@@ -266,8 +270,8 @@ This component adds no semantic roles.
 | | Web | iOS / VoiceOver | Android / TalkBack |
 |---|---|---|---|
 | Plain | The bubble has `role="tooltip"` and an `id`; the trigger points at it with `aria-describedby`. It never takes focus. Esc closes it without moving focus | The tooltip text is the trigger `.accessibilityHint`, so VoiceOver reads "Fee info, button. Charged per traveller for booking online." The bubble itself is hidden from VoiceOver | `TooltipBox` makes the tooltip the trigger description, read after its label. The bubble is not focusable |
-| Rich | The trigger has `aria-expanded` and `aria-controls`. The bubble is a non-modal dialog (`role="dialog"`, `aria-labelledby` the title, or `aria-label` without one). Opened from the trigger, focus moves into it; on close it returns to the trigger. Tab order: secondary action, primary action, close | Post `.screenChanged` with the bubble, so VoiceOver reads the title and message. The close button is "Close, button" and comes last. The escape gesture closes it | The bubble is a pane (`paneTitle` = the title) and takes TalkBack focus on open. Back closes it and returns focus to the trigger |
-| Onboarding step | Shown automatically, it does not take focus; it is announced once through a polite live region, and the trigger stays the focus. The step count is part of the accessible name, such as "Step 1 of 3, New: Filter by airline" | Announced once with `.announcement`; focus moves to it only when the user opened it | Announced once; focus moves to it only when the user opened it |
+| Rich | The trigger has `aria-expanded` and `aria-controls`. The bubble is a non-modal dialog (`role="dialog"`, `aria-labelledby` the title, or the message without one). Opened from the trigger, focus moves into it; on close it returns to the trigger. Tab order: secondary action, primary action, close | Post `.screenChanged` with the bubble, so VoiceOver reads the title and message. The close button is "Close, button" and comes last. The escape gesture closes it | The bubble is a pane (`paneTitle` = the title) and takes TalkBack focus on open. Back closes it and returns focus to the trigger |
+| Onboarding step | Automatic tours leave focus in place. A polite live region announces the title and message when the content changes while focus stays on Next. | Announced once with `.announcement`; focus moves to it only when the user opened it | Announced once; focus moves to it only when the user opened it |
 | Trigger | A real `<button>` with an accessible name, such as "Fee info". Never a bare icon | `.accessibilityLabel`, plus `.isButton` | `contentDescription`, plus `Role.Button` |
 | Media and icon | Decorative: `alt=""` unless the image carries meaning the text does not | `.accessibilityHidden(true)` when decorative | `contentDescription = null` when decorative |
 
@@ -306,8 +310,7 @@ A Plain tooltip never holds a link or a button, because a pointer or screen read
 }
 .tooltip[data-type="rich"] .tooltip__body { display: flex; flex-direction: column; gap: var(--tooltip-rich-gap-footer); }
 /* The close button and text actions skip this padding, so they sit 4px closer to the edge. */
-.tooltip[data-type="rich"] .tooltip__content,
-.tooltip[data-type="rich"] .tooltip__step { padding: var(--tooltip-rich-content-padding); }
+.tooltip[data-type="rich"] .tooltip__content { padding: var(--tooltip-rich-content-padding); }
 ```
 
 ---

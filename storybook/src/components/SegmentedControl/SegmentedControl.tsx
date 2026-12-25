@@ -1,5 +1,6 @@
-import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { Icon, type IconName } from "../Icon/Icon";
+import "../label-alignment.css";
 import styles from "./SegmentedControl.module.css";
 
 export type SegmentItem = { id: string; label: string; icon?: IconName; disabled?: boolean };
@@ -24,19 +25,56 @@ export type SegmentedControlProps = {
 /** Pixels a press must travel before it becomes a drag. */
 const DRAG_THRESHOLD = 4;
 
+/** Return -1 when every segment is disabled. Ties go to the earlier option. */
+function nearestEnabled(items: SegmentItem[], position: number) {
+  let nearest = -1;
+  items.forEach((item, index) => {
+    if (!item.disabled && (nearest < 0 || Math.abs(index - position) < Math.abs(nearest - position))) nearest = index;
+  });
+  return nearest;
+}
+
 /** Segmented control: components/segmented-control.md (Figma 765:186 and 764:131). */
 export function SegmentedControl({ items, value, defaultValue, onChange, size = "medium", thumbStyle = "neutral", shape = "rounded", ...rest }: SegmentedControlProps) {
-  const firstEnabled = items.find((item) => !item.disabled)?.id ?? items[0]?.id;
-  const [inner, setInner] = useState(defaultValue ?? firstEnabled);
-  const selected = value ?? inner;
-  const selectedIndex = Math.max(0, items.findIndex((item) => item.id === selected));
+  const [inner, setInner] = useState(() => defaultValue ?? items.find((item) => !item.disabled)?.id);
+  const requested = items.findIndex((item) => item.id === (value ?? inner));
+  const entryIndex = nearestEnabled(items, requested);
+  // A controlled choice belongs to the caller, even if it is temporarily unavailable.
+  const selectedIndex = value === undefined && entryIndex >= 0 ? entryIndex : requested;
+  const selected = items[selectedIndex]?.id;
+  if (value === undefined && selected !== undefined && selected !== inner) setInner(selected);
 
   const rootRef = useRef<HTMLDivElement>(null);
+  const [hideIcons, setHideIcons] = useState(false);
   const press = useRef<{ x: number; y: number; startIndex: number; onThumb: boolean; dragging: boolean; cancelled: boolean } | null>(null);
   const [pressedIndex, setPressedIndex] = useState<number | null>(null);
   const [thumbPressed, setThumbPressed] = useState(false);
   const [drag, setDrag] = useState<number | null>(null); // thumb offset in px while dragging
   const [hoverIndex, setHoverIndex] = useState<number | null>(null); // segment under the dragged thumb centre
+
+  // Measure the full text even when the label is ellipsised. Hidden icons stay
+  // measurable outside the flex flow, so the same test also restores them.
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root || !items.some((item) => item.icon)) return;
+    const icons = Array.from(root.querySelectorAll("svg"));
+    const range = document.createRange();
+    const measure = () => {
+      const needsSpace = icons.some((icon) => {
+        const segment = icon.parentElement!;
+        const css = getComputedStyle(segment);
+        range.selectNodeContents(icon.nextElementSibling!);
+        const insets = parseFloat(css.paddingLeft) + parseFloat(css.paddingRight) + parseFloat(css.columnGap);
+        return range.getBoundingClientRect().width + icon.getBoundingClientRect().width > parseFloat(css.width) - insets;
+      });
+      setHideIcons(needsSpace);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(root);
+    for (const icon of icons) observer.observe(icon.nextElementSibling!);
+    return () => observer.disconnect();
+  }, [items, size]);
 
   const commit = (index: number) => {
     const item = items[index];
@@ -54,13 +92,6 @@ export function SegmentedControl({ items, value, defaultValue, onChange, size = 
     const indexAt = (x: number) => Math.min(items.length - 1, Math.max(0, Math.floor((x - rect.left - pad) / width)));
     return { width, indexAt };
   };
-
-  /** Nearest enabled segment to a (fractional) position. */
-  const nearestEnabled = (position: number) =>
-    items
-      .map((item, index) => ({ index, distance: Math.abs(index - position), disabled: item.disabled }))
-      .filter((entry) => !entry.disabled)
-      .sort((a, b) => a.distance - b.distance)[0]?.index ?? selectedIndex;
 
   const reset = () => {
     press.current = null;
@@ -114,17 +145,17 @@ export function SegmentedControl({ items, value, defaultValue, onChange, size = 
     const p = press.current;
     if (!p || p.cancelled) return reset();
     const { width, indexAt } = geometry();
-    if (p.onThumb && p.dragging && drag !== null) commit(nearestEnabled(selectedIndex + drag / width));
+    if (p.onThumb && p.dragging && drag !== null) commit(nearestEnabled(items, selectedIndex + drag / width));
     else if (!p.onThumb) commit(indexAt(event.clientX));
     reset();
   };
 
   // Radio keyboard behaviour: arrows move and select, wrapping, skipping disabled segments.
-  const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+  const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>, start: number) => {
     const step = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
     if (!step) return;
     event.preventDefault();
-    let index = selectedIndex;
+    let index = start;
     for (let i = 0; i < items.length; i += 1) {
       index = (index + step + items.length) % items.length;
       if (!items[index].disabled) break;
@@ -144,6 +175,7 @@ export function SegmentedControl({ items, value, defaultValue, onChange, size = 
       className={styles.root}
       style={style}
       data-size={size}
+      data-hide-icons={hideIcons}
       data-style={thumbStyle}
       data-shape={shape}
       data-thumb-pressed={thumbPressed}
@@ -153,19 +185,19 @@ export function SegmentedControl({ items, value, defaultValue, onChange, size = 
       onPointerUp={onPointerUp}
       onPointerCancel={reset}
     >
-      <span className={styles.thumb} data-disabled={Boolean(items[selectedIndex]?.disabled)} aria-hidden="true" />
+      {selectedIndex >= 0 && <span className={styles.thumb} data-disabled={Boolean(items[selectedIndex]?.disabled)} aria-hidden="true" />}
       {items.map((item, index) => (
         <button
           key={item.id}
           type="button"
           role="radio"
           aria-checked={index === selectedIndex}
-          tabIndex={index === selectedIndex ? 0 : -1}
+          tabIndex={index === entryIndex ? 0 : -1}
           disabled={item.disabled}
           className={styles.segment}
           data-active={index === activeIndex}
           data-pressed={pressedIndex === index}
-          onKeyDown={onKeyDown}
+          onKeyDown={(event) => onKeyDown(event, index)}
           // Pointer selection is handled on the track (tap and drag); this covers keyboard and assistive tech.
           onClick={(event) => {
             if (event.detail === 0) commit(index);
