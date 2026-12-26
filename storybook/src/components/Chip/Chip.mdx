@@ -24,6 +24,12 @@ On the grey canvas without a border, a selected chip differs from the others onl
 
 <Canvas of={Stories.Slots} />
 
+## Removable
+
+The remove button takes the trailing slot. A disabled chip turns its label and remove glyph the same grey, whether or not it is selected. A selected one keeps its bold label and weight 500 glyph.
+
+<Canvas of={Stories.Removable} />
+
 ## Examples
 
 Filters toggle (`aria-pressed`). A date picker is a single choice: a `radiogroup` of radio chips with arrow-key navigation. A removable chip has two focus stops, the chip and its `Remove {label}` button.

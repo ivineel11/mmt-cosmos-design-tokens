@@ -72,6 +72,21 @@ export const Slots: Story = {
   ),
 };
 
+/** The remove button in every selection and disabled state. Disabled turns the label and the remove glyph grey, selected or not. */
+export const Removable: Story = {
+  render: () => (
+    <Canvas>
+      <Matrix
+        rows={SIZES}
+        columns={COLUMNS}
+        cell={(size, column) => (
+          <Chip label="Label" size={size} selected={column.startsWith("selected")} disabled={column.endsWith("disabled")} onRemove={() => undefined} />
+        )}
+      />
+    </Canvas>
+  ),
+};
+
 function FilterRow() {
   const [picked, setPicked] = useState<string[]>(["Morning"]);
   const toggle = (label: string) => setPicked((current) => (current.includes(label) ? current.filter((l) => l !== label) : [...current, label]));
