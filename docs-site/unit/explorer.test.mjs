@@ -1,10 +1,19 @@
 import { expect, test } from "vitest";
 import brands from "../data/cosmos/brands.json";
+import componentUsage from "../data/cosmos/componentUsage.json";
 import { catalogue, searchRows } from "../app/cosmos/explorerData";
 import { matches } from "../app/cosmos/matchToken";
 
 const base = catalogue(brands.find((b) => b.name === "MakeMyTrip"));
 const fill = "color.control-brand";
+
+test("state layer usage includes shared controls and excludes Storybook comparisons", () => {
+  expect(componentUsage["checkbox.bg-selected-default"]).toContain("list");
+  expect(componentUsage["opacity.state-layer-hover"]).toContain("chip");
+  expect(Object.values(componentUsage).flat()).not.toContainEqual(
+    expect.stringMatching(/-state-layers$/),
+  );
+});
 
 test("switching brands resolves both value and alias without changing the base", () => {
   const biz = catalogue(brands.find((b) => b.name === "myBiz"));

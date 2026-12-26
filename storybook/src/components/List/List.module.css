@@ -194,7 +194,7 @@
 .choice[data-disabled="false"]:active { --_choice-layer: calc(var(--opacity-state-layer-pressed) * 100%); }
 
 .choice[data-selection="Checked"] {
-  --_halo-ink: var(--color-control-brand);
+  --_halo-ink: var(--checkbox-bg-selected-default);
   --plate: var(--checkbox-icon-selected-default);
   --glyph: color-mix(in srgb, var(--color-icon-primary) var(--_choice-layer), var(--checkbox-bg-selected-default));
 }

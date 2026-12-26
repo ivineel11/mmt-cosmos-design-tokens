@@ -488,9 +488,9 @@ for (const folder of readdirSync(componentDir, { withFileTypes: true })) {
   if (!folder.isDirectory()) continue;
   const dir = join(componentDir, folder.name);
   for (const file of readdirSync(dir)) {
-    // Only implementation files, excluding stories, examples and Figma bindings.
+    // Only scan implementations. Skip stories, state layer comparisons and Figma bindings.
     const match = /^([A-Z][\w]*)(?:\.module\.css|\.tsx)$/.exec(file);
-    if (!match) continue;
+    if (!match || match[1].endsWith("StateLayers")) continue;
     const component = match[1] === "Tabs" ? "tab" : kebab(match[1]);
     const code = readFileSync(join(dir, file), "utf8")
       .replace(/\/\*[\s\S]*?\*\//g, "")
