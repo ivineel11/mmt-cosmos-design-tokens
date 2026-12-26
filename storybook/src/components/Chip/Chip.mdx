@@ -16,7 +16,9 @@ The border is a layer, not a variant: choose it by canvas. Turn it on for white 
 
 <Canvas of={Stories.Selection} />
 
-On the grey canvas without a border, a selected chip differs from the others only by its label colour, which is not enough on its own. **A borderless selected filter chip must show a check** in the leading slot.
+On grey, set `bordered={false}`. A filter or radio reserves the space for a check and draws it when selected. An existing photo or meaningful icon keeps its place and the selected outline appears instead. Action buttons keep their own artwork.
+
+In Figma, choose **Icon 500 / check** for a selected borderless filter. With a photo or a content icon, turn on **Show border** for the selected instance. Use weight 500 for a selected chip’s leading and trailing icons.
 
 <Canvas of={Stories.Borderless} />
 

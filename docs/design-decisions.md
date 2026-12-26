@@ -102,7 +102,7 @@ For nested content, keep alternating. A grey well inside a white card on a grey 
 
 Interactive controls take their body colour from `control`, never from `canvas`. That way a checkbox or radio stays white whichever canvas it sits on.
 
-Chips follow the same rule, and their border toggle is what adapts them to the canvas. A borderless chip is white on the grey `canvas-secondary` canvas. On white pages and cards, switch the border on. The chip hover and pressed fills (`control-hover`, `control-pressed-subtle`) are both the same grey as `canvas-secondary`, so a borderless chip hovered or pressed on the grey canvas loses its fill and only its label remains; use `control-pressed` where a press must read on either canvas. The vertical chip keeps the same toggle for unselected chips, but a selected vertical chip always draws its border: it has no free slot for a check icon, so the border is what keeps selection from relying on the fill colour alone.
+Chips follow the same rule, and their border toggle is what adapts them to the canvas. A borderless chip is white on the grey `canvas-secondary` canvas. On white pages and cards, switch the border on. The chip hover and pressed fills (`control-hover`, `control-pressed-subtle`) are both the same grey as `canvas-secondary`, so a borderless chip hovered or pressed on the grey canvas loses its fill and only its label remains; use `control-pressed` where a press must read on either canvas. On grey, selected filters show a check or keep their leading artwork with a visible outline. A selected Chip or Vertical Chip uses `border-on-brand-subtlest-hover` against its hover tint. The vertical chip keeps the same toggle for unselected chips, but a selected vertical chip always draws its border: it has no free slot for a check icon, so the border is what keeps selection from relying on the fill colour alone.
 
 ## 4. Color scale system
 
@@ -261,8 +261,8 @@ Cosmos serves more than one brand. MakeMyTrip is the default brand. myBiz, the c
 ```
 primitives (azure, pomegranate, thunderbird, …)  →  semantic  →  component
                                      ↑
-                    brands/mybiz overrides 30 semantic colours
-                    brands/goibibo overrides the same 30 colours, typeface.default, weight.bold, weight.heavy and weight.button-label
+                    brands/mybiz overrides 33 semantic colours
+                    brands/goibibo overrides the same 33 colours, typeface.default, weight.bold, weight.heavy and weight.button-label
 ```
 
 This is exactly what a **Figma extended collection** does. In Figma the semantic set is the collection named **MakeMyTrip**, the parent. Its **myBiz** and **Goibibo** extensions override the same values as their brand sets and inherit everything else, including new variables, descriptions and scopes. Switching a frame between brands is one click: **Appearance → variable mode → myBiz** or **Goibibo** (or back to MakeMyTrip). The Figma collection is named after the default brand, while the JSON set keeps the tier name `semantic`. The build never reads Figma names, so the two can differ. Do not push variables to Figma from Tokens Studio: it matches collections by name, so it would recreate a `semantic` collection, and it models brands as modes, not extensions.
@@ -272,8 +272,8 @@ This is exactly what a **Figma extended collection** does. In Figma the semantic
 | Semantic token | MakeMyTrip | myBiz | Goibibo |
 |---|---|---|---|
 | `surface-brand`, `control-brand-subtlest` | `azure.50` | `pomegranate.50` | `thunderbird.50` |
-| `control-brand-subtlest-hover` | `azure.100` | `pomegranate.100` | `thunderbird.100` |
-| `control-brand-subtlest-pressed` | `azure.200` | `pomegranate.200` | `thunderbird.200` |
+| `control-brand-subtlest-hover`, `control-brand-subtle` | `azure.100` | `pomegranate.100` | `thunderbird.100` |
+| `control-brand-subtlest-pressed`, `control-brand-subtle-hover` | `azure.200` | `pomegranate.200` | `thunderbird.200` |
 | `control-brand-inverse` | `azure.400` | `pomegranate.300` | `thunderbird.400` |
 | `control-brand` | `azure.700` | `pomegranate.400` | `thunderbird.600` |
 | `control-brand-hover` | `azure.800` | `pomegranate.500` | `thunderbird.700` |
@@ -281,7 +281,7 @@ This is exactly what a **Figma extended collection** does. In Figma the semantic
 | `text-brand`, `border-brand`, `icon-brand` | `azure.700` | `pomegranate.400` | `thunderbird.600` |
 | `text-brand-hover`, `border-brand-hover`, `icon-brand-hover` | `azure.600` | `pomegranate.500` | `thunderbird.700` |
 | `text-brand-pressed`, `border-brand-pressed`, `icon-brand-pressed` | `azure.800` | `pomegranate.600` | `thunderbird.800` |
-| `text-on-brand-subtlest-hover`, `icon-on-brand-subtlest-hover` | `azure.800` | `pomegranate.600` | `thunderbird.800` |
+| `text-on-brand-subtlest-hover`, `border-on-brand-subtlest-hover`, `icon-on-brand-subtlest-hover` | `azure.800` | `pomegranate.600` | `thunderbird.800` |
 | `text-on-brand-subtlest-pressed`, `icon-on-brand-subtlest-pressed` | `azure.900` | `pomegranate.700` | `thunderbird.900` |
 | `text-brand-inverse`, `border-brand-inverse-hover`, `icon-brand-inverse-hover` | `azure.300` | `pomegranate.200` | `thunderbird.300` |
 | `text-brand-inverse-hover`, `border-brand-inverse-pressed`, `icon-brand-inverse-pressed` | `azure.200` | `pomegranate.100` | `thunderbird.200` |
@@ -314,7 +314,7 @@ Rubik is wider than Lato and has a taller x-height, so the same size reads large
 
 **Watch the danger red.** `pomegranate` is a red ramp, and myBiz keeps the shared `red` danger roles. So myBiz separates primary from destructive by lightness, not hue. The primary fill sits on `pomegranate.400` (`#FF4929`) and the destructive fill on `red.700` (`#C10007`). The interaction states come closer: the myBiz Primary pressed fill (`pomegranate.600`, `#EF1107`) looks almost the same as the destructive hover fill (`red.600`, `#E7000B`). Keep destructive actions in their own confirmation step. Goibibo (`#F45900`) is clearly orange.
 
-**In code, every platform switches at runtime.** The build resolves every brand and compares it with the default. The 241 tokens that differ in any brand get a runtime switch: the 30 semantic and 147 component colours, `typeface.default`, `weight.bold`, `weight.heavy`, `weight.button-label`, and the family and weight of the text styles that read them (36 families and 24 weights). Every other token stays a plain constant. See [runtime brand examples](platform-usage.md#brands).
+**In code, every platform switches at runtime.** The build resolves every brand and compares it with the default. The 244 tokens that differ in any brand get a runtime switch: the 33 semantic and 147 component colours, `typeface.default`, `weight.bold`, `weight.heavy`, `weight.button-label`, and the family and weight of the text styles that read them (36 families and 24 weights). Every other token stays a plain constant. See [runtime brand examples](platform-usage.md#brands).
 
 **Adding a brand.**
 1. Add `brands/{id}` between `semantic` and `component` in the file and in `tokenSetOrder`. Each override is a `value` aliasing a primitive and a `type`, with no description.

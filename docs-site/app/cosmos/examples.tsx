@@ -461,7 +461,7 @@ export const examples: Record<string, PlaygroundExample> = {
         "Give an applied filter a separate remove action so it can be cleared directly.",
     },
     usage:
-      "Keep labels short and group related filters. On a tinted surface, a borderless chip can make a long row easier to scan. Give it a check mark when selected.",
+      "Group related filters. A selected borderless filter shows a check when its leading slot is empty. A photo or icon stays visible with a selected outline.",
     interaction:
       "Press Space or Enter to toggle the filter. Keep the remove control independently reachable and label it with the filter name.",
     render: (v, set) => (
@@ -472,18 +472,8 @@ export const examples: Record<string, PlaygroundExample> = {
         selected={v.Selected}
         onSelectedChange={(Selected) => set({ Selected })}
         imageShape={v["Image shape"]}
-        leadingImage={
-          v.Leading === "image" && (v.Bordered || !v.Selected)
-            ? photo.src
-            : undefined
-        }
-        leadingIcon={
-          v.Selected && !v.Bordered
-            ? "check"
-            : v.Leading === "icon"
-              ? "flight"
-              : undefined
-        }
+        leadingImage={v.Leading === "image" ? photo.src : undefined}
+        leadingIcon={v.Leading === "icon" ? "flight" : undefined}
         secondaryText={v.Price ? "₹5,200" : undefined}
         disabled={v.Disabled}
         bordered={v.Bordered}
@@ -493,6 +483,7 @@ export const examples: Record<string, PlaygroundExample> = {
   "chip-vertical": example({
     fields: {
       Leading: ["icon", "image", "none"],
+      "Match image height": false,
       "Image shape": ["circle", "square"],
       Size: compact,
       Selected: false,
@@ -509,12 +500,14 @@ export const examples: Record<string, PlaygroundExample> = {
       none: "Use a text stack when a second line carries the distinction, such as a price.",
     },
     usage:
-      "Keep the same structure across a row. Use the secondary line for one comparable detail and let the label identify the category.",
+      "In rows with both icons and photos, turn on Match image height for the icons. Keep the same number of lines across the row so fares and labels line up.",
     interaction:
       "Use Space or Enter to toggle a category. Preserve the visible selected state when the leading visual is hidden.",
     render: (v, set) => (
       <ChipVertical
+        selectionRole="toggle"
         label={v.Leading === "image" ? "Goa" : "Flights"}
+        matchImageHeight={v["Match image height"]}
         leading={v.Leading}
         image={photo.src}
         imageShape={v["Image shape"]}

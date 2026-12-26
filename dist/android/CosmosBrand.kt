@@ -65,6 +65,7 @@ data class CosmosBrand(
     val colorTextOnBrandSubtlestPressed: Color,
     val colorBorderBrand: Color,
     val colorBorderBrandHover: Color,
+    val colorBorderOnBrandSubtlestHover: Color,
     val colorBorderBrandPressed: Color,
     val colorBorderBrandInverse: Color,
     val colorBorderBrandInverseHover: Color,
@@ -433,6 +434,9 @@ data class CosmosBrand(
 
   /** Hover state for border-brand. */
   val colorBorderBrandHover: Color get() = color.colorBorderBrandHover
+
+  /** Outline of a hovered control on control-brand-subtlest-hover, such as a selected Chip. Use border-brand-hover for a neutral background. */
+  val colorBorderOnBrandSubtlestHover: Color get() = color.colorBorderOnBrandSubtlestHover
 
   /** Pressed/active state for border-brand. */
   val colorBorderBrandPressed: Color get() = color.colorBorderBrandPressed
@@ -926,7 +930,7 @@ data class CosmosBrand(
   /** Outline of the chip — selected, at rest and on keyboard focus. Painted only when the border is switched on. */
   val chipBorderSelectedDefault: Color get() = chip.chipBorderSelectedDefault
 
-  /** Outline of the chip — selected, on hover. Painted only when the border is switched on. */
+  /** Outline of a selected Chip or Vertical Chip on hover. Keep the edge distinct from the hover tint. Use border-selected-default at rest or on keyboard focus. */
   val chipBorderSelectedHover: Color get() = chip.chipBorderSelectedHover
 
   /** Outline of the chip — selected, while pressed. Painted only when the border is switched on. */
@@ -1128,6 +1132,7 @@ data class CosmosBrand(
         colorTextOnBrandSubtlestPressed = Color(0xFF0D589B),
         colorBorderBrand = Color(0xFF0088FF),
         colorBorderBrandHover = Color(0xFF0698FF),
+        colorBorderOnBrandSubtlestHover = Color(0xFF0868C5),
         colorBorderBrandPressed = Color(0xFF0868C5),
         colorBorderBrandInverse = Color(0xFF48BBFF),
         colorBorderBrandInverseHover = Color(0xFF83DFFF),
@@ -1316,7 +1321,7 @@ data class CosmosBrand(
         chipBgSelectedHover = Color(0xFFD6F3FF),
         chipBgSelectedPressed = Color(0xFFB5EAFF),
         chipBorderSelectedDefault = Color(0xFF0088FF),
-        chipBorderSelectedHover = Color(0xFF0698FF),
+        chipBorderSelectedHover = Color(0xFF0868C5),
         chipBorderSelectedPressed = Color(0xFF0868C5),
         chipLabelSelectedDefault = Color(0xFF0088FF),
         chipLabelSelectedHover = Color(0xFF0868C5),
@@ -1420,6 +1425,7 @@ data class CosmosBrand(
         colorTextOnBrandSubtlestPressed = Color(0xFFC6080A),
         colorBorderBrand = Color(0xFFFF4929),
         colorBorderBrandHover = Color(0xFFFE2B11),
+        colorBorderOnBrandSubtlestHover = Color(0xFFEF1107),
         colorBorderBrandPressed = Color(0xFFEF1107),
         colorBorderBrandInverse = Color(0xFFFF8F71),
         colorBorderBrandInverseHover = Color(0xFFFFBCA8),
@@ -1608,7 +1614,7 @@ data class CosmosBrand(
         chipBgSelectedHover = Color(0xFFFFE0D4),
         chipBgSelectedPressed = Color(0xFFFFBCA8),
         chipBorderSelectedDefault = Color(0xFFFF4929),
-        chipBorderSelectedHover = Color(0xFFFE2B11),
+        chipBorderSelectedHover = Color(0xFFEF1107),
         chipBorderSelectedPressed = Color(0xFFEF1107),
         chipLabelSelectedDefault = Color(0xFFFF4929),
         chipLabelSelectedHover = Color(0xFFEF1107),
@@ -1712,6 +1718,7 @@ data class CosmosBrand(
         colorTextOnBrandSubtlestPressed = Color(0xFF822D0C),
         colorBorderBrand = Color(0xFFF45900),
         colorBorderBrandHover = Color(0xFFCC4102),
+        colorBorderOnBrandSubtlestHover = Color(0xFFA1340B),
         colorBorderBrandPressed = Color(0xFFA1340B),
         colorBorderBrandInverse = Color(0xFFFF9332),
         colorBorderBrandInverseHover = Color(0xFFFFBB6D),
@@ -1900,7 +1907,7 @@ data class CosmosBrand(
         chipBgSelectedHover = Color(0xFFFFEDD3),
         chipBgSelectedPressed = Color(0xFFFFD7A5),
         chipBorderSelectedDefault = Color(0xFFF45900),
-        chipBorderSelectedHover = Color(0xFFCC4102),
+        chipBorderSelectedHover = Color(0xFFA1340B),
         chipBorderSelectedPressed = Color(0xFFA1340B),
         chipLabelSelectedDefault = Color(0xFFF45900),
         chipLabelSelectedHover = Color(0xFFA1340B),

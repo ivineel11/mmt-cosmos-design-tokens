@@ -89,6 +89,14 @@ export function compareVariables(source, retired, { variableCollections, variabl
     opticalInset("input-supporting-top", 7, 7.5);
     opticalInset("input-supporting-bottom", 1, 0.5);
   }
+  if (source.component.chip) {
+    opticalInset("chip-label-bottom-sm", 2, 1);
+    opticalInset("chip-text-bottom-md", 1, 1);
+    opticalInset("chip-label-bottom-lg", 2, 0);
+    opticalInset("chip-secondary-bottom-sm", 2, 0);
+    opticalInset("chip-removable-top-sm", 0, 0.5);
+    opticalInset("chip-removable-top", 0.5, 0);
+  }
 
   const names = [...new Set([...Object.values(tiers), ...brands.map(b => b.name)])];
   for (const collection of collections) {

@@ -96,6 +96,7 @@ test("units, style exclusions, sparse overrides and aliases match", () => {
 test("private optical insets follow Goibibo and remain inherited in myBiz", () => {
   const { compare, source, variable, variables, variableCollections: { b, g } } = fixture();
   source.component.tooltip = {};
+  source.component.chip = {};
   source.component.input = {};
   source.component["segmented-control"] = {};
   source.primitives.spacing = {};
@@ -115,6 +116,12 @@ test("private optical insets follow Goibibo and remain inherited in myBiz", () =
     ["input-supporting-bottom", "1", "0-5"],
     ["segment-label-bottom-sm", "2", "1"],
     ["segment-label-bottom", "1", "1"],
+    ["chip-label-bottom-sm", "2", "1"],
+    ["chip-text-bottom-md", "1", "1"],
+    ["chip-label-bottom-lg", "2", "0"],
+    ["chip-secondary-bottom-sm", "2", "0"],
+    ["chip-removable-top-sm", "0", "0-5"],
+    ["chip-removable-top", "0-5", "0"],
   ]) {
     variables[role] = { ...variable("s", "optical-inset/" + role, alias(base)), hiddenFromPublishing: true };
     g.variableOverrides[role] = { ext: alias(rubik) };
@@ -126,6 +133,9 @@ test("private optical insets follow Goibibo and remain inherited in myBiz", () =
   variables["segment-label-bottom-sm"].valuesByMode.base = alias("1");
   g.variableOverrides["tooltip-action-bottom"].ext = alias("2");
   g.variableOverrides["input-supporting-bottom"].ext = alias("1");
+  g.variableOverrides["chip-secondary-bottom-sm"].ext = alias("2");
+  g.variableOverrides["chip-removable-top-sm"].ext = alias("0");
+  variables["chip-removable-top"].valuesByMode.base = alias("0");
   const errors = compare().errors.join("\n");
   assert.match(errors, /Missing Goibibo\/optical-inset\/tooltip-top/);
   assert.match(errors, /Unexpected myBiz\/optical-inset\/tooltip-bottom/);
@@ -133,6 +143,9 @@ test("private optical insets follow Goibibo and remain inherited in myBiz", () =
   assert.match(errors, /MakeMyTrip\/optical-inset\/segment-label-bottom-sm expected/);
   assert.match(errors, /Goibibo\/optical-inset\/tooltip-action-bottom expected/);
   assert.match(errors, /Goibibo\/optical-inset\/input-supporting-bottom expected/);
+  assert.match(errors, /Goibibo\/optical-inset\/chip-secondary-bottom-sm expected/);
+  assert.match(errors, /Goibibo\/optical-inset\/chip-removable-top-sm expected/);
+  assert.match(errors, /MakeMyTrip\/optical-inset\/chip-removable-top expected/);
 });
 
 test("a component spring must preserve the semantic preset on both fields", () => {
@@ -206,7 +219,7 @@ test("an optical inset must stay bound to the intended child in the sample", () 
   const wrapper = { id: "wrapper", boundVariables: { paddingBottom: alias("inset"), width: alias("other") } };
   const nodes = {
     set: { document: { type: "COMPONENT_SET", children: [{ id: "segment", type: "COMPONENT" }] } },
-    segment: { document: { children: [wrapper] } },
+    segment: { document: { children: [{ type: "FRAME", children: [wrapper] }] } },
   };
   const check = () => compareComponents(contract, nodes, { inset: { name: "optical-inset/segment-label-bottom" } });
   assert.deepEqual(check(), []);
@@ -214,6 +227,23 @@ test("an optical inset must stay bound to the intended child in the sample", () 
   assert.match(check().join("\n"), /wrapper.*paddingBottom/);
   nodes.segment.document.children = [];
   assert.match(check().join("\n"), /wrapper/);
+});
+
+test("additional size samples must belong to the set and retain each named binding", () => {
+  const contract = { ChipVertical: {
+    id: "set", count: 2, properties: {}, sample: "small", bindings: {}, references: {},
+    additionalBindings: { medium: { paddingLeft: "chip/vertical-padding-x-md" } },
+  } };
+  const small = { id: "small", type: "COMPONENT" };
+  const medium = { id: "medium", type: "COMPONENT", boundVariables: { paddingLeft: alias("md"), paddingTop: alias("other") } };
+  const set = { type: "COMPONENT_SET", children: [small, medium] };
+  const nodes = { set: { document: set }, small: { document: small }, medium: { document: medium } };
+  const check = () => compareComponents(contract, nodes, { md: { name: "chip/vertical-padding-x-md" } });
+  assert.deepEqual(check(), []);
+  delete medium.boundVariables.paddingLeft;
+  assert.match(check().join("\n"), /ChipVertical sample medium paddingLeft expected/);
+  set.children.pop();
+  assert.match(check().join("\n"), /ChipVertical missing sample medium/);
 });
 
 test("REST border weights map to their own edges and still report a changed or missing binding", () => {
@@ -259,6 +289,7 @@ test("REST access is read-only and incomplete reads fail", async () => {
     return { ok: true, json: () => ({ meta: { variableCollections: {}, variables: {} }, nodes: {} }) };
   });
   assert.equal(requests.length, 3);
+  assert.ok(new URL(requests[2]).searchParams.get("ids").split(",").includes("591:2838"));
   assert.ok(result.errors.some(e => e.includes("Button missing owner")));
   assert.ok(result.errors.some(e => e.includes("Missing MakeMyTrip/color/canvas")));
 });

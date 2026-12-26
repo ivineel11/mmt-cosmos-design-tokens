@@ -133,12 +133,24 @@ test("Choose travel options using the keyboard and interact with the preview", a
   await demo.getByRole("radio").first().press("ArrowDown");
   await expect(demo.getByRole("radio").last()).toBeChecked();
   await show(page, "chip");
+  await page.getByLabel("Bordered").uncheck();
+  await page.getByRole("combobox", { name: "Leading", exact: true }).selectOption("image");
+  const photo = demo.locator("img");
+  await expect(photo).toBeVisible();
+  await demo.getByRole("button", { name: "Non-stop" }).press("Enter");
+  await expect(photo).toBeVisible();
   await page
     .getByRole("combobox", { name: "Mode", exact: true })
     .selectOption("removable");
   await demo.getByLabel("Remove Non-stop").click();
   await demo.getByText("Restore filter").click();
   await expect(demo.getByLabel("Remove Non-stop")).toBeVisible();
+  await show(page, "chip-vertical");
+  const category = demo.getByRole("button", { name: /Flights/ });
+  await category.press("Space");
+  await expect(category).toHaveAttribute("aria-pressed", "true");
+  await category.press("Enter");
+  await expect(category).toHaveAttribute("aria-pressed", "false");
   await show(page, "segmented-control");
   await demo.getByRole("radio").first().press("ArrowRight");
   await expect(demo.getByRole("radio").last()).toBeChecked();

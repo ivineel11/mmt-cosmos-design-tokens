@@ -26,16 +26,18 @@ function bindingsOf(node, variables) {
   return result;
 }
 
-function referencesOf(root) {
+function layersOf(root) {
+  const layers = new Map();
   const refs = {};
   function visit(node) {
+    layers.set(node.id, node);
     for (const [field, prop] of Object.entries(node.componentPropertyReferences ?? {})) {
       refs[node.id + " " + (field === "componentId" ? "mainComponent" : field)] = propName(prop);
     }
     if (node.type !== "INSTANCE") node.children?.forEach(visit);
   }
   visit(root);
-  return refs;
+  return { layers, refs };
 }
 
 export function compareComponents(contracts, nodes, variables) {
@@ -70,13 +72,21 @@ export function compareComponents(contracts, nodes, variables) {
       continue;
     }
     compare("binding", contract.bindings, bindingsOf(sample, variables));
-    for (const [id, expected] of Object.entries(contract.childBindings ?? {})) {
-      const child = sample.children?.find(node => node.id === id);
-      const bindings = child ? bindingsOf(child, variables) : {};
+    const { layers, refs } = layersOf(sample);
+    function checkBindings(group, node, expected) {
+      const bindings = node ? bindingsOf(node, variables) : {};
       const picked = Object.fromEntries(Object.keys(expected).map(key => [key, bindings[key]]));
-      compare("child " + id, expected, picked);
+      compare(group, expected, picked);
     }
-    compare("layer", contract.references, referencesOf(sample));
+    for (const [id, expected] of Object.entries(contract.childBindings ?? {})) {
+      checkBindings("child " + id, layers.get(id), expected);
+    }
+    for (const [id, expected] of Object.entries(contract.additionalBindings ?? {})) {
+      const variant = nodes[id]?.document;
+      if (!variant || !variants.some(v => v.id === id)) errors.push(name + " missing sample " + id);
+      else checkBindings("sample " + id, variant, expected);
+    }
+    compare("layer", contract.references, refs);
   }
   return errors;
 }

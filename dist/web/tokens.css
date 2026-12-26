@@ -603,6 +603,8 @@
   --color-border-brand: #0088FF;
   /** Hover state for border-brand. */
   --color-border-brand-hover: #0698FF;
+  /** Outline of a hovered control on control-brand-subtlest-hover, such as a selected Chip. Use border-brand-hover for a neutral background. */
+  --color-border-on-brand-subtlest-hover: #0868C5;
   /** Pressed/active state for border-brand. */
   --color-border-brand-pressed: #0868C5;
   /** Brand outline on an inverted or dark background, such as an inverse secondary button or the inverse focus ring. One step deeper than text-brand-inverse so the edge reads crisp; on light backgrounds use border-brand. */
@@ -2484,8 +2486,8 @@
   --chip-border-unselected-disabled: #D4D4D4;
   /** Outline of the chip — selected, at rest and on keyboard focus. Painted only when the border is switched on. */
   --chip-border-selected-default: #0088FF;
-  /** Outline of the chip — selected, on hover. Painted only when the border is switched on. */
-  --chip-border-selected-hover: #0698FF;
+  /** Outline of a selected Chip or Vertical Chip on hover. Keep the edge distinct from the hover tint. Use border-selected-default at rest or on keyboard focus. */
+  --chip-border-selected-hover: #0868C5;
   /** Outline of the chip — selected, while pressed. Painted only when the border is switched on. */
   --chip-border-selected-pressed: #0868C5;
   /** Outline of the chip — selected, when disabled. Painted only when the border is switched on. */
@@ -3745,7 +3747,7 @@
 }
 
 /**
- * MakeMyTrip: the 243 tokens that change with the brand. Set data-brand="mmt"
+ * MakeMyTrip: the 244 tokens that change with the brand. Set data-brand="mmt"
  * on any element to switch it and everything inside it.
  */
 [data-brand="mmt"] {
@@ -3769,6 +3771,7 @@
   --color-text-on-brand-subtlest-pressed: #0D589B;
   --color-border-brand: #0088FF;
   --color-border-brand-hover: #0698FF;
+  --color-border-on-brand-subtlest-hover: #0868C5;
   --color-border-brand-pressed: #0868C5;
   --color-border-brand-inverse: #48BBFF;
   --color-border-brand-inverse-hover: #83DFFF;
@@ -3933,7 +3936,7 @@
   --chip-bg-selected-hover: #D6F3FF;
   --chip-bg-selected-pressed: #B5EAFF;
   --chip-border-selected-default: #0088FF;
-  --chip-border-selected-hover: #0698FF;
+  --chip-border-selected-hover: #0868C5;
   --chip-border-selected-pressed: #0868C5;
   --chip-label-selected-default: #0088FF;
   --chip-label-selected-hover: #0868C5;
@@ -3995,7 +3998,7 @@
 }
 
 /**
- * myBiz: the 243 tokens that change with the brand. Set data-brand="mybiz"
+ * myBiz: the 244 tokens that change with the brand. Set data-brand="mybiz"
  * on any element to switch it and everything inside it.
  */
 [data-brand="mybiz"] {
@@ -4019,6 +4022,7 @@
   --color-text-on-brand-subtlest-pressed: #C6080A;
   --color-border-brand: #FF4929;
   --color-border-brand-hover: #FE2B11;
+  --color-border-on-brand-subtlest-hover: #EF1107;
   --color-border-brand-pressed: #EF1107;
   --color-border-brand-inverse: #FF8F71;
   --color-border-brand-inverse-hover: #FFBCA8;
@@ -4183,7 +4187,7 @@
   --chip-bg-selected-hover: #FFE0D4;
   --chip-bg-selected-pressed: #FFBCA8;
   --chip-border-selected-default: #FF4929;
-  --chip-border-selected-hover: #FE2B11;
+  --chip-border-selected-hover: #EF1107;
   --chip-border-selected-pressed: #EF1107;
   --chip-label-selected-default: #FF4929;
   --chip-label-selected-hover: #EF1107;
@@ -4245,7 +4249,7 @@
 }
 
 /**
- * Goibibo: the 243 tokens that change with the brand. Set data-brand="goibibo"
+ * Goibibo: the 244 tokens that change with the brand. Set data-brand="goibibo"
  * on any element to switch it and everything inside it.
  */
 [data-brand="goibibo"] {
@@ -4269,6 +4273,7 @@
   --color-text-on-brand-subtlest-pressed: #822D0C;
   --color-border-brand: #F45900;
   --color-border-brand-hover: #CC4102;
+  --color-border-on-brand-subtlest-hover: #A1340B;
   --color-border-brand-pressed: #A1340B;
   --color-border-brand-inverse: #FF9332;
   --color-border-brand-inverse-hover: #FFBB6D;
@@ -4433,7 +4438,7 @@
   --chip-bg-selected-hover: #FFEDD3;
   --chip-bg-selected-pressed: #FFD7A5;
   --chip-border-selected-default: #F45900;
-  --chip-border-selected-hover: #CC4102;
+  --chip-border-selected-hover: #A1340B;
   --chip-border-selected-pressed: #A1340B;
   --chip-label-selected-default: #F45900;
   --chip-label-selected-hover: #A1340B;

@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { semanticCount } from "./token-counts";
 
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -12,7 +13,7 @@ test("search across tiers by purpose, variable name and exact value", async ({
   const filter = page.getByLabel("Filter tokens");
   const first = page.locator(".ex-row a").first();
   await expect(
-    page.getByRole("button", { name: /Semantic 421/ }),
+    page.getByRole("button", { name: `Semantic ${semanticCount}`, exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
   for (const [query, path] of [
     ["error text", "color.text-danger"],
@@ -21,6 +22,7 @@ test("search across tiers by purpose, variable name and exact value", async ({
     ["button background", "button.bg-primary-default"],
     ["disabled text", "color.text-disabled"],
     ["color/control-brand", "color.control-brand"],
+    ["color/border-on-brand-subtlest-hover", "color.border-on-brand-subtlest-hover"],
     ["CosmosTokens.inputSupportingError", "input.supporting-error"],
     ["var(--color-text-primary)", "color.text-primary"],
   ]) {

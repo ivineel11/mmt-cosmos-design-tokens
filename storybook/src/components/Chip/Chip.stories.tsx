@@ -76,11 +76,10 @@ function FilterRow() {
   const [picked, setPicked] = useState<string[]>(["Morning"]);
   const toggle = (label: string) => setPicked((current) => (current.includes(label) ? current.filter((l) => l !== label) : [...current, label]));
   return (
-    <div role="group" aria-label="Departure time" style={{ display: "flex", gap: "var(--space-xs)", flexWrap: "wrap" }}>
+    <div role="group" aria-label="Departure time" style={{ display: "flex", columnGap: "var(--space-xs)", rowGap: "var(--space-md)", flexWrap: "wrap" }}>
       {["Non-stop", "Morning", "Afternoon", "Evening"].map((label) => {
         const on = picked.includes(label);
-        // A selected filter shows a check, so selection never relies on colour alone.
-        return <Chip key={label} label={label} selected={on} leadingIcon={on ? "check" : undefined} onSelectedChange={() => toggle(label)} />;
+        return <Chip key={label} label={label} bordered={false} selected={on} onSelectedChange={() => toggle(label)} />;
       })}
     </div>
   );
@@ -92,7 +91,7 @@ function DateRow() {
   const [value, setValue] = useState<(typeof dates)[number]>("Fri, 12 Dec");
   const onKeyDown = useRovingRadio(dates, value, setValue);
   return (
-    <div role="radiogroup" aria-label="Departure date" style={{ display: "flex", gap: "var(--space-xs)" }}>
+    <div role="radiogroup" aria-label="Departure date" style={{ display: "flex", gap: "var(--space-xs)", flexWrap: "wrap" }}>
       {dates.map((date) => (
         <Chip key={date} label={date} secondaryText={fares[date]} selectionRole="radio" selected={value === date} tabIndex={value === date ? 0 : -1} onKeyDown={onKeyDown} onSelectedChange={() => setValue(date)} />
       ))}
@@ -114,16 +113,18 @@ function RemovableRow() {
 /** The spec examples with realistic copy. */
 export const Examples: Story = {
   render: () => (
-    <Canvas>
-      <div style={{ display: "grid", gap: "var(--space-xl)" }}>
-        <FilterRow />
-        <div style={{ display: "flex", gap: "var(--space-xs)", flexWrap: "wrap" }}>
-          <Chip label="Price" trailingIcon="chevron-down" selectionRole="none" aria-haspopup="menu" aria-expanded={false} />
-          <Chip label="IndiGo" leadingImage={photo} />
+    <div style={{ display: "grid", gap: "var(--space-xl)" }}>
+      <Canvas tone="grey"><FilterRow /></Canvas>
+      <Canvas>
+        <div style={{ display: "grid", gap: "var(--space-xl)" }}>
+          <div style={{ display: "flex", gap: "var(--space-xs)", flexWrap: "wrap" }}>
+            <Chip label="Price" trailingIcon="chevron-down" selectionRole="none" aria-haspopup="menu" aria-expanded={false} />
+            <Chip label="IndiGo" leadingImage={photo} />
+          </div>
+          <DateRow />
+          <RemovableRow />
         </div>
-        <DateRow />
-        <RemovableRow />
-      </div>
-    </Canvas>
+      </Canvas>
+    </div>
   ),
 };

@@ -129,6 +129,10 @@
       "minHeight": "chip/min-height-sm",
       "fills": "chip/bg-unselected-default"
     },
+    "childBindings": {
+      "3640:639": { "paddingBottom": "optical-inset/chip-label-bottom-sm" },
+      "3640:640": { "paddingBottom": "optical-inset/chip-secondary-bottom-sm" }
+    },
     "references": {
       "558:20 visible": "Show border",
       "558:13 visible": "Show leading icon",
@@ -136,7 +140,7 @@
       "558:11 visible": "Show leading image",
       "558:11 mainComponent": "Leading image",
       "558:16 characters": "Label",
-      "558:17 visible": "Show secondary text",
+      "3640:640 visible": "Show secondary text",
       "558:17 characters": "Secondary text",
       "558:18 visible": "Show trailing icon",
       "558:18 mainComponent": "Trailing icon"
@@ -150,6 +154,7 @@
       "Secondary text": "TEXT",
       "Leading icon": "INSTANCE_SWAP",
       "Leading image": "INSTANCE_SWAP",
+      "Match image height": "BOOLEAN",
       "Show label trailing icon": "BOOLEAN",
       "Label trailing icon": "INSTANCE_SWAP",
       "Show secondary trailing icon": "BOOLEAN",
@@ -162,11 +167,17 @@
     },
     "count": 60,
     "sample": "591:325",
+    "additionalBindings": {
+      "591:2838": {
+        "paddingLeft": "chip/vertical-padding-x-md",
+        "paddingRight": "chip/vertical-padding-x-md"
+      }
+    },
     "bindings": {
       "itemSpacing": "chip/vertical-gap-sm",
-      "paddingLeft": "chip/padding-x-sm",
+      "paddingLeft": "chip/vertical-padding-x-sm",
       "paddingTop": "chip/vertical-padding-y-sm",
-      "paddingRight": "chip/padding-x-sm",
+      "paddingRight": "chip/vertical-padding-x-sm",
       "paddingBottom": "chip/vertical-padding-y-sm",
       "topLeftRadius": "chip/radius-sm",
       "topRightRadius": "chip/radius-sm",
@@ -174,9 +185,15 @@
       "bottomRightRadius": "chip/radius-sm",
       "fills": "chip/bg-unselected-default"
     },
+    "childBindings": {
+      "3640:641": { "paddingBottom": "optical-inset/chip-label-bottom-sm" },
+      "3640:642": { "paddingBottom": "optical-inset/chip-secondary-bottom-sm" }
+    },
     "references": {
       "591:327 visible": "Show border",
       "591:329 mainComponent": "Leading icon",
+      "3637:554 visible": "Match image height",
+      "3637:555 visible": "Match image height",
       "591:331 characters": "Label",
       "591:333 visible": "Show label trailing icon",
       "591:333 mainComponent": "Label trailing icon",

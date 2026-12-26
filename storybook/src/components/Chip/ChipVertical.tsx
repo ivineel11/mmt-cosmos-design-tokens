@@ -1,5 +1,6 @@
 import { useState, type ButtonHTMLAttributes } from "react";
 import { Icon, type IconName } from "../Icon/Icon";
+import "../label-alignment.css";
 import chip from "./Chip.module.css";
 import styles from "./ChipVertical.module.css";
 import type { ChipSelectionRole } from "./Chip";
@@ -8,6 +9,8 @@ export type ChipVerticalProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "c
   label: string;
   /** What sits above the label: an icon, an image or nothing. */
   leading?: "icon" | "image" | "none";
+  /** Centre the leading icon in an image-height slot for rows that mix icons and photos. */
+  matchImageHeight?: boolean;
   icon?: IconName;
   image?: string;
   imageShape?: "circle" | "square";
@@ -31,6 +34,7 @@ export type ChipVerticalProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "c
 export function ChipVertical({
   label,
   leading = "icon",
+  matchImageHeight = false,
   icon = "plus",
   image,
   imageShape = "circle",
@@ -60,7 +64,7 @@ export function ChipVertical({
       style={fullWidth ? { display: "flex", ...style } : style}
       data-size={size}
       data-selected={!disabled && isSelected}
-      data-bordered={bordered}
+      data-bordered={bordered || isSelected}
       data-disabled={disabled}
     >
       <button
@@ -77,11 +81,11 @@ export function ChipVertical({
           onSelectedChange?.(next);
         }}
       >
-        {leading === "icon" && <Icon name={icon} size="var(--_glyph)" className={chip.icon} />}
+        {leading === "icon" && <Icon name={icon} size="var(--_glyph)" className={matchImageHeight ? `${chip.icon} ${styles.matched}` : chip.icon} />}
         {leading === "image" && image && <img className={styles.image} data-shape={imageShape} src={image} alt="" />}
         <span className={styles.text}>
           <span className={styles.row}>
-            <span className={styles.label}>{label}</span>
+            <span className={chip.label}>{label}</span>
             {labelTrailingIcon && <Icon name={labelTrailingIcon} size="var(--_label-trailing)" weight={500} className={chip.icon} />}
           </span>
           {secondaryText && (

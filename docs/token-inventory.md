@@ -6,9 +6,9 @@ See [mappings](token-mappings.md) for aliases. Edit the role descriptions and co
 
 <!-- generated:totals -->
 
-[Primitives](#primitive-tokens-320) · [Semantic roles](#semantic-tokens-421) · [Components](#component-tokens-1127) · [Retired tokens](#retired-tokens)
+[Primitives](#primitive-tokens-320) · [Semantic roles](#semantic-tokens-422) · [Components](#component-tokens-1127) · [Retired tokens](#retired-tokens)
 
-**Totals:** 320 primitive tokens · 421 semantic tokens (293 colors + 1 typeface + 4 weight + 36 typography + 10 radius + 3 stroke + 8 icon + 14 space + 29 opacity + 7 shadow + 8 duration + 5 easing + 3 spring) · 1127 component tokens (300 `button/*` + 65 `checkbox/*` + 57 `radio/*` + 61 `input/*` + 85 `chip/*` + 117 `snackbar/*` + 42 `badge/*` + 45 `tab/*` + 62 `list/*` + 55 `switch/*` + 50 `segmented-control/*` + 68 `menu/*` + 47 `slider/*` + 73 `tooltip/*`) · **1976 values on web** · **2060 on iOS and Android** · **0 gradients**
+**Totals:** 320 primitive tokens · 422 semantic tokens (294 colors + 1 typeface + 4 weight + 36 typography + 10 radius + 3 stroke + 8 icon + 14 space + 29 opacity + 7 shadow + 8 duration + 5 easing + 3 spring) · 1127 component tokens (300 `button/*` + 65 `checkbox/*` + 57 `radio/*` + 61 `input/*` + 85 `chip/*` + 117 `snackbar/*` + 42 `badge/*` + 45 `tab/*` + 62 `list/*` + 55 `switch/*` + 50 `segmented-control/*` + 68 `menu/*` + 47 `slider/*` + 73 `tooltip/*`) · **1977 values on web** · **2061 on iOS and Android** · **0 gradients**
 
 <!-- /generated:totals -->
 
@@ -278,9 +278,9 @@ How far a spring overshoots, from 0 (none) towards 1. Keyed in hundredths, like 
 
 ---
 
-## Semantic tokens (421)
+## Semantic tokens (422)
 
-### Color — 293 tokens
+### Color — 294 tokens
 
 The tables below cover the named roles. See [expressive colours](token-mappings.md#expressive-color-mappings) for the `exp-*` aliases.
 
@@ -415,7 +415,7 @@ The tables below cover the named roles. See [expressive colours](token-mappings.
 | `color.text-danger-inverse-hover` | Destructive text on dark backgrounds, hovered |
 | `color.text-danger-inverse-pressed` | Destructive text on dark backgrounds, pressed |
 
-#### Border (27)
+#### Border (28)
 
 | Token | Role |
 |-------|------|
@@ -429,6 +429,7 @@ The tables below cover the named roles. See [expressive colours](token-mappings.
 | `color.border-focus` | Focus ring |
 | `color.border-brand` | Brand border |
 | `color.border-brand-hover` | Brand border, hovered |
+| `color.border-on-brand-subtlest-hover` | Selected Chip and Vertical Chip outline on the brand hover tint |
 | `color.border-brand-pressed` | Brand border, pressed |
 | `color.border-info` | Info border |
 | `color.border-success` | Success border |

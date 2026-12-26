@@ -18,6 +18,9 @@ const image = showImage ? instance.getInstanceSwap("Leading image") : undefined;
 const imageShape = image && image.type === "INSTANCE" ? image.getEnum("Shape", { Circle: undefined, Square: "square" }) : undefined;
 // An image replaces the leading icon in code.
 const leadingIcon = showImage ? undefined : swapIcon(instance, "Leading icon", "Show leading icon");
+const bordered = instance.getBoolean("Show border");
+// The filter draws and removes its own selection check when toggled.
+const autoCheck = selected && !bordered && leadingIcon === "check";
 // A removable chip draws its own remove button in place of the trailing icon.
 const trailingIcon = removable ? undefined : swapIcon(instance, "Trailing icon", "Show trailing icon");
 
@@ -26,8 +29,8 @@ const attrs = [
   str("secondaryText", secondaryText),
   flag("defaultSelected", selected),
   str("size", size),
-  !instance.getBoolean("Show border") && expr("bordered", "false"),
-  str("leadingIcon", leadingIcon),
+  !bordered && expr("bordered", "false"),
+  !autoCheck && str("leadingIcon", leadingIcon),
   showImage && str("leadingImage", "/path/to/image.jpg"),
   str("imageShape", imageShape),
   str("trailingIcon", trailingIcon),
