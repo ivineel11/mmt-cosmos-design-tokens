@@ -1,5 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
+import { semanticColourCount } from "./token-counts";
 
+const semanticColours = `Semantic Colours (${semanticColourCount})`;
 const button = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true });
 const canvas = (page: Page) =>
@@ -124,7 +126,7 @@ test("direct usage remains separate from component token references on mobile", 
 test("expand categories in place, with every member of a role on the same canvas", async ({
   page,
 }) => {
-  const colours = button(page, "Semantic Colours (293)");
+  const colours = button(page, semanticColours);
   const spacing = button(page, "Semantic Spacing (14)");
   const text = button(page, "Semantic Text (46)");
   const tokens = canvas(page).locator(".tg-token");
@@ -177,7 +179,7 @@ test("multiple branches can stay open and collapse independently", async ({
   await primitive.click();
   await button(page, "Primitive Azure (11)").click();
   await expect(button(page, "color.azure.700")).toBeAttached();
-  await button(page, "Semantic Colours (293)").click();
+  await button(page, semanticColours).click();
   await text.click();
   await expect(canvas(page).locator(".tg-token")).toHaveCount(57);
   await page.reload();
@@ -416,7 +418,7 @@ test("Overview remembers its pan, zoom and branches after navigating in Focus", 
 }) => {
   const world = canvas(page).locator(".tg-world");
   const transform = () => world.evaluate((el) => el.style.transform);
-  await button(page, "Semantic Colours (293)").click();
+  await button(page, semanticColours).click();
   await button(page, "Semantic Text (46)").click();
   const primary = button(page, "color.text-primary");
   await expect(primary).toBeInViewport();
@@ -448,7 +450,7 @@ test("Overview remembers its pan, zoom and branches after navigating in Focus", 
 test("the camera zooms from the clicked token and returns to its exact position", async ({
   page,
 }) => {
-  await button(page, "Semantic Colours (293)").click();
+  await button(page, semanticColours).click();
   await button(page, "Semantic Text (46)").click();
   const token = button(page, "color.text-primary");
   await expect(token).toBeInViewport();
@@ -518,7 +520,7 @@ test("dragging during the Focus zoom takes over the camera without moving the sa
   page,
 }) => {
   const world = canvas(page).locator(".tg-world");
-  await button(page, "Semantic Colours (293)").click();
+  await button(page, semanticColours).click();
   await button(page, "Semantic Text (46)").click();
   const primary = button(page, "color.text-primary");
   await expect(primary).toBeInViewport();
@@ -554,7 +556,7 @@ test("motion keeps the wires attached while cards move and handles a quick rever
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const group = button(page, "Semantic Typography (41)");
-  const start = await button(page, "Semantic Colours (293)").boundingBox();
+  const start = await button(page, semanticColours).boundingBox();
   await group.click();
   await expect(group).toHaveAttribute("aria-expanded", "true");
   const sample = await canvas(page).evaluate((stage) => {
