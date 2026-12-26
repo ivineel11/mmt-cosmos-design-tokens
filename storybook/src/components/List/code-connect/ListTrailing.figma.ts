@@ -23,9 +23,15 @@ if (type === "badge") {
   const badge = instance.findInstance("Badge");
   if (badge.type === "INSTANCE") {
     const kind = badge.getEnum("Type", { Count: "count", Text: "text", Dot: "dot" });
+    const intent = badge.getEnum("Intent", {
+      Neutral: "neutral", Brand: "brand", Info: "info", Success: "success", Caution: "caution", Danger: "danger",
+    });
+    const emphasis = badge.getEnum("Emphasis", { Strong: "strong", Subtle: "subtle" });
     if (kind === "count") trailing = { type, count: firstNumber(badge.getString("Count")) ?? 1 };
     else if (kind === "dot") trailing = { type, dot: true };
     else trailing = { type, label: badge.getString("Label") };
+    if (intent) trailing.intent = intent;
+    if (kind !== "dot" && emphasis) trailing.emphasis = emphasis;
   }
 }
 if (type === "button") {

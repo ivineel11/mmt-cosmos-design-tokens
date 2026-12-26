@@ -53,7 +53,7 @@ export const StateLayers: Story = {
   render: () => <NavigationStateLayers initial="List" />,
 };
 
-/** Every leading type, one per row. Keep one leading type per list in product. */
+/** In mixed groups the widest leading sets the title and divider column. */
 export const LeadingSlot: Story = {
   render: (args) => (
     <List {...args} header="Leading">
@@ -84,6 +84,22 @@ export const TrailingSlot: Story = {
 };
 
 export const Compact: Story = { ...TrailingSlot, args: { density: "compact" } };
+
+/** One column for photos, icons and rows without artwork. */
+export const MixedRows: Story = {
+  render: (args) => (
+    <List {...args} header="Account">
+      <ListItem title="My profile" leading={{ type: "avatar", src: photo }} href="#profile" trailing={{ type: "chevron" }} />
+      <ListItem title="Flights" leading={{ type: "icon", icon: "flight" }} href="#flights" trailing={{ type: "badge", dot: true }} />
+      <ListItem title="Saved trips" href="#saved" trailing={{ type: "badge", label: "New" }} />
+      <ListItem title="Messages" href="#messages" trailing={{ type: "badge", count: 120 }} />
+      <ListItem title="Alerts" href="#alerts" trailing={{ type: "badge", count: 0 }} />
+      <ListItem title="Travel documents" href="#documents" trailing={{ type: "badge", label: "Expired", intent: "danger", emphasis: "strong" }} />
+      <ListItem title="Rewards" disabled onPress={() => undefined} trailing={{ type: "badge", dot: true }} />
+      <ListItem title="International flight bookings and other reservations" supportingText="Review your payment history and download receipts for past journeys" href="#bookings" trailing={{ type: "metaChevron", meta: "₹1,23,45,678.90" }} />
+    </List>
+  ),
+};
 
 function AirlineFilter() {
   const airlines = [

@@ -12,7 +12,7 @@ Rows of related content for mobile and web: airports, account settings, filters,
 
 ## Web interactions
 
-Links and action rows blend the title colour over their container. Checkbox, radio and switch rows use Combined feedback on both the row and its control. Static rows stay clear when their trailing button is active. Hover uses 8% and press replaces it at 10%.
+Links and action rows blend the title colour over their container. Checkbox, radio and switch rows use Combined feedback on both the row and its control. Static rows stay clear when their trailing button is active. Hover uses 8%. Press or keyboard focus replaces it at 10%. Only the focused target gets a ring.
 
 ## Pilot 6.1 · Combined contrast
 
@@ -34,8 +34,9 @@ Compare the title, supporting text and chevron against the blended row fill. Gro
 
 ## Leading and trailing slots
 
-Keep one leading type per list so the text column lines up. Disabled rows dim everything except images, hide a badge, and disable a button or switch.
+Each group aligns titles and dividers to its widest leading. Use `reserveImageSpace` when a virtualised group needs to keep the photo column. Disabled rows dim everything except images, hide a badge, and disable a button or switch.
 
+<Canvas of={Stories.MixedRows} />
 <Canvas of={Stories.LeadingSlot} />
 <Canvas of={Stories.TrailingSlot} />
 <Canvas of={Stories.Compact} />
@@ -45,6 +46,8 @@ Keep one leading type per list so the text column lines up. Disabled rows dim ev
 - **Navigation** rows (`onPress` or `href`) open another screen and show a chevron. The whole row is the target.
 - **Selection** rows lead with a checkbox or radio, and **setting** rows end with a switch. The whole row is the label, so a tap anywhere toggles the control.
 - **Static** rows with a trailing button take no hover fill; only the button is interactive.
+
+Text badges use subtle brand styling. Counts and dots use strong danger. Set `intent` and `emphasis` on the badge to convey a different status. The row includes the status once in its accessible name. Use `accessibilityLabel` to localise the status.
 
 ## Grouped
 

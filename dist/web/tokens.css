@@ -3034,6 +3034,16 @@
   --tab-focus-ring-radius: 8px;
   /** Corner radius of the hover and pressed fill of a tab. */
   --tab-radius: 8px;
+  /** Tint enabled rows and their foreground on hover. Use the pressed opacity while the pointer is down. */
+  --list-state-layer-opacity-hover: 0.08;
+  /** Replace the hover tint while pressing an enabled row. Use the focus opacity for keyboard navigation. */
+  --list-state-layer-opacity-pressed: 0.1;
+  /** Tint the keyboard focused row beneath its focus ring. Use hover opacity for pointer navigation. */
+  --list-state-layer-opacity-focus: 0.1;
+  /** Deepen supporting lines and meta on active rows. Use state-layer-icon for icons and the keyboard ring. */
+  --list-state-layer-label: #0A0A0A;
+  /** Tint bare leading icons, chevrons and the keyboard ring. Use state-layer-label for secondary text. */
+  --list-state-layer-icon: #0A0A0A;
   /** Background of the white card that holds a grouped list on the grey page (canvas-secondary). A plain list has no background of its own and shows the white page (canvas) through its rows. */
   --list-bg-grouped: #FFFFFF;
   /** Fill of a list row at rest. Transparent, so the row shows the list background behind it. */

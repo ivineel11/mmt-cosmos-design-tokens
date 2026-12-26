@@ -89,6 +89,25 @@ export function compareVariables(source, retired, { variableCollections, variabl
     opticalInset("input-supporting-top", 7, 7.5);
     opticalInset("input-supporting-bottom", 1, 0.5);
   }
+  if (source.component.list) {
+    opticalInset("list-trailing-y-comfortable", 0.5, 0);
+    opticalInset("list-trailing-y-compact", 0.5, 0.5);
+    opticalInset("list-row-y-comfortable", 11.5, 12);
+    opticalInset("list-row-y-compact", 7.5, 7.5);
+    opticalInset("list-text-bottom-comfortable", 1, 0);
+    opticalInset("list-text-bottom-compact", 1, 1);
+    opticalInset("list-gap-two-comfortable", 2, 1.5);
+    opticalInset("list-gap-three-comfortable", 2, 1.75);
+    opticalInset("list-stack-bottom-comfortable", 1, 0.5);
+    opticalInset("list-gap-two-compact", 1.5, 2.5);
+    opticalInset("list-gap-three-compact", 1.75, 2.25);
+    opticalInset("list-stack-bottom-compact", 1.5, 0.5);
+    opticalInset("list-meta-bottom-compact", 2, 0);
+    opticalInset("list-header-top-comfortable", 15, 16);
+    opticalInset("list-header-bottom-comfortable", 9, 8);
+    opticalInset("list-header-top-compact", 11, 12);
+    opticalInset("list-header-bottom-compact", 5, 4);
+  }
   if (source.component.menu) {
     opticalInset("menu-row-y-comfortable", 11.5, 12);
     opticalInset("menu-row-y-compact", 7.5, 7.5);
@@ -109,6 +128,30 @@ export function compareVariables(source, retired, { variableCollections, variabl
     opticalInset("chip-removable-top", 0.5, 0);
   }
 
+  // Trailing instance swaps inherit paint stops from the row's private mode.
+  if (source.component.list?.["state-layer-label"]) {
+    const name = "List · interaction";
+    const collection = byName.get(name);
+    if (!collection?.hiddenFromPublishing) errors.push(name + " must exist and be private");
+    for (const role of ["label", "icon"]) {
+      for (const [phase, activeMode] of [["hover", "Hover"], ["active", "Pressed or focus"]]) {
+        for (const mode of ["Rest", "Hover", "Pressed or focus"]) {
+          const target = mode === activeMode ? "component/list/state-layer-" + role : base + "/color/transparent";
+          expected.set([name, phase, role, mode].join("/"), "→ " + target);
+        }
+      }
+    }
+    if (collection) {
+      for (const v of Object.values(variables)) {
+        if (v.variableCollectionId !== collection.id || v.remote || v.deletedButReferenced) continue;
+        const key = name + "/" + v.name;
+        if (!v.hiddenFromPublishing) errors.push(key + " must be private");
+        for (const mode of collection.modes) {
+          actual.set(key + "/" + mode.name, figmaValue(v.valuesByMode[mode.modeId], variableName));
+        }
+      }
+    }
+  }
   const names = [...new Set([...Object.values(tiers), ...brands.map(b => b.name)])];
   for (const collection of collections) {
     if (collection.isExtension && collection.parentVariableCollectionId === byName.get(base)?.id &&

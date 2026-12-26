@@ -20,6 +20,7 @@ const attrs = [
   lines >= 2 && str("supportingText", instance.getString("Supporting text")),
   lines === 3 && str("thirdLine", instance.getString("Third line")),
   leading.leading !== undefined && expr("leading", literal(leading.leading, 1)),
+  flag("reserveImageSpace", instance.getBoolean("Show leading") && instance.getBoolean("Reserve image space")),
   trailing.trailing !== undefined && expr("trailing", literal(trailing.trailing, 1)),
   // Checkbox, radio and switch rows carry their value on the row.
   flag("selected", leading.selected === true || trailing.selected === true),
