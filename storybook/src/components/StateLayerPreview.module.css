@@ -1,0 +1,126 @@
+.board {
+  container-type: inline-size;
+  max-width: calc(var(--spacing-320) * 3);
+  padding: var(--space-3xl) min(3vw, var(--space-xl));
+  margin: auto;
+  color: var(--color-text-primary);
+  font: var(--body-medium-regular-font-size) / var(--body-medium-regular-line-height) var(--typeface-default), sans-serif;
+}
+.header, .controls, .footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+.header h2 {
+  margin: 0;
+  font-size: var(--headline-medium-heavy-font-size);
+  font-weight: var(--weight-heavy);
+  line-height: var(--headline-medium-heavy-line-height);
+}
+.select { position: relative; display: inline-flex; align-items: center; }
+.select svg {
+  position: absolute;
+  inset-inline-end: var(--space-sm);
+  pointer-events: none;
+}
+.select select {
+  appearance: none;
+  cursor: pointer;
+  font: inherit;
+  font-weight: var(--weight-bold);
+  color: inherit;
+  background: var(--color-surface);
+  border: var(--stroke-default) solid var(--color-border);
+  border-radius: var(--radius-md);
+  min-height: var(--button-min-height-md);
+  padding-inline: var(--space-sm) calc(var(--space-sm) + var(--icon-xs) + var(--space-xs));
+}
+.controls { margin-block: var(--space-xl); }
+.hierarchy { flex: 1 1 var(--spacing-320); min-width: 0; }
+.compact { display: none; }
+.grid {
+  --_canvas: var(--color-canvas);
+  --_muted: var(--color-text-secondary);
+  --_line: var(--color-border-secondary);
+  --_low: var(--color-text-danger);
+  overflow-x: auto;
+  border: var(--stroke-default) solid var(--_line);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background: var(--_canvas);
+}
+.grid[data-inverse="true"] {
+  --_canvas: var(--color-surface-inverse);
+  --_muted: var(--color-text-inverse-secondary);
+  --_line: var(--color-border-inverse);
+  --_low: var(--color-text-danger-inverse);
+  color: var(--color-text-inverse);
+}
+.grid table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+.grid :is(th, td) { padding: var(--space-xl) var(--space-md); text-align: center; }
+.grid th:first-child { text-align: start; padding-inline-start: var(--space-xl); }
+.grid thead th { color: var(--_muted); padding-block: var(--space-md); }
+.grid tbody tr { border-top: var(--stroke-default) solid var(--_line); }
+.grid tbody th { font-size: var(--body-large-bold-font-size); font-weight: var(--weight-bold); }
+.grid :is(td, th):last-child { border-inline-start: var(--stroke-default) solid var(--_line); }
+.grid td { vertical-align: top; }
+.grid small {
+  display: block;
+  margin-top: var(--space-xs);
+  font-size: var(--body-small-regular-font-size);
+  font-weight: var(--weight-regular);
+  line-height: var(--body-small-regular-line-height);
+  font-variant-numeric: tabular-nums;
+  color: var(--_muted);
+}
+.grid [data-low="true"] { font-weight: var(--weight-bold); color: var(--_low); }
+.tuning {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3xl);
+  padding: var(--space-lg) var(--space-xl) var(--space-xs);
+  border: var(--stroke-default) solid var(--color-border-secondary);
+  border-top: none;
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+  font-variant-numeric: tabular-nums;
+}
+.footer { margin-block: var(--space-lg); }
+.board p { margin: var(--space-xs) 0 0; color: var(--color-text-secondary); }
+
+@container (width < 90ch) {
+  .hierarchy { display: none; }
+  .compact { display: inline-flex; }
+  .controls { justify-content: start; }
+}
+
+/* Keep all five columns together until the samples themselves no longer fit. */
+@container (width < 80ch) {
+  .grid thead { display: none; }
+  .grid :is(table, tbody) { display: block; }
+  .grid tbody tr { display: grid; grid-template-columns: repeat(2, minmax(min-content, 1fr)); }
+  .grid tbody tr:first-child { border-top: 0; }
+  .grid th:first-child {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: var(--space-md) var(--space-2xs) 0;
+  }
+  .grid td { padding: var(--space-md) var(--space-2xs); }
+  .grid td:last-child { grid-area: 2 / 2; border: 0; }
+  .grid td::before {
+    display: block;
+    content: attr(data-state);
+    color: var(--_muted);
+    margin-bottom: var(--space-xs);
+  }
+}
+
+@container (width < 62ch) {
+  .tuning {
+    grid-template-columns: 1fr;
+    gap: var(--space-xs);
+    padding: var(--space-md);
+  }
+  .tuning button { justify-self: end; }
+}

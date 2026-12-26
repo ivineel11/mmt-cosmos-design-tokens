@@ -208,9 +208,16 @@ Cosmos applies opacity **to a colour token**; it never bakes alpha into a hex. T
 
 **`ts/opacity` is deliberately not registered.** That sd-transforms transform would coerce a Figma-exported `"10%"` into `0.1` and leave the build green while `tokens.json` — the file humans and LLMs read as the source of truth — quietly held two notations. Failing loudly is the point; do not "fix" this by adding it.
 
-**Disabled is not an opacity.** Every disabled state in Cosmos is a solid opaque neutral (`text-disabled`, `control-disabled-strongest`, `border-disabled-subtle`). A dimming path would give the system two conflicting ways to say "disabled" with different and unpredictable contrast outcomes over a tinted surface. The same holds for hover and pressed, which are solid palette steps (`control-brand-hover`). Focus is the only state expressed as a layer, and only on Radio, whose ring was removed by design decision.
+**Disabled controls use solid neutrals** such as `text-disabled`, `control-disabled-strongest` and `border-disabled-subtle`. This keeps disabled colours predictable over tinted surfaces. Disabled controls receive no interaction layer.
 
-**Growth path.** `opacity.state-layer-hover` and `-pressed` exist but no component consumes them yet: switching Radio to layer-based hover and pressed would diverge it from Checkbox, so it is a system-wide decision that must land on both together — see `components/radio.md` → Known gaps. `state-layer-dragged` waits on a draggable component.
+**Web state layers.** The interaction tokens are `opacity.state-layer-hover` (8%), `opacity.state-layer-pressed` (10%) and `opacity.state-layer-focus` (10%). Press replaces hover. Keyboard focus adds a 2 px ring to the focused target. The component determines which surfaces receive feedback.
+
+- **Combined** applies feedback to both surfaces for List selection rows and actions inside Input and Phone Input.
+- **Contextual** keeps the selected [chip](../components/chip.md#color) or open [menu row](../components/menu.md#color) at its resting fill while the Remove button or submenu item receives feedback.
+- **Independent** applies feedback only to the targeted [scrollable tab](../components/tab.md#color). The underline follows selection, even when keyboard focus moves elsewhere.
+
+Other variants retain their specified palette or state treatment.
+
 ## 12. Shadow tokens
 
 Cosmos has one elevation scale, written as shadows. There is no separate `elevation` number: on web a shadow is what elevation looks like, and iOS and Android get the same layers so the three platforms match.

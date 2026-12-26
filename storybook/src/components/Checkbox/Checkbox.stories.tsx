@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
+import { MaterialStateLayers } from "../MaterialStateLayers";
 import { Matrix } from "../storybook-helpers";
 import { Checkbox } from "./Checkbox";
 
@@ -14,6 +15,12 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
+
+export const StateLayers: Story = {
+  name: "Under test: Material state layers",
+  parameters: { layout: "fullscreen", controls: { disable: true } },
+  render: () => <MaterialStateLayers initial="Checkbox" />,
+};
 
 const COLUMNS = ["unchecked", "checked", "indeterminate", "unchecked disabled", "checked disabled"] as const;
 

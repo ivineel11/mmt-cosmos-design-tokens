@@ -152,7 +152,9 @@ The focus ring sits inside the tab rather than outside, because neighbouring tab
 
 ## Color
 
-Token names follow `tab/{property}-{selected|unselected}-{state}`. Focus uses the `default` colours plus the ring. Disabled has one token per property, whatever the selection.
+Token names follow `tab/{property}-{selected|unselected}-{state}`. Disabled has one token per property, whatever the selection.
+
+**Scrollable tabs on web use Independent state layers.** This includes `auto` when the tabs overflow. Only the target tab blends its resting label colour over the canvas. Hover uses 8%, press uses 10% and keyboard focus uses 10% plus a 2 px inset ring. These values use `opacity.state-layer-*` and `tab/focus-ring-width`. The underline stays with the selected tab until activation. Icon colours and badge fills stay at rest. Fixed rows and Auto rows that fit use the palette below.
 
 | State | Fill | Label unselected / selected | Icon unselected / selected |
 |---|---|---|---|

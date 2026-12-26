@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
+import { ControlStateLayers } from "../ControlStateLayers";
 import { Matrix } from "../storybook-helpers";
 import { SegmentedControl, type SegmentItem } from "./SegmentedControl";
 
@@ -23,6 +24,12 @@ type Story = StoryObj<typeof meta>;
 const narrow: NonNullable<Story["decorators"]> = [(Story) => <div style={{ width: "var(--spacing-320)" }}><Story /></div>];
 
 export const Playground: Story = { decorators: narrow };
+
+export const StateLayers: Story = {
+  name: "Under test: state layers",
+  parameters: { layout: "fullscreen", controls: { disable: true } },
+  render: () => <ControlStateLayers initial="Segmented Control" />,
+};
 
 const services: SegmentItem[] = [
   { id: "flights", label: "Flights", icon: "flight" },

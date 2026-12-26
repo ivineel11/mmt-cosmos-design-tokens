@@ -99,8 +99,8 @@
 }
 .row[data-lines="3"] { align-items: flex-start; }
 .row[data-interactive="true"] { cursor: pointer; }
-.row[data-interactive="true"]:hover:not([data-disabled="true"]) { --_bg: var(--list-item-bg-hover); }
-.row[data-interactive="true"]:active:not([data-disabled="true"]) { --_bg: var(--list-item-bg-pressed); }
+.row[data-interactive="true"]:where(:not(.choice)):hover:not([data-disabled="true"]) { --_bg: var(--list-item-bg-hover); }
+.row[data-interactive="true"]:where(:not(.choice)):active:not([data-disabled="true"]) { --_bg: var(--list-item-bg-pressed); }
 .row[data-disabled="true"] {
   --_bg: var(--list-item-bg-disabled);
   --_title: var(--list-title-disabled);
@@ -175,5 +175,79 @@
 }
 .list > :last-child .divider, .list[data-dividers="false"] .divider { display: none; }
 
-/* Hidden input-free label rows use the Checkbox, Radio or Switch inside as the control. */
-.control { display: flex; }
+/* Combined selection rows. One state on the label drives both layers, even
+   when the pointer is over text. Only the native control owns a focus ring. */
+.choice {
+  --_choice-layer: 0%;
+  --_halo-ink: var(--color-border-strong);
+  --plate: var(--checkbox-bg-unselected-default);
+  --glyph: var(--checkbox-border-unselected-default);
+  border-radius: var(--list-focus-ring-radius);
+}
+.choice[data-disabled="false"] {
+  --_bg: color-mix(in srgb, var(--list-title-default) var(--_choice-layer), var(--color-canvas));
+}
+@media (hover: hover) {
+  .choice[data-disabled="false"]:hover { --_choice-layer: calc(var(--opacity-state-layer-hover) * 100%); }
+}
+.choice[data-disabled="false"]:has(:focus-visible) { --_choice-layer: calc(var(--opacity-state-layer-focus) * 100%); }
+.choice[data-disabled="false"]:active { --_choice-layer: calc(var(--opacity-state-layer-pressed) * 100%); }
+
+.choice[data-selection="Checked"] {
+  --_halo-ink: var(--color-control-brand);
+  --plate: var(--checkbox-icon-selected-default);
+  --glyph: color-mix(in srgb, var(--color-icon-primary) var(--_choice-layer), var(--checkbox-bg-selected-default));
+}
+.choice[data-selection="Selected"] {
+  --_halo-ink: var(--radio-state-layer-selected);
+  --plate: var(--radio-bg-default);
+  --glyph: color-mix(in srgb, var(--color-icon-primary) var(--_choice-layer), var(--radio-border-selected-default));
+}
+.choice[data-selection="Unselected"] {
+  --plate: var(--radio-bg-default);
+  --glyph: var(--radio-border-unselected-default);
+}
+.choice[data-disabled="true"] {
+  --plate: var(--checkbox-bg-unselected-disabled);
+  --glyph: var(--checkbox-border-unselected-disabled);
+}
+.choice[data-disabled="true"][data-selection="Checked"] {
+  --plate: var(--checkbox-icon-selected-disabled);
+  --glyph: var(--checkbox-bg-selected-disabled);
+}
+.choice[data-disabled="true"]:is([data-selection="Selected"], [data-selection="Unselected"]) {
+  --plate: var(--radio-bg-disabled);
+  --glyph: var(--radio-border-unselected-disabled);
+}
+.choice .leading > [data-size] {
+  --_control: var(--_icon);
+  /* The row is already the hit target. A standalone 48 px input would
+     overlap the next compact row. */
+  --_target: var(--_min-height);
+  isolation: isolate;
+}
+.choice .leading > [data-size]::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--space-2xs));
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--_halo-ink) var(--_choice-layer), var(--_bg));
+  pointer-events: none;
+  z-index: -1;
+}
+.choice .leading > [data-size]:where(:has(input:focus-visible))::before {
+  box-shadow: inset 0 0 0 var(--stroke-focus) var(--list-focus-ring);
+}
+.choice .toggle:enabled {
+  --_base-track: var(--switch-track-off-default);
+  background: color-mix(in srgb, var(--color-control-inverse) var(--_choice-layer), var(--_base-track));
+}
+.choice .toggle[aria-checked="true"] { --_base-track: var(--switch-track-on-default); }
+@media (prefers-reduced-motion: reduce) {
+  .choice, .choice .toggle { transition: none; }
+}
+@media (forced-colors: active) {
+  .choice .leading > [data-size]:has(input:focus-visible)::before {
+    outline: var(--stroke-focus) solid Highlight;
+  }
+}

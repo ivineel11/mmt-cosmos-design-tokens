@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
+import { MultiTargetStateLayers } from "../MultiTargetStateLayers";
+import { NavigationStateLayers } from "../NavigationStateLayers";
 import { Button } from "../Button/Button";
 import { Icon } from "../Icon/Icon";
 import helpers from "../storybook-helpers.module.css";
@@ -44,6 +46,18 @@ type Story = StoryObj<typeof meta>;
 
 /** Open the menu with a click, or Enter, Space or Down arrow. Arrows move the highlight; Esc closes. */
 export const Playground: Story = {};
+
+export const StateLayers: Story = {
+  name: "Under test: state layers",
+  parameters: { layout: "fullscreen", controls: { disable: true }, docs: { story: { inline: true } } },
+  render: () => <NavigationStateLayers initial="Menu" />,
+};
+
+export const MultiTargetLayers: Story = {
+  name: "Under test: Pilot 7 · Submenu",
+  parameters: { layout: "fullscreen", controls: { disable: true } },
+  render: () => <MultiTargetStateLayers initial="Submenu" />,
+};
 
 /** The panel held open, with placeholder copy: header, rows, a disabled row, a divider and a destructive row. */
 export const Comfortable: Story = { args: { open: true, onOpenChange: () => undefined } };

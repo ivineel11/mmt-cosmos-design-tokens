@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { StrictMode, useState } from "react";
 import { Button } from "../Button/Button";
+import { ControlStateLayers } from "../ControlStateLayers";
 import { Matrix } from "../storybook-helpers";
 import { Snackbar, SnackbarViewport, useSnackbarQueue } from "./Snackbar";
 
@@ -26,6 +27,12 @@ type Story = StoryObj<typeof meta>;
 const mock: NonNullable<Story["decorators"]> = [(Story) => <div style={{ width: "360px" }}><Story /></div>];
 
 export const Playground: Story = { decorators: mock };
+
+export const StateLayers: Story = {
+  name: "Under test: state layers",
+  parameters: { layout: "fullscreen", controls: { disable: true } },
+  render: () => <ControlStateLayers initial="Snackbar" />,
+};
 
 /** Narrow the preview to see when the action moves below the message. */
 export const BookingChange: Story = {

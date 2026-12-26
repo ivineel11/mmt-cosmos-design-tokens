@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { NestedStateLayers } from "../NestedStateLayers";
 import { useState } from "react";
+import { NavigationStateLayers } from "../NavigationStateLayers";
 import photo from "../Chip/sample-photo.jpg";
 import { Canvas } from "../storybook-helpers";
 import { List, ListItem } from "./List";
@@ -14,11 +16,25 @@ const meta = {
     selectionMode: { control: false },
     children: { control: false },
   },
-  decorators: [(Story) => <div style={{ width: "var(--spacing-320)" }}><Story /></div>],
+  decorators: [(Story, context) => context.parameters.layout === "fullscreen"
+    ? <Story />
+    : <div style={{ width: "var(--spacing-320)" }}><Story /></div>],
 } satisfies Meta<typeof List>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+export const NestedLayers: Story = {
+  name: "Under test: nested state layers",
+  parameters: { layout: "fullscreen", controls: { disable: true } },
+  render: () => <NestedStateLayers initial="List selection" />,
+};
+
+export const CombinedContrast: Story = {
+  name: "Under test: Pilot 6.1 · Combined contrast",
+  parameters: { layout: "fullscreen", controls: { disable: true } },
+  render: () => <NestedStateLayers initial="List selection" compareContrast />,
+};
 
 /** Navigation rows with placeholder copy. Hover and press a row; Tab to see the inset focus ring. */
 export const Playground: Story = {
@@ -29,6 +45,12 @@ export const Playground: Story = {
       <ListItem title="Title" supportingText="Supporting text" thirdLine="Third line" leading={{ type: "icon", icon: "plus" }} trailing={{ type: "chevron" }} onPress={() => undefined} />
     </List>
   ),
+};
+
+export const StateLayers: Story = {
+  name: "Under test: state layers",
+  parameters: { layout: "fullscreen", controls: { disable: true } },
+  render: () => <NavigationStateLayers initial="List" />,
 };
 
 /** Every leading type, one per row. Keep one leading type per list in product. */
@@ -88,6 +110,33 @@ function AirlineFilter() {
     </div>
   );
 }
+
+/** One label owns the whole row. Tab focuses its control and arrows change the seat. */
+export const Selection: Story = {
+  render: function SelectionRows() {
+    const [checked, setChecked] = useState(true);
+    const [seat, setSeat] = useState("Window seat");
+    const [alerts, setAlerts] = useState(true);
+    return (
+      <>
+        <List selectionMode="multiple" header="Booking options">
+          <ListItem title="Free cancellation" leading={{ type: "checkbox" }} selected={checked} onSelectedChange={setChecked} />
+          <ListItem title="Meals included" leading={{ type: "checkbox" }} selected disabled />
+        </List>
+        <List selectionMode="single" header="Seat preference">
+          {["Window seat", "Aisle seat"].map(title => (
+            <ListItem key={title} title={title} leading={{ type: "radio" }} selected={seat === title} onSelectedChange={() => setSeat(title)} />
+          ))}
+          <ListItem title="Extra legroom" leading={{ type: "radio" }} disabled />
+        </List>
+        <List header="Notifications">
+          <ListItem title="Fare alerts" trailing={{ type: "switch" }} selected={alerts} onSelectedChange={setAlerts} />
+          <ListItem title="Trip updates" trailing={{ type: "switch" }} disabled />
+        </List>
+      </>
+    );
+  },
+};
 
 function Notifications() {
   const [on, setOn] = useState({ whatsapp: true, price: false, offers: false });

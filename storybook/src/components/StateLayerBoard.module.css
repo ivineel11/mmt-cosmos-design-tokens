@@ -1,0 +1,218 @@
+/* Leave the specimens at their real Cosmos size. Give the states and their
+   measurements the extra room as the Storybook canvas grows. */
+.board {
+  max-width: calc(var(--spacing-320) * 4);
+  padding: var(--space-3xl) clamp(var(--space-md), 3vw, var(--space-6xl));
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md) var(--space-xl);
+  margin-block: var(--space-xl);
+}
+.controls .switcher {
+  flex: 1 1 var(--spacing-240);
+  max-width: calc(var(--spacing-320) + var(--spacing-240));
+  margin-inline-end: auto;
+}
+/* The tools stay legible while the specimens demonstrate lower contrast. */
+.controls .switcher button[data-active="true"],
+.board .tuning button[data-hierarchy="secondary"] {
+  color: var(--color-text-on-brand-subtlest-pressed);
+}
+.board .tuning[data-press-only="true"] > span { color: var(--color-text-secondary); }
+.board .tuning {
+  gap: var(--space-6xl);
+  padding: var(--space-lg) var(--space-3xl) var(--space-xs);
+  border: var(--stroke-default) solid var(--color-border-secondary);
+  border-radius: var(--radius-xl);
+  background: var(--color-canvas);
+}
+.board .tuning[data-three="true"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  gap: clamp(var(--space-lg), 3cqi, var(--space-6xl));
+}
+
+.matrix {
+  --sample-bg: var(--color-canvas);
+  --sample-label: var(--color-text-primary);
+  --sample-icon: var(--color-icon-primary);
+  --sample-text: var(--list-supporting-text-default);
+  --sample-chevron: var(--list-chevron-default);
+  --sample-check: var(--menu-check-default);
+  --sample-indicator: var(--tab-indicator-default);
+  --sample-track: var(--slider-track-active);
+  --sample-thumb: var(--slider-thumb-default);
+  --_line: var(--color-border-secondary);
+  margin-block: var(--space-xl);
+  background: var(--color-canvas);
+  border: var(--stroke-default) solid var(--_line);
+  border-radius: var(--radius-xl);
+  overflow: clip;
+}
+.matrix[data-grouped="true"] {
+  --_line: var(--color-border);
+  background: var(--color-canvas-secondary);
+}
+.matrix table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.matrix :is(td, th) { padding-inline: clamp(var(--space-sm), 1.4cqi, var(--space-lg)); text-align: center; }
+.matrix th {
+  font-size: var(--body-large-bold-font-size);
+  line-height: var(--body-large-bold-line-height);
+  font-weight: var(--weight-bold);
+}
+.matrix thead th { padding-block: var(--space-md); background: var(--color-surface); }
+.matrix th:first-child { width: 12%; padding-inline-start: var(--space-xl); text-align: start; }
+.matrix th[scope="row"] { font-family: var(--typeface-default), sans-serif; }
+.matrix tbody tr { border-block-start: var(--stroke-default) solid var(--_line); }
+.matrix td { padding-block: var(--space-xl); vertical-align: top; }
+.matrix :is(td, th):last-child { border-inline-start: var(--stroke-default) solid var(--_line); }
+.matrix[data-targets="true"] :is(td, th):last-child { border-inline-start: none; }
+.hint {
+  margin-inline-start: var(--space-xs);
+  font-size: var(--body-medium-regular-font-size);
+  font-weight: var(--weight-regular);
+  color: var(--color-text-secondary);
+}
+.dot {
+  display: inline-block;
+  width: var(--space-xs);
+  height: var(--space-xs);
+  margin-inline-end: var(--space-xs);
+  border-radius: var(--radius-full);
+  background: var(--color-control-brand);
+  vertical-align: var(--space-3xs);
+}
+.sample { max-width: var(--menu-max-width); margin-inline: auto; }
+.fill, .ratios {
+  display: flex;
+  justify-content: center;
+  font-size: var(--body-medium-regular-font-size);
+  line-height: var(--body-medium-regular-line-height);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-secondary);
+}
+.fill { margin-block-start: var(--space-sm); }
+.fill bdi { display: inline-flex; gap: var(--space-xs); align-items: center; }
+.fill bdi::before {
+  content: "";
+  width: var(--space-sm);
+  height: var(--space-sm);
+  border: var(--stroke-default) solid var(--color-border);
+  border-radius: var(--radius-xs);
+  background: var(--sample-bg);
+}
+.ratios { margin-block-start: var(--space-xs); }
+.ratios [data-pair] {
+  display: grid;
+  flex: 0 1 calc(var(--space-7xl) + var(--space-sm));
+  gap: var(--space-2xs);
+}
+.ratios [data-low] { color: var(--color-text-primary); font-weight: var(--weight-bold); white-space: nowrap; }
+.ratios [data-low="true"] { color: var(--color-text-danger); }
+
+/* Override only enabled examples. A single target owns the layer, even when
+   focus, hover and press coincide. Leave the second tab at rest. */
+.matrix .sample button[data-interactive]:enabled {
+  --_bg: var(--sample-bg);
+  --_title: var(--sample-label);
+  --_lead-icon: var(--sample-icon);
+  --_text: var(--sample-text);
+  --_chev: var(--sample-chevron);
+  transition: none;
+}
+.sample .panel {
+  position: static;
+  z-index: auto;
+  min-width: 0;
+  max-height: none;
+  box-shadow: none;
+  transition: none;
+  opacity: 1;
+  transform: none;
+}
+.panel .item {
+  border: none;
+  font-family: inherit;
+  text-align: start;
+}
+.matrix .sample .item:enabled,
+.matrix .sample[data-index="0"] [role="tab"]:first-child:enabled,
+.matrix .sample[data-index="1"] [role="tab"]:nth-child(2):enabled {
+  --_bg: var(--sample-bg);
+  --_label: var(--sample-label);
+  --_icon: var(--sample-icon);
+  --_check: var(--sample-check);
+}
+.sample [role="tablist"] > span[data-disabled="false"] { background: var(--sample-indicator); }
+
+/* Keep sliders in reach when scrolling through a long comparison. */
+@media (height >= 54ch) {
+  @container (width >= 70ch) {
+    .board .tuning { position: sticky; inset-block-start: 0; z-index: 2; }
+    .sample :is(button, input, select, [role="slider"]) { scroll-margin-block-start: calc(2 * var(--space-7xl)); }
+  }
+}
+
+/* Give the brand its own line before dropping to two states per row. */
+@container (width < 142ch) {
+  .matrix thead { display: none; }
+  .matrix :is(table, tbody) { display: block; }
+  .matrix tbody tr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .matrix[data-five="true"] tbody tr { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .matrix[data-targets="true"] tbody tr { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .matrix[data-paired="true"] tbody tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .matrix tbody tr:first-child { border-block-start: none; }
+  .matrix th:first-child {
+    grid-column: 1 / -1;
+    width: auto;
+    padding: var(--space-lg) var(--space-xl);
+    background: var(--color-surface);
+  }
+  .matrix td::before {
+    display: block;
+    content: attr(data-state);
+    color: var(--color-text-secondary);
+    font-weight: var(--weight-bold);
+    margin-block-end: var(--space-md);
+  }
+}
+@container (width < 124ch) {
+  .controls .switcher { display: none; }
+  .controls .switcher + span { display: inline-flex; }
+  .matrix[data-five] tbody tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .matrix[data-five="true"] td:last-child { grid-column: 1 / -1; }
+  .matrix[data-five="true"] td:nth-last-child(3) { border-block-start: var(--stroke-default) solid var(--_line); }
+  .matrix tbody td:last-child { border-inline-start: none; }
+  .matrix[data-five] td:nth-last-child(-n+2) { border-block-start: var(--stroke-default) solid var(--_line); }
+}
+@container (width < 104ch) {
+  .matrix[data-targets="true"][data-paired="false"] tbody tr { grid-template-columns: minmax(0, 1fr); }
+  .matrix[data-targets="true"][data-paired="false"] td + td { border-block-start: var(--stroke-default) solid var(--_line); }
+}
+@container (width < 72ch) {
+  .matrix[data-paired="true"] tbody tr { grid-template-columns: minmax(0, 1fr); }
+  .matrix[data-paired="true"] td + td { border-block-start: var(--stroke-default) solid var(--_line); }
+}
+/* The Material icons and short labels still fit five abreast on a tablet. */
+@container (100ch <= width < 124ch) {
+  .matrix[data-focus="true"] tbody tr { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .matrix[data-focus="true"] tbody td { padding-inline: var(--space-xs); }
+  .matrix[data-focus="true"] tbody td:nth-last-child(-n+3) { border-block-start: none; }
+  .matrix[data-focus="true"] tbody td:last-child { grid-column: auto; border-inline-start: var(--stroke-default) solid var(--_line); }
+  .controls[data-focus="true"] .switcher { display: flex; }
+  .controls[data-focus="true"] .switcher + span { display: none; }
+  .controls[data-focus="true"] { column-gap: var(--space-sm); }
+}
+@container (width < 90ch) {
+  .controls { gap: var(--space-md); }
+  .board .tuning { gap: var(--space-xl); padding-inline: var(--space-lg); }
+  .board .tuning[data-three="true"] { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-xs) var(--space-xl); }
+  .tuning[data-three="true"] button { grid-column: 1 / -1; justify-self: end; }
+}
+@container (width < 62ch) {
+  .board .tuning { padding: var(--space-md); gap: var(--space-sm); }
+  .board .tuning[data-three="true"], .matrix[data-five] tbody tr { grid-template-columns: minmax(0, 1fr); }
+  .matrix td + td { border-block-start: var(--stroke-default) solid var(--_line); }
+}

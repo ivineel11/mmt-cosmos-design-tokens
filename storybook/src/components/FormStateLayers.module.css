@@ -1,0 +1,55 @@
+.toggle {
+  display: grid;
+  place-items: center;
+  min-height: var(--switch-min-touch-target-md);
+}
+.toggle [role="switch"] { background: var(--sample-bg); transition: none; }
+.toggle [role="switch"] > span { color: var(--sample-icon); transition-property: transform; }
+@media (prefers-reduced-motion: reduce) {
+  .toggle [role="switch"] > span { transition: none; }
+}
+
+/* Put the paint on the field itself, where the native hover and press rules
+   otherwise take precedence. Keep the floating label, focus width and caret. */
+.input { text-align: start; }
+.input [data-invalid][data-readonly][data-disabled] > div:first-child:has(input) {
+  --_bg: var(--sample-bg);
+  --_border: var(--sample-border);
+  --_border-width: var(--input-border-width);
+  --_label: var(--sample-label);
+}
+
+/* The last thumb is the single or maximum value. In a live range, the
+   minimum can take over. Only the targeted thumb and halo change. */
+.slider [role="group"] { --_track-active: var(--sample-track); }
+.slider [data-tooltip] > div > span:has([role="slider"]) {
+  --_preview-halo: transparent;
+  --_preview-visible: 0;
+  --_preview-thumb: var(--slider-thumb-default);
+  --_preview-shadow: var(--slider-thumb-shadow);
+  --_preview-scale: 1;
+}
+.slider:not([data-phase="Default"]) {
+  &[data-min="true"] [data-tooltip] > div > span:nth-last-child(2),
+  &[data-min="false"] [data-tooltip] > div > span:last-child {
+    --_preview-halo: var(--sample-bg);
+    --_preview-visible: 1;
+    --_preview-thumb: var(--sample-thumb);
+    --_preview-shadow: var(--slider-thumb-shadow-raised);
+    --_preview-scale: var(--_grow, 1);
+  }
+}
+.slider:is([data-phase="Pressed"], [data-phase="Dragged"]) [data-press="grow"] {
+  --_grow: calc(var(--_thumb-pressed) / var(--_thumb));
+}
+.slider [data-press="halo"] [data-state]:not([role]) {
+  background: var(--_preview-halo);
+  opacity: var(--_preview-visible);
+  scale: 1;
+  transition: none;
+}
+.slider [role="group"][data-press] [role="slider"][data-state] {
+  background: var(--_preview-thumb);
+  box-shadow: var(--_preview-shadow);
+  scale: var(--_preview-scale);
+}

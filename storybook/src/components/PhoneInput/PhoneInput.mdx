@@ -10,6 +10,18 @@ A mobile number field: the Input with a country segment inside it, holding the f
 <Canvas of={Stories.Playground} />
 <Controls of={Stories.Playground} />
 
+## Pilot 6.1 · Combined contrast
+
+Check the ring against both the field and the country selector. The flag, dial code and chevron share one halo. Both columns use 8% hover, 10% pressed and 10% focus. Adjust a slider to preview that state, or choose Live to test it.
+
+<Canvas of={Stories.CombinedContrast} />
+
+## Pilot 6 · Nested state layers
+
+Test the country selector as a single action that includes the flag, dial code and chevron. Compare the parent, the child and both together across all three brands. Choose Live to test the controls.
+
+<Canvas of={Stories.NestedLayers} />
+
 ## States
 
 Every Input state applies: Hover, Pressed, Active and Typing come from the browser, `invalid` is the Error intent and `disabled` greys the code, chevron and divider. The flag keeps its colours.

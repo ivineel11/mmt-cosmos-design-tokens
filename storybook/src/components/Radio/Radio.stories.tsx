@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useId } from "react";
+import { MaterialStateLayers } from "../MaterialStateLayers";
 import { Matrix } from "../storybook-helpers";
 import { Radio } from "./Radio";
 
@@ -14,6 +15,12 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
+
+export const StateLayers: Story = {
+  name: "Under test: Material state layers",
+  parameters: { layout: "fullscreen", controls: { disable: true } },
+  render: () => <MaterialStateLayers initial="Radio button" />,
+};
 
 function Cell({ size, column, invalid }: { size: "small" | "medium" | "large"; column: string; invalid?: boolean }) {
   // Each cell is its own group, so selected and unselected can sit side by side.

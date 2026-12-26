@@ -1,0 +1,69 @@
+/* These sizes belong to the Material glyph frames in the branch. */
+.sample {
+  --slot: var(--icon-md);
+  --halo-size: var(--space-3xl);
+  --offset: var(--space-3xs);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--checkbox-min-touch-target);
+  text-align: start;
+}
+.sample[data-size="small"] { --slot: var(--icon-sm); --halo-size: var(--space-2xl); }
+.sample[data-size="large"] {
+  --slot: var(--icon-lg);
+  --halo-size: var(--space-5xl);
+  --offset: var(--space-2xs);
+}
+.sample[data-bare="true"] { flex-direction: row; gap: var(--space-3xl); }
+.sample[data-paired="true"] { min-height: calc(2 * var(--space-3xl) + var(--space-md)); }
+.sample[data-paired="true"][data-description="true"] { min-height: calc(2 * var(--spacing-52) + var(--space-md)); }
+.option {
+  --halo: var(--color-canvas);
+  --plate: var(--color-control);
+  --glyph: var(--color-icon-primary);
+  --ring: var(--color-border-focus);
+  position: relative;
+  display: flex;
+  align-items: start;
+  max-width: 100%;
+}
+.sample[role="radiogroup"]:not([data-bare="true"]) {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-md);
+}
+.sample[role="radiogroup"]:not([data-bare="true"]) .option {
+  min-height: var(--space-3xl);
+}
+.option::before {
+  position: absolute;
+  content: "";
+  inset-block-start: calc(-1 * var(--space-2xs));
+  inset-inline-start: calc(-1 * var(--space-2xs));
+  width: var(--halo-size);
+  height: var(--halo-size);
+  background: var(--halo);
+  border-radius: var(--radius-full);
+  pointer-events: none;
+}
+.option[data-ring="true"]::before { box-shadow: inset 0 0 0 var(--stroke-focus) var(--ring); }
+.option .material[data-size] {
+  --_control: var(--slot);
+  --_gap: var(--space-xs);
+  min-width: 0;
+  max-width: 100%;
+  font-family: var(--typeface-default), sans-serif;
+}
+.option .material > span:last-child:not([aria-hidden]) {
+  min-width: 0;
+  padding-block-start: var(--offset);
+  overflow-wrap: anywhere;
+}
+
+.metrics { flex-wrap: wrap; gap: var(--space-xs) var(--space-sm); }
+.metrics [data-pair] { flex-basis: var(--space-6xl); }
+@media (forced-colors: active) {
+  .option[data-ring="true"]::before { outline: var(--stroke-focus) solid Highlight; }
+}

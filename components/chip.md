@@ -151,7 +151,9 @@ At Small and Medium the icon gap is tighter than the image gap, because a glyph 
 
 ## Color
 
-Token names follow `chip/{property}-{selection}-{state}`. `State=Focus` reuses the `default` colour suffix and adds the ring; focus changes nothing but the ring.
+Token names follow `chip/{property}-{selection}-{state}`. In the base palette, `State=Focus` uses the default colours and adds the ring.
+
+**Removable chips on web use Contextual state layers.** The body blends the resting label colour over the chip fill. Remove blends the resting icon colour over the selected or unselected fill, leaving the body and border unchanged. Only the active target gets a layer. Hover uses 8%, press uses 10% and keyboard focus uses 10% plus the target’s 2 px ring. The opacity values come from `opacity.state-layer-*`. The palette tables below describe the underlying tokens.
 
 ### Container fill — `chip/bg-*`
 
@@ -191,7 +193,7 @@ The leading image is never recoloured.
 
 ### Remove button — `chip/remove-bg-*`
 
-A circle behind the remove glyph, painted only while the remove button itself is hovered or pressed; transparent otherwise.
+These palette tokens describe the circle behind the remove glyph. The web implementation calculates the circle from the resting fill and icon colour as described above.
 
 | Selected | Hover | Pressed |
 |---|---|---|
@@ -254,7 +256,7 @@ The secondary text joins the accessible name after the label ("Fri, 12 Dec, Rs 4
 - **No truncation or max width.** The chip grows with its label. Long labels should truncate with an ellipsis at a product-defined max width; no token exists for it yet.
 - **Leading image is not dimmed when disabled.** Disabled is a solid colour change in Cosmos, never an opacity, and an image cannot be recoloured. Desaturate it in code if needed.
 - **Icon and image are both allowed on at once.** Figma booleans cannot enforce exclusivity; the component description and this spec say to use one.
-- **Hover and pressed backgrounds of the remove button are the same colour today**, but each takes its own state (`remove-bg-*-hover` aliases a hover role, `-pressed` a pressed role), so they can diverge.
+- The Remove palette has matching hover and pressed fills. On web the two opacity tokens distinguish these states.
 - **Unselected chips are narrower in Figma than in code.** Code reserves the bold label width so selection never shifts a row; Figma hugs the regular label. The difference is a few pixels and only on unselected chips.
 - **Chip group layout is out of scope.** Wrapping vs horizontal scrolling, the gap between chips, and single-select keyboard behaviour belong to a future Chip group pattern.
 - **`chip/focus-ring-offset` is not bound in Figma.** As on Checkbox, the 4 px outset is ring geometry, not a bindable property. The ring radius binds `chip/focus-ring-radius-*`.

@@ -96,6 +96,30 @@
       "422:8 characters": "Description"
     }
   },
+  "CheckboxMaterial": {
+    "id": "3250:290",
+    "properties": {
+      "Label": "TEXT",
+      "Description": "TEXT",
+      "Show Label": "BOOLEAN",
+      "Show Description": "BOOLEAN",
+      "Selection": { "default": "Unchecked", "options": ["Checked", "Indeterminate", "Unchecked"] },
+      "State": { "default": "Default", "options": ["Default", "Disabled", "Focus", "Hover", "Pressed"] },
+      "Size": { "default": "Medium", "options": ["Large", "Medium", "Small"] },
+      "Intent": { "default": "Default", "options": ["Default", "Error"] }
+    },
+    "count": 90,
+    "sample": "3250:2",
+    "bindings": {
+      "itemSpacing": "checkbox/gap-md"
+    },
+    "references": {
+      "3250:7 visible": "Show Label",
+      "3250:8 characters": "Label",
+      "3250:9 visible": "Show Description",
+      "3250:9 characters": "Description"
+    }
+  },
   "Chip": {
     "id": "559:2943",
     "properties": {
@@ -538,6 +562,30 @@
       "439:8 characters": "Description"
     }
   },
+  "RadioMaterial": {
+    "id": "3255:206",
+    "properties": {
+      "Label": "TEXT",
+      "Description": "TEXT",
+      "Show Label": "BOOLEAN",
+      "Show Description": "BOOLEAN",
+      "Selection": { "default": "Unselected", "options": ["Selected", "Unselected"] },
+      "State": { "default": "Default", "options": ["Default", "Disabled", "Focus", "Hover", "Pressed"] },
+      "Size": { "default": "Medium", "options": ["Large", "Medium", "Small"] },
+      "Intent": { "default": "Default", "options": ["Default", "Error"] }
+    },
+    "count": 60,
+    "sample": "3255:2",
+    "bindings": {
+      "itemSpacing": "radio/gap-md"
+    },
+    "references": {
+      "3255:7 visible": "Show Label",
+      "3255:8 characters": "Label",
+      "3255:9 visible": "Show Description",
+      "3255:9 characters": "Description"
+    }
+  },
   "Segment": {
     "parentVariants": ["Style", "Shape", "State", "Size"],
     "id": "764:131",
@@ -609,9 +657,9 @@
       "Type": { "default": "Single", "options": ["Range", "Single"] },
       "Steps": { "default": "Continuous", "options": ["Continuous", "Discrete"] },
       "Size": { "default": "Medium", "options": ["Medium", "Small"] },
-      "State": { "default": "Default", "options": ["Default", "Disabled", "Focus", "Hover", "Pressed", "Pressed grow"] }
+      "State": { "default": "Default", "options": ["Default", "Disabled", "Dragged", "Dragged grow", "Focus", "Hover", "Pressed", "Pressed grow"] }
     },
-    "count": 48,
+    "count": 64,
     "sample": "810:18",
     "bindings": {
       "itemSpacing": "slider/header-gap"

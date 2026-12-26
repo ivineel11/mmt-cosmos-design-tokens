@@ -1,0 +1,62 @@
+/* This story uses the same resolved variant properties as Button.module.css.
+   Only the samples in the comparison have these classes. */
+.palette[data-preview="Hover"] {
+  background: var(--_bg-hover);
+  color: var(--_label-hover);
+  --_border: var(--_border-hover);
+}
+.palette[data-preview="Pressed"] {
+  background: var(--_bg-pressed);
+  color: var(--_label-pressed);
+  --_border: var(--_border-pressed);
+}
+.palette[data-preview="Hover"] svg { color: var(--_icon-hover); }
+.palette[data-preview="Pressed"] svg { color: var(--_icon-pressed); }
+
+/* Paint one uniform wash between the resting fill and the inset stroke. This
+   also preserves a transparent base or the existing inverse Tertiary tint. */
+.board .grid :is(.kit, .pilot):not(:disabled) {
+  --_ink: var(--_label-default);
+  --_alpha: var(--opacity-0);
+  --_amount: calc(var(--_alpha) * 100%);
+  --_wash: color-mix(in srgb, var(--_ink) var(--_amount), transparent);
+  background: linear-gradient(var(--_wash), var(--_wash)) var(--_bg-default);
+  --_border: var(--_border-default);
+  color: var(--_label-default);
+}
+.board .grid :is(.kit, .pilot):not(:disabled) svg { color: var(--_icon-default); }
+.board .grid :is(.kit, .pilot):not(:disabled):has(svg) { --_ink: var(--_icon-default); }
+.board .grid .pilot[data-hierarchy="primary"]:not(:disabled) { --_ink: var(--color-control-inverse); }
+
+/* The sliders override the Cosmos values on the pilot buttons only. */
+.grid .pilot {
+  --_layer-hover: var(--opacity-state-layer-hover);
+  --_layer-pressed: var(--opacity-state-layer-pressed);
+}
+.grid .kit {
+  --_layer-hover: var(--opacity-state-layer-hover);
+  --_layer-pressed: var(--opacity-state-layer-hover);
+}
+
+/* Hover only on pointing devices that support it. Press replaces hover. */
+@media (hover: hover) {
+  .grid :is(.kit, .pilot):enabled:hover { --_alpha: var(--_layer-hover); }
+}
+.grid :is(.kit, .pilot):enabled[data-preview="Hover"] { --_alpha: var(--_layer-hover); }
+.grid :is(.kit, .pilot):enabled:is(:active, [data-preview="Pressed"]) { --_alpha: var(--_layer-pressed); }
+
+/* Brand colours on light tints can drop below 3:1. Strengthen the foreground
+   from its own resting role by the same amount, without a picked state colour. */
+.grid .pilot:enabled[data-surface="default"][data-intent="default"]:not([data-hierarchy="primary"]) {
+  color: color-mix(in srgb, var(--color-text-primary) var(--_amount), var(--_label-default));
+}
+.grid .pilot:enabled[data-surface="default"][data-intent="default"][data-hierarchy="secondary"] {
+  --_border: color-mix(in srgb, var(--color-border-inverse) var(--_amount), var(--_border-default));
+}
+.grid .pilot:enabled[data-surface="default"][data-intent="default"]:not([data-hierarchy="primary"]) svg {
+  color: color-mix(in srgb, var(--color-icon-primary) var(--_amount), var(--_icon-default));
+}
+
+/* At 12px the shared downward offset can snap to a whole pixel. Keep the
+   Small label centred in the same line box across all three treatments. */
+.board button[data-size="small"] { --_nudge: 0px; }

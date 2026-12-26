@@ -47,6 +47,7 @@ export function Tabs({ type = "secondary", items, value, defaultValue, onChange,
   const selected = value ?? items[entry]?.id;
   if (value === undefined && selected !== undefined && selected !== inner) setInner(selected);
   const listRef = useRef<HTMLDivElement>(null);
+  const [overflows, setOverflows] = useState(false);
   const [indicator, setIndicator] = useState<{ x: number; width: number } | null>(null);
 
   // Size the indicator to the selected tab, inset by the tab padding, and keep it in view.
@@ -55,14 +56,20 @@ export function Tabs({ type = "secondary", items, value, defaultValue, onChange,
     if (!list) return;
     const tabs = Array.from(list.querySelectorAll<HTMLElement>('[role="tab"]'));
     const index = tabs.findIndex(item => item.getAttribute("aria-selected") === "true");
-    if (index < 0) return;
-    const tab = tabs[index];
     const measure = () => {
       if (!list.clientWidth) return;
       // Tabs sit edge to edge. Sum their fractional CSS widths in the list's
       // own coordinates so ancestor zoom and rotation cannot distort the result.
       const row = getComputedStyle(list);
       const rowWidth = parseFloat(row.width);
+      // The moving indicator can briefly extend scrollWidth after a resize.
+      // Only the tabs determine whether Auto has become scrollable.
+      if (layout === "auto") {
+        const total = tabs.reduce((sum, item) => sum + parseFloat(getComputedStyle(item).width), 0);
+        setOverflows(Math.round(total) > Math.round(rowWidth));
+      }
+      if (index < 0) return;
+      const tab = tabs[index];
       const rtl = row.direction === "rtl";
       const style = getComputedStyle(tab);
       const inset = parseFloat(style.paddingLeft);
@@ -108,7 +115,8 @@ export function Tabs({ type = "secondary", items, value, defaultValue, onChange,
 
   return (
     <div className={styles.bar} data-track={showTrack}>
-      <div ref={listRef} role="tablist" aria-label={rest["aria-label"]} className={styles.list} data-type={type} data-layout={layout}>
+      <div ref={listRef} role="tablist" aria-label={rest["aria-label"]} className={styles.list} data-type={type} data-layout={layout}
+        data-scrollable={layout === "scrollable" || (layout === "auto" && overflows)}>
         {items.map((item, index) => {
           const isSelected = item.id === selected;
           const badge = !item.disabled && item.badge && (item.badge.type === "dot" || (item.badge.count ?? 0) > 0) ? item.badge : undefined;

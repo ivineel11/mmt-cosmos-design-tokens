@@ -123,6 +123,22 @@
 .item[data-destructive="true"]:focus { --_bg: var(--menu-item-bg-destructive-hover); --_label: var(--menu-label-destructive-hover); --_icon: var(--menu-leading-icon-destructive-hover); }
 .item[data-destructive="true"]:active { --_bg: var(--menu-item-bg-destructive-pressed); --_label: var(--menu-label-destructive-pressed); --_icon: var(--menu-leading-icon-destructive-pressed); }
 
+/* Contextual: once focus enters the submenu the parent retains only its
+   open fill. Pointer movement also focuses a row, so require hover as well
+   as focus to avoid highlighting a parked pointer during keyboard travel. */
+.item[data-contextual]:not([aria-disabled="true"]) {
+  --_base: var(--menu-bg);
+  --_layer: 0%;
+  --_bg: color-mix(in srgb, var(--_label) var(--_layer), var(--_base));
+  --_check: var(--menu-check-default);
+}
+.item[data-contextual][aria-expanded="true"] { --_base: var(--menu-item-bg-open); }
+@media (hover: hover) {
+  .item[data-contextual]:focus:where(:hover) { --_layer: calc(var(--opacity-state-layer-hover) * 100%); }
+}
+.item[data-contextual]:focus-visible { --_layer: calc(var(--opacity-state-layer-focus) * 100%); }
+.item[data-contextual]:active { --_layer: calc(var(--opacity-state-layer-pressed) * 100%); }
+
 .item[aria-disabled="true"] {
   --_label: var(--menu-label-disabled);
   --_text: var(--menu-supporting-text-disabled);

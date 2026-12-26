@@ -82,11 +82,6 @@
   appearance: none;
 }
 .select:disabled { cursor: not-allowed; }
-.selector:has(.select:focus-visible) {
-  outline: var(--input-focus-ring-width) solid var(--input-focus-ring);
-  outline-offset: var(--input-focus-ring-offset);
-  border-radius: var(--input-focus-ring-radius);
-}
 
 .divider {
   flex: none;

@@ -54,12 +54,26 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.tab:hover:not(:disabled) { --_bg: var(--tab-bg-unselected-hover); --_label: var(--tab-label-unselected-hover); --_icon: var(--tab-icon-unselected-hover); }
-.tab:active:not(:disabled) { --_bg: var(--tab-bg-unselected-pressed); --_label: var(--tab-label-unselected-pressed); --_icon: var(--tab-icon-unselected-pressed); }
+:where(.list[data-scrollable="false"]) .tab:hover:not(:disabled) { --_bg: var(--tab-bg-unselected-hover); --_label: var(--tab-label-unselected-hover); --_icon: var(--tab-icon-unselected-hover); }
+:where(.list[data-scrollable="false"]) .tab:active:not(:disabled) { --_bg: var(--tab-bg-unselected-pressed); --_label: var(--tab-label-unselected-pressed); --_icon: var(--tab-icon-unselected-pressed); }
 .tab[aria-selected="true"] { --_bg: var(--tab-bg-selected-default); --_label: var(--tab-label-selected-default); --_icon: var(--tab-icon-selected-default); }
-.tab[aria-selected="true"]:hover:not(:disabled) { --_bg: var(--tab-bg-selected-hover); --_label: var(--tab-label-selected-hover); --_icon: var(--tab-icon-selected-hover); }
-.tab[aria-selected="true"]:active:not(:disabled) { --_bg: var(--tab-bg-selected-pressed); --_label: var(--tab-label-selected-pressed); --_icon: var(--tab-icon-selected-pressed); }
+:where(.list[data-scrollable="false"]) .tab[aria-selected="true"]:hover:not(:disabled) { --_bg: var(--tab-bg-selected-hover); --_label: var(--tab-label-selected-hover); --_icon: var(--tab-icon-selected-hover); }
+:where(.list[data-scrollable="false"]) .tab[aria-selected="true"]:active:not(:disabled) { --_bg: var(--tab-bg-selected-pressed); --_label: var(--tab-label-selected-pressed); --_icon: var(--tab-icon-selected-pressed); }
 .tab:disabled { --_bg: var(--tab-bg-disabled); --_label: var(--tab-label-disabled); --_icon: var(--tab-icon-disabled); cursor: not-allowed; }
+
+/* Independent: selection owns the underline. Only the interacting tab gets
+   a wash, even when the pointer rests on a different tab during arrowing. */
+@media (hover: hover) {
+  .list[data-scrollable="true"]:where(:not(:has(.tab:focus-visible))) .tab:enabled:hover {
+    --_bg: color-mix(in srgb, var(--_label) calc(var(--opacity-state-layer-hover) * 100%), var(--color-canvas));
+  }
+}
+.list[data-scrollable="true"] .tab:enabled:focus-visible {
+  --_bg: color-mix(in srgb, var(--_label) calc(var(--opacity-state-layer-focus) * 100%), var(--color-canvas));
+}
+.list[data-scrollable="true"] .tab:enabled:active {
+  --_bg: color-mix(in srgb, var(--_label) calc(var(--opacity-state-layer-pressed) * 100%), var(--color-canvas));
+}
 
 .list[data-type="primary"] .tab {
   min-height: var(--tab-primary-min-height);

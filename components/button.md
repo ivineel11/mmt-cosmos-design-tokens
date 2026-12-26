@@ -165,6 +165,8 @@ Visible space in px, from the edge to the painted glyph or letter:
 
 ## Color
 
+The [state layer pilot](../proposals/button-state-layers.md) compares these colours with two overlay treatments in Storybook. The [experimental Figma branch](https://www.figma.com/design/byPBTSedTYOO0AYwmIlncH/branch/8KqtmyPgo21V6WG9BXFnIP/Cosmos-Design-Tokens--Experimental-?node-id=3666-57) uses the Cosmos pilot at 8% hover and 14% press. The tables below describe the shared Button.
+
 Every colour binds a `button/*` token named `button/{part}-{hierarchy}[-destructive]-{state}`, where part is `bg`, `border`, `label` or `icon` and state is `default`, `hover`, `pressed` or `disabled`. The tables give the semantic token each one points to and its MakeMyTrip value. Focus has no colour state of its own: a focused button keeps its resting colours and adds the ring.
 
 ### Primary

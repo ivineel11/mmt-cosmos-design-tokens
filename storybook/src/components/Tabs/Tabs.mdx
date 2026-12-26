@@ -10,6 +10,18 @@ Switch between views of the same context without leaving the screen, such as Fli
 <Canvas of={Stories.Playground} />
 <Controls of={Stories.Playground} />
 
+## Under test: state layers
+
+The fixed samples show Flights at rest, on hover and during a press. Choose either live tab to change the selection across all rows. Compare the selected label and underline at 8% hover and 10% press, then adjust each layer independently.
+
+<Canvas of={Stories.StateLayers} />
+
+## Pilot 7 · Scrollable Tabs
+
+The web component uses **Independent** for Scrollable tabs and Auto rows that overflow. Only the target tab gets the layer. In Live, use the arrow keys to move focus and Enter to move the selection underline. Badges stay passive. The defaults are 8% hover, 10% press and 10% focus with a 2 px ring.
+
+<Canvas of={Stories.MultiTargetLayers} />
+
 ## Primary
 
 An icon above the label, for top-level switches. A badge is pinned to the icon corner, so it never widens the tab.

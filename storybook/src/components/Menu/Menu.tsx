@@ -144,6 +144,10 @@ function Panel({ id, labelledBy, getAnchor, placement, items, density, selection
   const rowRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const hoverTimer = useRef<number | undefined>(undefined);
 
+  // Once a key moves focus, a pending pointer action must not reopen the
+  // submenu or close it under the keyboard user.
+  useEffect(() => () => window.clearTimeout(hoverTimer.current), [exiting]);
+
   // Place the panel: below the trigger (or right of the parent row), flipping when there is no room.
   useLayoutEffect(() => {
     const panel = ref.current;
@@ -276,6 +280,7 @@ function Panel({ id, labelledBy, getAnchor, placement, items, density, selection
         aria-keyshortcuts={entry.keyShortcuts}
         tabIndex={-1}
         className={styles.item}
+        data-contextual={entry.submenu || onBack ? "" : undefined}
         data-destructive={entry.destructive || undefined}
         onClick={() => activate(entry, false)}
         onKeyDown={(event) => {
@@ -316,7 +321,8 @@ function Panel({ id, labelledBy, getAnchor, placement, items, density, selection
 
   return createPortal(
     <>
-      <div ref={ref} id={id} role="menu" tabIndex={-1} aria-labelledby={labelledBy} data-cosmos-menu="" className={styles.panel} data-density={density} data-exiting={exiting || undefined} inert={exiting || undefined} style={style} onKeyDown={onKeyDown}>
+      <div ref={ref} id={id} role="menu" tabIndex={-1} aria-labelledby={labelledBy} data-cosmos-menu="" className={styles.panel} data-density={density} data-exiting={exiting || undefined} inert={exiting || undefined} style={style}
+        onKeyDownCapture={() => window.clearTimeout(hoverTimer.current)} onKeyDown={onKeyDown}>
         {groups}
       </div>
       {openEntry?.submenu && (
