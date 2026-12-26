@@ -1276,6 +1276,11 @@ object CosmosTokens {
   val listSectionHeaderPaddingTopComfortable = 16.dp
   val listSectionHeaderPaddingTopCompact = 12.dp
   val listSectionHeaderText = Color(0xFF525252)
+  val listStateLayerIcon = Color(0xFF0A0A0A)
+  val listStateLayerLabel = Color(0xFF0A0A0A)
+  val listStateLayerOpacityFocus = 0.1f
+  val listStateLayerOpacityHover = 0.08f
+  val listStateLayerOpacityPressed = 0.1f
   val listSupportingTextDefault = Color(0xFF525252)
   val listSupportingTextDisabled = Color(0xFFA1A1A1)
   val listTitleDefault = Color(0xFF0A0A0A)

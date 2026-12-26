@@ -1272,6 +1272,11 @@ public enum CosmosTokens {
     public static let listSectionHeaderPaddingTopComfortable = CGFloat(16)
     public static let listSectionHeaderPaddingTopCompact = CGFloat(12)
     public static let listSectionHeaderText = Color(red: 0.321569, green: 0.321569, blue: 0.321569)
+    public static let listStateLayerIcon = Color(red: 0.039216, green: 0.039216, blue: 0.039216)
+    public static let listStateLayerLabel = Color(red: 0.039216, green: 0.039216, blue: 0.039216)
+    public static let listStateLayerOpacityFocus = 0.1
+    public static let listStateLayerOpacityHover = 0.08
+    public static let listStateLayerOpacityPressed = 0.1
     public static let listSupportingTextDefault = Color(red: 0.321569, green: 0.321569, blue: 0.321569)
     public static let listSupportingTextDisabled = Color(red: 0.631373, green: 0.631373, blue: 0.631373)
     public static let listTitleDefault = Color(red: 0.039216, green: 0.039216, blue: 0.039216)

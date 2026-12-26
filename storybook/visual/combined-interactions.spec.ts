@@ -3,6 +3,7 @@ import { brands, type BrandId } from "../../dist/web/brands";
 import tokens from "../../dist/web/tokens";
 import { composite, parseHex } from "../../scripts/lib/color.mjs";
 import { openStory } from "./openStory";
+import { paint } from "./paint";
 
 const { color, input, list } = tokens;
 const hover = Number(tokens.opacity["state-layer-hover"]);
@@ -53,10 +54,14 @@ for (const brand of Object.keys(brands) as BrandId[]) {
       await control.focus();
       await expect(control).toBeFocused();
       await verify(focus);
-      if (isSwitch) await expect(control).toHaveCSS("outline-width", "2px");
-      else {
+      const ring = composite(color["icon-primary"], focus, list["focus-ring"]);
+      if (isSwitch) {
+        await expect(control).toHaveCSS("outline-width", "2px");
+        await paint(control, ring, "outlineColor");
+      } else {
         const shadow = await control.evaluate(el => getComputedStyle(el.parentElement!, "::before").boxShadow);
-        expect(shadow).toContain("rgb(0, 136, 255) 0px 0px 0px 2px");
+        expect(shadow).toContain("0px 0px 0px 2px inset");
+        await paint(control.locator(".."), ring, "boxShadow", undefined, "::before");
         await expect(glyph).toHaveCSS("outline-style", "none");
       }
       if (control === radio) {

@@ -1853,6 +1853,11 @@ export default {
     radius: "8px",
   },
   list: {
+    "state-layer-opacity-hover": "0.08",
+    "state-layer-opacity-pressed": "0.1",
+    "state-layer-opacity-focus": "0.1",
+    "state-layer-label": "#0A0A0A",
+    "state-layer-icon": "#0A0A0A",
     "bg-grouped": "#FFFFFF",
     "item-bg-default": "#FFFFFF00",
     "item-bg-hover": "#F5F5F5",

@@ -4,6 +4,8 @@
   --cosmos-tooltip-action-top: initial;
   --cosmos-label-translate-14: initial;
   --cosmos-chip-label-top-16: initial;
+  --cosmos-list-title-16: initial;
+  --cosmos-list-meta-14: initial;
   --cosmos-menu-label-16: initial;
   --cosmos-menu-text-14: initial;
   --cosmos-menu-meta-14: initial;
@@ -13,6 +15,8 @@
   --cosmos-tooltip-action-top: calc(var(--space-3xs) / 4);
   --cosmos-label-translate-14: 0 calc(var(--space-3xs) / 4);
   --cosmos-chip-label-top-16: 0;
+  --cosmos-list-title-16: none;
+  --cosmos-list-meta-14: 0 calc(var(--space-3xs) / 2);
   --cosmos-menu-label-16: none;
   --cosmos-menu-text-14: 0px;
   --cosmos-menu-meta-14: calc(var(--space-3xs) / 4);

@@ -6,7 +6,7 @@ Use [Button](../components/button.md) as the reference for every component page 
 
 ## Private optical insets
 
-Chip, Vertical Chip, Tooltip, Segmented control, Menu and Input (including PhoneInput) use private Figma bindings under `optical-inset/` in MakeMyTrip. The Goibibo extension overrides them and myBiz inherits the defaults. These variables stay hidden from publishing and variable pickers. They are local layout adjustments with no exported token equivalents. Keep the public typography styles and component properties intact.
+Chip, Vertical Chip, Tooltip, Segmented control, List, Menu and Input (including PhoneInput) use private Figma bindings under `optical-inset/` in MakeMyTrip. The Goibibo extension overrides them and myBiz inherits the defaults. These variables stay hidden from publishing and variable pickers. They are local layout adjustments with no exported token equivalents. Keep the public typography styles and component properties intact.
 
 | Binding | MakeMyTrip and myBiz | Goibibo | Where to bind |
 |---|---|---|---|
@@ -17,6 +17,23 @@ Chip, Vertical Chip, Tooltip, Segmented control, Menu and Input (including Phone
 | `segment-label-bottom` | `optical-inset/1` | `optical-inset/1` | Medium Label alignment frame bottom padding |
 | `input-supporting-top` | `optical-inset/7` | `optical-inset/7-5` | Input supporting text alignment frame top padding |
 | `input-supporting-bottom` | `optical-inset/1` | `optical-inset/0-5` | Input supporting text alignment frame bottom padding |
+| `list-row-y-comfortable` | `optical-inset/11-5` | `spacing/12` | Main vertical padding |
+| `list-row-y-compact` | `optical-inset/7-5` | `optical-inset/7-5` | Main vertical padding |
+| `list-text-bottom-comfortable` | `optical-inset/1` | `spacing/0` | Text bottom padding |
+| `list-text-bottom-compact` | `optical-inset/1` | `optical-inset/1` | Text bottom padding |
+| `list-gap-two-comfortable` | `spacing/2` | `optical-inset/1-5` | Text line gap |
+| `list-gap-three-comfortable` | `spacing/2` | `optical-inset/1-75` | Text line gap |
+| `list-stack-bottom-comfortable` | `optical-inset/1` | `optical-inset/0-5` | Text bottom padding |
+| `list-gap-two-compact` | `optical-inset/1-5` | `optical-inset/2-5` | Text line gap |
+| `list-gap-three-compact` | `optical-inset/1-75` | `optical-inset/2-25` | Text line gap |
+| `list-stack-bottom-compact` | `optical-inset/1-5` | `optical-inset/0-5` | Text bottom padding |
+| `list-meta-bottom-compact` | `spacing/2` | `spacing/0` | Meta alignment bottom |
+| `list-header-top-comfortable` | `optical-inset/15` | `spacing/16` | Section header padding |
+| `list-header-bottom-comfortable` | `optical-inset/9` | `spacing/8` | Section header padding |
+| `list-header-top-compact` | `optical-inset/11` | `spacing/12` | Section header padding |
+| `list-header-bottom-compact` | `optical-inset/5` | `spacing/4` | Section header padding |
+| `list-trailing-y-comfortable` | `optical-inset/0-5` | `spacing/0` | Trailing vertical padding |
+| `list-trailing-y-compact` | `optical-inset/0-5` | `optical-inset/0-5` | Trailing vertical padding |
 | `menu-row-y-comfortable` | `optical-inset/11-5` | `spacing/12` | Comfortable row top and bottom |
 | `menu-row-y-compact` | `optical-inset/7-5` | `optical-inset/7-5` | Compact row top and bottom |
 | `menu-text-bottom-comfortable` | `optical-inset/1` | `spacing/0` | Comfortable Text stack bottom |
@@ -36,6 +53,10 @@ Chip, Vertical Chip, Tooltip, Segmented control, Menu and Input (including Phone
 Chip alignment frames keep the original line height and use centre alignment. Bottom padding lifts the text by half its value. Turn on both trailing icons and a fare to check brand switching. In a mixed row, turn on Match image height for icon instances only.
 
 For removable Chips, keep Label alignment vertical and bind its top padding and item spacing to the same removable inset. The 0.5 px top padding lowers a single label by 0.25 px relative to the remove icon. Bind the zero-height, unpainted Two-line alignment layer below Label to Show secondary text. When the second line appears, the gap above that layer cancels the top padding and restores the standard lift.
+
+List keeps the optical lift inside the text column. A taller trailing control retains the full vertical padding. For mixed rows, turn on Reserve image space on the narrower leading slots. Keep the zero-height sizing line unpainted. The [List state board](https://www.figma.com/design/byPBTSedTYOO0AYwmIlncH/Cosmos?node-id=3688-1590) shows all five states.
+
+The private `List · interaction` collection carries the parent state across trailing instance swaps. Rest uses transparent stops. Hover activates the 8% label and icon paints. Pressed or focus activates only the 10% pair. Keep all four variables hidden. The row background reads opacity directly from its alias. When those opacities change, update the foreground gradient and ring percentages too.
 
 Menu redistributes 1 px from symmetric row padding into the Text stack when a 0.5 px lift is needed. Preserve the 48 and 36 px minimums and keep the icons centred. Bind Show meta to both the Compact alignment frame and the text. The background rectangle binds its opacity to the Menu state token. Figma foreground fills and focus strokes use two identical variable-bound gradient stops. If the opacity changes, update the foreground paint percentage alongside the background variable.
 

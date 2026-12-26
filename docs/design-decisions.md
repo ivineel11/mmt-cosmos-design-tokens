@@ -220,6 +220,8 @@ Button, Checkbox, Radio, Switch, single-action Chips, actionable List rows, regu
 
 The layer starts from the resting colours each time. On a solid brand fill, darken the fill under white content. On a tinted surface, deepen the foreground where the tint would reduce contrast. Keep the solid state tokens for native consumers, Figma components that use them and the Storybook comparisons.
 
+List uses the three `list/state-layer-opacity-*` aliases and separate label and icon tints. A keyboard user gets one 2 px ring on the actionable row or its control. Text-only groups stay flush. Mixed groups align their dividers and titles with the widest leading slot.
+
 Menu uses the same layers in Figma and on the web. The three `menu/state-layer-opacity-*` aliases follow the shared interaction opacities. The foreground wash deepens secondary text and icons, destructive labels, checks and the keyboard ring. The 2 px ring stays inside the row and contrasts with both the panel and the tinted fill. See the [Menu state comparison](https://www.figma.com/design/byPBTSedTYOO0AYwmIlncH/Cosmos?node-id=3763-698).
 
 Pressed contrast on the white canvas with the 10% layer, measured against the rendered fill in the [web interaction tests](../storybook/visual/state-layer-interactions.spec.ts)

@@ -79,9 +79,10 @@ The component is five Figma sets:
 | `title` | string | (string) | – | Required. |
 | `supportingText` | string | (string) | – | Second line. |
 | `thirdLine` | string | (string) | – | Needs `supportingText`. Use it rarely, such as for a hotel perk. |
-| `leading` | enum | none \| icon \| iconContainer \| avatar \| thumbnail \| checkbox \| radio | `none` | Keep one leading type per list so the text column lines up. |
+| `leading` | enum | none \| icon \| iconContainer \| avatar \| thumbnail \| checkbox \| radio | `none` | Each group aligns titles and dividers to the widest leading. |
+| `reserveImageSpace` | boolean | true \| false | `false` | Reserve a media column even when a virtualised group has no image in view. |
 | `leadingTone` | enum | neutral \| brand | `neutral` | For `iconContainer` only. Use brand for at most one row in a list, to call it out. |
-| `trailing` | enum | none \| chevron \| meta \| metaChevron \| badge \| button \| switch | `none` | See Behaviour for which trailing goes with which row action. |
+| `trailing` | enum | none \| chevron \| meta \| metaChevron \| badge \| button \| switch | `none` | Badges accept `label`, `count` or `dot`, plus `intent`, `emphasis` and an optional localised `accessibilityLabel`. |
 | `meta` | string | (string) | – | Short value, such as `DEL`, `₹4,520` or `4`. One line. |
 | `onPress` | callback | () => void | – | Makes the row interactive. Leave it unset on rows with a trailing Button. |
 | `href` | string | (url) | – | Renders the row as a link. Pair it with `chevron`. |
@@ -102,6 +103,7 @@ The component is five Figma sets:
 | Item | `State` | VARIANT | Default | Default, Hover, Pressed, Focus, Disabled |
 | Item | `Title`, `Supporting text`, `Third line` | TEXT | Placeholder copy | |
 | Item | `Show leading`, `Show trailing`, `Show divider` | BOOLEAN | `true` | Turn `Show divider` off on the last row. |
+| Item | `Reserve image space` | BOOLEAN | `false` | Turn on for icons and controls alongside photos or circles. |
 | Item | `Leading`, `Trailing` | Nested instance | Icon / Chevron | Exposed. Set their Type there. Keep their Density and Disabled equal to the row. Changes to a control inside them reset when the row Density or Disabled changes. |
 | Leading | `Type` × `Density` × `Disabled` | VARIANT | Icon, Comfortable, False | 28 variants |
 | Trailing | `Type` × `Density` × `Disabled` | VARIANT | Chevron, Comfortable, False | 24 variants. `Meta` TEXT property. Density sets the Badge, Button and Switch size. Disabled hides the Badge and disables the Button and Switch. |
@@ -120,6 +122,7 @@ Every variant ships placeholder copy only. Realistic copy lives in the `List exa
 | 5 | Comfortable, two lines, icon in a neutral circle, trailing Button "Add" | A static saved traveller row. Only the button is interactive. |
 | 6 | Comfortable, two lines, trailing Switch on: "Trip updates on WhatsApp" / "Booking confirmations and gate changes" | A settings row. The whole row toggles the switch. |
 | 7 | List, Grouped, header "Notifications", three rows without leading and with a trailing Switch: "Trip updates on WhatsApp" on, "Price drop alerts" off, "Offers and deals" off | Built from one List instance. Item 3 has no divider. |
+| 8 | Plain, Comfortable, [Goa itinerary](https://www.figma.com/design/byPBTSedTYOO0AYwmIlncH/Cosmos?node-id=3793-1153), 343 px wide | Flight icons share a 40 px column with the hotel photo. All titles start at 72 px. |
 
 ---
 
@@ -131,12 +134,13 @@ Every variant ships placeholder copy only. Realistic copy lives in the `List exa
   - *Setting* rows end with a Switch, and the whole row toggles it, because the row is the label. The change applies at once. Do not add a chevron or a second control.
   - *Static* rows with a trailing Button take no hover or pressed fill. Only the Button is interactive.
   - *Display* rows, such as booking details, have no action and no chevron.
-- **Line limits.** Title wraps to at most two lines, supporting text to at most two, the third line to one, and the meta value to one. Truncate with an ellipsis after that. Meta values never shrink the title below half the row width.
+- **Badges.** Text defaults to subtle brand. Counts and dots use strong danger. Disabled and zero-count rows omit the badge and its spacing. A dot adds “new” to the accessible name. Counts above 99 keep the full number in that name.
+- **Line limits.** Title wraps to at most two lines, supporting text to at most two, the third line to one, and the meta value to one. Truncate with an ellipsis after that. Meta values never shrink the title below half the content width after gaps and edge padding. Figma caps meta with a chevron at 78 px Comfortable or 74 px Compact for a 320 or 280 px host respectively.
 - **Alignment.** With one or two lines, the leading and trailing slots are centred on the row. With three, they align to the top padding, so the icon stays next to the title.
 - **Dividers** start where the text starts and run to the right edge of the row. Leave the divider off the last row of a plain list and of each grouped card. Groups are separated by `list/grouped-gap`, never by a divider.
 - **Canvas.** A plain list has no background and belongs on the white `canvas` page. On the grey `canvas-secondary` page, use the grouped variant so the rows sit on white; hover and pressed fills do not show on grey.
 - **Grouped corners.** The card clips its rows, so the first and last rows take the card radius for their hover and pressed fills.
-- **Density.** Do not mix densities in one list. Compact rows and their 16 px checkboxes are too small to touch, so Compact is for pointer-first web layouts only.
+- **Density.** Do not mix densities in one list. Compact rows and their 16 px checkboxes are too small to touch, so Compact is for pointer-first web layouts only. The web component promotes Compact to Comfortable on coarse pointers.
 - **Disabled rows** keep their place and dim their title, text, icons and controls. Leading images stay unchanged, as on Chip. A trailing Badge is hidden, and a trailing Button or Switch switches to its disabled state. A disabled Switch keeps its value.
 - **Long lists** virtualise in code (`LazyColumn`, `List`, windowed rendering on web). The tokens do not change.
 
@@ -158,7 +162,9 @@ List (component set · 797:4533) · vertical, no gap
    └─ More rows (slot · vertical · fills the width) · Show more rows (off) · List / Item and List / Section header only
 
 List / Item (component set · 710:474) · gap between Leading slot and Main
+├─ State layer (absolute · hover, press or focus)
 ├─ Leading slot (frame · padding-y top and bottom) · Show leading
+│  ├─ Reserve image space (zero-height line · optional)
 │  └─ Leading (instance · List / Leading) · exposed
 ├─ Main (frame · fills the width · padding-y, padding-x on the right, gap-text-trailing)
 │  ├─ Text (frame · vertical · gap-text)
@@ -228,20 +234,33 @@ Row heights with an icon or no leading element:
 | Lines | Comfortable | Compact |
 |---|---|---|
 | One | 12 + 24 + 12 = 48 | 8 + 20 + 8 = 36, raised to the 40 minimum |
-| Two | 12 + 24 + 20 + 12 = 68 | 8 + 20 + 16 + 8 = 52 |
-| Three | 12 + 24 + 20 + 20 + 12 = 88 | 8 + 20 + 16 + 16 + 8 = 68 |
+| Two | 12 + 24 + 2 + 20 + 12 = 70 | 8 + 20 + 2 + 16 + 8 = 54 |
+| Three | 12 + 24 + 2 + 20 + 2 + 20 + 12 = 92 | 8 + 20 + 2 + 16 + 2 + 16 + 8 = 72 |
 
 The text-to-trailing gap is wider than the leading-to-text gap, so a meta value or chevron reads as separate from the title rather than as its last word.
 
-A leading circle, avatar or thumbnail makes a one-line Comfortable row 12 + 40 + 12 = 64 tall, and so does a trailing Button. In Compact, a trailing Button makes a one-line row 8 + 32 + 8 = 48 tall. A trailing Switch is shorter than the text line, so it never changes the row height.
+A leading circle, avatar or thumbnail makes a one-line Comfortable row 12 + 40 + 12 = 64 tall, and so does a trailing Button. In Compact, a trailing Button makes a one-line row 8 + 32 + 8 = 48 tall. A trailing Switch makes a one-line Comfortable row 52 px tall. Compact keeps the 40 px minimum.
 
 ---
 
+### Optical alignment
+
+A mixed group starts titles and dividers at 72 px in Comfortable and 60 px in Compact. Icons alone use 56 and 48 px. Text-only groups start at 16 px. Figma uses the Reserve image space toggle on narrow leading slots. Web lists detect media within their own group.
+
+The following web adjustments move the glyphs independently of the line boxes. Positive values move down. The [private Figma insets](../docs/figma.md#private-optical-insets) compensate for Figma font metrics, keeping the same row heights.
+
+| Density and font | Title | Supporting and third lines | Meta |
+|---|---:|---:|---:|
+| Comfortable Lato | −0.5 px | 0 | 0 |
+| Comfortable Rubik | 0 | +0.5 px | +1 px |
+| Compact Lato | 0 | 0 | 0 |
+| Compact Rubik | +0.5 px | 0 | 0 |
+
 ## Color
 
-**Web state layers.** Links and action rows blend the title colour over their container. Checkbox, radio and switch rows use Combined feedback on both the row and its control. Static rows stay clear when their trailing button is active. [Hover and press](../docs/design-decisions.md#11-opacity-tokens) use 8% and 10% respectively. The tables below document the underlying palette.
+**State layers.** Links and action rows tint the container with the resting title colour. Hover uses 8%. Press or keyboard focus replaces it at 10%. Secondary text uses `list/state-layer-label` and bare icons, chevrons and the ring use `list/state-layer-icon`. Controls and their row share feedback on web. Keep a row with a trailing button at rest. Disabled rows take no tint.
 
-Token names follow `list/{element}-{state}`. Hover, Pressed and Focus only change the row fill (and add the ring on Focus); Disabled changes everything else.
+On white, hover renders as #EBEBEB and focus or press as #E7E7E7. The inset focus ring renders as #017BE7. Keep the following solid palette for native consumers and comparison.
 
 | State | Row fill | Title | Supporting, third line, meta | Leading icon | Chevron |
 |---|---|---|---|---|---|
@@ -270,6 +289,12 @@ This component adds no semantic roles.
 
 ### Contrast
 
+Across all three brands, hover and press yield 16.60 and 16.01 to 1 for titles, 7.20 and 7.05 to 1 for details and bare leading icons, and 4.47 and 4.43 to 1 for chevrons. The ring measures 3.40 to 1 against the focused row and 4.20 to 1 against white.
+
+The subtle brand text badge uses the existing small-label exception. It measures 3.31:1 for MakeMyTrip, 3.07:1 for myBiz and 3.15:1 for Goibibo. Keep essential information in the title or supporting text. Strong danger measures 6.42:1.
+
+**Solid palette reference**
+
 | Pair | Ratio | Required | Result |
 |---|---|---|---|
 | Title #0A0A0A on white / hover / pressed | 19.80 / 18.16 / 15.72:1 | 4.5:1 (1.4.3) | Pass |
@@ -289,15 +314,15 @@ This component adds no semantic roles.
 | List | `ul` with `li` per row, or `role="list"`. A section header is a heading (`h2`–`h4`) or labels the list with `aria-labelledby` | A `List` or `LazyVStack`; section headers use `Section` headers, which VoiceOver reads as headings | `LazyColumn`; section headers use `Modifier.semantics { heading() }` |
 | Navigation row | One `a` (or `button`) wrapping the whole row content. The chevron is `aria-hidden` | One element: `.accessibilityElement(children: .combine)` and the button trait. VoiceOver reads "My trips, button" | `Modifier.clickable` on the row with `mergeDescendants`; TalkBack reads "My trips, double tap to activate" |
 | Selection row | A native `input type="checkbox"` or `radio`, with the row as its `label`. Single-select lists use `role="radiogroup"` with arrow-key movement | The row is one element with the toggle trait, value "Selected" or "Not selected" | `Modifier.toggleable(role = Role.Checkbox)` or `selectable(role = Role.RadioButton)` on the row, `selectableGroup()` on the list |
-| Setting row with Switch | A native `input type="checkbox" role="switch"`, with the row as its `label` | The row is one element with the toggle trait, value "On" or "Off" | `Modifier.toggleable(role = Role.Switch)` on the row, with the Switch `onCheckedChange = null` |
+| Setting row with Switch | A native `button role="switch"`, with the row as its `label` | The row is one element with the toggle trait, value "On" or "Off" | `Modifier.toggleable(role = Role.Switch)` on the row, with the Switch `onCheckedChange = null` |
 | Static row with Button | The row is plain text; the Button has its own name, such as "Add Rahul Verma" | The row text is one element and the Button another | The same: two focus stops |
 | Meta | Read after the title: "New Delhi, India, Indira Gandhi International Airport, DEL" | Part of the combined label | Part of the merged content |
 | Badge | Appended to the row name: "Notifications, 3 new" | `accessibilityValue("3 new")` | Add to `stateDescription` |
 | Leading icon, circle, chevron, divider | `aria-hidden="true"` | Hidden | `contentDescription = null` |
 | Avatar or thumbnail | Empty `alt` when the title names it; otherwise describe it | Hidden unless it adds meaning | `contentDescription = null` unless it adds meaning |
-| Disabled | `aria-disabled="true"`, still focusable in a menu so its reason can be read | `.disabled(true)`, read as "dimmed" | `enabled = false` |
+| Disabled | Native disabled controls or links with no href and `aria-disabled="true"` | `.disabled(true)`, read as "dimmed" | `enabled = false` |
 
-**Keyboard (web).** Tab reaches each interactive row in order, and Enter or Space activates it. Single-select lists are one tab stop, with arrow keys moving the selection. The focus ring shows on `:focus-visible`.
+**Keyboard (web).** Tab reaches interactive rows in order. Enter follows links. Enter or Space activates buttons. Single-select lists are one tab stop, with arrow keys moving the selection. The focus ring shows on `:focus-visible`.
 
 **Touch target.** A Comfortable row is at least 48 tall and full width, so the whole row meets the 48 × 48 floor even though the Checkbox or Radio inside is 20 and the Switch is 28 tall. Compact rows are 40 tall and are not for touch.
 
@@ -322,17 +347,19 @@ This component adds no semantic roles.
 - **Slot rows have no List-level controls.** Figma does not allow exposed instances or property toggles inside a slot. Rows added through More rows are edited by selecting them.
 - **The last-row divider is manual.** Showing Item 4 or 5, or adding rows to More rows, does not move the missing divider. Turn `Show divider` on and off by hand so only the last row shown has none.
 - **No page margin token.** The 16 px outer margin of a grouped list on the grey page follows the screen layout, not the list.
-- **No dark mode.** All variable collections are single-mode.
+- **No dark mode.** The List interaction modes control foreground tints independently of the brand.
 - **Not uSpec-generated.** This file is hand-authored next to the Figma build.
 
 ---
 
 ## Token reference
 
-60 tokens under `component.list` in `tokens/tokens.json`, mirrored 1:1 as `list/*` in the Figma `component` collection:
+67 tokens under `component.list` in `tokens/tokens.json`, mirrored 1:1 as `list/*` in the Figma `component` collection:
 
 | Group | Count |
 |---|---|
+| `state-layer-opacity-{hover,pressed,focus}`, `state-layer-label`, `state-layer-icon` | 5 |
+| `color-duration`, `color-easing` | 2 |
 | `bg-grouped`, `item-bg-{default,hover,pressed,disabled}` | 5 |
 | `title-*`, `supporting-text-*`, `meta-text-*` (`default`, `disabled`) | 6 |
 | `leading-icon-*`, `leading-container-bg-*`, `leading-container-icon-*`, `chevron-*` | 10 |

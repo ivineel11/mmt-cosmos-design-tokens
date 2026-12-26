@@ -6,9 +6,9 @@ See [mappings](token-mappings.md) for aliases. Edit the role descriptions and co
 
 <!-- generated:totals -->
 
-[Primitives](#primitive-tokens-320) · [Semantic roles](#semantic-tokens-422) · [Components](#component-tokens-1132) · [Retired tokens](#retired-tokens)
+[Primitives](#primitive-tokens-320) · [Semantic roles](#semantic-tokens-422) · [Components](#component-tokens-1137) · [Retired tokens](#retired-tokens)
 
-**Totals:** 320 primitive tokens · 422 semantic tokens (294 colors + 1 typeface + 4 weight + 36 typography + 10 radius + 3 stroke + 8 icon + 14 space + 29 opacity + 7 shadow + 8 duration + 5 easing + 3 spring) · 1132 component tokens (300 `button/*` + 65 `checkbox/*` + 57 `radio/*` + 61 `input/*` + 85 `chip/*` + 117 `snackbar/*` + 42 `badge/*` + 45 `tab/*` + 62 `list/*` + 55 `switch/*` + 50 `segmented-control/*` + 73 `menu/*` + 47 `slider/*` + 73 `tooltip/*`) · **1982 values on web** · **2066 on iOS and Android** · **0 gradients**
+**Totals:** 320 primitive tokens · 422 semantic tokens (294 colors + 1 typeface + 4 weight + 36 typography + 10 radius + 3 stroke + 8 icon + 14 space + 29 opacity + 7 shadow + 8 duration + 5 easing + 3 spring) · 1137 component tokens (300 `button/*` + 65 `checkbox/*` + 57 `radio/*` + 61 `input/*` + 85 `chip/*` + 117 `snackbar/*` + 42 `badge/*` + 45 `tab/*` + 67 `list/*` + 55 `switch/*` + 50 `segmented-control/*` + 73 `menu/*` + 47 `slider/*` + 73 `tooltip/*`) · **1987 values on web** · **2071 on iOS and Android** · **0 gradients**
 
 <!-- /generated:totals -->
 
@@ -660,7 +660,7 @@ Composite `{ duration, bounce }` springs, for motion that follows a gesture or c
 | `spring.smooth` | Sheets, panels and cards settling after a drag, with no overshoot |
 | `spring.bouncy` | Rare moments only: a drag-to-dismiss release, a success confirmation |
 
-## Component tokens (1132)
+## Component tokens (1137)
 
 Component tokens are aliases onto the semantic tier, one key per property × variant × state. They exist so a Figma component can bind every visual property to a named variable and a code component can consume the identical key. Each group mirrors a Figma component set 1:1 and lives in the `component` variable collection.
 
@@ -673,7 +673,7 @@ Component tokens are aliases onto the semantic tier, one key per property × var
 | `snackbar/*` | 117 | Snackbar (`637:3233`, 20 variants) and Snackbar / Control (`636:3088`, 48 variants) | [`components/snackbar.md`](../components/snackbar.md) |
 | `badge/*` | 42 | Badge (`683:2823`, 60 variants) | [`components/badge.md`](../components/badge.md) |
 | `tab/*` | 45 | Tab / Primary (`694:2811`, 10 variants) and Tab / Secondary (`697:59`, 10 variants) | [`components/tab.md`](../components/tab.md) |
-| `list/*` | 62 | List (`797:4533`, 2 variants, with a More rows slot), List / Item (`710:474`, 30 variants), List / Leading (`709:119`, 28 variants), List / Trailing (`709:2983`, 24 variants) and List / Section header (`710:479`, 2 variants) | [`components/list.md`](../components/list.md) |
+| `list/*` | 67 | List (`797:4533`, 2 variants, with a More rows slot), List / Item (`710:474`, 30 variants), List / Leading (`709:119`, 28 variants), List / Trailing (`709:2983`, 24 variants) and List / Section header (`710:479`, 2 variants) | [`components/list.md`](../components/list.md) |
 | `switch/*` | 55 | Switch (`731:172`, 40 variants); .Switch / Outlined (`732:191`, 40 variants) is a hidden, unpublished backup and its `outlined-*` tokens are not for product use | [`components/switch.md`](../components/switch.md) |
 | `segmented-control/*` | 50 | Segmented control (`765:186`, 48 variants) and Segmented control / Segment (`764:131`, 96 variants). Three thumb styles (`neutral-*`, `brand-*`, `tinted-*`) and two shapes (Rounded, `pill-radius`) are under test; the losing options will be deleted | [`components/segmented-control.md`](../components/segmented-control.md) |
 | `slider/*` | 47 | Slider (`811:1622`, 48 variants), Slider / Thumb (`809:83`, 12 variants) and Slider / Tooltip (`870:538`, 2 variants), with the internal .Slider / Position spacer (`821:664`, 42 variants) exposed as the thumb position pickers. A Pressed grow state (the thumb enlarges instead of showing a halo) is under test beside Pressed | [`components/slider.md`](../components/slider.md) |

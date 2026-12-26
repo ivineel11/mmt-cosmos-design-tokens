@@ -93,19 +93,50 @@ test("units, style exclusions, sparse overrides and aliases match", () => {
   assert.deepEqual(fixture().compare(), { errors: [], notes: [], checked: 13 });
 });
 
+test("List slots inherit one private foreground tint per interaction mode", () => {
+  const { compare, source, variables, variableCollections, variable } = fixture();
+  source.primitives.spacing = {};
+  source.component.list = { "state-layer-label": leaf("{color.canvas}") };
+  variables.label = variable("c", "list/state-layer-label", alias("bg"));
+  variables.icon = variable("c", "list/state-layer-icon", alias("bg"));
+  variables.clear = variable("s", "color/transparent", alias("white"));
+  const name = "List · interaction";
+  const errors = () => compare().errors.filter(e => e.includes(name));
+  assert.ok(errors().length);
+  variableCollections.interaction = {
+    id: "interaction", name, hiddenFromPublishing: true,
+    modes: ["Rest", "Hover", "Pressed or focus"].map((name, i) => ({ modeId: String(i), name })),
+  };
+  for (const phase of ["hover", "active"]) {
+    for (const role of ["label", "icon"]) {
+      const key = phase + "/" + role;
+      variables[key] = {
+        name: key, variableCollectionId: "interaction", hiddenFromPublishing: true,
+        valuesByMode: { 0: alias("clear"), 1: alias(phase === "hover" ? role : "clear"), 2: alias(phase === "active" ? role : "clear") },
+      };
+    }
+  }
+  assert.deepEqual(errors(), []);
+  variables["hover/icon"].valuesByMode[2] = alias("icon");
+  variables["active/label"].hiddenFromPublishing = false;
+  assert.match(errors().join("\n"), /hover\/icon.*Pressed or focus/);
+  assert.match(errors().join("\n"), /active\/label.*private/);
+});
+
 test("private optical insets follow Goibibo and remain inherited in myBiz", () => {
   const { compare, source, variable, variables, variableCollections: { b, g } } = fixture();
   source.component.tooltip = {};
   source.component.chip = {};
   source.component.input = {};
   source.component.menu = {};
+  source.component.list = {};
   source.component["segmented-control"] = {};
   source.primitives.spacing = {};
-  for (const value of [0, 2, 4, 12]) {
+  for (const value of [0, 2, 4, 8, 12, 16]) {
     source.primitives.spacing[value] = leaf(value + "px", "spacing");
     variables[value] = variable("p", "spacing/" + value, value);
   }
-  for (const value of [0.5, 1, 1.5, 7, 7.5, 8.5, 9, 11.5]) {
+  for (const value of [0.5, 1, 1.5, 1.75, 2.25, 2.5, 5, 7, 7.5, 8.5, 9, 11, 11.5, 15]) {
     const id = String(value).replace(".", "-");
     variables[id] = { ...variable("p", "optical-inset/" + id, value), hiddenFromPublishing: true };
   }
@@ -115,6 +146,23 @@ test("private optical insets follow Goibibo and remain inherited in myBiz", () =
     ["tooltip-action-bottom", "2", "0"],
     ["input-supporting-top", "7", "7-5"],
     ["input-supporting-bottom", "1", "0-5"],
+    ["list-trailing-y-comfortable", "0-5", "0"],
+    ["list-trailing-y-compact", "0-5", "0-5"],
+    ["list-row-y-comfortable", "11-5", "12"],
+    ["list-row-y-compact", "7-5", "7-5"],
+    ["list-text-bottom-comfortable", "1", "0"],
+    ["list-text-bottom-compact", "1", "1"],
+    ["list-gap-two-comfortable", "2", "1-5"],
+    ["list-gap-three-comfortable", "2", "1-75"],
+    ["list-stack-bottom-comfortable", "1", "0-5"],
+    ["list-gap-two-compact", "1-5", "2-5"],
+    ["list-gap-three-compact", "1-75", "2-25"],
+    ["list-stack-bottom-compact", "1-5", "0-5"],
+    ["list-meta-bottom-compact", "2", "0"],
+    ["list-header-top-comfortable", "15", "16"],
+    ["list-header-bottom-comfortable", "9", "8"],
+    ["list-header-top-compact", "11", "12"],
+    ["list-header-bottom-compact", "5", "4"],
     ["menu-row-y-comfortable", "11-5", "12"],
     ["menu-row-y-compact", "7-5", "7-5"],
     ["menu-text-bottom-comfortable", "1", "0"],
@@ -144,6 +192,7 @@ test("private optical insets follow Goibibo and remain inherited in myBiz", () =
   g.variableOverrides["tooltip-action-bottom"].ext = alias("2");
   g.variableOverrides["input-supporting-bottom"].ext = alias("1");
   g.variableOverrides["menu-text-bottom-comfortable"].ext = alias("1");
+  g.variableOverrides["list-stack-bottom-compact"].ext = alias("1-5");
   g.variableOverrides["chip-secondary-bottom-sm"].ext = alias("2");
   g.variableOverrides["chip-removable-top-sm"].ext = alias("0");
   variables["chip-removable-top"].valuesByMode.base = alias("0");
@@ -155,6 +204,7 @@ test("private optical insets follow Goibibo and remain inherited in myBiz", () =
   assert.match(errors, /Goibibo\/optical-inset\/tooltip-action-bottom expected/);
   assert.match(errors, /Goibibo\/optical-inset\/input-supporting-bottom expected/);
   assert.match(errors, /Goibibo\/optical-inset\/menu-text-bottom-comfortable expected/);
+  assert.match(errors, /Goibibo\/optical-inset\/list-stack-bottom-compact expected/);
   assert.match(errors, /Goibibo\/optical-inset\/chip-secondary-bottom-sm expected/);
   assert.match(errors, /Goibibo\/optical-inset\/chip-removable-top-sm expected/);
   assert.match(errors, /MakeMyTrip\/optical-inset\/chip-removable-top expected/);

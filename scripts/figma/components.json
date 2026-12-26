@@ -301,6 +301,7 @@
       "Show leading": "BOOLEAN",
       "Show trailing": "BOOLEAN",
       "Show divider": "BOOLEAN",
+      "Reserve image space": "BOOLEAN",
       "Density": { "default": "Comfortable", "options": ["Comfortable", "Compact"] },
       "Lines": { "default": "One", "options": ["One", "Three", "Two"] },
       "State": { "default": "Default", "options": ["Default", "Disabled", "Focus", "Hover", "Pressed"] }
@@ -313,8 +314,22 @@
       "minHeight": "list/min-height-comfortable",
       "fills": "list/item-bg-default"
     },
+    "childBindings": {
+      "710:79": { "minWidth": "list/leading-icon-size-comfortable" },
+      "3787:892": { "width": "list/leading-container-size-comfortable" },
+      "710:83": {
+        "paddingTop": "optical-inset/list-row-y-comfortable",
+        "paddingBottom": "optical-inset/list-row-y-comfortable"
+      },
+      "710:84": { "paddingBottom": "optical-inset/list-text-bottom-comfortable" },
+      "710:86": {
+        "paddingTop": "optical-inset/list-trailing-y-comfortable",
+        "paddingBottom": "optical-inset/list-trailing-y-comfortable"
+      }
+    },
     "references": {
       "710:79 visible": "Show leading",
+      "3787:892 visible": "Reserve image space",
       "710:85 characters": "Title",
       "710:86 visible": "Show trailing",
       "710:89 visible": "Show divider"
@@ -343,9 +358,9 @@
     "sample": "710:475",
     "bindings": {
       "paddingLeft": "list/padding-x-comfortable",
-      "paddingTop": "list/section-header-padding-top-comfortable",
+      "paddingTop": "optical-inset/list-header-top-comfortable",
       "paddingRight": "list/padding-x-comfortable",
-      "paddingBottom": "list/section-header-padding-bottom-comfortable"
+      "paddingBottom": "optical-inset/list-header-bottom-comfortable"
     },
     "references": {
       "710:476 characters": "Label"
