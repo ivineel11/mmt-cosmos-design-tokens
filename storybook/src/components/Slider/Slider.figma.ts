@@ -9,14 +9,16 @@ const instance = figma.selectedInstance;
 const range = instance.getEnum("Type", { Single: false, Range: true });
 const discrete = instance.getEnum("Steps", { Continuous: false, Discrete: true });
 const size = instance.getEnum("Size", { Medium: undefined, Small: "small" });
-// Hover, Pressed and Focus are browser states. Pressed grow is the grow press style under test.
+// Dragging is transient. Both grow variants select the same press style.
 const state = instance.getEnum("State", {
   Default: "default",
   Hover: "default",
   Pressed: "default",
+  Dragged: "default",
   Focus: "default",
   Disabled: "disabled",
   "Pressed grow": "grow",
+  "Dragged grow": "grow",
 });
 
 // Min, Max and Value are display copy in Figma, such as "₹500"; only their numbers reach code.

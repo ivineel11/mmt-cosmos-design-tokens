@@ -39,33 +39,38 @@
   --_thumb-radius: var(--segmented-control-pill-radius);
 }
 
-/* Style ramps for the selected segment. */
+/* The press follows the drag target. A brand thumb darkens beneath
+   white content, while the other thumbs use their resting label ink. */
+.root {
+  --_thumb-layer: 0%;
+  --_thumb-ink: var(--_sel-label);
+}
+@media (hover: hover) {
+  .root:where([data-thumb-pressed="false"]:not(:has([data-pressed="true"]))):has(.segment[data-active="true"]:enabled:hover) {
+    --_thumb-layer: calc(var(--opacity-state-layer-hover) * 100%);
+  }
+}
+.root[data-thumb-pressed="true"], .root:has(.segment[data-active="true"]:enabled:active) {
+  --_thumb-layer: calc(var(--opacity-state-layer-pressed) * 100%);
+}
+
 .root[data-style="neutral"] {
   --_thumb: var(--segmented-control-neutral-thumb-default);
-  --_thumb-pressed: var(--segmented-control-neutral-thumb-pressed);
   --_thumb-shadow: var(--segmented-control-neutral-thumb-shadow);
   --_sel-label: var(--segmented-control-neutral-label-selected-default);
-  --_sel-label-pressed: var(--segmented-control-neutral-label-selected-pressed);
   --_sel-icon: var(--segmented-control-neutral-icon-selected-default);
-  --_sel-icon-pressed: var(--segmented-control-neutral-icon-selected-pressed);
 }
 .root[data-style="brand"] {
+  --_thumb-ink: var(--color-control-inverse);
   --_thumb: var(--segmented-control-brand-thumb-default);
-  --_thumb-pressed: var(--segmented-control-brand-thumb-pressed);
   --_sel-label: var(--segmented-control-brand-label-selected-default);
-  --_sel-label-pressed: var(--segmented-control-brand-label-selected-default);
   --_sel-icon: var(--segmented-control-brand-icon-selected-default);
-  --_sel-icon-pressed: var(--segmented-control-brand-icon-selected-pressed);
 }
 .root[data-style="tinted"] {
   --_thumb: var(--segmented-control-tinted-thumb-default);
-  --_thumb-pressed: var(--segmented-control-tinted-thumb-pressed);
-  --_thumb-border: var(--segmented-control-tinted-thumb-border-default);
-  --_thumb-border-pressed: var(--segmented-control-tinted-thumb-border-pressed);
+  --_thumb-border: color-mix(in srgb, var(--color-border-inverse) var(--_thumb-layer), var(--segmented-control-tinted-thumb-border-default));
   --_sel-label: var(--segmented-control-tinted-label-selected-default);
-  --_sel-label-pressed: var(--segmented-control-tinted-label-selected-pressed);
   --_sel-icon: var(--segmented-control-tinted-icon-selected-default);
-  --_sel-icon-pressed: var(--segmented-control-tinted-icon-selected-pressed);
 }
 
 .thumb {
@@ -75,7 +80,7 @@
   left: var(--segmented-control-track-padding);
   width: calc((100% - 2 * var(--segmented-control-track-padding)) / var(--_count));
   border-radius: var(--_thumb-radius);
-  background: var(--_thumb);
+  background: color-mix(in srgb, var(--_thumb-ink) var(--_thumb-layer), var(--_thumb));
   box-shadow: var(--_thumb-shadow, 0 0 transparent), inset 0 0 0 var(--segmented-control-tinted-thumb-border-width) var(--_thumb-border, transparent);
   translate: calc(var(--_index) * 100% + var(--_drag, 0px)) 0;
   scale: var(--_scale, 1);
@@ -87,8 +92,6 @@
 }
 .root[data-thumb-pressed="true"] .thumb {
   --_scale: 0.95;
-  background: var(--_thumb-pressed);
-  --_thumb-border: var(--_thumb-border-pressed);
 }
 /* While dragging, the thumb follows the finger directly. */
 .root[data-dragging="true"] .thumb {
@@ -100,6 +103,7 @@
 
 .segment {
   --_bg: var(--segmented-control-bg-unselected-default);
+  --_segment-layer: 0%;
   --_label: var(--segmented-control-label-unselected-default);
   --_icon: var(--segmented-control-icon-unselected-default);
 
@@ -117,7 +121,7 @@
   border: 0;
   border-radius: var(--_thumb-radius);
   background: var(--_bg);
-  color: var(--_label);
+  color: color-mix(in srgb, var(--color-text-primary) var(--_segment-layer), var(--_label));
   font: inherit;
   font-weight: var(--label-medium-bold-font-weight);
   font-size: var(--label-medium-bold-font-size);
@@ -150,16 +154,27 @@
   translate: var(--cosmos-label-translate-14, 0 calc(var(--space-3xs) / -4));
 }
 
-.icon { color: var(--_icon); flex: none; }
+.icon { color: color-mix(in srgb, var(--color-icon-primary) var(--_segment-layer), var(--_icon)); flex: none; }
 .root[data-hide-icons="true"] .icon { position: absolute; visibility: hidden; }
 
-.segment[data-pressed="true"]:not([data-active="true"]) {
-  --_bg: var(--segmented-control-bg-unselected-pressed);
-  --_label: var(--segmented-control-label-unselected-pressed);
-  --_icon: var(--segmented-control-icon-unselected-pressed);
+@media (hover: hover) {
+  .root:where([data-thumb-pressed="false"]:not(:has([data-pressed="true"]))) .segment[data-active="false"]:enabled:hover {
+    --_segment-layer: calc(var(--opacity-state-layer-hover) * 100%);
+  }
 }
-.segment[data-active="true"] { --_label: var(--_sel-label); --_icon: var(--_sel-icon); }
-.root[data-thumb-pressed="true"] .segment[data-active="true"] { --_label: var(--_sel-label-pressed); --_icon: var(--_sel-icon-pressed); }
+.root .segment[data-active="false"]:enabled:is([data-pressed="true"], :active) {
+  --_segment-layer: calc(var(--opacity-state-layer-pressed) * 100%);
+}
+.segment[data-active="false"]:enabled {
+  --_bg: color-mix(in srgb, var(--_label) var(--_segment-layer), var(--segmented-control-bg-unselected-default));
+}
+.segment[data-active="true"]:enabled {
+  --_label: var(--_sel-label);
+  --_icon: var(--_sel-icon);
+}
+.root:not([data-style="brand"]) .segment[data-active="true"]:enabled {
+  --_segment-layer: var(--_thumb-layer);
+}
 .segment:disabled { --_bg: transparent; --_label: var(--segmented-control-label-disabled); --_icon: var(--segmented-control-icon-disabled); cursor: not-allowed; }
 
 /* The ring sits outside the segment, filling the track padding, at the track radius. */

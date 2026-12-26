@@ -3,6 +3,7 @@ import { useImperativeHandle, useLayoutEffect, useRef, useState, useSyncExternal
 import { AsYouType, getCountryCallingCode, parsePhoneNumberFromString, validatePhoneNumberLength } from "libphonenumber-js";
 import { Icon } from "../Icon/Icon";
 import { Input, type InputProps } from "../Input/Input";
+import inputStyles from "../Input/Input.module.css";
 import { getCountryGroups, type CountryCode } from "./countries";
 import styles from "./PhoneInput.module.css";
 
@@ -173,7 +174,7 @@ export function PhoneInput({
 
   const segment = (
     <div className={styles.country} data-disabled={disabled}>
-      <span className={styles.selector}>
+      <span className={disabled || readOnly ? styles.selector : `${styles.selector} ${inputStyles.countryAction}`}>
         <span className={styles.flagBox}>
           <span className={`${styles.flag} fi fi-${country.toLowerCase()}`} aria-hidden="true" />
         </span>

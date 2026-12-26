@@ -1,8 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
+import { MultiTargetStateLayers } from "../MultiTargetStateLayers";
 import { ICON_NAMES } from "../Icon/paths";
 import { Canvas, Matrix, useRovingRadio } from "../storybook-helpers";
 import { Chip } from "./Chip";
+import { ChipStateLayers } from "./ChipStateLayers";
 import photo from "./sample-photo.jpg";
 
 const SIZES = ["large", "medium", "small"] as const;
@@ -27,6 +29,18 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
+
+export const StateLayers: Story = {
+  name: "Under test: state layers",
+  parameters: { layout: "fullscreen", controls: { disable: true } },
+  render: () => <ChipStateLayers />,
+};
+
+export const MultiTargetLayers: Story = {
+  name: "Under test: Pilot 7 · Removable Chip",
+  parameters: { layout: "fullscreen", controls: { disable: true } },
+  render: () => <MultiTargetStateLayers initial="Removable Chip" />,
+};
 
 const COLUMNS = ["unselected", "selected", "unselected disabled", "selected disabled"] as const;
 

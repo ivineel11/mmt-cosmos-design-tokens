@@ -1,0 +1,114 @@
+.states {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md) var(--space-xl);
+  margin-block-start: var(--space-xl);
+  color: var(--color-text-secondary);
+}
+.tabs { flex: 1 1 var(--spacing-320); max-width: calc(var(--spacing-240) * 2); }
+.tabs button[data-active="true"], .restore { color: var(--color-text-on-brand-subtlest-pressed); }
+.states .compact { display: none; }
+.restore {
+  background: none;
+  border: none;
+  text-decoration: underline;
+  font: inherit;
+  cursor: pointer;
+}
+.notes p { margin: var(--space-xs) 0; color: var(--color-text-secondary); }
+.sample {
+  --parent-fill: var(--color-canvas);
+  --parent-label: var(--list-title-default);
+  --child-fill: var(--color-canvas);
+  --nested-ring: var(--color-border-focus);
+  text-align: start;
+}
+.fills, .metrics { flex-wrap: wrap; }
+.fills { gap: var(--space-xs) var(--space-md); margin-block-start: var(--space-lg); }
+.metrics { gap: var(--space-xs) var(--space-sm); margin-block-start: var(--space-sm); }
+.metrics [data-pair] { flex: 1 1 var(--space-5xl); max-width: var(--space-7xl); }
+.paired { container: paired / inline-size; }
+.paired .metrics [data-pair] {
+  flex-basis: var(--space-7xl);
+  max-width: calc(var(--space-7xl) + var(--space-lg));
+  white-space: nowrap;
+}
+/* Keep both edges of the ring on the same line when the pair gets narrow. */
+@container paired (width < 66ch) {
+  .paired .fills {
+    column-gap: var(--space-sm);
+    font-size: var(--body-small-regular-font-size);
+  }
+}
+@container paired (29ch <= width < 56ch) {
+  .paired .fills:has(bdi:nth-child(4)) {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    column-gap: var(--space-xl);
+  }
+}
+@container paired (width < 56ch) {
+  .paired .metrics:has([data-pair]:nth-child(5)) [data-pair] {
+    flex: 0 0 calc((100% - 2 * var(--space-sm)) / 3);
+    max-width: none;
+  }
+}
+@container paired (width < 33ch) {
+  .paired .metrics { column-gap: var(--space-xs); font-size: var(--body-small-regular-font-size); }
+}
+
+/* These samples can pin any phase, including the inactive one. The actual
+   List still supplies the Material mask, control size, halo and hit area. */
+.row[data-option] label[data-interactive] {
+  --plate: inherit;
+  --glyph: inherit;
+  background: var(--parent-fill);
+  transition: none;
+}
+.row[data-ring="parent"] label[data-interactive] {
+  box-shadow: inset 0 0 0 var(--stroke-focus) var(--nested-ring);
+}
+.row[data-option] span[data-size]:has(> input)::before {
+  background: var(--child-fill);
+  box-shadow: none;
+}
+.row[data-ring="child"] span[data-size]:has(> input)::before {
+  box-shadow: inset 0 0 0 var(--stroke-focus) var(--nested-ring);
+}
+.sample .row button[role="switch"] {
+  background: var(--child-fill);
+  transition: none;
+  outline: none;
+}
+.sample .row[data-ring="child"] button[role="switch"] {
+  outline: var(--stroke-focus) solid var(--nested-ring);
+  outline-offset: var(--switch-focus-ring-offset);
+}
+
+/* Keep the resting border and the real input, button and select hit areas.
+   Clear stays visible while populated so it can be compared without typing. */
+.field [data-readonly] > div:first-child {
+  --_label: var(--parent-label);
+  background: var(--parent-fill);
+  box-shadow: inset 0 0 0 var(--input-border-width) var(--input-border-default);
+}
+.field [data-readonly]:has(input:not(:placeholder-shown)) button { display: grid; }
+.field[data-ring="parent"] [data-readonly] > div:first-child {
+  box-shadow: inset 0 0 0 var(--stroke-focus) var(--nested-ring);
+}
+.field [data-readonly] :is(button, span:has(> select)) {
+  background: var(--child-fill);
+  box-shadow: 0 0 0 var(--space-2xs) var(--child-fill);
+  outline: none;
+  border-radius: var(--radius-xs);
+}
+.sample .field [data-readonly] button { border-radius: var(--radius-full); }
+.field[data-ring="child"] [data-readonly] :is(button, span:has(> select)) {
+  outline: var(--stroke-focus) solid var(--nested-ring);
+  outline-offset: var(--space-2xs);
+}
+@container (width < 54ch) {
+  .states .tabs { display: none; }
+  .states .compact { display: inline-flex; }
+}

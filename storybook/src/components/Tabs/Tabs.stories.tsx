@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
+import { MultiTargetStateLayers } from "../MultiTargetStateLayers";
+import { NavigationStateLayers } from "../NavigationStateLayers";
 import { Tabs, type TabItem } from "./Tabs";
 
 const placeholder = (count: number, withIcon = false): TabItem[] =>
@@ -21,6 +23,18 @@ type Story = StoryObj<typeof meta>;
 const narrow: NonNullable<Story["decorators"]> = [(Story) => <div style={{ width: "var(--spacing-320)" }}><Story /></div>];
 
 export const Playground: Story = { decorators: narrow };
+
+export const StateLayers: Story = {
+  name: "Under test: state layers",
+  parameters: { layout: "fullscreen", controls: { disable: true } },
+  render: () => <NavigationStateLayers initial="Tabs" />,
+};
+
+export const MultiTargetLayers: Story = {
+  name: "Under test: Pilot 7 · Scrollable Tabs",
+  parameters: { layout: "fullscreen", controls: { disable: true } },
+  render: () => <MultiTargetStateLayers initial="Scrollable Tabs" />,
+};
 
 /** Tab / Primary: an icon above the label. Hover and press a tab to see its states. */
 export const Primary: Story = {

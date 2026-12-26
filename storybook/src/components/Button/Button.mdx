@@ -10,6 +10,16 @@ The primary action control: a label with optional leading and trailing glyphs an
 <Canvas of={Stories.Playground} />
 <Controls of={Stories.Playground} />
 
+## Web interactions
+
+Primary darkens its resting fill under white content. Other hierarchies layer the resting icon or label colour over their existing fill, including transparent and inverse surfaces. Light brand actions also darken the label, icon and Secondary border. Hover uses 8% and press replaces it at 10%.
+
+## Compare state layers
+
+The Material kit uses an 8% layer for both hover and press. The Cosmos pilot starts at 8% hover and 14% press. Drag either slider to see the pilot colours and label contrast change, or use the arrow keys for one percentage point at a time. Reset restores both starting values. The comparison keeps its original 14% press setting so you can compare it with the 10% web default.
+
+<Canvas of={Stories.StateLayers} />
+
 ## Hierarchy and size
 
 `hierarchy` sets visual priority. Only Secondary paints an outline, and it sits inside the box so every hierarchy has the same footprint. `size` scales height (48 / 40 / 32), padding, radius, glyphs and type together. Every size has a minimum width of 86.

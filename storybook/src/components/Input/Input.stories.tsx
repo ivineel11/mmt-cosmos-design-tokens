@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { NestedStateLayers } from "../NestedStateLayers";
 import { useId, useState } from "react";
 import { PhoneInput } from "../PhoneInput/PhoneInput";
+import { FormStateLayers } from "../FormStateLayers";
 import { Matrix } from "../storybook-helpers";
 import { Input } from "./Input";
 
@@ -13,9 +15,27 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+export const NestedLayers: Story = {
+  name: "Under test: nested state layers",
+  parameters: { layout: "fullscreen", controls: { disable: true } },
+  render: () => <NestedStateLayers initial="Input actions" />,
+};
+
+export const CombinedContrast: Story = {
+  name: "Under test: Pilot 6.1 · Combined contrast",
+  parameters: { layout: "fullscreen", controls: { disable: true } },
+  render: () => <NestedStateLayers initial="Input actions" compareContrast />,
+};
+
 export const Playground: Story = {
   argTypes: { id: { control: "text" }, "aria-describedby": { control: "text" } },
   decorators: [(Story) => <div style={{ width: "var(--spacing-320)" }}>{Story()}</div>],
+};
+
+export const StateLayers: Story = {
+  name: "Under test: state layers",
+  parameters: { layout: "fullscreen", controls: { disable: true } },
+  render: () => <FormStateLayers initial="Input" />,
 };
 
 const ROWS = ["empty", "populated", "empty error", "populated error"] as const;

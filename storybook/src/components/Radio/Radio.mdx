@@ -10,9 +10,19 @@ One choice from a group. A selected radio is cleared only by selecting a sibling
 <Canvas of={Stories.Playground} />
 <Controls of={Stories.Playground} />
 
+## Web interactions
+
+A circular halo follows the neutral, selected or error colour. The selected brand ring and dot deepen together over a white interior. Keyboard focus adds a 2 px outline. Hover uses 8% and press replaces it at 10%.
+
+## Under test: Material state layers
+
+Compare the Material ring and dot across all three brands. Use the arrow keys to move between Window and Aisle. The branch starts at 8% hover, 10% pressed and 10% keyboard focus with a 2 px ring.
+
+<Canvas of={Stories.StateLayers} />
+
 ## Selection
 
-The ring carries selection: neutral when unselected, brand when selected. Hovering an unselected radio previews the brand ring. Tab to a radio to see its focus state layer.
+The ring carries selection: neutral when unselected, brand when selected. Hovering an unselected radio shows a neutral halo. Tab to a radio to see the focus treatment.
 
 <Canvas of={Stories.Selection} />
 
@@ -35,6 +45,6 @@ The Large dot currently takes `radio/dot-size-lg` (16), 67% of the control, wher
 ## Accessibility
 
 - A native `input type="radio"`. Radios sharing a `name` form one group with arrow-key navigation; wrap them in a `fieldset` with a `legend`.
-- **Known deviation:** focus is Material's state layer only, which does not reach 3:1 (WCAG 1.4.11). Button and Checkbox use a ring. See the Focus section of the spec.
+- Keyboard focus shows a halo and an outline. The group takes one tab stop.
 
 <ArgTypes of={Stories} />

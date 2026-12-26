@@ -10,6 +10,22 @@ A list of actions or options anchored to a trigger: an overflow menu on a bookin
 <Canvas of={Stories.Playground} />
 <Controls of={Stories.Playground} />
 
+## Web interactions
+
+Rows blend the resting label colour over the panel. Checked items deepen the checkmark, and destructive items deepen their label and icon. A submenu parent keeps its open fill while the child gets the layer. Keyboard focus adds a 2 px ring. Hover uses 8% and press replaces it at 10%.
+
+## Compare state layers
+
+Try a standard, checked or destructive row at 8% hover and 10% press. The check uses each brand’s accent. These inline samples keep the row visible while you adjust opacity. They do not open menus or run actions.
+
+<Canvas of={Stories.StateLayers} />
+
+## Pilot 7 · Submenu
+
+The web component uses **Contextual**. The parent keeps its open fill while a child receives the interaction layer. These inline menus compare 8% hover, 10% press and 10% focus with a 2 px ring. In Live, use the arrow keys to move between rows and Escape to return to the parent.
+
+<Canvas of={Stories.MultiTargetLayers} />
+
 ## Panel
 
 The panel opens 4 below the trigger, aligned to its start edge (or its end edge for an overflow menu), and flips above when there is no room. It hugs its widest row between 200 and 320. Destructive rows come last, after a divider, and take a red tint when highlighted.
@@ -27,7 +43,7 @@ Choosing an action closes the whole menu and returns focus to the trigger. The s
 
 - The trigger is a button with `aria-haspopup="menu"` and `aria-expanded`. Enter, Space or Down arrow open the menu with focus on the first row; Up arrow focuses the last.
 - `role="menu"` with `menuitem` rows, or `menuitemradio` with `aria-checked` for single-select. Section headers label their `group`; dividers are separators.
-- One highlight, shared by the pointer and the keyboard. A keyboard highlight adds the focus ring, because the grey fill alone is 1.09:1.
+- The pointer and keyboard move a single highlight. Keyboard focus adds a ring on the active row.
 - Disabled rows stay reachable by arrow keys so they are announced. Shortcuts use `aria-keyshortcuts`.
 - Esc, Tab or a click outside closes the menu.
 

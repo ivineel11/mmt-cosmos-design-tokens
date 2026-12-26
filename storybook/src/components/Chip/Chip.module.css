@@ -15,9 +15,6 @@
   --_label: var(--chip-label-unselected-default);
   --_secondary: var(--chip-secondary-text-default);
   --_icon: var(--chip-icon-unselected-default);
-  --_remove-bg-hover: var(--chip-remove-bg-unselected-hover);
-  --_remove-bg-pressed: var(--chip-remove-bg-unselected-pressed);
-  --_remove-icon-active: var(--chip-icon-unselected-default);
 
   position: relative;
   box-sizing: border-box;
@@ -30,21 +27,25 @@
 }
 .surface[data-bordered="true"] { --_border-shown: var(--_border); }
 
-.surface:has(.main:enabled:hover) { --_bg: var(--chip-bg-unselected-hover); --_border: var(--chip-border-unselected-hover); }
-.surface:has(.main:enabled:active) { --_bg: var(--chip-bg-unselected-pressed); --_border: var(--chip-border-unselected-pressed); }
-
 .surface[data-selected="true"] {
   --_bg: var(--chip-bg-selected-default);
   --_border: var(--chip-border-selected-default);
   --_label: var(--chip-label-selected-default);
   --_icon: var(--chip-icon-selected-default);
-  --_remove-bg-hover: var(--chip-remove-bg-selected-hover);
-  --_remove-bg-pressed: var(--chip-remove-bg-selected-pressed);
-  /* The remove circle uses the pressed tint, where icon-selected-default is too light. */
-  --_remove-icon-active: var(--chip-icon-selected-pressed);
 }
-.surface[data-selected="true"]:has(.main:hover) { --_bg: var(--chip-bg-selected-hover); --_border: var(--chip-border-selected-hover); --_label: var(--chip-label-selected-hover); --_icon: var(--chip-icon-selected-hover); }
-.surface[data-selected="true"]:has(.main:active) { --_bg: var(--chip-bg-selected-pressed); --_border: var(--chip-border-selected-pressed); --_label: var(--chip-label-selected-pressed); --_icon: var(--chip-icon-selected-pressed); }
+
+/* Single-target chips share one wash across both orientations. Removable
+   chips keep their independent body and Remove targets below. */
+.surface:has(.main:where(:only-child:enabled)) {
+  --_body-layer: 0%;
+  --_bg: color-mix(in srgb, var(--chip-label-unselected-default) var(--_body-layer), var(--chip-bg-unselected-default));
+}
+.surface[data-selected="true"]:has(.main:only-child:enabled) {
+  --_bg: color-mix(in srgb, var(--chip-label-selected-default) var(--_body-layer), var(--chip-bg-selected-default));
+  --_label: color-mix(in srgb, var(--color-text-primary) var(--_body-layer), var(--chip-label-selected-default));
+  --_icon: color-mix(in srgb, var(--color-icon-primary) var(--_body-layer), var(--chip-icon-selected-default));
+  --_border: color-mix(in srgb, var(--color-border-inverse) var(--_body-layer), var(--chip-border-selected-default));
+}
 
 /* Disabled collapses to the neutral ramp, selected or not. */
 .surface[data-disabled="true"] {
@@ -191,7 +192,25 @@
 .image { flex: none; width: var(--_image); height: var(--_image); object-fit: cover; border-radius: var(--chip-image-radius); }
 .image[data-shape="square"] { border-radius: var(--chip-image-radius-square); }
 
-/* Remove: a circle the size of the glyph, filled only while it is hovered or pressed. */
+/* Contextual: the two buttons draw over the same resting fill. Keyboard
+   focus wins over a parked pointer, so the two washes never stack. */
+.root:has(.remove:enabled) {
+  --_rest: var(--chip-bg-unselected-default);
+  --_body-layer: 0%;
+  --_remove-layer: 0%;
+  --_bg: color-mix(in srgb, var(--_label) var(--_body-layer), var(--_rest));
+}
+.root[data-selected="true"]:has(.remove:enabled) { --_rest: var(--chip-bg-selected-default); }
+@media (hover: hover) {
+  .surface:has(.main:enabled:hover):where(:not(:has(.remove:focus-visible))) { --_body-layer: calc(var(--opacity-state-layer-hover) * 100%); }
+  .root:has(.remove:hover):where(:not(:has(.main:focus-visible))) { --_remove-layer: calc(var(--opacity-state-layer-hover) * 100%); }
+}
+.surface:has(.main:enabled:focus-visible) { --_body-layer: calc(var(--opacity-state-layer-focus) * 100%); }
+.root:has(.remove:focus-visible) { --_remove-layer: calc(var(--opacity-state-layer-focus) * 100%); }
+.surface:has(.main:enabled:active) { --_body-layer: calc(var(--opacity-state-layer-pressed) * 100%); --_remove-layer: 0%; }
+.root:has(.remove:enabled:active) { --_remove-layer: calc(var(--opacity-state-layer-pressed) * 100%); --_body-layer: 0%; }
+
+/* The circle is the size of the glyph. Its hit area stays independent. */
 .remove {
   position: relative;
   z-index: 1;
@@ -217,8 +236,7 @@
   height: max(100%, var(--chip-remove-min-touch-target));
   transform: translate(-50%, -50%);
 }
-.remove:enabled:hover { background: var(--_remove-bg-hover); color: var(--_remove-icon-active); }
-.remove:enabled:active { background: var(--_remove-bg-pressed); color: var(--_remove-icon-active); }
+.remove:enabled { background: color-mix(in srgb, var(--_icon) var(--_remove-layer), var(--_bg)); }
 .remove:disabled { cursor: not-allowed; }
 .remove:focus { outline: none; }
 .remove:focus-visible { outline: var(--chip-focus-ring-width) solid var(--chip-focus-ring); outline-offset: var(--chip-focus-ring-offset); }

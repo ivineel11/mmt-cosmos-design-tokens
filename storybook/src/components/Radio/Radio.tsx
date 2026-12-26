@@ -1,4 +1,5 @@
 import { useId, type InputHTMLAttributes } from "react";
+import layer from "../ChoiceLayer.module.css";
 import styles from "./Radio.module.css";
 
 export type RadioProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "size"> & {
@@ -23,7 +24,7 @@ export function Radio({ label, description, size = "medium", invalid = false, di
   const descriptionId = description ? `${inputId}-description` : undefined;
   const Wrapper = wrapper;
   return (
-    <Wrapper className={[styles.root, className].filter(Boolean).join(" ")} data-size={size} data-invalid={invalid} data-disabled={disabled}>
+    <Wrapper className={[styles.root, layer.field, className].filter(Boolean).join(" ")} data-size={size} data-invalid={invalid} data-disabled={disabled}>
       <input
         {...rest}
         id={inputId}

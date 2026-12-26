@@ -88,7 +88,16 @@
   z-index: 1;
 }
 .track { left: 0; right: 0; background: var(--_track-inactive); }
-.fill { background: var(--_track-active); }
+/* The active rail darkens as the halo appears. Only the interacting thumb
+   paints a halo in range mode. Grow uses the same rail without a halo. */
+.row:has(.thumb[data-state="dragged"]) { --_rail-layer: var(--opacity-state-layer-dragged); }
+.row:has(.thumb[data-state="pressed"]) { --_rail-layer: var(--opacity-state-layer-pressed); }
+@media (hover: hover) {
+  .row:has(.thumb[data-state="hover"]) { --_rail-layer: var(--opacity-state-layer-hover); }
+}
+.fill {
+  background: color-mix(in srgb, var(--color-control-inverse) calc(var(--_rail-layer, var(--opacity-0)) * 100%), var(--_track-active));
+}
 
 .tick {
   position: absolute;
@@ -120,14 +129,13 @@
   z-index: 0;
   width: var(--_halo);
   height: var(--_halo);
-  background: transparent;
+  background: var(--_track-active);
   scale: 0.8;
   opacity: 0;
   transition: opacity var(--slider-halo-duration) var(--slider-halo-easing), scale var(--slider-halo-duration) var(--slider-halo-easing);
   pointer-events: none;
 }
-.halo[data-state="hover"] { background: var(--slider-halo-hover); opacity: 1; scale: 1; }
-.halo[data-state="pressed"] { background: var(--slider-halo-pressed); opacity: 1; scale: 1; }
+.halo:not([data-state="default"]) { opacity: var(--_rail-layer, var(--opacity-0)); scale: 1; }
 
 .thumb {
   z-index: 2;
@@ -148,9 +156,11 @@
   height: var(--_row);
   transform: translate(-50%, -50%);
 }
-.thumb[data-state="hover"] { background: var(--slider-thumb-hover); box-shadow: var(--slider-thumb-shadow-raised); }
-.thumb[data-state="pressed"] { box-shadow: var(--slider-thumb-shadow-raised); }
-.root[data-press="grow"] .thumb[data-state="pressed"] { scale: calc(var(--_thumb-pressed) / var(--_thumb)); }
+@media (hover: hover) {
+  .thumb[data-state="hover"] { box-shadow: var(--slider-thumb-shadow-raised); }
+}
+.thumb:is([data-state="pressed"], [data-state="dragged"]) { box-shadow: var(--slider-thumb-shadow-raised); }
+.root[data-press="grow"] .thumb:is([data-state="pressed"], [data-state="dragged"]) { scale: calc(var(--_thumb-pressed) / var(--_thumb)); }
 .root[data-disabled="true"] .thumb { background: var(--slider-thumb-disabled); box-shadow: none; }
 .thumb:focus { outline: none; }
 .thumb[data-focus-visible="true"] { outline: var(--slider-focus-ring-width) solid var(--slider-focus-ring); outline-offset: var(--slider-focus-ring-offset); }

@@ -95,6 +95,8 @@
 }
 
 .control {
+  position: relative;
+  --_choice-ink: var(--color-border-strong);
   box-sizing: border-box;
   display: grid;
   place-items: center;
@@ -114,44 +116,31 @@
 .input:focus-visible + .control { outline: var(--checkbox-focus-ring-width) solid var(--checkbox-focus-ring); outline-offset: var(--checkbox-focus-ring-offset); }
 .root[data-invalid="true"] .input:focus-visible + .control { outline-color: var(--checkbox-focus-ring-error); }
 
+.input:is(:checked, :indeterminate) + .control { --_choice-ink: var(--checkbox-bg-selected-default); }
+.root[data-invalid="true"] .control { --_choice-ink: var(--checkbox-bg-selected-error-default); }
+
 /* Colours by selection x intent x state. Checked and indeterminate share the selected ramp. */
 .root .input:enabled:not(:checked):not(:indeterminate) + .control { --_bg: var(--checkbox-bg-unselected-default); }
-.root:hover .input:enabled:not(:checked):not(:indeterminate) + .control { --_bg: var(--checkbox-bg-unselected-hover); }
-.root:active .input:enabled:not(:checked):not(:indeterminate) + .control { --_bg: var(--checkbox-bg-unselected-pressed); }
 .root .input:disabled:not(:checked):not(:indeterminate) + .control { --_bg: var(--checkbox-bg-unselected-disabled); }
-.root .input:enabled:is(:checked, :indeterminate) + .control { --_bg: var(--checkbox-bg-selected-default); }
-.root:hover .input:enabled:is(:checked, :indeterminate) + .control { --_bg: var(--checkbox-bg-selected-hover); }
-.root:active .input:enabled:is(:checked, :indeterminate) + .control { --_bg: var(--checkbox-bg-selected-pressed); }
+.root .input:enabled:is(:checked, :indeterminate) + .control {
+  --_bg: color-mix(in srgb, var(--color-icon-primary) calc(var(--_choice-opacity) * 100%), var(--checkbox-bg-selected-default));
+}
 .root .input:disabled:is(:checked, :indeterminate) + .control { --_bg: var(--checkbox-bg-selected-disabled); }
 .root[data-invalid="true"] .input:enabled:not(:checked):not(:indeterminate) + .control { --_bg: var(--checkbox-bg-unselected-error-default); }
-.root[data-invalid="true"]:hover .input:enabled:not(:checked):not(:indeterminate) + .control { --_bg: var(--checkbox-bg-unselected-error-hover); }
-.root[data-invalid="true"]:active .input:enabled:not(:checked):not(:indeterminate) + .control { --_bg: var(--checkbox-bg-unselected-error-pressed); }
 .root[data-invalid="true"] .input:disabled:not(:checked):not(:indeterminate) + .control { --_bg: var(--checkbox-bg-unselected-error-disabled); }
 .root[data-invalid="true"] .input:enabled:is(:checked, :indeterminate) + .control { --_bg: var(--checkbox-bg-selected-error-default); }
-.root[data-invalid="true"]:hover .input:enabled:is(:checked, :indeterminate) + .control { --_bg: var(--checkbox-bg-selected-error-hover); }
-.root[data-invalid="true"]:active .input:enabled:is(:checked, :indeterminate) + .control { --_bg: var(--checkbox-bg-selected-error-pressed); }
 .root[data-invalid="true"] .input:disabled:is(:checked, :indeterminate) + .control { --_bg: var(--checkbox-bg-selected-error-disabled); }
 .root .input:enabled:not(:checked):not(:indeterminate) + .control { --_border: var(--checkbox-border-unselected-default); }
-.root:hover .input:enabled:not(:checked):not(:indeterminate) + .control { --_border: var(--checkbox-border-unselected-hover); }
-.root:active .input:enabled:not(:checked):not(:indeterminate) + .control { --_border: var(--checkbox-border-unselected-pressed); }
 .root .input:disabled:not(:checked):not(:indeterminate) + .control { --_border: var(--checkbox-border-unselected-disabled); }
-.root .input:enabled:is(:checked, :indeterminate) + .control { --_border: var(--checkbox-border-selected-default); }
-.root:hover .input:enabled:is(:checked, :indeterminate) + .control { --_border: var(--checkbox-border-selected-hover); }
-.root:active .input:enabled:is(:checked, :indeterminate) + .control { --_border: var(--checkbox-border-selected-pressed); }
+.root .input:enabled:is(:checked, :indeterminate) + .control {
+  --_border: color-mix(in srgb, var(--color-icon-primary) calc(var(--_choice-opacity) * 100%), var(--checkbox-border-selected-default));
+}
 .root .input:disabled:is(:checked, :indeterminate) + .control { --_border: var(--checkbox-border-selected-disabled); }
 .root[data-invalid="true"] .input:enabled:not(:checked):not(:indeterminate) + .control { --_border: var(--checkbox-border-unselected-error-default); }
-.root[data-invalid="true"]:hover .input:enabled:not(:checked):not(:indeterminate) + .control { --_border: var(--checkbox-border-unselected-error-hover); }
-.root[data-invalid="true"]:active .input:enabled:not(:checked):not(:indeterminate) + .control { --_border: var(--checkbox-border-unselected-error-pressed); }
 .root[data-invalid="true"] .input:disabled:not(:checked):not(:indeterminate) + .control { --_border: var(--checkbox-border-unselected-error-disabled); }
 .root[data-invalid="true"] .input:enabled:is(:checked, :indeterminate) + .control { --_border: var(--checkbox-border-selected-error-default); }
-.root[data-invalid="true"]:hover .input:enabled:is(:checked, :indeterminate) + .control { --_border: var(--checkbox-border-selected-error-hover); }
-.root[data-invalid="true"]:active .input:enabled:is(:checked, :indeterminate) + .control { --_border: var(--checkbox-border-selected-error-pressed); }
 .root[data-invalid="true"] .input:disabled:is(:checked, :indeterminate) + .control { --_border: var(--checkbox-border-selected-error-disabled); }
 .root .input:enabled:is(:checked, :indeterminate) + .control { --_icon: var(--checkbox-icon-selected-default); }
-.root:hover .input:enabled:is(:checked, :indeterminate) + .control { --_icon: var(--checkbox-icon-selected-hover); }
-.root:active .input:enabled:is(:checked, :indeterminate) + .control { --_icon: var(--checkbox-icon-selected-pressed); }
 .root .input:disabled:is(:checked, :indeterminate) + .control { --_icon: var(--checkbox-icon-selected-disabled); }
 .root[data-invalid="true"] .input:enabled:is(:checked, :indeterminate) + .control { --_icon: var(--checkbox-icon-selected-error-default); }
-.root[data-invalid="true"]:hover .input:enabled:is(:checked, :indeterminate) + .control { --_icon: var(--checkbox-icon-selected-error-hover); }
-.root[data-invalid="true"]:active .input:enabled:is(:checked, :indeterminate) + .control { --_icon: var(--checkbox-icon-selected-error-pressed); }
 .root[data-invalid="true"] .input:disabled:is(:checked, :indeterminate) + .control { --_icon: var(--checkbox-icon-selected-error-disabled); }

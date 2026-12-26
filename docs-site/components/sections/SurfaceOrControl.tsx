@@ -28,8 +28,8 @@ const RULES: { title: string; body: ReactNode }[] = [
     title: "Rows are controls.",
     body: (
       <>
-        A menu item or list row is transparent at rest, so its container shows through. Hovered or
-        pressed, it behaves like a control and takes a control token: <Code>control-hover</Code> and{" "}
+        A menu item or list row shows its container at rest. Web rows blend a layer over the
+        container on hover and press. The solid palette uses <Code>control-hover</Code> and{" "}
         <Code>control-pressed</Code>, or <Code>control-danger-subtlest-hover</Code> for a
         destructive item. Surface hover and pressed steps are only for a card or section that is
         tappable as a whole. No component has one yet, so those steps and their text and icon pairs

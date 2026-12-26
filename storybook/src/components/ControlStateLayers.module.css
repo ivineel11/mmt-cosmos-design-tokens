@@ -1,0 +1,33 @@
+/* Use a single painted control in the real panel. The panel and surrounding
+   actions keep their own surface colours, typography and focus indicators. */
+.panel [data-type="rich"] { --_available: 100%; width: 100%; text-align: start; }
+.panel [data-appearance] { transition: none; }
+[data-target="Action"] .panel [data-action],
+[data-target="Close"] .panel button[aria-label],
+[data-target="Primary"] .panel [data-type="rich"] button:not([aria-label]):last-child,
+[data-target="Secondary"] .panel [data-type="rich"] button:first-child:not([aria-label]) {
+  background: var(--sample-bg);
+  color: var(--sample-label);
+}
+
+/* Keep the thumb's native movement. Only colour needs to change immediately
+   for the slider values and the measured samples to agree. */
+.segments [role="radiogroup"] > span {
+  transition-property: translate, scale;
+}
+.segments [data-dragging="true"] > span { transition-property: scale; }
+@media (prefers-reduced-motion: reduce) {
+  .segments [role="radiogroup"] > span { transition: none; }
+}
+.segments[data-selected="true"] [role="radiogroup"] > span {
+  --_thumb-border: var(--sample-border, transparent);
+  background: var(--sample-bg);
+}
+.segments[data-selected="true"] [role="radiogroup"] button[data-active="true"],
+.segments[data-selected="false"] button[data-active="false"] {
+  color: var(--sample-label);
+}
+.segments[data-selected="true"] button[data-active="true"] svg,
+.segments[data-selected="false"] button[data-active="false"] svg { color: var(--sample-icon); }
+.segments[data-selected="false"] button[data-active="false"] { background: var(--sample-bg); }
+.segments:has([data-hide-icons="true"]) ~ small [data-pair="Icon"] { display: none; }

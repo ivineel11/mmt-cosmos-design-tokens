@@ -239,6 +239,8 @@ A leading circle, avatar or thumbnail makes a one-line Comfortable row 12 + 40 +
 
 ## Color
 
+**Web state layers.** Links and action rows blend the title colour over their container. Checkbox, radio and switch rows use Combined feedback on both the row and its control. Static rows stay clear when their trailing button is active. [Hover and press](../docs/design-decisions.md#11-opacity-tokens) use 8% and 10% respectively. The tables below document the underlying palette.
+
 Token names follow `list/{element}-{state}`. Hover, Pressed and Focus only change the row fill (and add the ring on Focus); Disabled changes everything else.
 
 | State | Row fill | Title | Supporting, third line, meta | Leading icon | Chevron |

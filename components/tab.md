@@ -152,7 +152,9 @@ The focus ring sits inside the tab rather than outside, because neighbouring tab
 
 ## Color
 
-Token names follow `tab/{property}-{selected|unselected}-{state}`. Focus uses the `default` colours plus the ring. Disabled has one token per property, whatever the selection.
+**Web state layers.** Fixed, scrollable and automatic layouts use Independent feedback. Only the target tab receives a layer. A selected target deepens its label, icon and underline together. Moving focus leaves selection and badges in place. [Hover and press](../docs/design-decisions.md#11-opacity-tokens) use 8% and 10% respectively. The tables below document the underlying palette.
+
+Token names follow `tab/{property}-{selected|unselected}-{state}`. Disabled has one token per property, whatever the selection.
 
 | State | Fill | Label unselected / selected | Icon unselected / selected |
 |---|---|---|---|

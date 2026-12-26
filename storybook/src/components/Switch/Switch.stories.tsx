@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useId, useState } from "react";
+import { FormStateLayers } from "../FormStateLayers";
 import { Matrix } from "../storybook-helpers";
 import { Switch } from "./Switch";
 
@@ -17,6 +18,12 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
+
+export const StateLayers: Story = {
+  name: "Under test: state layers",
+  parameters: { layout: "fullscreen", controls: { disable: true } },
+  render: () => <FormStateLayers initial="Switch" />,
+};
 
 /** Off and on, enabled and disabled, with and without the glyph. Hover and press it to see the states. */
 export const States: Story = {

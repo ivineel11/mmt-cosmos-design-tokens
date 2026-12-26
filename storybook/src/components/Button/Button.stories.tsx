@@ -1,7 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
+import { useGlobals } from "storybook/preview-api";
+import type { BrandId } from "../../../../dist/web/brands";
 import { ICON_NAMES } from "../Icon/paths";
 import { InverseSection, Matrix } from "../storybook-helpers";
 import { Button, type ButtonProps } from "./Button";
+import { ButtonStateLayers } from "./ButtonStateLayers";
 
 const HIERARCHIES = ["primary", "secondary", "tertiary", "text"] as const;
 const SIZES = ["large", "medium", "small"] as const;
@@ -25,6 +29,19 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
+
+/** Compare the shipped colours with two layer recipes without changing the Button API. */
+export const StateLayers: Story = {
+  name: "Under test: state layers",
+  parameters: { layout: "fullscreen", controls: { disable: true } },
+  render: function StateLayersStory() {
+    const [globals, updateGlobals] = useGlobals();
+    // Docs opened directly in iframe.html have no Storybook toolbar to update.
+    const [brand, setBrand] = useState<BrandId>(globals.brand);
+    if (window.parent === window) return <ButtonStateLayers brand={brand} onBrandChange={setBrand} />;
+    return <ButtonStateLayers brand={globals.brand} onBrandChange={(brand) => updateGlobals({ brand })} />;
+  },
+};
 
 /** Every hierarchy and size, at rest and disabled. Mirrors the Figma showcase with placeholder copy. */
 export const Hierarchies: Story = {

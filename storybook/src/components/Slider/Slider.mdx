@@ -10,6 +10,16 @@ Picks a value, or a range, by dragging a white, raised thumb along a track: pric
 <Canvas of={Stories.Playground} />
 <Controls of={Stories.Playground} />
 
+## Web interactions
+
+The active rail darkens as the targeted thumb shows its brand halo. Dragging replaces press with a 16% layer. Grow uses the same rail change and enlarges the thumb with no halo. The thumb stays white in both styles. Hover uses 8% and press replaces it at 10%.
+
+## Compare state layers
+
+Compare the brand halo at 8% hover, 10% press and 16% drag. Hold a thumb, then move it to see the drag replace the press. Try both thumbs on a range slider or switch to Grow.
+
+<Canvas of={Stories.StateLayers} />
+
 ## Types
 
 Continuous moves freely; Discrete snaps to `step` and can show a tick at each step (12 steps or fewer). Range thumbs never cross and stay `minGap` apart. Hover, press and focus a thumb to see its states; the tooltip shows while a thumb is held or keyboard-focused.

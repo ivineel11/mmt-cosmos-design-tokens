@@ -1,0 +1,40 @@
+/* Retain the input and label. Swap just the drawn control for its two
+   Material layers, scaled from the 24-unit source frame. */
+.symbol[data-selection] [data-size] input + span {
+  position: relative;
+  background: transparent;
+  border: none;
+  outline: none;
+}
+.symbol[data-selection] [data-size] input[type] + span > * { display: none; }
+.symbol[data-selection] [data-size][data-disabled] input[type] + span::before {
+  content: "";
+  position: absolute;
+  inset: calc(100% * 4.25 / 24);
+  width: auto;
+  height: auto;
+  border-radius: calc(100% * 1.05 / 15.5);
+  background: var(--plate);
+  opacity: 1;
+  transform: none;
+  z-index: auto;
+}
+.symbol[data-selection] [data-size][data-disabled] input[type="radio"] + span::before {
+  inset: calc(100% * 3.25 / 24);
+  border-radius: var(--radius-full);
+}
+.symbol[data-selection] input + span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  mask: var(--symbol) center / contain no-repeat;
+  background: var(--glyph);
+}
+.symbol[data-selection="Unchecked"] { --symbol: url("./material-glyphs/unchecked.svg"); }
+.symbol[data-selection="Checked"] { --symbol: url("./material-glyphs/checked.svg"); }
+.symbol[data-selection="Indeterminate"] { --symbol: url("./material-glyphs/indeterminate.svg"); }
+.symbol[data-selection="Unselected"] { --symbol: url("./material-glyphs/unselected.svg"); }
+.symbol[data-selection="Selected"] { --symbol: url("./material-glyphs/selected.svg"); }
+@media (forced-colors: active) {
+  .symbol input + span::after { forced-color-adjust: none; background: CanvasText; }
+}

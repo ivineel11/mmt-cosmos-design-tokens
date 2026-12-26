@@ -8,10 +8,12 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   font-family: var(--body-large-regular-font-family), system-ui, sans-serif;
-  --_bg: var(--input-bg-default);
+  --_surface: var(--input-bg-default);
   --_border: var(--input-border-default);
   --_border-width: var(--input-border-width);
-  --_label: var(--input-label-default);
+  --_label-ink: var(--input-label-default);
+  --_field-ring: var(--input-border-active);
+  --_action-ring: var(--input-focus-ring);
   --_value: var(--input-value-default);
   --_prefix: var(--input-prefix-default);
   --_caret: var(--input-caret-default);
@@ -20,6 +22,9 @@
 }
 
 .field {
+  --_field-layer: 0%;
+  --_bg: color-mix(in srgb, var(--_label-ink) var(--_field-layer), var(--_surface));
+  --_label: color-mix(in srgb, var(--color-text-primary) var(--_field-layer), var(--_label-ink));
   position: relative;
   box-sizing: border-box;
   display: flex;
@@ -123,6 +128,7 @@
 
 /* The trailing button keeps the 24px glyph and reaches a 48px hit area without moving it. */
 .action {
+  --_action-ink: var(--input-icon-default);
   position: relative;
   z-index: 1;
   display: grid;
@@ -131,7 +137,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  background: none;
+  border-radius: var(--input-focus-ring-radius);
   cursor: pointer;
 }
 .action::before {
@@ -139,7 +145,24 @@
   position: absolute;
   inset: calc((var(--input-icon-size) - var(--input-touch-target)) / 2);
 }
-.action:focus-visible { outline: var(--input-focus-ring-width) solid var(--input-focus-ring); outline-offset: var(--input-focus-ring-offset); border-radius: var(--input-focus-ring-radius); }
+/* A nested action paints a second layer over the field. The flag, dial code
+   and chevron share a single action, with the divider outside its halo. */
+.countryAction { --_action-ink: var(--input-country-code); border-radius: var(--radius-xs); }
+:is(.action, .countryAction) {
+  --_action-layer: 0%;
+  --_halo: color-mix(in srgb, var(--_action-ink) var(--_action-layer), var(--_bg));
+  background: var(--_halo);
+  box-shadow: 0 0 0 var(--space-2xs) var(--_halo);
+}
+@media (hover: hover) {
+  .action:enabled:hover, .countryAction:hover { --_action-layer: calc(var(--opacity-state-layer-hover) * 100%); }
+}
+.action:enabled:focus-visible, .countryAction:has(select:focus-visible) {
+  --_action-layer: calc(var(--opacity-state-layer-focus) * 100%);
+  outline: var(--input-focus-ring-width) solid var(--_action-ring);
+  outline-offset: var(--space-2xs);
+}
+.action:enabled:active, .countryAction:has(select:active) { --_action-layer: calc(var(--opacity-state-layer-pressed) * 100%); }
 
 .supporting {
   display: flex;
@@ -171,33 +194,41 @@
 .root[data-readonly="true"] .input { cursor: pointer; }
 .root[data-readonly="true"] .input { caret-color: transparent; }
 
-/*
- * States. Hover is pointer-only. Pressed shows while a finger or pointer is down and the
- * field is not yet active, which on touch screens is the moment before focus lands.
- * Active (Typing too) is focus, and thickens the outline.
- */
+/* Hover and press keep the resting outline, including the error outline.
+   Focus belongs to either the text input or its action, never both. */
 @media (hover: hover) {
-  .root:not([data-disabled="true"]) .field:hover:not(:focus-within) { --_border: var(--input-border-hover); }
-  .root[data-invalid="true"] .field:hover:not(:focus-within) { --_border: var(--input-border-error-hover); }
+  .root[data-disabled="false"] .field:hover:where(:not(:focus-within), :has(.action, .countryAction)) {
+    --_field-layer: calc(var(--opacity-state-layer-hover) * 100%);
+  }
 }
-.root:not([data-disabled="true"]) .field:active:not(:focus-within) { --_bg: var(--input-bg-pressed); --_border: var(--input-border-pressed); }
-.root[data-invalid="true"] .field:active:not(:focus-within) { --_bg: var(--input-bg-error-pressed); --_border: var(--input-border-error-pressed); }
-.field:focus-within { --_border: var(--input-border-active); --_border-width: var(--input-border-width-active); }
+.root[data-disabled="false"] .field:has(:focus-visible):where(:has(.action, .countryAction)) {
+  --_field-layer: calc(var(--opacity-state-layer-focus) * 100%);
+}
+.root[data-disabled="false"] .field:active { --_field-layer: calc(var(--opacity-state-layer-pressed) * 100%); }
+.field:has(.input:focus-visible):not(:active) {
+  --_border: var(--_field-ring);
+  --_border-width: var(--input-border-width-active);
+}
+.field:has(.action, .countryAction):has(.input:focus-visible):not(:active) {
+  --_border: var(--_action-ring);
+  --_border-width: var(--input-focus-ring-width);
+}
 
 .root[data-invalid="true"] {
-  --_bg: var(--input-bg-error);
+  --_surface: var(--input-bg-error);
   --_border: var(--input-border-error-default);
-  --_label: var(--input-label-error);
+  --_label-ink: var(--input-label-error);
+  --_field-ring: var(--input-border-error-active);
+  --_action-ring: var(--input-border-error-active);
   --_caret: var(--input-caret-error);
   --_supporting: var(--input-supporting-error);
 }
-.root[data-invalid="true"] .field:focus-within { --_border: var(--input-border-error-active); }
 
 /* Disabled wins over invalid: Input only sets data-invalid when the field is enabled. */
 .root[data-disabled="true"] {
-  --_bg: var(--input-bg-disabled);
+  --_surface: var(--input-bg-disabled);
   --_border: var(--input-border-disabled);
-  --_label: var(--input-label-disabled);
+  --_label-ink: var(--input-label-disabled);
   --_value: var(--input-value-disabled);
   --_prefix: var(--input-prefix-disabled);
   --_icon: var(--input-icon-disabled);

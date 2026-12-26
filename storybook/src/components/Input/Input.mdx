@@ -10,6 +10,24 @@ A single-line field with a centred label. The label floats when the field has a 
 <Canvas of={Stories.Playground} />
 <Controls of={Stories.Playground} />
 
+## Pilot 6.1 · Combined contrast
+
+Compare the 2 px ring against the field and action halo separately. Hover and press keep the resting field border. Both columns use 8% hover, 10% pressed and 10% focus. Adjust a slider to preview that state, or choose Live to test it.
+
+<Canvas of={Stories.CombinedContrast} />
+
+## Pilot 6 · Nested state layers
+
+Compare Clear, password visibility and the add traveller action. The field keeps its default border on hover and press. Compare the parent, the child and both together across all three brands. Choose Live to test the controls.
+
+<Canvas of={Stories.NestedLayers} />
+
+## Under test: state layers
+
+Compare field fills at 8% hover and 10% press. In the pilot, each field keeps its resting outline through both states, including the red outline on errors. Focus a live field to check its active outline.
+
+<Canvas of={Stories.StateLayers} />
+
 ## States
 
 Figma draws Value (Empty, Populated) and State (Default, Hover, Pressed, Active, Typing, Read-only, Disabled) as variants. In code, Value is whether the input holds text. Hover, Pressed and Active are `:hover`, `:active` before the field takes focus, and `:focus`. Typing is an active field with text, where `clearable` shows the Clear button. Read-only is `readOnly`, a picker trigger with a chevron and no caret. Disabled is the `disabled` attribute. `invalid` is the Error intent: the field takes a faint red fill, and the outline, label and message turn red. Disabled wins over invalid.

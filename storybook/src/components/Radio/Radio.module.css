@@ -109,59 +109,33 @@
 .dot { display: none; width: var(--_dot); height: var(--_dot); border-radius: var(--radio-radius); background: var(--_dot-color); }
 .input:checked + .control .dot { display: block; }
 
-/*
- * Focus is Material's state layer only: the content colour at 10%, twice the control
- * diameter, behind it. Below 3:1 by design (radio.md, Focus); accepted deviation.
- */
-.control::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: var(--_layer);
-  height: var(--_layer);
-  border-radius: var(--radio-radius);
-  background: var(--radio-state-layer-unselected);
-  opacity: 0;
-  transform: translate(-50%, -50%);
-  z-index: -1;
-  pointer-events: none;
+.control { --_choice-ink: var(--radio-state-layer-unselected); }
+.input:checked + .control { --_choice-ink: var(--radio-state-layer-selected); }
+.root[data-invalid="true"] .control { --_choice-ink: var(--radio-state-layer-error); }
+.input:focus-visible + .control {
+  outline: var(--stroke-focus) solid var(--color-border-focus);
+  outline-offset: var(--stroke-focus);
 }
-.root { isolation: isolate; }
-.input:focus-visible + .control::before { opacity: var(--radio-state-layer-opacity-focus); }
-.input:checked:focus-visible + .control::before { background: var(--radio-state-layer-selected); }
-.root[data-invalid="true"] .input:focus-visible + .control::before { background: var(--radio-state-layer-error); }
+.root[data-invalid="true"] .input:focus-visible + .control { outline-color: var(--radio-state-layer-error); }
 
-/* Interior is keyed by intent and state only; ring and dot also by selection. */
+/* The resting interior stays opaque. Only a selected brand ring and dot deepen. */
 .root .input:enabled + .control { --_bg: var(--radio-bg-default); }
-.root:hover .input:enabled + .control { --_bg: var(--radio-bg-hover); }
-.root:active .input:enabled + .control { --_bg: var(--radio-bg-pressed); }
 .root .input:disabled + .control { --_bg: var(--radio-bg-disabled); }
 .root[data-invalid="true"] .input:enabled + .control { --_bg: var(--radio-bg-error-default); }
-.root[data-invalid="true"]:hover .input:enabled + .control { --_bg: var(--radio-bg-error-hover); }
-.root[data-invalid="true"]:active .input:enabled + .control { --_bg: var(--radio-bg-error-pressed); }
 .root[data-invalid="true"] .input:disabled + .control { --_bg: var(--radio-bg-error-disabled); }
 .root .input:enabled:not(:checked) + .control { --_border: var(--radio-border-unselected-default); }
-.root:hover .input:enabled:not(:checked) + .control { --_border: var(--radio-border-unselected-hover); }
-.root:active .input:enabled:not(:checked) + .control { --_border: var(--radio-border-unselected-pressed); }
 .root .input:disabled:not(:checked) + .control { --_border: var(--radio-border-unselected-disabled); }
-.root .input:enabled:checked + .control { --_border: var(--radio-border-selected-default); }
-.root:hover .input:enabled:checked + .control { --_border: var(--radio-border-selected-hover); }
-.root:active .input:enabled:checked + .control { --_border: var(--radio-border-selected-pressed); }
+.root .input:enabled:checked + .control {
+  --_border: color-mix(in srgb, var(--color-icon-primary) calc(var(--_choice-opacity) * 100%), var(--radio-border-selected-default));
+}
 .root .input:disabled:checked + .control { --_border: var(--radio-border-selected-disabled); }
 .root[data-invalid="true"] .input:enabled:not(:checked) + .control { --_border: var(--radio-border-unselected-error-default); }
-.root[data-invalid="true"]:hover .input:enabled:not(:checked) + .control { --_border: var(--radio-border-unselected-error-hover); }
-.root[data-invalid="true"]:active .input:enabled:not(:checked) + .control { --_border: var(--radio-border-unselected-error-pressed); }
 .root[data-invalid="true"] .input:disabled:not(:checked) + .control { --_border: var(--radio-border-unselected-error-disabled); }
 .root[data-invalid="true"] .input:enabled:checked + .control { --_border: var(--radio-border-selected-error-default); }
-.root[data-invalid="true"]:hover .input:enabled:checked + .control { --_border: var(--radio-border-selected-error-hover); }
-.root[data-invalid="true"]:active .input:enabled:checked + .control { --_border: var(--radio-border-selected-error-pressed); }
 .root[data-invalid="true"] .input:disabled:checked + .control { --_border: var(--radio-border-selected-error-disabled); }
-.root .input:enabled:checked + .control { --_dot-color: var(--radio-dot-selected-default); }
-.root:hover .input:enabled:checked + .control { --_dot-color: var(--radio-dot-selected-hover); }
-.root:active .input:enabled:checked + .control { --_dot-color: var(--radio-dot-selected-pressed); }
+.root .input:enabled:checked + .control {
+  --_dot-color: color-mix(in srgb, var(--color-icon-primary) calc(var(--_choice-opacity) * 100%), var(--radio-dot-selected-default));
+}
 .root .input:disabled:checked + .control { --_dot-color: var(--radio-dot-selected-disabled); }
 .root[data-invalid="true"] .input:enabled:checked + .control { --_dot-color: var(--radio-dot-selected-error-default); }
-.root[data-invalid="true"]:hover .input:enabled:checked + .control { --_dot-color: var(--radio-dot-selected-error-hover); }
-.root[data-invalid="true"]:active .input:enabled:checked + .control { --_dot-color: var(--radio-dot-selected-error-pressed); }
 .root[data-invalid="true"] .input:disabled:checked + .control { --_dot-color: var(--radio-dot-selected-error-disabled); }

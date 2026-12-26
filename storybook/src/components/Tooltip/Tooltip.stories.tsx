@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Chip } from "../Chip/Chip";
 import photo from "../Chip/sample-photo.jpg";
 import { Icon } from "../Icon/Icon";
+import { ControlStateLayers } from "../ControlStateLayers";
 import { Matrix } from "../storybook-helpers";
 import helpers from "../storybook-helpers.module.css";
 import { Tooltip, TooltipBubble, type TooltipTriggerProps } from "./Tooltip";
@@ -28,6 +29,12 @@ type Story = StoryObj<typeof meta>;
 
 /** The bubble on its own. In product it floats over its trigger; see Examples. */
 export const Playground: Story = {};
+
+export const StateLayers: Story = {
+  name: "Under test: state layers",
+  parameters: { layout: "fullscreen", controls: { disable: true } },
+  render: () => <ControlStateLayers initial="Tooltip" />,
+};
 
 /** Plain and Rich on each surface, with placeholder copy. Hover a Rich action to see its states. */
 export const Surfaces: Story = {

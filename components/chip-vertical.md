@@ -153,6 +153,8 @@ Each trailing icon is one icon step below its text line height (12 in a 16 line,
 
 ## Color
 
+**Web state layers.** Vertical chips share the single-action Chip layer. Selection deepens the label, icon and border during interaction. Images and secondary text keep their resting colours. [Hover and press](../docs/design-decisions.md#11-opacity-tokens) use 8% and 10% respectively. The tables below document the underlying palette.
+
 The vertical chip uses the Chip colour tokens unchanged. See [Chip, Color](chip.md#color) for the full tables.
 
 | Part | Tokens |

@@ -1,4 +1,14 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Locator } from "@playwright/test";
+
+// Chromium can serialize a color-mix() fill as color(srgb …) even at 0% overlay.
+function fillRgba(control: Locator) {
+  return control.evaluate((el) => {
+    const ctx = new OffscreenCanvas(1, 1).getContext("2d")!;
+    ctx.fillStyle = getComputedStyle(el).backgroundColor;
+    ctx.fillRect(0, 0, 1, 1);
+    return Array.from(ctx.getImageData(0, 0, 1, 1).data);
+  });
+}
 
 test("A brand changes both fills and keeps the checkbox focus ring", async ({
   page,
@@ -15,11 +25,12 @@ test("A brand changes both fills and keeps the checkbox focus ring", async ({
     .getByRole("group", { name: "Button state" })
     .getByRole("button", { name: "Default" })
     .click();
-  for (const [brand, primitive, colour] of [
-    ["MakeMyTrip", "color.azure.700", "rgb(0, 136, 255)"],
-    ["myBiz", "color.pomegranate.400", "rgb(255, 73, 41)"],
-    ["Goibibo", "color.thunderbird.600", "rgb(244, 89, 0)"],
-  ]) {
+  for (const [brand, primitive, rgb] of [
+    ["MakeMyTrip", "color.azure.700", [0, 136, 255]],
+    ["myBiz", "color.pomegranate.400", [255, 73, 41]],
+    ["Goibibo", "color.thunderbird.600", [244, 89, 0]],
+  ] as const) {
+    const colour = `rgb(${rgb.join(", ")})`;
     await example.getByRole("combobox", { name: "Example brand" }).click();
     await page.getByRole("option", { name: brand }).click();
     await expect(roles.first()).toContainText(primitive);
@@ -34,7 +45,7 @@ test("A brand changes both fills and keeps the checkbox focus ring", async ({
       colour,
     );
     await expect(button).toHaveCSS("background-color", colour);
-    await expect(checkbox).toHaveCSS("background-color", colour);
+    await expect.poll(() => fillRgba(checkbox)).toEqual([...rgb, 255]);
     await expect(checkbox).toHaveCSS("outline-color", "rgb(0, 136, 255)");
   }
 });

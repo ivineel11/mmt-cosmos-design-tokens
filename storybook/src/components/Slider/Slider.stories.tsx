@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
+import { FormStateLayers } from "../FormStateLayers";
 import { Matrix } from "../storybook-helpers";
 import { Slider } from "./Slider";
 
@@ -22,6 +23,12 @@ const narrow: NonNullable<Story["decorators"]> = [(Story) => <div style={{ width
 
 /** Drag a thumb, tap the track, or focus a thumb and use the arrow keys. */
 export const Playground: Story = { decorators: narrow };
+
+export const StateLayers: Story = {
+  name: "Under test: state layers",
+  parameters: { layout: "fullscreen", controls: { disable: true } },
+  render: () => <FormStateLayers initial="Slider" />,
+};
 
 /** The preview follows the thumb. Only a completed interaction applies the price filter. */
 export const Budget: Story = {

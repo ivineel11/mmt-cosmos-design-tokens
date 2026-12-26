@@ -138,7 +138,7 @@ Every variant ships placeholder copy only. Realistic copy lives in the `Menu exa
   - Past the available height it scrolls inside, and the panel never grows past the viewport.
 - **Width.** The panel hugs its widest row between `menu/min-width` (200) and `menu/max-width` (320). Longer labels wrap to a second line. In Figma a new panel starts 258 wide (250 in Compact); resize it between 200 and 320 and the rows follow.
 - **Closing.** Choosing an action closes the whole menu, submenus included. So do Esc, a click or tap outside, Tab, and scrolling the page on mobile. Focus returns to the trigger, except when Tab moves it on.
-- **Highlight.** On web one row is highlighted at a time, by the pointer or by the arrow keys. The pointer and keyboard share the highlight, so the fill is the same. A keyboard highlight adds the focus ring, because the grey fill alone is 1.09:1 against the panel.
+- **Highlight.** The pointer and arrow keys move one highlight between rows. Keyboard focus adds a ring. When a submenu is open the parent keeps its open fill as the highlight moves into the child panel.
 - **Destructive rows** take a red tint on hover, focus and press. They are the last row, set apart by a divider. Deleting or cancelling something the user cannot get back still needs a confirmation dialog after the menu.
 - **Single-select.** The chosen row shows the check; its label does not change colour. Choosing a row moves the check and closes the menu. The trigger should show the current value ("Sort by: Price").
 - **Submenus** (web).
@@ -231,6 +231,8 @@ The label uses the label style, not body, because a row is a single-line control
 ---
 
 ## Color
+
+**Web state layers.** Rows blend the resting label colour over the panel. Checked items deepen the checkmark, and destructive items deepen their label and icon. A submenu parent keeps its open fill while the child gets the layer. Keyboard focus adds a 2 px ring. [Hover and press](../docs/design-decisions.md#11-opacity-tokens) use 8% and 10% respectively. The tables below document the underlying palette.
 
 Token names follow `menu/{element}-{intent}-{state}`, with the intent left out for Neutral.
 

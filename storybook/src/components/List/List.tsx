@@ -5,6 +5,7 @@ import { Checkbox } from "../Checkbox/Checkbox";
 import { Icon, type IconName } from "../Icon/Icon";
 import { Radio } from "../Radio/Radio";
 import { Switch } from "../Switch/Switch";
+import glyph from "../MaterialGlyph.module.css";
 import styles from "./List.module.css";
 
 type Density = "comfortable" | "compact";
@@ -136,7 +137,7 @@ export function ListItem({ title, supportingText, thirdLine, leading, trailing, 
       );
     else if (trailing.type === "button")
       trail = <Button label={trailing.label} aria-label={trailing.accessibleLabel} hierarchy="secondary" size={compact ? "small" : "medium"} isDisabled={disabled} onClick={trailing.onPress} />;
-    else trail = <Switch id={controlId} size={compact ? "small" : "medium"} checked={selected} disabled={disabled} onChange={(value) => onSelectedChange?.(value)} />;
+    else trail = <Switch className={styles.toggle} id={controlId} size={compact ? "small" : "medium"} checked={selected} disabled={disabled} onChange={(value) => onSelectedChange?.(value)} />;
   }
 
   const content = (
@@ -156,14 +157,17 @@ export function ListItem({ title, supportingText, thirdLine, leading, trailing, 
 
   const common = { className: styles.row, "data-lines": lines, "data-interactive": interactive, "data-disabled": disabled };
   let row: ReactNode;
-  if (selection || setting)
+  if (selection || setting) {
     // The whole row is the label of its control, so a tap anywhere toggles it.
+    const symbol = leading?.type === "checkbox" ? (selected ? "Checked" : "Unchecked")
+      : leading?.type === "radio" ? (selected ? "Selected" : "Unselected") : undefined;
     row = (
-      <label {...common} htmlFor={controlId}>
+      <label {...common} htmlFor={controlId} data-selection={symbol}
+        className={[styles.row, styles.choice, symbol && glyph.symbol].filter(Boolean).join(" ")}>
         {content}
       </label>
     );
-  else if (href)
+  } else if (href)
     row = (
       <a {...common} href={disabled ? undefined : href} aria-disabled={disabled || undefined}>
         {content}

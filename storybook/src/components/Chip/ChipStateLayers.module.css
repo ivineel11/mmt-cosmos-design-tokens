@@ -1,0 +1,49 @@
+/* Only the pilot overrides the component paints. Leave the resting chip intact
+   while interacting with the separate Remove control. */
+.matrix td[data-remove="false"] .sample .specimen[data-disabled="false"] {
+  --_bg: var(--sample-bg);
+  --_label: var(--sample-label);
+  --_icon: var(--sample-icon);
+  --_border: var(--sample-border);
+}
+.matrix td[data-remove="true"] .sample .specimen[data-disabled="false"] {
+  --_bg: var(--chip-bg-unselected-default);
+  --_label: var(--chip-label-unselected-default);
+  --_icon: var(--chip-icon-unselected-default);
+  --_border: var(--chip-border-unselected-default);
+}
+.matrix td[data-remove="true"] .sample .specimen[data-selected="true"] {
+  --_bg: var(--chip-bg-selected-default);
+  --_label: var(--chip-label-selected-default);
+  --_icon: var(--chip-icon-selected-default);
+  --_border: var(--chip-border-selected-default);
+}
+.matrix td[data-remove="true"] .specimen button:last-of-type:enabled {
+  background: var(--sample-bg);
+  color: var(--sample-icon);
+}
+.board .tuning {
+  border-top: var(--stroke-default) solid var(--color-border-secondary);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+}
+.board .matrix {
+  --sample-bg: var(--chip-bg-unselected-default);
+  --sample-label: var(--chip-label-unselected-default);
+  --sample-icon: var(--chip-icon-unselected-default);
+  --sample-border: var(--chip-border-unselected-default);
+  border-top: none;
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+}
+.board .matrix[data-grey="true"] {
+  --_canvas: var(--color-canvas-secondary);
+  --_line: var(--color-border);
+}
+.matrix table { table-layout: fixed; }
+.matrix :is(td, th) { padding-inline: var(--space-xs); }
+.matrix th:first-child { width: 16%; white-space: normal; }
+.matrix small { white-space: nowrap; }
+.sample { display: grid; place-items: center; }
+@container (width < 80ch) {
+  .matrix th:first-child { width: auto; }
+  .board .matrix tbody tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
