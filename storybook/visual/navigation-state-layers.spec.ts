@@ -130,7 +130,9 @@ test("the comparison uses the wide canvas and keeps controls reachable as states
   await page.setViewportSize({ width: 320, height: 800 });
   expect(await columns()).toBe(1);
   expect(await root.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
-  expect(await root.locator('td, small, [role="tablist"]').evaluateAll(items =>
-    items.every(item => item.scrollWidth <= item.clientWidth + 1)
-  )).toBe(true);
+  // ResizeObserver repositions the selected tab indicator after the columns reflow.
+  await expect.poll(() => root.locator('td, small, [role="tablist"]').evaluateAll(items =>
+    items.filter(item => item.scrollWidth > item.clientWidth + 1)
+      .map(item => [item.getAttribute("role") ?? item.tagName, item.scrollWidth, item.clientWidth])
+  )).toEqual([]);
 });
