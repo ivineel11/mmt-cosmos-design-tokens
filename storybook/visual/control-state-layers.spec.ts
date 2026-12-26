@@ -81,6 +81,9 @@ test("the live target follows the pointer and opacity changes carry across Pilot
   await verifyPaint(live, "Primary");
   await page.mouse.up();
   await expect(cell(root, "Pressed").first()).toHaveAttribute("data-target", "Primary");
+  // Switching brands replaces the rows. Keep the pointer off the new Live sample.
+  await page.mouse.move(0, 0);
+  await expect(live).toHaveAttribute("data-phase", "Default");
   await root.getByLabel("Brand").selectOption("mybiz");
   const palette = root.locator('[data-recipe="palette"] small');
   const before = await palette.allTextContents();
