@@ -1,6 +1,6 @@
 import { expect, test, type Locator } from "@playwright/test";
 import records from "../data/tokens.json";
-import { semanticColourCount } from "./token-counts";
+import { componentColourCount, semanticColourCount } from "./token-counts";
 
 test("Phone palette labels meet contrast on every opaque shade", async ({
   page,
@@ -496,7 +496,7 @@ test("Colour tokens group palettes, roles and component names, with scoped searc
   await expect(tabs.locator(".cg-token-count")).toHaveText([
     "172 tokens",
     `${semanticColourCount} tokens`,
-    "734 tokens",
+    `${componentColourCount} tokens`,
   ]);
   const primitive = tiers.getByRole("tabpanel", { name: "Primitive" });
   const semantic = tiers.getByRole("tabpanel", { name: "Semantic" });
