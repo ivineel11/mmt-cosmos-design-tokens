@@ -63,6 +63,20 @@ export const MultiTargetLayers: Story = {
 export const Comfortable: Story = { args: { open: true, onOpenChange: () => undefined } };
 export const Compact: Story = { args: { open: true, onOpenChange: () => undefined, density: "compact" } };
 
+/** Align the commands in the first group. The second group needs no icon space. */
+export const MixedIcons: Story = {
+  args: {
+    trigger: textTrigger("Trip options"),
+    items: [
+      { id: "save", label: "Save trip", icon: "bookmark" },
+      { id: "share", label: "Share trip", supportingText: "Send a copy" },
+      { type: "divider" },
+      { id: "rename", label: "Rename" },
+      { id: "delete", label: "Delete trip", destructive: true },
+    ],
+  },
+};
+
 function SortMenu() {
   const options = [
     { id: "popular", label: "Popularity" },

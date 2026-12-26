@@ -170,6 +170,32 @@ test("Choose travel options using the keyboard and interact with the preview", a
   await expect(demo.getByRole("tabpanel")).toContainText("Panaji");
 });
 
+test("Menu keeps mixed commands aligned and returns focus after a nested action", async ({
+  page,
+}) => {
+  await show(page, "menu");
+  await page
+    .getByRole("combobox", { name: "Mode", exact: true })
+    .selectOption("nested");
+  const demo = page.locator(".cg-demo");
+  const trigger = demo.getByRole("button", { name: "Trip options" });
+  await trigger.press("ArrowDown");
+  const menu = page.getByRole("menu");
+  // Measure the settled panel, not different frames of its scale transition.
+  await expect(menu).toHaveCSS("transform", "none");
+  const save = await menu.getByText("Save trip").boundingBox();
+  const share = await menu.getByText("Share trip").boundingBox();
+  expect(share!.x).toBe(save!.x);
+  await page.keyboard.press("s");
+  await expect(page.getByRole("menuitem", { name: "Share trip" })).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("menuitem", { name: "Email" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(demo.getByRole("status")).toHaveText("Email selected");
+  await expect(trigger).toBeFocused();
+  await expect(menu).toHaveCount(0);
+});
+
 test("Overlay actions return to the example", async ({ page }) => {
   const demo = page.locator(".cg-demo");
   await show(page, "menu");

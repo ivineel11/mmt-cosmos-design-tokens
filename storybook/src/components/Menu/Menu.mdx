@@ -12,7 +12,7 @@ A list of actions or options anchored to a trigger: an overflow menu on a bookin
 
 ## Web interactions
 
-Rows blend the resting label colour over the panel. Checked items deepen the checkmark, and destructive items deepen their label and icon. A submenu parent keeps its open fill while the child gets the layer. Keyboard focus adds a 2 px ring. Hover uses 8% and press replaces it at 10%.
+Rows blend the resting label colour over the panel. The same percentage deepens secondary text, icons, checks and destructive labels. Hover uses 8% and press replaces it at 10%. Keyboard focus uses 10% and a 2 px inset ring. Moving into a submenu leaves the parent at its open fill. Compare [all three brands in Figma](https://www.figma.com/design/byPBTSedTYOO0AYwmIlncH/Cosmos?node-id=3763-698).
 
 ## Compare state layers
 
@@ -28,14 +28,20 @@ The web component uses **Contextual**. The parent keeps its open fill while a ch
 
 ## Panel
 
-The panel opens 4 below the trigger, aligned to its start edge (or its end edge for an overflow menu), and flips above when there is no room. It hugs its widest row between 200 and 320. Destructive rows come last, after a divider, and take a red tint when highlighted.
+The panel opens 4 px below the trigger, aligned to its start edge (or its end edge for an overflow menu), and flips above when there is more room there. It follows the trigger on desktop and closes when the trigger leaves view. The panel hugs its widest row between 200 and 320 px, shrinking on narrow screens to keep an 8 px margin. Destructive rows come last, after a divider.
 
 <Canvas of={Stories.Comfortable} />
 <Canvas of={Stories.Compact} />
 
+## Mixed icons
+
+If any row in a group has an icon, the other rows reserve the same column. A divider or header starts a new group. Use `reserveIconSpace` to align an individual row with an icon in another group. In Figma, turn off **Show leading icon** before turning on **Reserve icon space**.
+
+<Canvas of={Stories.MixedIcons} />
+
 ## Examples
 
-Choosing an action closes the whole menu and returns focus to the trigger. The sort menu shows a check on the current option. On the context menu, hover or Right arrow opens the submenu beside its row; Left arrow or Esc closes it.
+Choosing an action closes the whole menu and returns focus to the trigger. The sort menu shows a check on the current option. On desktop, hover or Right arrow opens a floating submenu even in a narrow window. Left arrow or Esc returns to its parent row. On touch, the same panel shows the submenu with a Back row. Touch menus use Comfortable rows and hide shortcut hints.
 
 <Canvas of={Stories.Examples} />
 
@@ -45,6 +51,7 @@ Choosing an action closes the whole menu and returns focus to the trigger. The s
 - `role="menu"` with `menuitem` rows, or `menuitemradio` with `aria-checked` for single-select. Section headers label their `group`; dividers are separators.
 - The pointer and keyboard move a single highlight. Keyboard focus adds a ring on the active row.
 - Disabled rows stay reachable by arrow keys so they are announced. Shortcuts use `aria-keyshortcuts`.
-- Esc, Tab or a click outside closes the menu.
+- Type a letter to move to the next matching label. Tab and Shift+Tab close the menu and continue in page order from the trigger.
+- Esc closes the current level. An outside click closes the entire menu. Scrolling the page dismisses a touch menu, while scrolling inside the panel keeps it open.
 
 <ArgTypes of={Stories} />

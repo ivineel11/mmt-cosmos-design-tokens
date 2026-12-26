@@ -633,7 +633,7 @@ export const examples: Record<string, PlaygroundExample> = {
     usage:
       "Name the trigger for its contents. Keep frequent actions visible outside the menu and reserve compact density for pointers.",
     interaction:
-      "Open with Enter or the arrow keys. Move between items with Up and Down, use Right for a submenu and Escape to return focus.",
+      "Open with Enter. Move with Up and Down or type the first letter of a command. Right opens a submenu and Escape goes back. On touch, tap a row to open its commands in place and tap Back to return.",
     render: (v) => (
       <TripMenu
         key={v.Mode}

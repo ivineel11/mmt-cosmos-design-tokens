@@ -98,13 +98,14 @@ test("private optical insets follow Goibibo and remain inherited in myBiz", () =
   source.component.tooltip = {};
   source.component.chip = {};
   source.component.input = {};
+  source.component.menu = {};
   source.component["segmented-control"] = {};
   source.primitives.spacing = {};
-  for (const value of [0, 2, 4]) {
+  for (const value of [0, 2, 4, 12]) {
     source.primitives.spacing[value] = leaf(value + "px", "spacing");
     variables[value] = variable("p", "spacing/" + value, value);
   }
-  for (const value of [0.5, 1, 7, 7.5, 8.5, 9]) {
+  for (const value of [0.5, 1, 1.5, 7, 7.5, 8.5, 9, 11.5]) {
     const id = String(value).replace(".", "-");
     variables[id] = { ...variable("p", "optical-inset/" + id, value), hiddenFromPublishing: true };
   }
@@ -114,6 +115,15 @@ test("private optical insets follow Goibibo and remain inherited in myBiz", () =
     ["tooltip-action-bottom", "2", "0"],
     ["input-supporting-top", "7", "7-5"],
     ["input-supporting-bottom", "1", "0-5"],
+    ["menu-row-y-comfortable", "11-5", "12"],
+    ["menu-row-y-compact", "7-5", "7-5"],
+    ["menu-text-bottom-comfortable", "1", "0"],
+    ["menu-text-bottom-compact", "1", "1"],
+    ["menu-meta-bottom-compact", "1", "0"],
+    ["menu-support-gap-comfortable", "2", "1-5"],
+    ["menu-support-bottom-comfortable", "0", "0-5"],
+    ["menu-support-gap-compact", "1-5", "2"],
+    ["menu-support-bottom-compact", "0-5", "0"],
     ["segment-label-bottom-sm", "2", "1"],
     ["segment-label-bottom", "1", "1"],
     ["chip-label-bottom-sm", "2", "1"],
@@ -133,6 +143,7 @@ test("private optical insets follow Goibibo and remain inherited in myBiz", () =
   variables["segment-label-bottom-sm"].valuesByMode.base = alias("1");
   g.variableOverrides["tooltip-action-bottom"].ext = alias("2");
   g.variableOverrides["input-supporting-bottom"].ext = alias("1");
+  g.variableOverrides["menu-text-bottom-comfortable"].ext = alias("1");
   g.variableOverrides["chip-secondary-bottom-sm"].ext = alias("2");
   g.variableOverrides["chip-removable-top-sm"].ext = alias("0");
   variables["chip-removable-top"].valuesByMode.base = alias("0");
@@ -143,6 +154,7 @@ test("private optical insets follow Goibibo and remain inherited in myBiz", () =
   assert.match(errors, /MakeMyTrip\/optical-inset\/segment-label-bottom-sm expected/);
   assert.match(errors, /Goibibo\/optical-inset\/tooltip-action-bottom expected/);
   assert.match(errors, /Goibibo\/optical-inset\/input-supporting-bottom expected/);
+  assert.match(errors, /Goibibo\/optical-inset\/menu-text-bottom-comfortable expected/);
   assert.match(errors, /Goibibo\/optical-inset\/chip-secondary-bottom-sm expected/);
   assert.match(errors, /Goibibo\/optical-inset\/chip-removable-top-sm expected/);
   assert.match(errors, /MakeMyTrip\/optical-inset\/chip-removable-top expected/);

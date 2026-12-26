@@ -6,9 +6,9 @@ See [mappings](token-mappings.md) for aliases. Edit the role descriptions and co
 
 <!-- generated:totals -->
 
-[Primitives](#primitive-tokens-320) · [Semantic roles](#semantic-tokens-422) · [Components](#component-tokens-1127) · [Retired tokens](#retired-tokens)
+[Primitives](#primitive-tokens-320) · [Semantic roles](#semantic-tokens-422) · [Components](#component-tokens-1132) · [Retired tokens](#retired-tokens)
 
-**Totals:** 320 primitive tokens · 422 semantic tokens (294 colors + 1 typeface + 4 weight + 36 typography + 10 radius + 3 stroke + 8 icon + 14 space + 29 opacity + 7 shadow + 8 duration + 5 easing + 3 spring) · 1127 component tokens (300 `button/*` + 65 `checkbox/*` + 57 `radio/*` + 61 `input/*` + 85 `chip/*` + 117 `snackbar/*` + 42 `badge/*` + 45 `tab/*` + 62 `list/*` + 55 `switch/*` + 50 `segmented-control/*` + 68 `menu/*` + 47 `slider/*` + 73 `tooltip/*`) · **1977 values on web** · **2061 on iOS and Android** · **0 gradients**
+**Totals:** 320 primitive tokens · 422 semantic tokens (294 colors + 1 typeface + 4 weight + 36 typography + 10 radius + 3 stroke + 8 icon + 14 space + 29 opacity + 7 shadow + 8 duration + 5 easing + 3 spring) · 1132 component tokens (300 `button/*` + 65 `checkbox/*` + 57 `radio/*` + 61 `input/*` + 85 `chip/*` + 117 `snackbar/*` + 42 `badge/*` + 45 `tab/*` + 62 `list/*` + 55 `switch/*` + 50 `segmented-control/*` + 73 `menu/*` + 47 `slider/*` + 73 `tooltip/*`) · **1982 values on web** · **2066 on iOS and Android** · **0 gradients**
 
 <!-- /generated:totals -->
 
@@ -660,7 +660,7 @@ Composite `{ duration, bounce }` springs, for motion that follows a gesture or c
 | `spring.smooth` | Sheets, panels and cards settling after a drag, with no overshoot |
 | `spring.bouncy` | Rare moments only: a drag-to-dismiss release, a success confirmation |
 
-## Component tokens (1127)
+## Component tokens (1132)
 
 Component tokens are aliases onto the semantic tier, one key per property × variant × state. They exist so a Figma component can bind every visual property to a named variable and a code component can consume the identical key. Each group mirrors a Figma component set 1:1 and lives in the `component` variable collection.
 
@@ -677,7 +677,7 @@ Component tokens are aliases onto the semantic tier, one key per property × var
 | `switch/*` | 55 | Switch (`731:172`, 40 variants); .Switch / Outlined (`732:191`, 40 variants) is a hidden, unpublished backup and its `outlined-*` tokens are not for product use | [`components/switch.md`](../components/switch.md) |
 | `segmented-control/*` | 50 | Segmented control (`765:186`, 48 variants) and Segmented control / Segment (`764:131`, 96 variants). Three thumb styles (`neutral-*`, `brand-*`, `tinted-*`) and two shapes (Rounded, `pill-radius`) are under test; the losing options will be deleted | [`components/segmented-control.md`](../components/segmented-control.md) |
 | `slider/*` | 47 | Slider (`811:1622`, 48 variants), Slider / Thumb (`809:83`, 12 variants) and Slider / Tooltip (`870:538`, 2 variants), with the internal .Slider / Position spacer (`821:664`, 42 variants) exposed as the thumb position pickers. A Pressed grow state (the thumb enlarges instead of showing a halo) is under test beside Pressed | [`components/slider.md`](../components/slider.md) |
-| `menu/*` | 68 | Menu / Item (`781:231`, 22 variants), Menu / Section header (`781:3971`, 2 variants), Menu / Divider (`781:3972`, 2 variants), and the panels Menu / Comfortable (`781:3973`) and Menu / Compact (`781:4046`), with exposed rows and a More items slot | [`components/menu.md`](../components/menu.md) |
+| `menu/*` | 73 | Menu / Item (`781:231`, 22 variants), Menu / Section header (`781:3971`, 2 variants), Menu / Divider (`781:3972`, 2 variants), and the panels Menu / Comfortable (`781:3973`) and Menu / Compact (`781:4046`), including foreground and background state layers | [`components/menu.md`](../components/menu.md) |
 | `tooltip/*` | 73 | Tooltip (`881:362`, 96 variants: Type x Surface x Side x Caret, with Dark, Light and the Info surface under test) and Tooltip / Control (`876:95`, 36 variants) for the primary and secondary text actions and the close button | [`components/tooltip.md`](../components/tooltip.md) |
 | `input/*` | 61 | Input (`1011:900`, 26 variants: Value x State x Intent, with Pressed, Typing and Read-only states), with a label inside the field, optional prefix, leading and trailing icons, a Clear button while typing, and an Error intent; Show Country nests Input / Country (`1026:410`, 2 variants) for a phone number field | [`components/input.md`](../components/input.md) |
 

@@ -4,10 +4,16 @@
   --cosmos-tooltip-action-top: initial;
   --cosmos-label-translate-14: initial;
   --cosmos-chip-label-top-16: initial;
+  --cosmos-menu-label-16: initial;
+  --cosmos-menu-text-14: initial;
+  --cosmos-menu-meta-14: initial;
 }
 
 [data-brand="goibibo"] {
   --cosmos-tooltip-action-top: calc(var(--space-3xs) / 4);
   --cosmos-label-translate-14: 0 calc(var(--space-3xs) / 4);
   --cosmos-chip-label-top-16: 0;
+  --cosmos-menu-label-16: none;
+  --cosmos-menu-text-14: 0px;
+  --cosmos-menu-meta-14: calc(var(--space-3xs) / 4);
 }

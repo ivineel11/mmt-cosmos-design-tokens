@@ -1344,6 +1344,11 @@ object CosmosTokens {
   val menuSectionHeaderPaddingTopComfortable = 8.dp
   val menuSectionHeaderPaddingTopCompact = 4.dp
   val menuSectionHeaderText = Color(0xFF525252)
+  val menuStateLayerIcon = Color(0xFF0A0A0A)
+  val menuStateLayerLabel = Color(0xFF0A0A0A)
+  val menuStateLayerOpacityFocus = 0.1f
+  val menuStateLayerOpacityHover = 0.08f
+  val menuStateLayerOpacityPressed = 0.1f
   val menuSupportingTextDefault = Color(0xFF525252)
   val menuSupportingTextDisabled = Color(0xFFA1A1A1)
   val menuTrailingIconSizeComfortable = 20.dp

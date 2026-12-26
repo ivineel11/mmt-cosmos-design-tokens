@@ -23,6 +23,8 @@ for (const brand of Object.keys(brands)) {
           // The panel lives outside the story's normal flow.
           await expect(page.getByRole("menu")).toBeVisible();
           await expect(page).toHaveScreenshot([brand, story + ".png"], {
+            // The default colour tolerance misses the tint on the inset focus ring.
+            threshold: 0.01,
             clip: { x: 0, y: 0, width: 460, height: 520 },
           });
           return;

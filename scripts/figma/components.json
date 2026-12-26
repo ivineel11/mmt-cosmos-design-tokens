@@ -483,6 +483,7 @@
       "Supporting text": "TEXT",
       "Meta": "TEXT",
       "Show leading icon": "BOOLEAN",
+      "Reserve icon space": "BOOLEAN",
       "Show supporting text": "BOOLEAN",
       "Show meta": "BOOLEAN",
       "Show chevron": "BOOLEAN",
@@ -497,9 +498,9 @@
     "bindings": {
       "itemSpacing": "menu/gap-comfortable",
       "paddingLeft": "menu/item-padding-x-comfortable",
-      "paddingTop": "menu/item-padding-y-comfortable",
+      "paddingTop": "optical-inset/menu-row-y-comfortable",
       "paddingRight": "menu/item-padding-x-comfortable",
-      "paddingBottom": "menu/item-padding-y-comfortable",
+      "paddingBottom": "optical-inset/menu-row-y-comfortable",
       "topLeftRadius": "menu/item-radius-comfortable",
       "topRightRadius": "menu/item-radius-comfortable",
       "bottomLeftRadius": "menu/item-radius-comfortable",
@@ -507,11 +508,18 @@
       "minHeight": "menu/item-min-height-comfortable",
       "fills": "menu/item-bg-default"
     },
+    "childBindings": {
+      "3742:525": { "width": "menu/leading-icon-size-comfortable", "height": "menu/leading-icon-size-comfortable" },
+      "781:7": { "paddingBottom": "optical-inset/menu-text-bottom-comfortable", "itemSpacing": "optical-inset/menu-support-gap-comfortable" },
+      "3767:1307": { "paddingBottom": "optical-inset/menu-support-bottom-comfortable" }
+    },
     "references": {
       "781:4 visible": "Show leading icon",
+      "3742:525 visible": "Reserve icon space",
       "781:4 mainComponent": "Leading icon",
       "781:8 characters": "Label",
       "781:9 visible": "Show supporting text",
+      "3767:1307 visible": "Show supporting text",
       "781:9 characters": "Supporting text",
       "781:10 visible": "Show meta",
       "781:10 characters": "Meta",

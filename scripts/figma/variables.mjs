@@ -89,6 +89,17 @@ export function compareVariables(source, retired, { variableCollections, variabl
     opticalInset("input-supporting-top", 7, 7.5);
     opticalInset("input-supporting-bottom", 1, 0.5);
   }
+  if (source.component.menu) {
+    opticalInset("menu-row-y-comfortable", 11.5, 12);
+    opticalInset("menu-row-y-compact", 7.5, 7.5);
+    opticalInset("menu-text-bottom-comfortable", 1, 0);
+    opticalInset("menu-text-bottom-compact", 1, 1);
+    opticalInset("menu-meta-bottom-compact", 1, 0);
+    opticalInset("menu-support-gap-comfortable", 2, 1.5);
+    opticalInset("menu-support-bottom-comfortable", 0, 0.5);
+    opticalInset("menu-support-gap-compact", 1.5, 2);
+    opticalInset("menu-support-bottom-compact", 0.5, 0);
+  }
   if (source.component.chip) {
     opticalInset("chip-label-bottom-sm", 2, 1);
     opticalInset("chip-text-bottom-md", 1, 1);
