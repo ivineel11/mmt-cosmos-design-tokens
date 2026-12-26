@@ -45,6 +45,7 @@ Focus is drawn by a dedicated ring rectangle outside the auto-layout flow, as on
 |---|---|---|---|---|
 | `label` | string | (string) | – | Visible text. The design source ships "Label" as placeholder copy. |
 | `leading` | enum | icon \| image \| none | `icon` | What sits above the label. Maps to Figma `Leading`. A chip renders the icon or the image, never both. |
+| `matchImageHeight` | boolean | true \| false | `false` | Maps to `Match image height`. Centre the icon in an image-height slot when mixing icons and photos. |
 | `icon` | icon | (icon) | – | Leading glyph, used when `leading=icon`. |
 | `image` | image | (source) | – | Leading image, used when `leading=image`: airline logo, avatar, flag, destination photo. |
 | `imageShape` | enum | circle \| square | `circle` | Maps to the exposed Figma `Shape`. Square uses `chip/image-radius-square`. |
@@ -97,15 +98,18 @@ Swapped icons keep the chip icon colour.
 Chip / Vertical (component set · 592:327)
 ├─ Focus Ring (rectangle) · decorative · a11y-hidden · absolute, 4 px outside the chip
 ├─ Border (rectangle) · decorative · absolute, stretched · toggled by Show border on unselected variants, always on when selected
-├─ Leading icon (instance · Icon / plus) · a11y-hidden · Leading=Icon only
+├─ Icon slot · Leading=Icon only
+│  ├─ Space above icon · toggled by Match image height
+│  ├─ Leading icon (instance · Icon / plus) · a11y-hidden
+│  └─ Space below icon · toggled by Match image height
 │  or Leading image (instance · Chip / Image · exposed, so its Shape is set from the chip panel) · Leading=Image only
 │  or nothing · Leading=None
 └─ Text (frame · vertical · centred · 2 px gap)
    ├─ Label row (frame · horizontal)
-   │  ├─ Label (text · centred)
+   │  ├─ Label alignment → Label (text · centred)
    │  └─ Label trailing icon (instance) · a11y-hidden · hidden by default
    └─ Secondary row (frame · horizontal) · toggled by Show secondary text
-      ├─ Secondary text (text · centred)
+      ├─ Secondary alignment → Secondary text (text · centred)
       └─ Secondary trailing icon (instance) · a11y-hidden · hidden by default
 ```
 
@@ -113,16 +117,18 @@ The root is a vertical auto-layout stack with `counterAxisAlignItems = CENTER`, 
 
 ### Dimensions
 
-`Size` is the only dimension-affecting axis.
+When mixing icons and photos, turn on **Match image height** for icons. Small centres the 20 px icon with 2 px above and below. Medium centres the 24 px icon with 4 px above and below. Keep the same number of text lines across the row. Icon-only rows keep the compact heights below.
+
+Both text rows use the [Chip optical alignment](chip.md#dimensions) independently of their trailing icons. A secondary line adds 18 px, including a 2 px gap.
 
 | Property | Small | Medium | Token |
 |---|---|---|---|
 | Height, icon and label | 56 | 72 | hugs content |
-| Height, icon, label and secondary line | 72 | 88 | hugs content |
+| Height, icon, label and secondary line | 74 | 90 | hugs content |
 | Height, image and label | 60 | 80 | hugs content |
-| Height, image, label and secondary line | 76 | 96 | hugs content |
+| Height, image, label and secondary line | 78 | 98 | hugs content |
 | Height, label only (`Leading=None`) | 32 | 44 | hugs content |
-| Height, label and secondary line (`Leading=None`) | 48 | 60 | hugs content |
+| Height, label and secondary line (`Leading=None`) | 50 | 62 | hugs content |
 | Padding x | 8 | 12 | `chip/vertical-padding-x-*` |
 | Padding y | 8 | 12 | `chip/vertical-padding-y-*` |
 | Leading icon | 20 | 24 | `chip/vertical-icon-size-*` |
@@ -179,7 +185,7 @@ On the grey canvas with the border off, a selected fill (`#EDFAFF`) is 1.02:1 ag
 | Choice (single-select in a group), the usual case | `role="radiogroup"` on the row, `role="radio"` + `aria-checked` on each chip, arrow-key roving focus | Button trait + `.isSelected`, group labelled | `Modifier.selectable` with `Role.RadioButton` inside `selectableGroup()` |
 | Filter (multi-select) | `<button aria-pressed="true\|false">` | Button trait, `.isSelected` when selected | `Modifier.toggleable`, `selected` |
 
-The accessible name is the label followed by the secondary text ("Economy, Rs 4,532"). The leading icon and both trailing icons are presentational. The leading image needs alt text only when it carries information the label does not; an airline logo beside the airline name is decorative (`alt=""`). If a trailing icon carries meaning, such as a chevron that opens a menu, express it in semantics (`aria-haspopup`, hint "Opens menu"), not as an extra label.
+Set `selectionRole="toggle"` for an independent filter. The default `radio` belongs in a single-choice group. The accessible name is the label followed by the secondary text ("Economy, Rs 4,532"). The leading icon and both trailing icons are presentational. The leading image needs alt text only when it carries information the label does not; an airline logo beside the airline name is decorative (`alt=""`). If a trailing icon carries meaning, such as a chevron that opens a menu, express it in semantics (`aria-haspopup`, hint "Opens menu"), not as an extra label.
 
 **Precedence.** `disabled` wins: a disabled chip is not selectable.
 

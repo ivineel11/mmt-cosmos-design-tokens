@@ -23,7 +23,7 @@ export async function audit(token, request = fetch) {
   // subtrees for the representative variants whose bindings we check.
   const ids = list => encodeURIComponent(list.join(","));
   const { nodes } = await get("/nodes?depth=1&ids=" + ids(owners.map(c => c.id)));
-  const samples = await get("/nodes?ids=" + ids(owners.map(c => c.sample)));
+  const samples = await get("/nodes?ids=" + ids(owners.flatMap(c => [c.sample, ...Object.keys(c.additionalBindings ?? {})])));
   if (!nodes || !samples.nodes) throw Error("Incomplete Figma nodes response");
   const componentErrors = compareComponents(contracts, { ...nodes, ...samples.nodes }, meta.variables);
   return { ...result, errors: [...result.errors, ...componentErrors], components: owners.length };

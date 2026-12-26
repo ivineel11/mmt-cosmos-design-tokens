@@ -26,13 +26,8 @@ function inactive(topic: string, v: Settings, key: string) {
       (key === "Count" && v.Type !== "count") ||
       (key === "Emphasis" && v.Type === "dot")
     );
-  if (key === "Image shape")
-    return (
-      v.Leading !== "image" ||
-      (topic === "chip" && Boolean(v.Selected) && !v.Bordered)
-    );
-  if (topic === "chip" && key === "Leading" && v.Selected && !v.Bordered)
-    return true;
+  if (key === "Image shape") return v.Leading !== "image";
+  if (key === "Match image height") return v.Leading !== "icon";
   if (topic === "slider") return key === "Ticks" && v.Scale === "continuous";
   if (topic === "snackbar")
     return key === "Close" && v.Duration === "indefinite" && !v.Action;

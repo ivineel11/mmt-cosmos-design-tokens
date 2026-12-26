@@ -17,6 +17,12 @@ The stacked sibling of Chip: a leading icon or image on top, then the label and 
 <Canvas of={Stories.Leading} />
 <Canvas of={Stories.Small} />
 
+## Mixed rows
+
+Set `matchImageHeight` on the icons in a row with photos. The glyphs stay at 20 or 24 px, centred in a 24 or 32 px slot. Use the same number of text lines for every option. Leave this off for a compact icon-only row.
+
+<Canvas of={Stories.MixedMedia} />
+
 ## Border
 
 Like Chip, the border is chosen by canvas. Unlike Chip, **a selected vertical chip always draws its border**: its leading slot holds the content icon, so the border is the non-colour cue for selection.
@@ -25,7 +31,7 @@ Like Chip, the border is chosen by canvas. Unlike Chip, **a selected vertical ch
 
 ## Examples
 
-Set chips to fill the row (`fullWidth`) for equal widths. Most vertical chips are single choice in a `radiogroup`.
+Set chips to fill the row (`fullWidth`) for equal widths. The playground uses `selectionRole="toggle"` so a second activation clears it. The component defaults to a radio for single-choice groups. Give the group an accessible name and move focus with the arrow keys.
 
 <Canvas of={Stories.Examples} />
 

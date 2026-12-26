@@ -3,9 +3,11 @@
 [data-brand] {
   --cosmos-tooltip-action-top: initial;
   --cosmos-label-translate-14: initial;
+  --cosmos-chip-label-top-16: initial;
 }
 
 [data-brand="goibibo"] {
   --cosmos-tooltip-action-top: calc(var(--space-3xs) / 4);
   --cosmos-label-translate-14: 0 calc(var(--space-3xs) / 4);
+  --cosmos-chip-label-top-16: 0;
 }

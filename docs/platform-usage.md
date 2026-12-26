@@ -250,7 +250,7 @@ val offset by animateDpAsState(if (on) travel else 0.dp, CosmosTokens.springSnap
 
 ## Brands
 
-The default brand needs no setup. To switch a part of the product to myBiz, set the brand at its root. Only the 241 brandable tokens move. Goibibo is `data-brand="goibibo"`, `.goibibo` and `CosmosBrand.Goibibo`. Everything else stays where it is.
+The default brand needs no setup. To switch a part of the product to myBiz, set the brand at its root. Only the 244 brandable tokens move. Goibibo is `data-brand="goibibo"`, `.goibibo` and `CosmosBrand.Goibibo`. Everything else stays where it is.
 
 ```html
 <!-- Web: everything inside switches, including nested components. -->

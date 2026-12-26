@@ -1,5 +1,6 @@
 # Cosmos Storybook
 
+- **Chip and Vertical Chip** centre 12 px text without a shift. Medium labels follow the Segmented control correction. Large labels move up 1 px only for Lato. The 14 px supporting text on Large moves 0.5 px up for Lato and down for Rubik. Test label and secondary text independently of their icons.
 Foundations, token tables and the React components for the Cosmos design system.
 
 ```bash

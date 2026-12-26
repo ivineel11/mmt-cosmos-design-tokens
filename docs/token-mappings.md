@@ -140,6 +140,7 @@ Values use MakeMyTrip defaults. See [brand overrides](design-decisions.md#14-bra
 | `color.border-inverse-disabled` | `color.neutral.600` | #525252 |
 | `color.border-brand` | `color.azure.700` | #0088FF |
 | `color.border-brand-hover` | `color.azure.600` | #0698FF |
+| `color.border-on-brand-subtlest-hover` | `color.azure.800` | #0868C5 |
 | `color.border-brand-pressed` | `color.azure.800` | #0868C5 |
 | `color.border-brand-inverse` | `color.azure.400` | #48BBFF |
 | `color.border-brand-inverse-hover` | `color.azure.300` | #83DFFF |

@@ -15,7 +15,7 @@ The single structural idea worth knowing: **the border is a layer, not a variant
 | Canvas | Border | Why |
 |---|---|---|
 | White page or card (`canvas`, `surface-secondary`) | On | A white chip on white has no edge without it. |
-| Grey page (`canvas-secondary`) | Off | The white chip already stands off the grey, the way a card does. |
+| Grey page (`canvas-secondary`) | Off by default | Selected filters show a check. Keep meaningful leading artwork and show the selected outline instead. |
 
 Focus is drawn by a dedicated ring rectangle outside the auto-layout flow, as on Button and Checkbox, so showing focus never reflows a row of chips.
 
@@ -96,8 +96,10 @@ Chip (component set · 559:2943)
 ├─ Content (frame · horizontal · gap chip/gap-image)
 │  ├─ Leading image (instance · Chip / Image · exposed, so its Shape is set from the chip panel) · hidden by default
 │  └─ Text (frame · vertical)
-│     ├─ Label (text)
-│     └─ Secondary text (text) · hidden by default
+│     ├─ Label alignment
+│     │  ├─ Label (text)
+│     │  └─ Two-line alignment (unpainted line) · Removable only · follows Show secondary text
+│     └─ Secondary alignment → Secondary text (text) · hidden by default
 └─ Trailing icon (instance · Icon / chevron-down) · a11y-hidden · Type=Default, hidden by default
    or Remove (instance · Chip / Remove) · Type=Removable · its own focus stop
 ```
@@ -106,7 +108,9 @@ The root is a horizontal auto-layout row, `counterAxisAlignItems = CENTER`, hug 
 
 ### Dimensions
 
-`Size` is the only dimension-affecting axis. `State`, `Selected` and `Type` leave every measurement identical.
+**Optical alignment.** Both Chip layouts centre their text inside the line height. [Private Figma insets](../docs/figma.md#private-optical-insets) lift 12 px Lato labels and secondary text by 1 px. Rubik labels rise 0.5 px at that size and Rubik secondary text stays centred. Both fonts rise 0.5 px at 14 px. Large 16 px labels rise 1 px only in Lato. The web uses the [browser corrections](../storybook/README.md#component-rules) for each font. The line boxes keep their original heights.
+
+In Figma, single-line removable Chips reduce that lift by 0.25 px for Medium and Large in MakeMyTrip and myBiz, and for Small in Goibibo. The remove icon stays centred. Turning on Show secondary text restores the standard lift for both lines.
 
 | Property | Small | Medium | Large | Token |
 |---|---|---|---|---|
@@ -158,12 +162,12 @@ Token names follow `chip/{property}-{selection}-{state}`. `State=Focus` reuses t
 
 `control-hover` and `control-pressed-subtle` were added to the semantic tier for this component. Both are `neutral.100`, the same grey as `canvas-secondary` (1.00:1): hover and pressed share one fill and differ only by the border (pressed darkens it to `border-strong`), and a borderless chip hovered or pressed on the grey canvas loses its fill and only its label remains. The disabled fill, `control-disabled-subtlest` (`neutral.50`), is 1.04:1 against both canvases, so the grey disabled label carries the state.
 
-### Border — `chip/border-*` (painted only when `Show border` is on)
+### Border — `chip/border-*`
 
 | Selected | Default | Hover | Pressed | Disabled |
 |---|---|---|---|---|
 | False | `color.border` | `color.border` | `color.border-strong` | `color.border-disabled-subtle` |
-| True | `color.border-brand` | `color.border-brand-hover` | `color.border-brand-pressed` | `color.border-disabled-subtle` |
+| True | `color.border-brand` | `color.border-on-brand-subtlest-hover` | `color.border-brand-pressed` | `color.border-disabled-subtle` |
 
 ### Text and icons
 
@@ -213,6 +217,7 @@ Disabled pairs are exempt from WCAG 1.4.3 / 1.4.11 and are not listed.
 | Secondary `#525252`, lowest pair (on `#B5EAFF`) | 6.01:1 | 4.5:1 (1.4.3) | Pass |
 | Selected icon on the hover / pressed fill, `#0868C5` on `#D6F3FF` / `#0D589B` on `#B5EAFF` | 4.77 / 5.60:1 | 3:1 (1.4.11) | Pass |
 | Selected remove glyph on its hover and pressed circle, `#0D589B` on `#B5EAFF` | 5.60:1 | 3:1 (1.4.11) | Pass. `icon-selected-default` would be 2.71:1 here |
+| Selected hover border `#0868C5` on hover fill / grey canvas | 4.77 / 5.07:1 | 3:1 (1.4.11) | Pass |
 | Selected border `#0088FF` on white / grey canvas | 3.52 / 3.22:1 | 3:1 (1.4.11) | Pass |
 | Focus ring `#0088FF` on white / grey canvas | 3.52 / 3.22:1 | 3:1 (1.4.11) | Pass |
 | Unselected border `#D4D4D4` on white | 1.48:1 | – | See below |
@@ -221,7 +226,9 @@ The unselected border is a divider-weight grey on purpose. A chip is identified 
 
 ### Selection must not rely on colour alone
 
-With the border on, a selected chip changes fill, border and label colour together. With the border off on the grey canvas, the selected fill `#EDFAFF` is 1.02:1 against `#F5F5F5`, so **only the label colour** signals selection — grey `#525252` to blue `#0088FF`, just 2.21:1 apart, well under the 3:1 difference that colour alone would need (WCAG 1.4.1). **A borderless selected filter chip must therefore show a non-colour cue: a check in the leading icon slot** (example 2). With the border on, the blue outline carries the change and the check is recommended rather than required. The token set cannot enforce this; it is a usage rule.
+On the grey canvas, the selected fill has only 1.00–1.03:1 contrast with the canvas across brands. Web filters and radios reserve the check width while unselected and use a weight-500 check while selected. When an image or meaningful icon already occupies the leading slot, it stays visible and the selected outline appears. A plain action (`selectionRole="none"`) does not get an automatic check.
+
+In Figma, choose `Icon 500 / check` and enable `Show leading icon` for the selected filter, or keep the artwork and enable `Show border`. The Figma swaps and border toggle are independent. Both Chip layouts use `color.border-on-brand-subtlest-hover` on selected hover for at least 3:1 against the hover fill.
 
 ### Semantics
 
@@ -244,7 +251,6 @@ The secondary text joins the accessible name after the label ("Fri, 12 Dec, Rs 4
 
 ## Known gaps
 
-- **Selection by colour alone when borderless.** See Accessibility. Mitigated by the check-icon usage rule, not enforced.
 - **No truncation or max width.** The chip grows with its label. Long labels should truncate with an ellipsis at a product-defined max width; no token exists for it yet.
 - **Leading image is not dimmed when disabled.** Disabled is a solid colour change in Cosmos, never an opacity, and an image cannot be recoloured. Desaturate it in code if needed.
 - **Icon and image are both allowed on at once.** Figma booleans cannot enforce exclusivity; the component description and this spec say to use one.

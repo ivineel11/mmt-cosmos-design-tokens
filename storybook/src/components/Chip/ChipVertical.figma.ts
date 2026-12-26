@@ -21,6 +21,7 @@ const attrs = [
   str("label", instance.getString("Label")),
   // icon is the default leading, and plus the default icon.
   leading !== "icon" && str("leading", leading),
+  leading === "icon" && flag("matchImageHeight", instance.getBoolean("Match image height")),
   icon !== "plus" && str("icon", icon),
   leading === "image" && str("image", "/path/to/image.jpg"),
   str("imageShape", imageShape),

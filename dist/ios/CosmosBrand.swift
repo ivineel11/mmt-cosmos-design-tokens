@@ -78,6 +78,9 @@ public struct CosmosBrand: Identifiable, Sendable {
     /// Hover state for border-brand.
     public let colorBorderBrandHover: Color
 
+    /// Outline of a hovered control on control-brand-subtlest-hover, such as a selected Chip. Use border-brand-hover for a neutral background.
+    public let colorBorderOnBrandSubtlestHover: Color
+
     /// Pressed/active state for border-brand.
     public let colorBorderBrandPressed: Color
 
@@ -570,7 +573,7 @@ public struct CosmosBrand: Identifiable, Sendable {
     /// Outline of the chip — selected, at rest and on keyboard focus. Painted only when the border is switched on.
     public let chipBorderSelectedDefault: Color
 
-    /// Outline of the chip — selected, on hover. Painted only when the border is switched on.
+    /// Outline of a selected Chip or Vertical Chip on hover. Keep the edge distinct from the hover tint. Use border-selected-default at rest or on keyboard focus.
     public let chipBorderSelectedHover: Color
 
     /// Outline of the chip — selected, while pressed. Painted only when the border is switched on.
@@ -770,6 +773,7 @@ public struct CosmosBrand: Identifiable, Sendable {
         colorTextOnBrandSubtlestPressed: Color(red: 0.05098, green: 0.345098, blue: 0.607843),
         colorBorderBrand: Color(red: 0, green: 0.533333, blue: 1),
         colorBorderBrandHover: Color(red: 0.023529, green: 0.596078, blue: 1),
+        colorBorderOnBrandSubtlestHover: Color(red: 0.031373, green: 0.407843, blue: 0.772549),
         colorBorderBrandPressed: Color(red: 0.031373, green: 0.407843, blue: 0.772549),
         colorBorderBrandInverse: Color(red: 0.282353, green: 0.733333, blue: 1),
         colorBorderBrandInverseHover: Color(red: 0.513725, green: 0.87451, blue: 1),
@@ -934,7 +938,7 @@ public struct CosmosBrand: Identifiable, Sendable {
         chipBgSelectedHover: Color(red: 0.839216, green: 0.952941, blue: 1),
         chipBgSelectedPressed: Color(red: 0.709804, green: 0.917647, blue: 1),
         chipBorderSelectedDefault: Color(red: 0, green: 0.533333, blue: 1),
-        chipBorderSelectedHover: Color(red: 0.023529, green: 0.596078, blue: 1),
+        chipBorderSelectedHover: Color(red: 0.031373, green: 0.407843, blue: 0.772549),
         chipBorderSelectedPressed: Color(red: 0.031373, green: 0.407843, blue: 0.772549),
         chipLabelSelectedDefault: Color(red: 0, green: 0.533333, blue: 1),
         chipLabelSelectedHover: Color(red: 0.031373, green: 0.407843, blue: 0.772549),
@@ -1018,6 +1022,7 @@ public struct CosmosBrand: Identifiable, Sendable {
         colorTextOnBrandSubtlestPressed: Color(red: 0.776471, green: 0.031373, blue: 0.039216),
         colorBorderBrand: Color(red: 1, green: 0.286275, blue: 0.160784),
         colorBorderBrandHover: Color(red: 0.996078, green: 0.168627, blue: 0.066667),
+        colorBorderOnBrandSubtlestHover: Color(red: 0.937255, green: 0.066667, blue: 0.027451),
         colorBorderBrandPressed: Color(red: 0.937255, green: 0.066667, blue: 0.027451),
         colorBorderBrandInverse: Color(red: 1, green: 0.560784, blue: 0.443137),
         colorBorderBrandInverseHover: Color(red: 1, green: 0.737255, blue: 0.658824),
@@ -1182,7 +1187,7 @@ public struct CosmosBrand: Identifiable, Sendable {
         chipBgSelectedHover: Color(red: 1, green: 0.878431, blue: 0.831373),
         chipBgSelectedPressed: Color(red: 1, green: 0.737255, blue: 0.658824),
         chipBorderSelectedDefault: Color(red: 1, green: 0.286275, blue: 0.160784),
-        chipBorderSelectedHover: Color(red: 0.996078, green: 0.168627, blue: 0.066667),
+        chipBorderSelectedHover: Color(red: 0.937255, green: 0.066667, blue: 0.027451),
         chipBorderSelectedPressed: Color(red: 0.937255, green: 0.066667, blue: 0.027451),
         chipLabelSelectedDefault: Color(red: 1, green: 0.286275, blue: 0.160784),
         chipLabelSelectedHover: Color(red: 0.937255, green: 0.066667, blue: 0.027451),
@@ -1266,6 +1271,7 @@ public struct CosmosBrand: Identifiable, Sendable {
         colorTextOnBrandSubtlestPressed: Color(red: 0.509804, green: 0.176471, blue: 0.047059),
         colorBorderBrand: Color(red: 0.956863, green: 0.34902, blue: 0),
         colorBorderBrandHover: Color(red: 0.8, green: 0.254902, blue: 0.007843),
+        colorBorderOnBrandSubtlestHover: Color(red: 0.631373, green: 0.203922, blue: 0.043137),
         colorBorderBrandPressed: Color(red: 0.631373, green: 0.203922, blue: 0.043137),
         colorBorderBrandInverse: Color(red: 1, green: 0.576471, blue: 0.196078),
         colorBorderBrandInverseHover: Color(red: 1, green: 0.733333, blue: 0.427451),
@@ -1430,7 +1436,7 @@ public struct CosmosBrand: Identifiable, Sendable {
         chipBgSelectedHover: Color(red: 1, green: 0.929412, blue: 0.827451),
         chipBgSelectedPressed: Color(red: 1, green: 0.843137, blue: 0.647059),
         chipBorderSelectedDefault: Color(red: 0.956863, green: 0.34902, blue: 0),
-        chipBorderSelectedHover: Color(red: 0.8, green: 0.254902, blue: 0.007843),
+        chipBorderSelectedHover: Color(red: 0.631373, green: 0.203922, blue: 0.043137),
         chipBorderSelectedPressed: Color(red: 0.631373, green: 0.203922, blue: 0.043137),
         chipLabelSelectedDefault: Color(red: 0.956863, green: 0.34902, blue: 0),
         chipLabelSelectedHover: Color(red: 0.631373, green: 0.203922, blue: 0.043137),

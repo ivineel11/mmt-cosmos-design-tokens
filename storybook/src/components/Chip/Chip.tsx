@@ -1,5 +1,6 @@
 import { useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { Icon, type IconName } from "../Icon/Icon";
+import "../label-alignment.css";
 import styles from "./Chip.module.css";
 
 /** How the chip reports selection: a toggle (filter), a radio in a group (choice), or none (an action or menu trigger). */
@@ -15,7 +16,7 @@ export type ChipProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"
   onSelectedChange?: (selected: boolean) => void;
   selectionRole?: ChipSelectionRole;
   size?: "small" | "medium" | "large";
-  /** On for white canvases, off for the grey canvas-secondary canvas. */
+  /** On grey canvases, turn off the border. Selected filters then show a check or outline existing artwork. */
   bordered?: boolean;
   /** Glyph before the label. Mutually exclusive with `leadingImage`. */
   leadingIcon?: IconName;
@@ -59,7 +60,10 @@ export function Chip({
 
   // The image sits with the text, gap-image apart; an icon sits outside it, gap-icon-* apart.
   const image: ReactNode = leadingImage ? <img className={styles.image} data-shape={imageShape} src={leadingImage} alt="" /> : null;
-  const icon: ReactNode = !leadingImage && leadingIcon ? <Icon name={leadingIcon} size="var(--_glyph)" weight={iconWeight} className={styles.icon} /> : null;
+  const autoCheck = !bordered && selectionRole !== "none" && !leadingIcon && !leadingImage;
+  const outlineArtwork = isSelected && !!(leadingImage || (leadingIcon && leadingIcon !== "check"));
+  const glyph = autoCheck && isSelected ? "check" : leadingIcon;
+  const icon: ReactNode = !leadingImage && glyph ? <Icon name={glyph} size="var(--_glyph)" weight={iconWeight} className={styles.icon} /> : null;
 
   return (
     <span
@@ -68,7 +72,7 @@ export function Chip({
       data-selected={!disabled && isSelected}
       // Bold follows the value even when disabled, so disabling a selected chip keeps its width.
       data-label-weight={isSelected ? "bold" : "regular"}
-      data-bordered={bordered}
+      data-bordered={bordered || outlineArtwork}
       data-disabled={disabled}
     >
       <button
@@ -76,6 +80,7 @@ export function Chip({
         {...selectionAttrs}
         type="button"
         className={styles.main}
+        data-reserve-check={autoCheck && !isSelected}
         disabled={disabled}
         onClick={(event) => {
           onClick?.(event);
