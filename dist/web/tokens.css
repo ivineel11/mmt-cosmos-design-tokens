@@ -3368,6 +3368,16 @@
   --segmented-control-press-duration: 100ms;
   /** Curve of the press scale and fill change on the thumb. The slide between segments uses thumb-spring. */
   --segmented-control-press-easing: cubic-bezier(0.23, 1, 0.32, 1);
+  /** Tint enabled rows and their foreground on hover. Use the pressed opacity while the pointer is down. */
+  --menu-state-layer-opacity-hover: 0.08;
+  /** Replace the hover tint while pressing an enabled row. Use the focus opacity for keyboard navigation. */
+  --menu-state-layer-opacity-pressed: 0.1;
+  /** Tint the keyboard focused row beneath its focus ring. Use hover opacity for pointer navigation. */
+  --menu-state-layer-opacity-focus: 0.1;
+  /** Deepen supporting text, meta and destructive labels during interaction. Use state-layer-icon for glyphs. */
+  --menu-state-layer-label: #0A0A0A;
+  /** Deepen leading icons, chevrons and checks during interaction. Use state-layer-label for text. */
+  --menu-state-layer-icon: #0A0A0A;
   /** Fill of the menu panel, white on either canvas. The panel always carries a border and the overlay shadow, so it still separates from a white page. Rows inside take item-bg-* fills, never this one. */
   --menu-bg: #FFFFFF;
   /** Hairline around the menu panel, so it reads as a separate layer on a white page where the shadow alone is faint. Use divider for the lines between groups inside the menu. */

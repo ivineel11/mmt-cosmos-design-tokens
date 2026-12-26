@@ -3,7 +3,7 @@ import { parseHex } from "../../scripts/lib/color.mjs";
 
 // Chromium serialises color-mix as color(srgb …). Compare the actual
 // channels on the canvas, allowing one rounding step at the very end.
-export async function paint(node: Locator, expected: string, property: "backgroundColor" | "color" | "borderTopColor" = "backgroundColor", underlay?: string) {
+export async function paint(node: Locator, expected: string, property: "backgroundColor" | "color" | "borderTopColor" | "outlineColor" = "backgroundColor", underlay?: string) {
   const { r, g, b } = parseHex(expected);
   await expect.poll(() => node.evaluate((el, { property, rgb, underlay }) => {
     const ctx = document.createElement("canvas").getContext("2d")!;

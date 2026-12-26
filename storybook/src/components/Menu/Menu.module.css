@@ -26,16 +26,21 @@
   --_header-bottom: var(--menu-section-header-padding-bottom-comfortable);
   --_divider-space: var(--menu-divider-spacing-comfortable);
   --_origin: top left; /* set by the component to the corner nearest the trigger */
-  --_label-nudge: 0px;
-  --_text-nudge: calc(var(--space-3xs) / -4);
+  --_lift: calc(var(--space-3xs) / -4);
+  --_label-shift: var(--cosmos-menu-label-16, 0 var(--_lift));
+  --_text-nudge: var(--cosmos-menu-text-14, var(--_lift));
+  --_text-shift: var(--cosmos-label-translate-14, none);
+  --_meta-nudge: var(--cosmos-menu-meta-14, var(--_lift));
 
   position: fixed;
   z-index: 1000;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  min-width: var(--menu-min-width);
-  max-width: var(--menu-max-width);
+  width: max-content;
+  --_available: calc(100vw - 2 * var(--space-xs));
+  min-width: min(var(--menu-min-width), var(--_available));
+  max-width: min(var(--menu-max-width), var(--_available));
   max-height: calc(100vh - 2 * var(--space-xs));
   overflow-y: auto;
   margin: 0;
@@ -49,6 +54,10 @@
   transform-origin: var(--_origin);
 }
 .panel[data-density="compact"] {
+  --_label-nudge: var(--cosmos-menu-text-14, var(--_lift));
+  --_label-shift: var(--cosmos-label-translate-14, none);
+  --_text-shift: none;
+  --_meta-shift: 0 calc(var(--space-3xs) / 4);
   --_pad: var(--menu-padding-compact);
   --_radius: var(--menu-radius-compact);
   --_item-min: var(--menu-item-min-height-compact);
@@ -68,15 +77,22 @@
   --_header-top: var(--menu-section-header-padding-top-compact);
   --_header-bottom: var(--menu-section-header-padding-bottom-compact);
   --_divider-space: var(--menu-divider-spacing-compact);
-  --_label-nudge: calc(var(--space-3xs) / -4);
-  --_text-nudge: calc(var(--space-3xs) / 4);
+  --_meta-nudge: 0px;
+  --_text-nudge: var(--_lift);
 }
 @starting-style { .panel { opacity: 0; transform: scale(0.96); } }
 /* Closing: the panel stays mounted (and inert) until this fade ends, then unmounts. */
 .panel[data-exiting] { opacity: 0; pointer-events: none; transition: opacity var(--menu-exit-duration) var(--menu-easing); }
 @media (prefers-reduced-motion: reduce) { .panel { transition: opacity var(--menu-enter-duration) var(--menu-easing); } }
 
-.group { display: flex; flex-direction: column; }
+.group { display: flex; flex-direction: column; flex: none; }
+
+/* Only mixed groups need a blank icon slot. Keep text-only groups flush. */
+.group:has(.icon) .item:not(:has(.icon))::before,
+.item[data-reserve-icon]:not(:has(.icon))::before {
+  content: "";
+  flex: 0 0 var(--_lead);
+}
 
 .header {
   padding: var(--_header-top) var(--_item-pad-x) var(--_header-bottom);
@@ -119,23 +135,27 @@
   --_layer: 0%;
   --_ink: var(--menu-label-default);
   --_bg: color-mix(in srgb, var(--_ink) var(--_layer), var(--_base));
-  --_check: color-mix(in srgb, var(--color-icon-primary) var(--_layer), var(--menu-check-default));
+  --_text: color-mix(in srgb, var(--menu-state-layer-label) var(--_layer), var(--menu-supporting-text-default));
+  --_meta: color-mix(in srgb, var(--menu-state-layer-label) var(--_layer), var(--menu-meta-text-default));
+  --_icon: color-mix(in srgb, var(--menu-state-layer-icon) var(--_layer), var(--menu-leading-icon-default));
+  --_chevron: color-mix(in srgb, var(--menu-state-layer-icon) var(--_layer), var(--menu-chevron-default));
+  --_check: color-mix(in srgb, var(--menu-state-layer-icon) var(--_layer), var(--menu-check-default));
 }
 .item[aria-expanded="true"] { --_base: var(--menu-item-bg-open); }
 .item[data-destructive="true"]:not([aria-disabled="true"]) {
   --_ink: var(--menu-label-destructive-default);
-  --_label: color-mix(in srgb, var(--color-text-primary) var(--_layer), var(--_ink));
-  --_icon: color-mix(in srgb, var(--color-icon-primary) var(--_layer), var(--menu-leading-icon-destructive-default));
+  --_label: color-mix(in srgb, var(--menu-state-layer-label) var(--_layer), var(--_ink));
+  --_icon: color-mix(in srgb, var(--menu-state-layer-icon) var(--_layer), var(--menu-leading-icon-destructive-default));
 }
 @media (hover: hover) {
-  .item:focus:where(:hover) { --_layer: calc(var(--opacity-state-layer-hover) * 100%); }
+  .item:focus:where(:hover) { --_layer: calc(var(--menu-state-layer-opacity-hover) * 100%); }
 }
-.item:focus-visible {
-  --_layer: calc(var(--opacity-state-layer-focus) * 100%);
-  outline: var(--menu-focus-ring-width) solid var(--menu-focus-ring);
+:where(.panel:not([data-pointer])) .item:focus-visible {
+  --_layer: calc(var(--menu-state-layer-opacity-focus) * 100%);
+  outline: var(--menu-focus-ring-width) solid color-mix(in srgb, var(--menu-state-layer-icon) var(--_layer), var(--menu-focus-ring));
   outline-offset: calc(-1 * var(--menu-focus-ring-width));
 }
-.item:active { --_layer: calc(var(--opacity-state-layer-pressed) * 100%); }
+.item:active { --_layer: calc(var(--menu-state-layer-opacity-pressed) * 100%); }
 
 .item[aria-disabled="true"] {
   --_label: var(--menu-label-disabled);
@@ -151,11 +171,12 @@
 .icon { flex: none; color: var(--_icon); }
 .main { display: flex; flex: 1 1 auto; align-items: center; gap: var(--_gap-trailing); min-width: 0; }
 .text { display: grid; flex: 1 1 auto; gap: var(--menu-gap-text); min-width: 0; }
-/* Half-pixel optical shifts for 12px and 14px text: see storybook/README.md, Component rules. */
-.label { position: relative; top: var(--_label-nudge); }
-.supporting, .meta { position: relative; top: var(--_text-nudge); }
+/* Move the ink independently of icon centres, line height and hit targets. */
+.label { position: relative; top: var(--_label-nudge, 0px); translate: var(--_label-shift); }
+.supporting { position: relative; top: var(--_text-nudge); translate: var(--_text-shift); }
+.meta { position: relative; top: var(--_meta-nudge); translate: var(--_meta-shift, none); }
 .label { font-weight: var(--_label-weight); font-size: var(--_label-size); line-height: var(--_label-line); overflow-wrap: anywhere; }
-.supporting { color: var(--_text); font-weight: var(--_text-weight); font-size: var(--_text-size); line-height: var(--_text-line); }
-.meta { flex: none; color: var(--_meta); font-weight: var(--_text-weight); font-size: var(--_text-size); line-height: var(--_text-line); }
+.supporting { overflow-wrap: anywhere; color: var(--_text); font-weight: var(--_text-weight); font-size: var(--_text-size); line-height: var(--_text-line); }
+.meta { flex: none; max-width: 45%; overflow-wrap: anywhere; color: var(--_meta); font-weight: var(--_text-weight); font-size: var(--_text-size); line-height: var(--_text-line); }
 .chevron { flex: none; color: var(--_chevron); }
 .check { flex: none; color: var(--_check); }

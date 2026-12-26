@@ -6,7 +6,7 @@ Use [Button](../components/button.md) as the reference for every component page 
 
 ## Private optical insets
 
-Chip, Vertical Chip, Tooltip, Segmented control and Input (including PhoneInput) use private Figma bindings under `optical-inset/` in MakeMyTrip. The Goibibo extension overrides them and myBiz inherits the defaults. These variables stay hidden from publishing and variable pickers. They are local layout adjustments with no exported token equivalents. Keep the public typography styles and component properties intact.
+Chip, Vertical Chip, Tooltip, Segmented control, Menu and Input (including PhoneInput) use private Figma bindings under `optical-inset/` in MakeMyTrip. The Goibibo extension overrides them and myBiz inherits the defaults. These variables stay hidden from publishing and variable pickers. They are local layout adjustments with no exported token equivalents. Keep the public typography styles and component properties intact.
 
 | Binding | MakeMyTrip and myBiz | Goibibo | Where to bind |
 |---|---|---|---|
@@ -17,6 +17,15 @@ Chip, Vertical Chip, Tooltip, Segmented control and Input (including PhoneInput)
 | `segment-label-bottom` | `optical-inset/1` | `optical-inset/1` | Medium Label alignment frame bottom padding |
 | `input-supporting-top` | `optical-inset/7` | `optical-inset/7-5` | Input supporting text alignment frame top padding |
 | `input-supporting-bottom` | `optical-inset/1` | `optical-inset/0-5` | Input supporting text alignment frame bottom padding |
+| `menu-row-y-comfortable` | `optical-inset/11-5` | `spacing/12` | Comfortable row top and bottom |
+| `menu-row-y-compact` | `optical-inset/7-5` | `optical-inset/7-5` | Compact row top and bottom |
+| `menu-text-bottom-comfortable` | `optical-inset/1` | `spacing/0` | Comfortable Text stack bottom |
+| `menu-text-bottom-compact` | `optical-inset/1` | `optical-inset/1` | Compact Text stack bottom |
+| `menu-meta-bottom-compact` | `optical-inset/1` | `spacing/0` | Compact Meta alignment bottom |
+| `menu-support-gap-comfortable` | `spacing/2` | `optical-inset/1-5` | Comfortable Text stack gap |
+| `menu-support-bottom-comfortable` | `spacing/0` | `optical-inset/0-5` | Comfortable Supporting alignment bottom |
+| `menu-support-gap-compact` | `optical-inset/1-5` | `spacing/2` | Compact Text stack gap |
+| `menu-support-bottom-compact` | `optical-inset/0-5` | `spacing/0` | Compact Supporting alignment bottom |
 | `chip-label-bottom-sm` | `spacing/2` | `optical-inset/1` | Small Chip and Vertical Chip label |
 | `chip-text-bottom-md` | `optical-inset/1` | `optical-inset/1` | Medium labels and Large Chip secondary text |
 | `chip-label-bottom-lg` | `spacing/2` | `spacing/0` | Large Chip label |
@@ -27,6 +36,8 @@ Chip, Vertical Chip, Tooltip, Segmented control and Input (including PhoneInput)
 Chip alignment frames keep the original line height and use centre alignment. Bottom padding lifts the text by half its value. Turn on both trailing icons and a fare to check brand switching. In a mixed row, turn on Match image height for icon instances only.
 
 For removable Chips, keep Label alignment vertical and bind its top padding and item spacing to the same removable inset. The 0.5 px top padding lowers a single label by 0.25 px relative to the remove icon. Bind the zero-height, unpainted Two-line alignment layer below Label to Show secondary text. When the second line appears, the gap above that layer cancels the top padding and restores the standard lift.
+
+Menu redistributes 1 px from symmetric row padding into the Text stack when a 0.5 px lift is needed. Preserve the 48 and 36 px minimums and keep the icons centred. Bind Show meta to both the Compact alignment frame and the text. The background rectangle binds its opacity to the Menu state token. Figma foreground fills and focus strokes use two identical variable-bound gradient stops. If the opacity changes, update the foreground paint percentage alongside the background variable.
 
 In Input, the two insets total 8 px. Check a wrapped error with Show Country on and off. The icon keeps its own `input/supporting-padding-top` binding and the field height stays 56 px.
 

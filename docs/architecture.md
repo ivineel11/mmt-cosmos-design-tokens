@@ -99,4 +99,4 @@ Web outputs keep token colors as hex strings (or CSS `linear-gradient(...)` if a
 | `#RRGGBBAA` (8-digit hex) | `Color(.sRGB, red: …, green: …, blue: …, opacity: …)` | `Color(0xAARRGGBB)` |
 | `linear-gradient(90deg, #FFD230 0%, …)` | `LinearGradient(gradient: Gradient(stops: […]), startPoint: …, endPoint: …)` | `Brush.linearGradient(0f to Color(…), …, start = Offset(…), end = Offset(…))` |
 
-**Affected tokens:** all 1200 color tokens (172 primitive — 166 palette steps plus `alpha.transparent` and the five shadow alphas — + 294 semantic roles + 734 component tokens). No colour is a gradient; gradient transforms stay wired for future use.
+**Affected tokens** include all 1202 color tokens (172 primitive, 294 semantic roles and 736 component tokens). The primitives include 166 palette steps, `alpha.transparent` and five shadow alphas. All colours are solid. Gradient transforms stay wired for future use.

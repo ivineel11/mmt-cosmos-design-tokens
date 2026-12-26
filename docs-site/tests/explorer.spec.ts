@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { semanticCount } from "./token-counts";
+import { componentCount, semanticCount } from "./token-counts";
 
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -131,7 +131,12 @@ test("browse categories and type-specific previews in each tier", async ({
   await expect(
     page.getByRole("link", { name: "color.azure.700" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: /Component 1,127/ }).click();
+  await page
+    .getByRole("button", {
+      name: `Component ${componentCount.toLocaleString("en-US")}`,
+      exact: true,
+    })
+    .click();
   await categories.getByRole("button", { name: /Button 300/ }).click();
   await expect(
     page.getByRole("link", { name: /\bbutton\.bg-primary-default(?=\s|$)/ }),

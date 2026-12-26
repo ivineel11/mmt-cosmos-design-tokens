@@ -2031,6 +2031,11 @@ export default {
     "press-easing": [0.23, 1, 0.32, 1],
   },
   menu: {
+    "state-layer-opacity-hover": "0.08",
+    "state-layer-opacity-pressed": "0.1",
+    "state-layer-opacity-focus": "0.1",
+    "state-layer-label": "#0A0A0A",
+    "state-layer-icon": "#0A0A0A",
     bg: "#FFFFFF",
     border: "#E5E5E5",
     "border-width": "1px",

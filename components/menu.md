@@ -64,7 +64,7 @@ The component is three Figma sets and two panel components:
   - **Icon / content-copy** (`780:40`)
   - **Icon / drive-file-move** (`780:43`)
 - The examples also use **Button** (set `58:202`) as the Sort by trigger.
-- _Decorative children: 1 (Focus ring). It is documented under Structure._
+- The decorative State layer and Focus ring sit outside the row flow. In Compact, Show meta controls both the text and its alignment frame. Show supporting text controls both layers at either density.
 
 ---
 
@@ -76,24 +76,28 @@ The component is three Figma sets and two panel components:
 
 | Property | Type | Values | Default | Notes |
 |---|---|---|---|---|
-| `trigger` | element | (element) | – | Required. The button that opens the menu and gets focus back when it closes. |
+| `trigger` | render function | (props) => ReactNode | – | Spread the supplied props onto a button that can receive focus. |
+| `items` | MenuEntry[] | rows, headers and dividers | – | Required. A header or divider starts a new group. |
 | `open` | boolean | true \| false | `false` | Controlled or uncontrolled. |
 | `density` | enum | comfortable \| compact | `comfortable` | Applies to every row and header in the menu. Compact is web only. |
-| `placement` | enum | bottom-start \| bottom-end \| top-start \| top-end \| right-start (submenu) | `bottom-start` | Flips when there is no room. See Behaviour. |
+| `align` | enum | start \| end | `start` | Align the panel with the start or end of the trigger. Placement flips automatically. |
 | `selectionMode` | enum | none \| single | `none` | `single` makes the rows radio items with a trailing check. One menu, or one group, holds one choice. |
 | `value` | string | (item id) | – | The checked row when `selectionMode` is `single`. |
+| `onValueChange` | callback | (id) => void | – | Receives the chosen radio item ID. Destructive and submenu actions leave the choice alone. |
 | `onOpenChange` | callback | (open) => void | – | |
 
 ### Menu item
 
 | Property | Type | Values | Default | Notes |
 |---|---|---|---|---|
+| `id` | string | (string) | – | Required. Keep IDs unique within a panel, including rows with repeated labels. |
 | `label` | string | (string) | – | Required. A verb first for actions ("Share booking"), a noun for options ("Price: low to high"). Sentence case. |
 | `supportingText` | string | (string) | – | Optional second line that explains the action. Use it rarely. |
-| `icon` | icon | (icon) | – | Optional leading glyph. Use icons on every row of a group or on none, so the labels line up. |
+| `icon` | icon | (icon) | – | Optional leading glyph. A group with icons automatically reserves their column on rows without icons. |
+| `reserveIconSpace` | boolean | true \| false | `false` | Keep the icon column on a text row even when the whole group has no icons. The inset includes the icon width and gap, 32 px in Comfortable and 24 px in Compact. |
 | `meta` | string | (string) | – | Keyboard shortcut (`⌘D`) or a short value. Hidden on touch. |
-| `submenu` | Menu | (menu) | – | Shows the chevron. A row with a submenu never runs an action itself. |
-| `checked` | boolean | true \| false | `false` | Single-select only. Shows the check. |
+| `keyShortcuts` | string | (string) | – | The keyboard shortcut for assistive technology, such as `Meta+D`. Hidden on touch. |
+| `submenu` | MenuEntry[] | (items) | – | Shows the chevron. A row with a submenu never runs an action itself. |
 | `destructive` | boolean | true \| false | `false` | Red label and icon. Use it for actions that delete, cancel or cannot be undone. |
 | `disabled` | boolean | true \| false | `false` | The row stays in place, dimmed. |
 | `onSelect` | callback | () => void | – | Runs the action and closes the whole menu. |
@@ -106,7 +110,8 @@ The component is three Figma sets and two panel components:
 | Item | `Density` | VARIANT | Comfortable | Comfortable, Compact |
 | Item | `State` | VARIANT | Default | Default, Hover, Pressed, Focus, Disabled, Open. Open exists for Neutral only. 22 variants in all. |
 | Item | `Label`, `Supporting text`, `Meta` | TEXT | Placeholder copy | |
-| Item | `Show leading icon` | BOOLEAN | `true` | |
+| Item | `Show leading icon` | BOOLEAN | `true` | Turn off to hide the glyph. |
+| Item | `Reserve icon space` | BOOLEAN | `false` | Turn on only when Show leading icon is off and another command in the group has an icon. Leave both off in a text-only group. |
 | Item | `Show supporting text`, `Show meta`, `Show chevron`, `Show check` | BOOLEAN | `false` | Show one trailing part at most. Destructive rows have no chevron or check. |
 | Item | `Leading icon` | INSTANCE_SWAP | Icon / plus | Preferred values include the six glyphs above. |
 | Section header | `Density` | VARIANT | Comfortable | `Label` TEXT property. |
@@ -126,29 +131,32 @@ Every variant ships placeholder copy only. Realistic copy lives in the `Menu exa
 | 1 | Comfortable, from a ⋮ button on a booking card: Share booking, Modify dates, Save to shortlist, divider, Cancel booking (destructive), each with an icon | Mobile, 375 wide. The menu aligns to the end edge of the trigger, 4 below it. |
 | 2 | Compact, from a Secondary Button "Sort by: Price": header "Sort by", five options without icons, a check on "Price: low to high" | Web single-select. The trigger shows its pressed state while the menu is open. |
 | 3 | Compact, from a trip row: Duplicate `⌘D`, Rename `⌘R`, Move to (Open, chevron), divider, Delete trip `⌫` (destructive); the Move to submenu lists three trips | Web context menu with a submenu 4 to the right, its first row level with the parent row. |
+| 4 | [Trip options on touch](https://www.figma.com/design/byPBTSedTYOO0AYwmIlncH/Cosmos?node-id=3743-516) with Save trip, Share trip and Modify dates, then Delete trip after a divider | The two views show the same panel before and after tapping Share trip. Back, Email and Messages share a text column. |
 
 ---
 
 ## Behaviour
 
-- **Opening.** A tap or click on the trigger opens the menu. On web, Enter, Space and Down arrow also open it, with focus on the first row; Up arrow opens it with focus on the last row. A right-click or long-press opens a context menu at the pointer.
+- **Opening.** A tap or click on the trigger opens the menu. On web, Enter, Space and Down arrow also open it, with focus on the first row; Up arrow opens it with focus on the last row.
 - **Placement.**
   - The panel opens `menu/offset` below the trigger and aligns to its start edge; an overflow ⋮ menu aligns to the end edge.
-  - When there is no room below, it flips above. It always keeps an 8 px margin from the viewport edge.
+  - If it cannot fit below and there is more room above, it flips above. Keep an 8 px viewport margin even when the screen is narrower than 216 px.
+  - On desktop, follow the trigger when the page or a container scrolls. Close the panel when its anchor scrolls out of view.
   - Past the available height it scrolls inside, and the panel never grows past the viewport.
 - **Width.** The panel hugs its widest row between `menu/min-width` (200) and `menu/max-width` (320). Longer labels wrap to a second line. In Figma a new panel starts 258 wide (250 in Compact); resize it between 200 and 320 and the rows follow.
-- **Closing.** Choosing an action closes the whole menu, submenus included. So do Esc, a click or tap outside, Tab, and scrolling the page on mobile. Focus returns to the trigger, except when Tab moves it on.
+- **Closing.** Choosing an action closes the whole menu, submenus included. Esc closes one level at a time. An outside press or a page scroll on touch dismisses the menu without moving focus back to the trigger. Tab and Shift+Tab continue in page order from the trigger.
 - **Highlight.** The pointer and arrow keys move one highlight between rows. Keyboard focus adds a ring. When a submenu is open the parent keeps its open fill as the highlight moves into the child panel.
 - **Destructive rows** take a red tint on hover, focus and press. They are the last row, set apart by a divider. Deleting or cancelling something the user cannot get back still needs a confirmation dialog after the menu.
 - **Single-select.** The chosen row shows the check; its label does not change colour. Choosing a row moves the check and closes the menu. The trigger should show the current value ("Sort by: Price").
-- **Submenus** (web).
-  - A submenu opens `menu/offset` to the right of its parent row, with its first row level with the parent. It flips to the left when there is no room.
+- **Floating submenus** (desktop, including narrow windows).
+  - A submenu opens `menu/offset` to the right of its parent row, with its first row level with the parent. It flips to the left when there is more room there. If neither side fits, it can overlap the parent panel to stay within the viewport.
   - Hover opens it after a short intent delay, about 100 ms, and a diagonal pointer path to the submenu keeps it open. Right arrow, Enter or Space open it too.
   - Left arrow or Esc closes it and returns the highlight to the parent row, which shows `State=Open` while the submenu is showing.
   - Keep submenus one level deep.
-- **Mobile.**
+- **Touch** (coarse primary pointer).
   - Use Comfortable only, with no hover state and no shortcuts.
-  - A tap on a submenu row replaces the menu contents with the submenu, with a back row at the top, or moves to a bottom sheet. Do not fly out a second panel on a phone.
+  - A tap replaces the contents of the same panel with the submenu. Focus moves to its first command. Back, Esc or Left arrow restores the parent row and its focus.
+  - The panel can scroll internally without closing.
 - **Disabled rows** keep their place, so the user learns the action exists. They are dimmed and do nothing. On web they stay reachable by arrow keys, so a screen reader can announce them.
 - **Content.** Keep each group to about 7 rows and the menu to about 12. Labels are sentence case, start with a verb for actions, and never end with a full stop.
 
@@ -174,12 +182,14 @@ Menu / Comfortable (component · 781:3973), Menu / Compact (component · 781:404
 └─ Destructive item (instance · Menu / Item, Intent=Destructive) · exposed · Show destructive item
 
 Menu / Item (component set · 781:231) · horizontal · padding-x, padding-y · gap · min-height · item-radius-{density}
+├─ State layer (rectangle) · absolute · Hover, Pressed and Focus only
 ├─ Leading icon (instance · Icon / plus) · leading-icon-size · Show leading icon, Leading icon swap
+├─ Reserved icon space (empty frame) · leading-icon-size · Reserve icon space, only with Leading icon hidden
 ├─ Main (frame · fills the width · gap-text-trailing)
 │  ├─ Text (frame · vertical · gap-text)
 │  │  ├─ Label (text)
-│  │  └─ Supporting text (text) · Show supporting text
-│  ├─ Meta (text) · Show meta
+│  │  └─ Supporting alignment (frame) · Supporting text (text) · Show supporting text
+│  ├─ Meta (text) · Show meta · Compact also wraps the text in Meta alignment
 │  ├─ Chevron (instance · Icon / chevron-right) · trailing-icon-size · Show chevron · Neutral only
 │  └─ Check (instance · Icon / check) · trailing-icon-size · Show check · Neutral only
 └─ Focus ring (rectangle) · decorative · absolute, on the row edge, stroke inside · State=Focus only
@@ -192,6 +202,19 @@ Menu / Divider (component set · 781:3972) · vertical · divider-spacing above 
 ```
 
 The rows are inset from the panel edge by `menu/padding-comfortable` or `menu/padding-compact`, so the row highlight is a rounded shape inside the panel rather than a full-bleed band. The focus ring sits on the row edge with its stroke inside. The panel padding keeps it clear of the panel border.
+
+### Optical alignment
+
+The icon and the hit area keep their geometric centres. In Figma, lift the Text stack by 0.5 px for Lato in both densities and for Rubik in Compact. Keep the Comfortable Rubik label at its original height. Lift Compact Lato meta by 0.5 px. For Compact Lato and Comfortable Rubik, move 0.5 px of the 2 px text gap below the supporting line. The [private insets](../docs/figma.md#private-optical-insets) preserve the total height as labels wrap.
+
+In Chromium the font metrics differ. Use the nearest brand for these signed offsets in CSS pixels. Negative values move text up.
+
+| Density and font | Label | Supporting | Meta |
+|---|---:|---:|---:|
+| Comfortable Lato | −0.5 | −0.5 | −0.5 |
+| Comfortable Rubik | 0 | +0.5 | +0.5 |
+| Compact Lato | −0.5 | −0.5 | +0.5 |
+| Compact Rubik | +0.5 | −0.5 | +0.5 |
 
 ### Dimensions
 
@@ -232,7 +255,11 @@ The label uses the label style, not body, because a row is a single-line control
 
 ## Color
 
-**Web state layers.** Rows blend the resting label colour over the panel. Checked items deepen the checkmark, and destructive items deepen their label and icon. A submenu parent keeps its open fill while the child gets the layer. Keyboard focus adds a 2 px ring. [Hover and press](../docs/design-decisions.md#11-opacity-tokens) use 8% and 10% respectively. The tables below document the underlying palette.
+**Figma and web state layers.** Each row blends its resting label colour over the panel. The [shared opacities](../docs/design-decisions.md#11-opacity-tokens) drive three independent Menu aliases. Hover uses 8%, press replaces hover at 10%, and keyboard focus uses 10% with a 2 px inset ring. The parent of an active submenu retains its open fill while the child receives feedback. Disabled rows keep their resting colours.
+
+The foreground tint uses `menu/state-layer-label` for supporting text, meta and destructive labels. `menu/state-layer-icon` deepens leading icons, chevrons, checks and the focus ring. The ring starts at `menu/focus-ring` and renders as #017BE7 on focus. See the [three-brand example](https://www.figma.com/design/byPBTSedTYOO0AYwmIlncH/Cosmos?node-id=3763-698).
+
+**Solid palette.** The next tables describe the standalone tokens retained for native consumers and Storybook palette comparisons. The rendered interaction colours appear under Contrast.
 
 Token names follow `menu/{element}-{intent}-{state}`, with the intent left out for Neutral.
 
@@ -278,6 +305,22 @@ This component adds no semantic roles. It adds two primitive widths, `spacing.20
 ## Accessibility
 
 ### Contrast
+
+Rendered ratios use sRGB compositing over the white panel. The neutral row is #EBEBEB on hover and #E7E7E7 on press or keyboard focus. The destructive equivalents are #FAEBEB and #F9E6E6.
+
+| Foreground | Hover | Press or focus |
+|---|---:|---:|
+| Neutral label | 16.60:1 | 16.01:1 |
+| Supporting text, meta and leading icon | 7.20:1 | 7.05:1 |
+| Chevron | 4.47:1 | 4.43:1 |
+| Destructive label and leading icon | 6.25:1 | 6.17:1 |
+| MakeMyTrip check | 3.39:1 | 3.40:1 |
+| myBiz check | 3.26:1 | 3.24:1 |
+| Goibibo check | 3.23:1 | 3.23:1 |
+
+The keyboard ring measures 4.20:1 against white, 3.40:1 against the neutral fill, 3.50:1 against the destructive fill and 3.12:1 against a focused open row.
+
+**Solid palette reference**
 
 | Pair | Ratio | Required | Result |
 |---|---|---|---|
@@ -329,10 +372,10 @@ Destructive meaning is carried by the label text ("Cancel booking"), not by the 
 
 | | Android | iOS | Web |
 |---|---|---|---|
-| Base | Material 3 `DropdownMenu` and `DropdownMenuItem`, restyled with the menu tokens: container colour, shape, shadow, and item padding and height | SwiftUI `Menu`, or `UIMenu` on UIKit. The system draws the panel, so the tokens apply only to a custom popover such as the Sort by dropdown | A `Menu` component on a popover primitive (Radix `DropdownMenu`, React Aria `Menu` or Floating UI) that handles placement, flipping, focus and dismissal |
+| Base | Material 3 `DropdownMenu` and `DropdownMenuItem`, restyled with the menu tokens: container colour, shape, shadow, and item padding and height | SwiftUI `Menu`, or `UIMenu` on UIKit. The system draws the panel, so the tokens apply only to a custom popover such as the Sort by dropdown | A `Menu` component rendered in a portal with placement, flipping, focus and dismissal |
 | Destructive | `colors = MenuDefaults.itemColors(textColor = …)` with the destructive tokens | `Button(role: .destructive)`, which the system colours red | `data-destructive` styled with the destructive tokens |
 | Single-select | `trailingIcon` shows the check on the selected item | `Picker` with `.pickerStyle(.menu)` | `DropdownMenu.RadioGroup` / `RadioItem`, or `menuitemradio` |
-| Submenu | A second `DropdownMenu` anchored to the item, or replace the items in place on phones | A nested `Menu` | A `Sub` / `SubTrigger` / `SubContent` |
+| Submenu | A second `DropdownMenu` anchored to the item, or replace the items in place on phones | A nested `Menu` | A floating panel on desktop or an in-place view with Back on touch |
 | Shortcut | – | `.keyboardShortcut` on iPad and Mac | Meta text plus `aria-keyshortcuts` |
 
 ---
@@ -353,7 +396,7 @@ Destructive meaning is carried by the label text ("Cancel booking"), not by the 
 
 ## Token reference
 
-65 tokens under `component.menu` in `tokens/tokens.json`, mirrored 1:1 as `menu/*` in the Figma `component` collection (variables `777:4` to `777:65`, plus `785:290`, `785:291` and `992:2`):
+The 73 tokens under `component.menu` in `tokens/tokens.json` map to `menu/*` in the Figma `component` collection.
 
 | Group | Count |
 |---|---|
@@ -365,5 +408,7 @@ Destructive meaning is carried by the label text ("Cancel booking"), not by the 
 | `section-header-text`, `divider`, `divider-width`, `focus-ring`, `focus-ring-width` | 5 |
 | density pairs (`item-min-height`, `item-padding-x`, `item-padding-y`, `gap`, `gap-text-trailing`, `leading-icon-size`, `trailing-icon-size`, `section-header-padding-top`, `section-header-padding-bottom`, `divider-spacing`, each `-comfortable` and `-compact`) | 20 |
 | `gap-text` | 1 |
+| `enter-duration`, `exit-duration`, `easing` | 3 |
+| `state-layer-opacity-{hover,pressed,focus}`, `state-layer-label`, `state-layer-icon` | 5 |
 
 Platform names follow the standard pipeline: `menu/item-bg-pressed` → `--menu-item-bg-pressed` (CSS) → `CosmosTokens.menuItemBgPressed` (Swift / Kotlin) → `tokens.menu["item-bg-pressed"]` (TS, the default export of `dist/web/tokens.ts`).

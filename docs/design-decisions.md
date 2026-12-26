@@ -218,7 +218,9 @@ Cosmos applies opacity **to a colour token**; it never bakes alpha into a hex. T
 
 Button, Checkbox, Radio, Switch, single-action Chips, actionable List rows, regular Menu items, all Tab layouts, Segmented control and Slider use the shared hover and press opacities on web. Slider drag replaces press with `opacity.state-layer-dragged` (16%). Disabled controls keep their solid fills. Snackbar and Tooltip actions retain their existing palettes.
 
-The layer starts from the resting colours each time. On a solid brand fill, darken the fill under white content. On a tinted surface, deepen the foreground where the tint would reduce contrast. Keep the solid state tokens for native consumers, Figma and the Storybook comparisons.
+The layer starts from the resting colours each time. On a solid brand fill, darken the fill under white content. On a tinted surface, deepen the foreground where the tint would reduce contrast. Keep the solid state tokens for native consumers, Figma components that use them and the Storybook comparisons.
+
+Menu uses the same layers in Figma and on the web. The three `menu/state-layer-opacity-*` aliases follow the shared interaction opacities. The foreground wash deepens secondary text and icons, destructive labels, checks and the keyboard ring. The 2 px ring stays inside the row and contrasts with both the panel and the tinted fill. See the [Menu state comparison](https://www.figma.com/design/byPBTSedTYOO0AYwmIlncH/Cosmos?node-id=3763-698).
 
 Pressed contrast on the white canvas with the 10% layer, measured against the rendered fill in the [web interaction tests](../storybook/visual/state-layer-interactions.spec.ts)
 

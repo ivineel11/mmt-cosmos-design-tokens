@@ -11,11 +11,13 @@ const destructive = instance.getEnum("Intent", { Neutral: false, Destructive: tr
 // Hover, Pressed and Focus are browser states, and Open is aria-expanded. Only Disabled reaches code.
 const disabled = instance.getEnum("State", { Default: false, Hover: false, Pressed: false, Focus: false, Disabled: true, Open: false });
 
+const icon = swapIcon(instance, "Leading icon", "Show leading icon");
 const entry = {
   id: slug(label),
   label,
   supportingText: instance.getBoolean("Show supporting text") ? instance.getString("Supporting text") : undefined,
-  icon: swapIcon(instance, "Leading icon", "Show leading icon"),
+  icon,
+  reserveIconSpace: !icon && instance.getBoolean("Reserve icon space") ? true : undefined,
   meta: instance.getBoolean("Show meta") ? instance.getString("Meta") : undefined,
   destructive: destructive || undefined,
   disabled: disabled || undefined,

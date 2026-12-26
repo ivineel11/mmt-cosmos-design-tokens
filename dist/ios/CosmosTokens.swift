@@ -1340,6 +1340,11 @@ public enum CosmosTokens {
     public static let menuSectionHeaderPaddingTopComfortable = CGFloat(8)
     public static let menuSectionHeaderPaddingTopCompact = CGFloat(4)
     public static let menuSectionHeaderText = Color(red: 0.321569, green: 0.321569, blue: 0.321569)
+    public static let menuStateLayerIcon = Color(red: 0.039216, green: 0.039216, blue: 0.039216)
+    public static let menuStateLayerLabel = Color(red: 0.039216, green: 0.039216, blue: 0.039216)
+    public static let menuStateLayerOpacityFocus = 0.1
+    public static let menuStateLayerOpacityHover = 0.08
+    public static let menuStateLayerOpacityPressed = 0.1
     public static let menuSupportingTextDefault = Color(red: 0.321569, green: 0.321569, blue: 0.321569)
     public static let menuSupportingTextDisabled = Color(red: 0.631373, green: 0.631373, blue: 0.631373)
     public static let menuTrailingIconSizeComfortable = CGFloat(20)
