@@ -101,7 +101,7 @@ Every variant ships placeholder copy only. Realistic copy lives in the `Slider e
 ## Behaviour
 
 - **Drag.** Pressing a thumb and dragging moves it with the pointer or finger, clamped to the track. The track and the header value update as it moves.
-- **Press feedback (under test).** With the halo press, a held thumb shows `halo-pressed` behind it. With the grow press, the held thumb grows to `thumb-size-pressed` (32 on Medium, 20 on Small) and shows no halo. Either way the thumb returns to its default look as soon as the finger or pointer lifts. The hit area stays 48 × 48, and the thumb centre does not move.
+- **Press feedback (under test).** With the halo press, the thumb shows a tint behind it. Web uses the pressed opacity until dragging begins. With the grow press, the held thumb grows to `thumb-size-pressed` (32 on Medium, 20 on Small) and shows no halo. Either way the thumb returns to its default look as soon as the finger or pointer lifts. The hit area stays 48 × 48, and the thumb centre does not move.
 - **Tap the track.** A tap moves the nearest thumb to that point, then it behaves like a drag until release. In a range, a tap between the thumbs moves the nearer one.
 - **Hit area.** Each thumb takes touches in a 48 × 48 area (Medium) or 24 × 24 (Small, web only), whatever its visual size. The whole track row is also tappable.
 - **Steps.** A Discrete slider snaps to the nearest step while dragging. Keep both endpoints reachable, including a shorter final step. For example, a slider from 0 to 10 with step 6 stops at 0, 6 and 10. Round step arithmetic before displaying, announcing or sending the value. On iOS each new step plays a selection haptic (`UISelectionFeedbackGenerator.selectionChanged()`); on Android use `HapticFeedbackConstants.SEGMENT_TICK` (`CLOCK_TICK` before API 34).
@@ -197,6 +197,8 @@ The Medium track row is 48 tall, so the visual gap from the header to the 8 px t
 
 ## Color
 
+**Web state layers.** The active rail darkens as the targeted thumb shows its brand halo. Dragging replaces press with a 16% layer. Grow uses the same rail change and enlarges the thumb with no halo. The thumb stays white in both styles. [Hover and press](../docs/design-decisions.md#11-opacity-tokens) use 8% and 10% respectively. The tables below document the underlying palette.
+
 Token names follow `slider/{part}-{active|inactive}-{state}`. Focus uses the Default colours plus the ring.
 
 ### Track, ticks, halo and text
@@ -221,7 +223,7 @@ Token names follow `slider/{part}-{active|inactive}-{state}`. Focus uses the Def
 | Shadow | `thumb-shadow` → `shadow.card` | `thumb-shadow-raised` → `shadow.raised` | same as Hover | same as Hover | none |
 | Halo | – | `halo-hover` | `halo-pressed` | none | – |
 
-The thumb is white at rest, on focus and while held. Under the pointer it turns light grey, with the halo and the stronger shadow; a press shows through the halo or the bigger thumb and the stronger shadow, not the fill.
+In the solid palette the thumb is white at rest, on focus and while held. Under the pointer it turns light grey, with the halo and the stronger shadow; a press shows through the halo or the bigger thumb and the stronger shadow, not the fill.
 
 This component adds no semantic roles.
 

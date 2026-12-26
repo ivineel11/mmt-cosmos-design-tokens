@@ -117,6 +117,8 @@ The focus ring is drawn outside the auto-layout flow, like on Checkbox, so showi
 
 ## Color
 
+**Web state layers.** The track darkens from its On or Off fill. The optional glyph deepens independently and the thumb stays white. A switch inside a List uses the row’s Combined interaction. [Hover and press](../docs/design-decisions.md#11-opacity-tokens) use 8% and 10% respectively. The tables below document the underlying palette.
+
 Token names follow `switch/{part}-{off|on}-{state}`. Focus uses the Default colours and adds the ring. The thumb is `switch/thumb-default` → `control` #FFFFFF in every state.
 
 ### On

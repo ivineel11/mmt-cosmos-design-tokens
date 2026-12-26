@@ -54,25 +54,33 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-:where(.list[data-scrollable="false"]) .tab:hover:not(:disabled) { --_bg: var(--tab-bg-unselected-hover); --_label: var(--tab-label-unselected-hover); --_icon: var(--tab-icon-unselected-hover); }
-:where(.list[data-scrollable="false"]) .tab:active:not(:disabled) { --_bg: var(--tab-bg-unselected-pressed); --_label: var(--tab-label-unselected-pressed); --_icon: var(--tab-icon-unselected-pressed); }
 .tab[aria-selected="true"] { --_bg: var(--tab-bg-selected-default); --_label: var(--tab-label-selected-default); --_icon: var(--tab-icon-selected-default); }
-:where(.list[data-scrollable="false"]) .tab[aria-selected="true"]:hover:not(:disabled) { --_bg: var(--tab-bg-selected-hover); --_label: var(--tab-label-selected-hover); --_icon: var(--tab-icon-selected-hover); }
-:where(.list[data-scrollable="false"]) .tab[aria-selected="true"]:active:not(:disabled) { --_bg: var(--tab-bg-selected-pressed); --_label: var(--tab-label-selected-pressed); --_icon: var(--tab-icon-selected-pressed); }
 .tab:disabled { --_bg: var(--tab-bg-disabled); --_label: var(--tab-label-disabled); --_icon: var(--tab-icon-disabled); cursor: not-allowed; }
 
-/* Independent: selection owns the underline. Only the interacting tab gets
-   a wash, even when the pointer rests on a different tab during arrowing. */
+/* Independent in every layout. Share the amount with the underline only
+   when the selected tab itself is the interacting target. */
 @media (hover: hover) {
-  .list[data-scrollable="true"]:where(:not(:has(.tab:focus-visible))) .tab:enabled:hover {
-    --_bg: color-mix(in srgb, var(--_label) calc(var(--opacity-state-layer-hover) * 100%), var(--color-canvas));
+  .list:where(:not(:has(.tab:focus-visible))) .tab:enabled:hover,
+  .list:where(:not(:has(.tab:focus-visible))) .tab:enabled:hover[aria-selected="true"] ~ .indicator {
+    --_tab-layer: calc(var(--opacity-state-layer-hover) * 100%);
   }
 }
-.list[data-scrollable="true"] .tab:enabled:focus-visible {
-  --_bg: color-mix(in srgb, var(--_label) calc(var(--opacity-state-layer-focus) * 100%), var(--color-canvas));
+.list .tab:enabled:focus-visible,
+.list .tab:enabled:focus-visible[aria-selected="true"] ~ .indicator {
+  --_tab-layer: calc(var(--opacity-state-layer-focus) * 100%);
 }
-.list[data-scrollable="true"] .tab:enabled:active {
-  --_bg: color-mix(in srgb, var(--_label) calc(var(--opacity-state-layer-pressed) * 100%), var(--color-canvas));
+.list .tab:enabled:active,
+.list .tab:enabled:active[aria-selected="true"] ~ .indicator {
+  --_tab-layer: calc(var(--opacity-state-layer-pressed) * 100%);
+}
+/* An unset layer falls back to the transparent resting fill. */
+.tab:enabled {
+  --_wash: color-mix(in srgb, var(--_label) var(--_tab-layer), var(--color-canvas));
+  background: var(--_wash, var(--_bg));
+}
+.tab:enabled[aria-selected="true"] {
+  color: color-mix(in srgb, var(--color-text-primary) var(--_tab-layer, 0%), var(--_label));
+  --_icon: color-mix(in srgb, var(--color-icon-primary) var(--_tab-layer, 0%), var(--tab-icon-selected-default));
 }
 
 .list[data-type="primary"] .tab {
@@ -110,7 +118,7 @@
   z-index: 1;
   height: var(--tab-indicator-height);
   border-radius: var(--tab-indicator-radius);
-  background: var(--tab-indicator-default);
+  background: color-mix(in srgb, var(--color-control-inverse) var(--_tab-layer, 0%), var(--tab-indicator-default));
   pointer-events: none;
   transition: transform var(--tab-indicator-duration) var(--tab-indicator-easing), width var(--tab-indicator-duration) var(--tab-indicator-easing);
 }

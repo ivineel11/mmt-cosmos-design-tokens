@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type InputHTMLAttributes } from "react";
 import { Icon } from "../Icon/Icon";
+import layer from "../ChoiceLayer.module.css";
 import styles from "./Checkbox.module.css";
 
 export type CheckboxProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "size"> & {
@@ -31,7 +32,7 @@ export function Checkbox({ label, description, indeterminate = false, size = "me
   }, [indeterminate]);
   const Wrapper = wrapper;
   return (
-    <Wrapper className={[styles.root, className].filter(Boolean).join(" ")} data-size={size} data-invalid={invalid} data-disabled={disabled}>
+    <Wrapper className={[styles.root, layer.field, className].filter(Boolean).join(" ")} data-size={size} data-invalid={invalid} data-disabled={disabled}>
       <input
         {...rest}
         ref={ref}

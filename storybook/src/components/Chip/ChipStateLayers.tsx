@@ -141,7 +141,7 @@ export function ChipStateLayers({ initialBrand = "all" }: { initialBrand?: Brand
   const rows: Row[] = brand === "all"
     ? (Object.keys(brands) as BrandId[]).map(id => ({ brand: id, title: brands[id].name, recipe: "pilot" }))
     : [
-      { brand, title: "Current palette", recipe: "palette" },
+      { brand, title: "Solid palette", recipe: "palette" },
       { brand, title: "Layer only", recipe: "layer" },
       { brand, title: "Cosmos pilot", recipe: "pilot" },
     ];
@@ -206,7 +206,7 @@ export function ChipStateLayers({ initialBrand = "all" }: { initialBrand?: Brand
         <span>{remove ? "Hover or hold the live ×. Remove the chip and undo to try again." : "Hover or hold a live chip. Click to toggle selection across all rows."}</span>
         <Checkbox label="Disable live chips" checked={disabled} onChange={e => setDisabled(e.target.checked)} />
       </div>
-      <p>{all ? "Each brand uses the Cosmos pilot. Pick one brand to compare the current palette, layer only and pilot."
+      <p>{all ? "Each brand uses the Cosmos pilot. Pick one brand to compare the solid palette, layer only and pilot."
         : "Both layer treatments use the sliders. The pilot also darkens selected foregrounds. The palette stays fixed."}</p>
       <p>{remove ? "Values show the circle fill and × contrast." : "Values show the chip fill and label contrast."} ↓ marks a result below {minimum}:1.
         {!remove && " Normal text needs 4.5:1 for WCAG AA."}</p>

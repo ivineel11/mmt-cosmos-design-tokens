@@ -12,13 +12,13 @@ Radio is the single-choice form control: a circular indicator paired with an opt
 
 It shares [Checkbox](checkbox.md)'s row structure and state ramps: **the control height equals the label line-height at every size** (16 / 20 / 24), the root row top-aligns its children, and focus is drawn outside the auto-layout flow so showing focus never reflows the row. Variant footprints match Checkbox exactly — 109×36 Small, 113×40 Medium, 135×48 Large — so the two controls can sit in one form without the rows drifting.
 
-Four things genuinely differ from Checkbox:
+Differences from Checkbox
 
 1. **Selection is drawn as an open ring, not a filled control.** Following [Material Design](https://m3.material.io/components/radio-button/specs), a selected radio is a 2 px brand ring with a brand dot at 50% of the control diameter, over the same interior the unselected control has. Checkbox floods its box with the intent colour and puts a white glyph on top; Radio never fills. This is why `bg-*` is not keyed by `Selection` — see Color.
 2. **No indeterminate.** A radio has two values, not three. There is no mixed presentation and no `aria-checked="mixed"`.
 3. **A radio is never used alone.** It belongs to a named group; selecting one member clears the others, and activating an already-selected radio does nothing. Checkbox toggles; Radio does not. The group — not this component — owns the focus and keyboard model (see Accessibility).
 4. **The indicator is geometry, not an icon.** The dot is a plain ellipse bound to `radio/dot-size-*`, so there is no referenced icon component and nothing to instance-swap.
-5. **Focus is a state layer, not a ring.** Checkbox draws a 2 px focus ring at a 2 px offset. Radio has no ring at all: focus is a 40 dp **state layer** — the content colour at 10% — behind the control, as shown on the Material design site. This has an accessibility consequence that Checkbox does not share; see Focus.
+5. **Focus in Figma** uses a circular halo. Web adds a 2 px outline.
 
 **Variant axes.** 4 axes across 60 variants — **Selection** (Unselected, Selected; default `Unselected`); **State** (Default, Hover, Pressed, Focus, Disabled; default `Default`); **Size** (Medium, Large, Small; default `Medium`); **Intent** (Default, Error; default `Default`).
 
@@ -114,6 +114,8 @@ Control height equals label line-height at every size, which is what makes the t
 
 ## Color
 
+**Web state layers.** A circular halo follows the neutral, selected or error colour. The selected brand ring and dot deepen together over a white interior. Keyboard focus adds a 2 px outline. [Hover and press](../docs/design-decisions.md#11-opacity-tokens) use 8% and 10% respectively. The tables below document the underlying palette.
+
 Token names follow `radio/{property}-{selection}-{intent}-{state}`, where `intent` is omitted for `Default`.
 
 `State=Focus` reuses the `default` colour suffix for fill, ring and dot — focus adds the state layer without recolouring anything else. See Focus.
@@ -136,7 +138,7 @@ Token names follow `radio/{property}-{selection}-{intent}-{state}`, where `inten
 | Selected | Default | `color.border-brand` | `color.border-brand-hover` | `color.border-brand-pressed` | `color.border-disabled-strong` |
 | Selected | Error | `color.border-danger-strong` | `color.border-danger-strong-hover` | `color.border-danger-strong-pressed` | `color.border-disabled-strong` |
 
-The ring is the one property that carries selection: neutral when unselected, brand when selected. Hovering an unselected radio previews that by moving the ring to brand, which is why the unselected hover and selected default rows resolve to the same hex.
+The ring is the one property that carries selection: neutral when unselected, brand when selected. In the Figma palette, hovering an unselected radio previews that by moving the ring to brand, which is why the unselected hover and selected default rows resolve to the same hex.
 
 Disabled collapses to the neutral ramp in both intents — an inert control should not also shout "error".
 
@@ -181,7 +183,7 @@ Opacity is a separate token so it can vary per state while the colours stay shar
 
 ## Focus
 
-Focus is drawn as a single element: Material's **state layer**, a 40 dp circle for a 20 dp control (2×) filled with the content colour at 10% opacity.
+The Figma variant uses a single element for focus, Material's **state layer**, a 40 dp circle for a 20 dp control (2×) filled with the content colour at 10% opacity.
 
 | Element | Spec | Token |
 |---|---|---|
@@ -191,9 +193,9 @@ It is absolutely positioned and outside the auto-layout flow, so focus never ref
 
 This matches what [m3.material.io](https://m3.material.io/components/radio-button/specs) shows for the focus state. Note that Material's own web implementation does not stop there — `material-web` attaches an `md-focus-ring` (3 px outline, 2 px outward offset, full shape) on `:focus-visible` in addition to the state layer. Cosmos Radio deliberately omits that ring.
 
-### Accessibility consequence
+### Focus contrast in Figma
 
-**Keyboard focus on Radio does not meet WCAG 2.1 SC 1.4.11.** This is a known, accepted deviation, recorded here so it is not rediscovered as a bug.
+The standalone web control adds an outline to the halo. The figures below measure the halo alone in the Figma variant.
 
 A focus indicator must reach 3:1 against what surrounds it. The state layer does not come close:
 
@@ -205,7 +207,7 @@ A focus indicator must reach 3:1 against what surrounds it. The state layer does
 
 The gap cannot be closed by tuning `state-layer-opacity-focus`: the opacities that would satisfy 1.4.11 are 5–9× Material's value and would render as a solid disc, which is no longer a state layer.
 
-**What this means in practice.** Radio is the only Cosmos control whose focus state is inaccessible — Button and Checkbox both keep a 2 px ring at 3.52:1, so a form mixing them focuses inconsistently. Implementers who need an accessible focus indicator should not fight this component: leave the platform's native focus outline in place rather than suppressing it, or re-add a ring using `color.border-focus` (the system focus colour, still available and still used by Button and Checkbox). Restoring it here is a four-token change — `focus-ring`, `focus-ring-error`, `focus-ring-width`, `focus-ring-offset` — plus a `borderWidth.3` primitive if Material's 3 px width is wanted again.
+Keep a separate focus indicator when implementing this control. The halo alone is too faint to identify keyboard focus.
 
 ---
 
@@ -258,12 +260,12 @@ The control, the dot and the ring are presentational; the label supplies the acc
 
 ## Known gaps
 
-- **Keyboard focus does not meet WCAG 1.4.11.** The focus ring was removed by design decision, leaving the 10% state layer as the only focus affordance at 1.12–1.20:1 against a required 3:1. Button and Checkbox keep their rings, so a mixed form focuses inconsistently. Fully documented under Focus, including what it would take to restore.
+- **Figma focus differs from web.** The Figma variant still has only the halo.
 - **`radio/dot-size-md` aliases a primitive, not a semantic token.** Material's 50% dot needs 10 px at the Medium control, and the semantic space scale steps `xs` (8) → `sm` (12) with no room for a step between them that would not need an invented t-shirt name every future consumer inherits. So `spacing.10` was added to primitives and the component token points straight at it. The linter allows this because no semantic token aliases `spacing.10`. It is the only radio token that skips the semantic tier; stroke weights, which once did the same, now alias `stroke.*`.
 - **The state layer's position is not bound in Figma.** Its diameter binds to `radio/state-layer-size-*`, but the absolute offset that centres it on the control (half the control size) is not a variable-bindable property, so it is baked as geometry on each variant. Changing a control size in Figma means re-centring the layer by hand.
 - **`radio/min-touch-target` is not represented in the component.** It is an implementation concern only — expanding the Figma component would have broken the control/line-height alignment that the layout depends on.
 - **The group is not modelled.** Radio ships as a single option. The `radiogroup` wrapper — legend, group-level error message, roving focus — is a code concern and has no Figma counterpart yet. A `Radio Group` component would be the natural follow-up.
-- **State layers exist for focus only.** Material uses the same mechanism for hover (8%) and pressed (10%); Radio still tints the control interior for those, matching Checkbox. The semantic steps now exist — `opacity.state-layer-hover` and `opacity.state-layer-pressed` — so extending Radio is a two-token change plus showing the existing layer on those variants. Doing so would still diverge from Checkbox, so it remains a system-wide decision rather than a Radio one, and it has to land on both components together.
+- Figma uses the layer for focus only. Web also layers hover and press.
 - **Opacity carries different units in Figma and JSON.** `radio/state-layer-opacity-focus` resolves to `0.1`, which is what CSS, Swift and Compose all want, while Figma's opacity binding is percentage-based and holds `10`. This is no longer a radio quirk: it is the family-wide convention, where the primitive's key *is* the Figma number (`opacityScale.10` = `0.1` = Figma `10`), and `mmt/validate-opacity` now fails the build if a percentage reaches the JSON. See [Opacity tokens](../docs/design-decisions.md#11-opacity-tokens).
 - **At Medium, the state layer overlaps the text block by 2 px.** The layer is 40 px wide on a 20 px control, so it reaches 10 px past the control, while the text starts 8 px past it. Small and Large clear their text exactly. The layer is 10% opacity and sits behind the text, so the effect is invisible in practice; widening `gap-md` to fix it would break the footprint match with Checkbox, which is worth more.
 - **`Show Label` toggles the whole text block**, not just the label line. Named for consistency with Checkbox; documented here because the name under-describes it.

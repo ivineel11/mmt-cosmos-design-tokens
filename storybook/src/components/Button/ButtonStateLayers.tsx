@@ -78,7 +78,7 @@ export function ButtonStateLayers({ brand, onBrandChange }: Props) {
     "--_layer-pressed": pressed / 100,
   } as CSSProperties), [hover, pressed]);
   const treatments = [
-    { id: "palette", title: "Current palette", detail: "Separate state colours" },
+    { id: "palette", title: "Solid palette", detail: "Separate state colours" },
     { id: "kit", title: "Material kit", detail: "8% hover · 8% press" },
     { id: "pilot", title: "Cosmos pilot", detail: `${hover}% hover · ${pressed}% press` },
   ];

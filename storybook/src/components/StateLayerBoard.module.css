@@ -114,7 +114,7 @@
 
 /* Override only enabled examples. A single target owns the layer, even when
    focus, hover and press coincide. Leave the second tab at rest. */
-.matrix .sample button[data-interactive]:enabled {
+.matrix .sample[data-navigation] button[data-interactive]:enabled {
   --_bg: var(--sample-bg);
   --_title: var(--sample-label);
   --_lead-icon: var(--sample-icon);
@@ -137,10 +137,11 @@
   font-family: inherit;
   text-align: start;
 }
-.matrix .sample .item:enabled,
-.matrix .sample[data-index="0"] [role="tab"]:first-child:enabled,
-.matrix .sample[data-index="1"] [role="tab"]:nth-child(2):enabled {
-  --_bg: var(--sample-bg);
+.matrix .sample[data-navigation] .item:enabled,
+.matrix .sample[data-navigation][data-index="0"] [role="tab"]:first-child:enabled,
+.matrix .sample[data-navigation][data-index="1"] [role="tab"]:nth-child(2):enabled {
+  background: var(--sample-bg);
+  color: var(--sample-label);
   --_label: var(--sample-label);
   --_icon: var(--sample-icon);
   --_check: var(--sample-check);

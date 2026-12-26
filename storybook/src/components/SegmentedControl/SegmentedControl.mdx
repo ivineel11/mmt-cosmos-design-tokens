@@ -10,9 +10,13 @@ Switches between two to five options in place, on mobile, such as One way / Roun
 <Canvas of={Stories.Playground} />
 <Controls of={Stories.Playground} />
 
-## Under test: state layers
+## Web interactions
 
-Compare selected and unselected presses with neutral, brand and tinted thumbs. Press starts at 10%. This touch control has no hover state. Drag the live thumb to change the selection.
+Feedback follows the targeted segment. The brand thumb darkens under white text. Neutral and tinted thumbs use their resting label as the tint and deepen the foreground. Dragging keeps the feedback on the moving thumb or the segment under the pointer. Hover uses 8% and press replaces it at 10%.
+
+## Compare state layers
+
+Compare selected and unselected presses with neutral, brand and tinted thumbs. Press starts at 10%. This comparison isolates press. The playground also supports pointer hover. Drag the live thumb to change the selection.
 
 <Canvas of={Stories.StateLayers} />
 

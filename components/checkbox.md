@@ -101,6 +101,8 @@ Box height equals label line-height at every size, which is what makes the top-a
 
 ## Color
 
+**Web state layers.** A circular halo follows the neutral, checked or error colour. Checked and mixed brand boxes deepen with the halo. The tick and dash stay opaque. [Hover and press](../docs/design-decisions.md#11-opacity-tokens) use 8% and 10% respectively. The tables below document the underlying palette.
+
 Token names follow `checkbox/{property}-{selection}-{intent}-{state}`, where `intent` is omitted for `Default` and `Checked`/`Indeterminate` share the `selected` ramp.
 
 `State=Focus` reuses the `default` colour suffix and adds the ring — focus changes nothing but the ring.

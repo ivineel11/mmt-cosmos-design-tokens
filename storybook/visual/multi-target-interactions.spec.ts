@@ -1,26 +1,14 @@
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { brands, type BrandId } from "../../dist/web/brands";
 import tokens from "../../dist/web/tokens";
-import { composite, parseHex } from "../../scripts/lib/color.mjs";
+import { composite } from "../../scripts/lib/color.mjs";
+import { paint } from "./paint";
 import { openStory } from "./openStory";
 
 const { color, chip, menu, tab, opacity } = tokens;
 const hover = Number(opacity["state-layer-hover"]);
 const press = Number(opacity["state-layer-pressed"]);
 const focus = Number(opacity["state-layer-focus"]);
-
-// Chromium serialises color-mix as color(srgb …). Compare the actual
-// channels on the canvas, allowing one rounding step at the very end.
-async function paint(node: Locator, expected: string, property: "backgroundColor" | "color" = "backgroundColor") {
-  const { r, g, b } = parseHex(expected);
-  await expect.poll(() => node.evaluate((el, { property, rgb }) => {
-    const ctx = document.createElement("canvas").getContext("2d")!;
-    ctx.fillStyle = getComputedStyle(el)[property];
-    ctx.fillRect(0, 0, 1, 1);
-    const rendered = ctx.getImageData(0, 0, 1, 1).data;
-    return Math.max(...rgb.map((v, i) => Math.abs(rendered[i] - v)));
-  }, { property, rgb: [r, g, b, 255] }), { message: property + " on " + node + " should be " + expected }).toBeLessThanOrEqual(1);
-}
 
 for (const brand of Object.keys(brands) as BrandId[]) {
   const ink = brands[brand].tokens;
@@ -132,7 +120,7 @@ for (const brand of Object.keys(brands) as BrandId[]) {
   });
 }
 
-test("Auto switches with overflow, while Fixed retains the original palette", async ({ page }) => {
+test("Fixed and Auto tabs keep the same layer when overflow changes", async ({ page }) => {
   for (const layout of ["auto", "fixed"]) {
     const root = await openStory(page, "tabs--booking-status", "mmt", "layout:" + layout);
     const list = root.getByRole("tablist");
@@ -142,7 +130,7 @@ test("Auto switches with overflow, while Fixed retains the original palette", as
       const scrollable = layout === "auto" && width === 310;
       await expect(list).toHaveAttribute("data-scrollable", String(scrollable));
       await other.hover();
-      await paint(other, scrollable ? composite(tab["label-unselected-default"], hover, color.canvas) : tab["bg-unselected-hover"]);
+      await paint(other, composite(tab["label-unselected-default"], hover, color.canvas));
     }
   }
 });

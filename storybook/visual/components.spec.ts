@@ -48,9 +48,10 @@ for (const brand of Object.keys(brands)) {
       await button.blur();
       await button.hover();
       await page.mouse.down();
-      await snapshot.toHaveScreenshot([brand, "button--pressed.png"]);
+      // The default colour threshold can miss even a full palette-to-layer change.
+      await snapshot.toHaveScreenshot([brand, "button--pressed.png"], { threshold: 0.01 });
       await page.mouse.up();
-      await snapshot.toHaveScreenshot([brand, "button--hover.png"]);
+      await snapshot.toHaveScreenshot([brand, "button--hover.png"], { threshold: 0.01 });
     });
   });
 }

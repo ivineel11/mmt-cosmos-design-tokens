@@ -25,8 +25,9 @@
 }
 .segments[data-selected="true"] [role="radiogroup"] button[data-active="true"],
 .segments[data-selected="false"] button[data-active="false"] {
-  --_label: var(--sample-label);
-  --_icon: var(--sample-icon);
+  color: var(--sample-label);
 }
+.segments[data-selected="true"] button[data-active="true"] svg,
+.segments[data-selected="false"] button[data-active="false"] svg { color: var(--sample-icon); }
 .segments[data-selected="false"] button[data-active="false"] { background: var(--sample-bg); }
 .segments:has([data-hide-icons="true"]) ~ small [data-pair="Icon"] { display: none; }

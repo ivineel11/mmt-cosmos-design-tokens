@@ -114,7 +114,7 @@ test("drag replaces press on the active thumb and releases cleanly", async ({ pa
 test("opacity levels are independent, carried across components and resettable", async ({ page }) => {
   const root = await openStory(page, "slider--state-layers", "mmt");
   await root.getByLabel("Brand").selectOption("mybiz");
-  await expect(root.getByRole("rowheader")).toHaveText(["Current palette", "Layer only", "Cosmos pilot"]);
+  await expect(root.getByRole("rowheader")).toHaveText(["Solid palette", "Layer only", "Cosmos pilot"]);
   const opacity = (name: string) => root.getByRole("slider", { name: name + " opacity" });
   const defaults = async () => {
     for (const [label, value] of [["Hover", "8%"], ["Pressed", "10%"], ["Dragged", "16%"]])

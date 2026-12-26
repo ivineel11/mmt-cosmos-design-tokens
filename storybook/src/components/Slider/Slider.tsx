@@ -34,7 +34,7 @@ export type SliderProps = {
   onChangeEnd?: (value: Value) => void;
 };
 
-type ThumbState = "default" | "hover" | "pressed";
+type ThumbState = "default" | "hover" | "pressed" | "dragged";
 
 // A short last interval still ends at max. Round grid arithmetic at the
 // precision of its inputs so that e.g. 3 × 0.1 is announced as 0.3.
@@ -76,7 +76,7 @@ export function Slider({
 
   const labelId = useId();
   const rowRef = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState<number | null>(null); // thumb being dragged
+  const [active, setActive] = useState<{ index: number; state: "pressed" | "dragged" } | null>(null);
   const [hovered, setHovered] = useState<number | null>(null);
   const [focused, setFocused] = useState<number | null>(null); // thumb showing the focus ring
   const press = useRef<{ id: number; x: number; y: number; index: number; dragging: boolean; initial: Value; latest: Value } | null>(null);
@@ -128,7 +128,7 @@ export function Slider({
     const index = !isRange ? 0 : Math.abs(target - values[0]) < Math.abs(target - values[1]) || (values[0] === values[1] && target < values[0]) ? 0 : 1;
     event.currentTarget.setPointerCapture(event.pointerId);
     press.current = { id: event.pointerId, x: event.clientX, y: event.clientY, index, dragging: false, initial: current, latest: current };
-    setActive(index);
+    setActive({ index, state: "pressed" });
     setFocused(null); // a press hides a ring the keyboard left, as :focus-visible does
     (rowRef.current?.querySelectorAll<HTMLElement>('[role="slider"]')[index])?.focus({ preventScroll: true });
   };
@@ -149,6 +149,7 @@ export function Slider({
       if (dy > DRAG_THRESHOLD && dy > dx) return cancelPress(event);
       if (dx < DRAG_THRESHOLD) return;
       p.dragging = true;
+      setActive({ index: p.index, state: "dragged" });
     }
     p.latest = update(p.index, valueAt(event.clientX));
   };
@@ -195,7 +196,7 @@ export function Slider({
   const at = (ratio: number, width = "100%") => `calc(var(--_thumb) / 2 + (${width} - var(--_thumb)) * ${ratio})`;
   const ticks = showTicks && step ? Array.from({ length: Math.floor((max - min) / step) + 1 }, (_, i) => stepAt(i)) : [];
   if (ticks.length && ticks[ticks.length - 1] < max) ticks.push(max);
-  const thumbState = (index: number): ThumbState => (disabled ? "default" : active === index ? "pressed" : hovered === index && active === null ? "hover" : "default");
+  const thumbState = (index: number): ThumbState => (disabled ? "default" : active?.index === index ? active.state : hovered === index && active === null ? "hover" : "default");
 
   return (
     // A labelled group, marked disabled as a whole so its greyed text reads as an inactive control.
@@ -239,13 +240,13 @@ export function Slider({
                   data-focus-visible={focused === index}
                   style={{ left: at(pct(v)) } as CSSProperties}
                   onKeyDown={onKeyDown(index)}
-                  onPointerEnter={() => setHovered(index)}
+                  onPointerEnter={event => { if (event.pointerType !== "touch") setHovered(index); }}
                   onPointerLeave={() => setHovered((h) => (h === index ? null : h))}
                   onFocus={(event) => setFocused(!press.current && event.currentTarget.matches(":focus-visible") ? index : null)}
                   onBlur={() => setFocused((f) => (f === index ? null : f))}
                 />
-                {showTooltip && !disabled && (active === index || focused === index) && (
-                  <span className={styles.tooltip} data-caret={tooltipCaret} data-lifted={active === index} style={{ "--_center": at(pct(v), "100cqw") } as CSSProperties} aria-hidden="true">
+                {showTooltip && !disabled && (active?.index === index || focused === index) && (
+                  <span className={styles.tooltip} data-caret={tooltipCaret} data-lifted={active?.index === index} style={{ "--_center": at(pct(v), "100cqw") } as CSSProperties} aria-hidden="true">
                     <span className={styles.tooltipText}>{format(v)}</span>
                   </span>
                 )}

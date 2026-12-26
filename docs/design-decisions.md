@@ -77,7 +77,7 @@ A name reads **role → intent → emphasis → inverse → state**, and a part 
 | Skeleton blocks | |
 | Rows inside a container on hover or press: list rows and menu items, destructive ones included | |
 
-**Rows are controls.** A menu item or list row is transparent at rest, so its container shows through. When it is hovered or pressed it behaves like a control, and that state colour is a control token: `control-hover` and `control-pressed` for neutral rows, `control-danger-subtlest-hover` and `-pressed` for a destructive item. Surface hover and pressed steps are only for a card or section that is tappable as a whole. No component has one yet, so those steps and their text and icon pairs are [retired](token-inventory.md#retired-tokens) until one does. Rule of thumb: a surface keeps one colour behind its content; anything that is a control, a mark, or the state of a tappable row takes a control token.
+**Rows are controls.** A menu item or list row is transparent at rest, so its container shows through. The web component blends an interaction layer over the row. The solid palette assigns control tokens to these states, including `control-hover` and `control-pressed` for neutral rows, `control-danger-subtlest-hover` and `-pressed` for a destructive item. Surface hover and pressed steps are only for a card or section that is tappable as a whole. No component has one yet, so those steps and their text and icon pairs are [retired](token-inventory.md#retired-tokens) until one does. Rule of thumb: a surface keeps one colour behind its content; anything that is a control, a mark, or the state of a tappable row takes a control token.
 
 **A control on a surface keeps its own token.** A button in a snackbar or a chip on a card takes `control-*`, whatever surface it sits on. The reverse holds for dark containers: an inverse snackbar and a dark tooltip are both `surface-inverse`, while a dark badge or the slider value label is `control-inverse`.
 
@@ -102,7 +102,7 @@ For nested content, keep alternating. A grey well inside a white card on a grey 
 
 Interactive controls take their body colour from `control`, never from `canvas`. That way a checkbox or radio stays white whichever canvas it sits on.
 
-Chips follow the same rule, and their border toggle is what adapts them to the canvas. A borderless chip is white on the grey `canvas-secondary` canvas. On white pages and cards, switch the border on. The chip hover and pressed fills (`control-hover`, `control-pressed-subtle`) are both the same grey as `canvas-secondary`, so a borderless chip hovered or pressed on the grey canvas loses its fill and only its label remains; use `control-pressed` where a press must read on either canvas. On grey, selected filters show a check or keep their leading artwork with a visible outline. A selected Chip or Vertical Chip uses `border-on-brand-subtlest-hover` against its hover tint. The vertical chip keeps the same toggle for unselected chips, but a selected vertical chip always draws its border: it has no free slot for a check icon, so the border is what keeps selection from relying on the fill colour alone.
+Chips follow the same rule, and their border toggle is what adapts them to the canvas. A borderless chip is white on the grey `canvas-secondary` canvas. On white pages and cards, switch the border on. The solid palette’s chip hover and pressed fills (`control-hover`, `control-pressed-subtle`) are both the same grey as `canvas-secondary`, so a borderless chip hovered or pressed on the grey canvas loses its fill and only its label remains; use `control-pressed` where a press must read on either canvas. On grey, selected filters show a check or keep their leading artwork with a visible outline. In the solid palette, a selected Chip or Vertical Chip uses `border-on-brand-subtlest-hover` against its hover tint. The vertical chip keeps the same toggle for unselected chips, but a selected vertical chip always draws its border: it has no free slot for a check icon, so the border is what keeps selection from relying on the fill colour alone.
 
 ## 4. Color scale system
 
@@ -214,9 +214,19 @@ Cosmos applies opacity **to a colour token**; it never bakes alpha into a hex. T
 
 - **Combined** applies feedback to both surfaces for List selection rows and actions inside Input and Phone Input.
 - **Contextual** keeps the selected [chip](../components/chip.md#color) or open [menu row](../components/menu.md#color) at its resting fill while the Remove button or submenu item receives feedback.
-- **Independent** applies feedback only to the targeted [scrollable tab](../components/tab.md#color). The underline follows selection, even when keyboard focus moves elsewhere.
+- **Independent** applies feedback only to the targeted [tab](../components/tab.md#color). The underline follows selection, even when keyboard focus moves elsewhere.
 
-Other variants retain their specified palette or state treatment.
+Button, Checkbox, Radio, Switch, single-action Chips, actionable List rows, regular Menu items, all Tab layouts, Segmented control and Slider use the shared hover and press opacities on web. Slider drag replaces press with `opacity.state-layer-dragged` (16%). Disabled controls keep their solid fills. Snackbar and Tooltip actions retain their existing palettes.
+
+The layer starts from the resting colours each time. On a solid brand fill, darken the fill under white content. On a tinted surface, deepen the foreground where the tint would reduce contrast. Keep the solid state tokens for native consumers, Figma and the Storybook comparisons.
+
+Pressed contrast on the white canvas with the 10% layer, measured against the rendered fill in the [web interaction tests](../storybook/visual/state-layer-interactions.spec.ts)
+
+| Foreground | MakeMyTrip | myBiz | Goibibo |
+|---|---:|---:|---:|
+| Checked Menu item, checkmark | 3.40:1 | 3.24:1 | 3.23:1 |
+| Selected tab, label | 3.73:1 | 3.54:1 | 3.53:1 |
+| Selected single-action chip, label | 3.53:1 | 3.25:1 | 3.35:1 |
 
 ## 12. Shadow tokens
 

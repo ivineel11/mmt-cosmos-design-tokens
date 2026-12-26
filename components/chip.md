@@ -151,6 +151,8 @@ At Small and Medium the icon gap is tighter than the image gap, because a glyph 
 
 ## Color
 
+**Web state layers.** Single-action chips blend the resting label colour over the chip. Selected chips also darken the label, icon and border. Removable chips keep separate Contextual targets. [Hover and press](../docs/design-decisions.md#11-opacity-tokens) use 8% and 10% respectively. The tables below document the underlying palette.
+
 Token names follow `chip/{property}-{selection}-{state}`. In the base palette, `State=Focus` uses the default colours and adds the ring.
 
 **Removable chips on web use Contextual state layers.** The body blends the resting label colour over the chip fill. Remove blends the resting icon colour over the selected or unselected fill, leaving the body and border unchanged. Only the active target gets a layer. Hover uses 8%, press uses 10% and keyboard focus uses 10% plus the target’s 2 px ring. The opacity values come from `opacity.state-layer-*`. The palette tables below describe the underlying tokens.

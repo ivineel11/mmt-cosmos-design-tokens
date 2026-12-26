@@ -27,18 +27,25 @@
 }
 .surface[data-bordered="true"] { --_border-shown: var(--_border); }
 
-/* A single button (including Vertical) uses the existing palette. */
-.surface:has(.main:where(:only-child):enabled:hover) { --_bg: var(--chip-bg-unselected-hover); --_border: var(--chip-border-unselected-hover); }
-.surface:has(.main:where(:only-child):enabled:active) { --_bg: var(--chip-bg-unselected-pressed); --_border: var(--chip-border-unselected-pressed); }
-
 .surface[data-selected="true"] {
   --_bg: var(--chip-bg-selected-default);
   --_border: var(--chip-border-selected-default);
   --_label: var(--chip-label-selected-default);
   --_icon: var(--chip-icon-selected-default);
 }
-.surface[data-selected="true"]:has(.main:where(:only-child):hover) { --_bg: var(--chip-bg-selected-hover); --_border: var(--chip-border-selected-hover); --_label: var(--chip-label-selected-hover); --_icon: var(--chip-icon-selected-hover); }
-.surface[data-selected="true"]:has(.main:where(:only-child):active) { --_bg: var(--chip-bg-selected-pressed); --_border: var(--chip-border-selected-pressed); --_label: var(--chip-label-selected-pressed); --_icon: var(--chip-icon-selected-pressed); }
+
+/* Single-target chips share one wash across both orientations. Removable
+   chips keep their independent body and Remove targets below. */
+.surface:has(.main:where(:only-child:enabled)) {
+  --_body-layer: 0%;
+  --_bg: color-mix(in srgb, var(--chip-label-unselected-default) var(--_body-layer), var(--chip-bg-unselected-default));
+}
+.surface[data-selected="true"]:has(.main:only-child:enabled) {
+  --_bg: color-mix(in srgb, var(--chip-label-selected-default) var(--_body-layer), var(--chip-bg-selected-default));
+  --_label: color-mix(in srgb, var(--color-text-primary) var(--_body-layer), var(--chip-label-selected-default));
+  --_icon: color-mix(in srgb, var(--color-icon-primary) var(--_body-layer), var(--chip-icon-selected-default));
+  --_border: color-mix(in srgb, var(--color-border-inverse) var(--_body-layer), var(--chip-border-selected-default));
+}
 
 /* Disabled collapses to the neutral ramp, selected or not. */
 .surface[data-disabled="true"] {
@@ -195,12 +202,12 @@
 }
 .root[data-selected="true"]:has(.remove:enabled) { --_rest: var(--chip-bg-selected-default); }
 @media (hover: hover) {
-  .root:has(.main:hover):where(:not(:has(.remove:focus-visible))) { --_body-layer: calc(var(--opacity-state-layer-hover) * 100%); }
+  .surface:has(.main:enabled:hover):where(:not(:has(.remove:focus-visible))) { --_body-layer: calc(var(--opacity-state-layer-hover) * 100%); }
   .root:has(.remove:hover):where(:not(:has(.main:focus-visible))) { --_remove-layer: calc(var(--opacity-state-layer-hover) * 100%); }
 }
-.root:has(.main:focus-visible) { --_body-layer: calc(var(--opacity-state-layer-focus) * 100%); }
+.surface:has(.main:enabled:focus-visible) { --_body-layer: calc(var(--opacity-state-layer-focus) * 100%); }
 .root:has(.remove:focus-visible) { --_remove-layer: calc(var(--opacity-state-layer-focus) * 100%); }
-.root:has(.main:enabled:active) { --_body-layer: calc(var(--opacity-state-layer-pressed) * 100%); --_remove-layer: 0%; }
+.surface:has(.main:enabled:active) { --_body-layer: calc(var(--opacity-state-layer-pressed) * 100%); --_remove-layer: 0%; }
 .root:has(.remove:enabled:active) { --_remove-layer: calc(var(--opacity-state-layer-pressed) * 100%); --_body-layer: 0%; }
 
 /* The circle is the size of the glyph. Its hit area stays independent. */

@@ -99,8 +99,19 @@
 }
 .row[data-lines="3"] { align-items: flex-start; }
 .row[data-interactive="true"] { cursor: pointer; }
-.row[data-interactive="true"]:where(:not(.choice)):hover:not([data-disabled="true"]) { --_bg: var(--list-item-bg-hover); }
-.row[data-interactive="true"]:where(:not(.choice)):active:not([data-disabled="true"]) { --_bg: var(--list-item-bg-pressed); }
+/* Navigation draws on the actual container. Selection rows coordinate
+   their control and row separately below. */
+@media (hover: hover) {
+  .row[data-interactive="true"][data-disabled="false"]:not(.choice):hover {
+    --_row-layer: calc(var(--opacity-state-layer-hover) * 100%);
+  }
+}
+.row[data-interactive="true"][data-disabled="false"]:not(.choice) {
+  --_bg: color-mix(in srgb, var(--list-title-default) var(--_row-layer, 0%), transparent);
+}
+.row[data-interactive="true"][data-disabled="false"]:not(.choice):active {
+  --_row-layer: calc(var(--opacity-state-layer-pressed) * 100%);
+}
 .row[data-disabled="true"] {
   --_bg: var(--list-item-bg-disabled);
   --_title: var(--list-title-disabled);

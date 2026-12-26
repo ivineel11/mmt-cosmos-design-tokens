@@ -1,0 +1,26 @@
+/* Native Checkbox and Radio share the halo. Only the paint behind the
+   control is translucent, so the backplate and text stay opaque. */
+.field {
+  isolation: isolate;
+  --_choice-opacity: var(--opacity-0);
+}
+@media (hover: hover) {
+  .field:hover input:enabled + span { --_choice-opacity: var(--opacity-state-layer-hover); }
+}
+.field input:enabled:focus-visible + span { --_choice-opacity: var(--opacity-state-layer-focus); }
+.field:active input:enabled + span { --_choice-opacity: var(--opacity-state-layer-pressed); }
+
+.field input + span::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--_layer, calc(2 * var(--_control)));
+  height: var(--_layer, calc(2 * var(--_control)));
+  transform: translate(-50%, -50%);
+  border-radius: var(--radius-full);
+  background: var(--_choice-ink);
+  opacity: var(--_choice-opacity);
+  z-index: -1;
+  pointer-events: none;
+}

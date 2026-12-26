@@ -61,7 +61,7 @@ export function StateLayerBoard<K extends string, C extends string>({
     ? (Object.keys(brands) as BrandId[]).filter(id => brand === "all" || brand === id)
       .map(id => ({ brand: id, title: brands[id].name, recipe: "pilot" }))
     : [
-      { brand, title: comparison?.baseline ?? "Current palette", recipe: "palette" },
+      { brand, title: comparison?.baseline ?? "Solid palette", recipe: "palette" },
       { brand, title: comparison?.layer ?? "Layer only", recipe: "layer" },
       { brand, title: "Cosmos pilot", recipe: "pilot" },
     ];
@@ -120,8 +120,8 @@ export function StateLayerBoard<K extends string, C extends string>({
       </div>
       {guidance}
       {!targetComparison && <p>{comparison?.help ?? (brand === "all"
-        ? "Choose one brand to compare the Cosmos pilot with the current palette and a fill layer alone."
-        : "The current palette stays fixed. Layer only adjusts the fill. The Cosmos pilot also adjusts foregrounds where needed.")}</p>}
+        ? "Choose one brand to compare the Cosmos pilot with the solid palette and a fill layer alone."
+        : "The solid palette stays fixed. Layer only adjusts the fill. The Cosmos pilot also adjusts foregrounds where needed.")}</p>}
     </div>
   );
 }

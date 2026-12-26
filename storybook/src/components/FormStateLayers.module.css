@@ -21,7 +21,7 @@
 
 /* The last thumb is the single or maximum value. In a live range, the
    minimum can take over. Only the targeted thumb and halo change. */
-.slider [role="group"] { --_track-active: var(--sample-track); }
+.slider [data-tooltip] > div > span:nth-child(2) { background: var(--sample-track); }
 .slider [data-tooltip] > div > span:has([role="slider"]) {
   --_preview-halo: transparent;
   --_preview-visible: 0;

@@ -29,7 +29,7 @@ Five variant axes drive Segment:
 - **Style**: Neutral, Brand or Tinted. Under test; the axis will be removed.
 - **Shape**: Rounded or Pill. Under test; the axis will be removed.
 - **Selected**: False or True. It is separate from State, so a selected segment can still show pressed and focus.
-- **State**: Default, Pressed, Focus and Disabled. There is no Hover, because the control is for touch platforms.
+- **State**: Default, Pressed, Focus and Disabled. The touch variants omit Hover. The web control adds a hover layer for pointing devices.
 - **Size**: Medium or Small.
 
 ### When to use something else
@@ -170,6 +170,8 @@ The focus ring sits **outside** the segment: a 2 px gap, then the 2 px ring, whi
 ---
 
 ## Color
+
+**Web state layers.** Feedback follows the targeted segment. The brand thumb darkens under white text. Neutral and tinted thumbs use their resting label as the tint and deepen the foreground. Dragging keeps the feedback on the moving thumb or the segment under the pointer. [Hover and press](../docs/design-decisions.md#11-opacity-tokens) use 8% and 10% respectively. The tables below document the underlying palette.
 
 Token names follow `segmented-control/{property}-{selected|unselected}-{state}`. Shared tokens apply to every style; `neutral-*`, `brand-*` and `tinted-*` tokens apply to one style only. Focus uses the Default colours plus the ring. Like Button, every selected state binds its own icon token, and each aliases the icon role for the fill underneath it:
 - Brand uses `icon-on-brand` at rest and pressed, the Button primary pattern.

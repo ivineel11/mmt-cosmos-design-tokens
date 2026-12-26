@@ -152,9 +152,9 @@ The focus ring sits inside the tab rather than outside, because neighbouring tab
 
 ## Color
 
-Token names follow `tab/{property}-{selected|unselected}-{state}`. Disabled has one token per property, whatever the selection.
+**Web state layers.** Fixed, scrollable and automatic layouts use Independent feedback. Only the target tab receives a layer. A selected target deepens its label, icon and underline together. Moving focus leaves selection and badges in place. [Hover and press](../docs/design-decisions.md#11-opacity-tokens) use 8% and 10% respectively. The tables below document the underlying palette.
 
-**Scrollable tabs on web use Independent state layers.** This includes `auto` when the tabs overflow. Only the target tab blends its resting label colour over the canvas. Hover uses 8%, press uses 10% and keyboard focus uses 10% plus a 2 px inset ring. These values use `opacity.state-layer-*` and `tab/focus-ring-width`. The underline stays with the selected tab until activation. Icon colours and badge fills stay at rest. Fixed rows and Auto rows that fit use the palette below.
+Token names follow `tab/{property}-{selected|unselected}-{state}`. Disabled has one token per property, whatever the selection.
 
 | State | Fill | Label unselected / selected | Icon unselected / selected |
 |---|---|---|---|

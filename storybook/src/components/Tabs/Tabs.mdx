@@ -10,7 +10,11 @@ Switch between views of the same context without leaving the screen, such as Fli
 <Canvas of={Stories.Playground} />
 <Controls of={Stories.Playground} />
 
-## Under test: state layers
+## Web interactions
+
+Fixed, scrollable and automatic layouts use Independent feedback. Only the target tab receives a layer. A selected target deepens its label, icon and underline together. Moving focus leaves selection and badges in place. Hover uses 8% and press replaces it at 10%.
+
+## Compare state layers
 
 The fixed samples show Flights at rest, on hover and during a press. Choose either live tab to change the selection across all rows. Compare the selected label and underline at 8% hover and 10% press, then adjust each layer independently.
 
@@ -18,7 +22,7 @@ The fixed samples show Flights at rest, on hover and during a press. Choose eith
 
 ## Pilot 7 · Scrollable Tabs
 
-The web component uses **Independent** for Scrollable tabs and Auto rows that overflow. Only the target tab gets the layer. In Live, use the arrow keys to move focus and Enter to move the selection underline. Badges stay passive. The defaults are 8% hover, 10% press and 10% focus with a 2 px ring.
+This comparison shows the **Independent** treatment on scrollable tabs. Only the target tab gets the layer. In Live, use the arrow keys to move focus and Enter to move the selection underline. Badges stay passive. The defaults are 8% hover, 10% press and 10% focus with a 2 px ring.
 
 <Canvas of={Stories.MultiTargetLayers} />
 

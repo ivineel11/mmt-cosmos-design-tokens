@@ -81,7 +81,7 @@ function Sample({ brand, title, recipe, kind, density, grouped, detail, menuStyl
 
   return (
     <td data-state={column} data-phase={phase} style={colours}>
-      <div className={styles.sample} inert={!interactive} data-index={live.index}
+      <div className={styles.sample} data-navigation="" inert={!interactive} data-index={live.index}
         onPointerOver={e => track(e.target, e.buttons === 1 ? "Pressed" : "Hover")}
         onPointerDown={e => { if (e.button === 0) track(e.target, "Pressed"); }}
         onPointerUp={e => e.pointerType === "mouse" ? track(e.target, "Hover") : reset()}

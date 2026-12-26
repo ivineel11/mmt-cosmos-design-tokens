@@ -232,9 +232,9 @@ The label uses the label style, not body, because a row is a single-line control
 
 ## Color
 
-Token names follow `menu/{element}-{intent}-{state}`, with the intent left out for Neutral.
+**Web state layers.** Rows blend the resting label colour over the panel. Checked items deepen the checkmark, and destructive items deepen their label and icon. A submenu parent keeps its open fill while the child gets the layer. Keyboard focus adds a 2 px ring. [Hover and press](../docs/design-decisions.md#11-opacity-tokens) use 8% and 10% respectively. The tables below document the underlying palette.
 
-**Submenus on web use Contextual state layers.** An enabled submenu trigger and its child rows blend the label colour over their own surface. The trigger uses `menu/item-bg-open` while expanded. When you move into the submenu, only the child row receives the interaction layer over `menu/bg`. The `opacity.state-layer-*` tokens give 8% hover, 10% press and 10% keyboard focus. Only the focused row gets the 2 px ring. The tables below describe the base palette used by regular menu rows.
+Token names follow `menu/{element}-{intent}-{state}`, with the intent left out for Neutral.
 
 **Neutral rows**
 

@@ -280,7 +280,6 @@ function Panel({ id, labelledBy, getAnchor, placement, items, density, selection
         aria-keyshortcuts={entry.keyShortcuts}
         tabIndex={-1}
         className={styles.item}
-        data-contextual={entry.submenu || onBack ? "" : undefined}
         data-destructive={entry.destructive || undefined}
         onClick={() => activate(entry, false)}
         onKeyDown={(event) => {

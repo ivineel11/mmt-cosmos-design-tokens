@@ -111,33 +111,31 @@
   outline: none;
   user-select: none;
 }
-/* One highlight, shared by the pointer and the keyboard: the focused row. */
-.item:focus { --_bg: var(--menu-item-bg-focus); }
-.item[aria-expanded="true"] { --_bg: var(--menu-item-bg-open); }
-/* The check darkens on the pressed grey, where check-default is too light. */
-.item:active { --_bg: var(--menu-item-bg-pressed); --_check: var(--menu-check-pressed); }
-/* A keyboard highlight adds the ring, because the grey fill alone is 1.09:1. */
-.item:focus-visible { outline: var(--menu-focus-ring-width) solid var(--menu-focus-ring); outline-offset: calc(-1 * var(--menu-focus-ring-width)); }
-
-.item[data-destructive="true"] { --_label: var(--menu-label-destructive-default); --_icon: var(--menu-leading-icon-destructive-default); }
-.item[data-destructive="true"]:focus { --_bg: var(--menu-item-bg-destructive-hover); --_label: var(--menu-label-destructive-hover); --_icon: var(--menu-leading-icon-destructive-hover); }
-.item[data-destructive="true"]:active { --_bg: var(--menu-item-bg-destructive-pressed); --_label: var(--menu-label-destructive-pressed); --_icon: var(--menu-leading-icon-destructive-pressed); }
-
-/* Contextual: once focus enters the submenu the parent retains only its
-   open fill. Pointer movement also focuses a row, so require hover as well
-   as focus to avoid highlighting a parked pointer during keyboard travel. */
-.item[data-contextual]:not([aria-disabled="true"]) {
+/* Pointer movement focuses a row. Require both hover and focus so a
+   parked pointer cannot highlight a second row during keyboard travel.
+   An expanded parent keeps its open base when focus enters the submenu. */
+.item:not([aria-disabled="true"]) {
   --_base: var(--menu-bg);
   --_layer: 0%;
-  --_bg: color-mix(in srgb, var(--_label) var(--_layer), var(--_base));
-  --_check: var(--menu-check-default);
+  --_ink: var(--menu-label-default);
+  --_bg: color-mix(in srgb, var(--_ink) var(--_layer), var(--_base));
+  --_check: color-mix(in srgb, var(--color-icon-primary) var(--_layer), var(--menu-check-default));
 }
-.item[data-contextual][aria-expanded="true"] { --_base: var(--menu-item-bg-open); }
+.item[aria-expanded="true"] { --_base: var(--menu-item-bg-open); }
+.item[data-destructive="true"]:not([aria-disabled="true"]) {
+  --_ink: var(--menu-label-destructive-default);
+  --_label: color-mix(in srgb, var(--color-text-primary) var(--_layer), var(--_ink));
+  --_icon: color-mix(in srgb, var(--color-icon-primary) var(--_layer), var(--menu-leading-icon-destructive-default));
+}
 @media (hover: hover) {
-  .item[data-contextual]:focus:where(:hover) { --_layer: calc(var(--opacity-state-layer-hover) * 100%); }
+  .item:focus:where(:hover) { --_layer: calc(var(--opacity-state-layer-hover) * 100%); }
 }
-.item[data-contextual]:focus-visible { --_layer: calc(var(--opacity-state-layer-focus) * 100%); }
-.item[data-contextual]:active { --_layer: calc(var(--opacity-state-layer-pressed) * 100%); }
+.item:focus-visible {
+  --_layer: calc(var(--opacity-state-layer-focus) * 100%);
+  outline: var(--menu-focus-ring-width) solid var(--menu-focus-ring);
+  outline-offset: calc(-1 * var(--menu-focus-ring-width));
+}
+.item:active { --_layer: calc(var(--opacity-state-layer-pressed) * 100%); }
 
 .item[aria-disabled="true"] {
   --_label: var(--menu-label-disabled);
