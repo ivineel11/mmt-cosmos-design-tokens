@@ -3,7 +3,7 @@ import { brands } from "../../dist/web/brands";
 import tokens from "../../dist/web/tokens";
 import { composite, contrast } from "../../scripts/lib/color.mjs";
 import { openStory } from "./openStory";
-import { paint } from "./paint";
+import { layerColor, layerFill, paint } from "./paint";
 
 const { menu, opacity, color } = tokens;
 const focusAmount = Number(opacity["state-layer-focus"]);
@@ -28,7 +28,7 @@ for (const brand of Object.keys(brands)) {
         }
         if (phase === "pressed") await page.mouse.down();
         const amount = Number(opacity[`state-layer-${phase}`]);
-        await paint(supported, composite(menu["label-default"], amount, menu.bg));
+        await layerFill(supported, menu["label-default"], amount, menu.bg);
         await paint(supported.getByText("Supporting text"), composite(color["text-primary"], amount, menu["supporting-text-default"]), "color");
         await paint(supported.locator("svg"), composite(color["icon-primary"], amount, menu["leading-icon-default"]), "color");
       }
@@ -44,11 +44,11 @@ for (const brand of Object.keys(brands)) {
       const danger = items.last();
       await expect(danger).toBeFocused();
       const focus = Number(opacity["state-layer-focus"]);
-      await paint(danger, composite(menu["label-destructive-default"], focus, menu.bg));
+      const fill = await layerFill(danger, menu["label-destructive-default"], focus, menu.bg);
       await paint(danger, composite(color["text-primary"], focus, menu["label-destructive-default"]), "color");
       await expect(danger).toHaveCSS("outline-width", "2px");
       await paint(danger, ring, "outlineColor");
-      expect(contrast(ring, composite(menu["label-destructive-default"], focus, menu.bg))).toBeGreaterThanOrEqual(3);
+      expect(contrast(ring, fill)).toBeGreaterThanOrEqual(3);
     }
   });
 
@@ -60,7 +60,7 @@ for (const brand of Object.keys(brands)) {
     const chevron = parent.locator("svg");
     await paint(parent, ring, "outlineColor");
     for (const base of [menu.bg, menu["item-bg-open"]]) {
-      expect(contrast(ring, composite(menu["label-default"], focusAmount, base))).toBeGreaterThanOrEqual(3);
+      expect(contrast(ring, layerColor(menu["label-default"], focusAmount, base))).toBeGreaterThanOrEqual(3);
     }
     await paint(chevron, composite(color["icon-primary"], Number(opacity["state-layer-focus"]), menu["chevron-default"]), "color");
     await page.keyboard.press("ArrowRight");
@@ -89,12 +89,35 @@ test("menu text follows the nearest brand without moving the icon or row", async
       const hint = (await row.getByText("Meta").boundingBox())!;
       expect(icon.y + icon.height / 2).toBe(centre);
       expect(label.y + label.height / 2 - centre).toBe(rubik ? (compact ? 0.5 : 0) : -0.5);
-      expect(hint.y + hint.height / 2 - centre).toBe(compact || rubik ? 0.5 : -0.5);
+      const metaOffset = compact ? (rubik ? 0 : 0.5) : (rubik ? 0.5 : -0.5);
+      expect(hint.y + hint.height / 2 - centre).toBe(metaOffset);
       const detail = items.nth(1);
       const pair = (await detail.boundingBox())!;
       const support = (await detail.getByText("Supporting text").boundingBox())!;
       expect(pair.height).toBe(compact ? 54 : 70);
-      expect(support.y + support.height / 2 - pair.y).toBe((compact ? 38 : 48) + (!compact && rubik ? 0.5 : -0.5));
+      const supportCentre = compact ? (rubik ? 37.5 : 38) : (rubik ? 48.5 : 47.5);
+      expect(support.y + support.height / 2 - pair.y).toBe(supportCentre);
     }
   }
+});
+
+test.describe("High-density touch Menu", () => {
+  test.use({ hasTouch: true, deviceScaleFactor: 3, viewport: { width: 390, height: 844 } });
+
+  test("supporting text stays aligned as the brand changes", async ({ page }) => {
+    const root = await openStory(page, "menu--playground", "goibibo", "density:compact");
+    await root.getByRole("button").click();
+    const panel = page.getByRole("menu");
+    for (const brand of ["goibibo", "mmt", "mybiz", "goibibo"]) {
+      await root.evaluate((element, name) => element.dataset.brand = name, brand);
+      await expect(panel).toHaveAttribute("data-brand", brand);
+      await expect(panel).toHaveAttribute("data-density", "comfortable");
+      await expect(panel.getByText("Meta", { exact: true })).toHaveCount(0);
+      const row = panel.getByRole("menuitem").nth(1);
+      const box = (await row.boundingBox())!;
+      const support = (await row.getByText("Supporting text").boundingBox())!;
+      expect(box.height).toBe(70);
+      expect(support.y + support.height / 2 - box.y).toBe(47.5);
+    }
+  });
 });

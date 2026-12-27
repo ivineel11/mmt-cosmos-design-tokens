@@ -433,6 +433,7 @@ Family and weight follow the brand. Sizes and line heights are shared.
 | `opacity.5` | `opacityScale.5` | 0.05 |
 | `opacity.8` | `opacityScale.8` | 0.08 |
 | `opacity.10` | `opacityScale.10` | 0.1 |
+| `opacity.14` | `opacityScale.14` | 0.14 |
 | `opacity.15` | `opacityScale.15` | 0.15 |
 | `opacity.16` | `opacityScale.16` | 0.16 |
 | `opacity.20` | `opacityScale.20` | 0.2 |

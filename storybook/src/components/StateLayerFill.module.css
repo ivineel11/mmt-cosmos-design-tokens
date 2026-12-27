@@ -1,0 +1,30 @@
+/* Compose a state tint over a token surface, preserving transparency. Supply
+ * --_fill-ink, --_fill-base and --_fill-amount (a percentage). Compose
+ * overlay as well to resolve a second independent fill on ::before. */
+.fill, .overlay::before {
+  --_layer-fill: color-mix(in srgb, var(--_fill-ink) var(--_fill-amount), var(--_fill-base));
+}
+
+@supports (opacity: round(nearest, 0.5, 1)) {
+  .fill, .overlay::before {
+    --_fill-coverage: round(nearest, var(--_fill-amount), calc(100% / 255));
+    --_layer-fill: color-mix(in srgb, var(--_fill-ink) var(--_fill-coverage), var(--_fill-base));
+  }
+}
+
+/* A Figma PNG rounds both coverage and premultiplied ink to bytes before
+ * compositing. Convert the rounded ink back to straight RGB for color-mix,
+ * which applies coverage once more. At rest the ink contributes nothing.
+ * The divisor is bounded so a zero-opacity layer never divides by zero. */
+@supports (opacity: calc(1% / 1%)) and (color: rgb(from currentColor round(r, 1) g b)) {
+  .fill, .overlay::before {
+    --_fill-fraction: calc(var(--_fill-amount) / 100%);
+    --_fill-alpha-byte: round(nearest, var(--_fill-fraction) * 255, 1);
+    --_fill-scale: calc(255 / max(1, var(--_fill-alpha-byte)));
+    --_fill-straight-ink: rgb(from var(--_fill-ink)
+      calc(round(r * var(--_fill-fraction), 1) * var(--_fill-scale))
+      calc(round(g * var(--_fill-fraction), 1) * var(--_fill-scale))
+      calc(round(b * var(--_fill-fraction), 1) * var(--_fill-scale)));
+    --_layer-fill: color-mix(in srgb, var(--_fill-straight-ink) calc(var(--_fill-alpha-byte) * 100% / 255), var(--_fill-base));
+  }
+}

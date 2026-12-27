@@ -1,4 +1,4 @@
-"""Rebuild the Immersive word and route subset. No font tooling is needed at runtime.
+"""Rebuild the Immersive subset and Lato specimens. No font tooling is needed at runtime.
 
     uv run --with 'fonttools[woff]==4.65.0' docs-site/scripts/build-reel-font.py
 """
@@ -9,42 +9,68 @@ from pathlib import Path
 
 from fontTools.fontBuilder import FontBuilder
 from fontTools.misc.bezierTools import splitQuadraticAtT
-from fontTools.pens.basePen import decomposeQuadraticSegment
+from fontTools.pens.basePen import BasePen, decomposeQuadraticSegment
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables.TupleVariation import TupleVariation
 
 FONTS = Path(__file__).resolve().parents[1] / "public" / "fonts"
-OUTLINES = Path(__file__).resolve().parents[1] / "app/cosmos/reel/outlines.json"
+COSMOS = Path(__file__).resolve().parents[1] / "app/cosmos"
 LETTERS = sorted(set("CosmosDelhiGoa"))
 WEIGHTS = (400, 700, 800)
-# The Heavy file uses a later Lato drawing. Start its contours at the
-# corresponding Regular/Bold landmarks, including the counters of a and e.
-HEAVY_STARTS = {"a": (21, 8), "e": (35, 5), "h": (21,), "G": (39,)}
+# Two Lato 2.015 contours start at a different landmark across the masters.
+# Rotate those contours so corresponding points interpolate together.
+STARTS = {("G", 800): 1, ("e", 400): 33}
+
+
+class CanvasPen(BasePen):
+    """Store lines and quadratic segments for the interactive Bold specimens."""
+    def __init__(self, glyphs):
+        super().__init__(glyphs)
+        self.loops = []
+
+    def _moveTo(self, point):
+        self.loops.append([point])
+
+    def _lineTo(self, point):
+        self.loops[-1].append(point)
+
+    def _qCurveToOne(self, control, point):
+        self.loops[-1].append((*control, *point))
+
+
+def write_json(path, data):
+    (COSMOS / path).write_text(json.dumps(data, separators=(",", ":")) + "\n")
+
+
+def bold_specimens(font):
+    glyphs = font.getGlyphSet()
+    letters = {}
+    for letter in "AaBbCcDdEeFfGgHhIiJjKkLl":
+        pen = CanvasPen(glyphs)
+        glyphs[letter].draw(pen)
+        letters[letter] = {"width": glyphs[letter].width, "contours": pen.loops}
+    write_json("typography-prototype/lato-bold.json", letters)
+    write_json("lato-a.json", letters["a"]["contours"])
 
 
 def contours(glyph, letter, weight):
-    starts = HEAVY_STARTS.get(letter, ()) if weight == 800 else ()
+    start = STARTS.get((letter, weight), -1)
     first = 0
-    loops = {}
+    loops = []
     for end in glyph.endPtsOfContours:
-        i = next((s for s in starts if first <= s <= end), first)
+        i = start if first <= start <= end else first
         indices = list(range(i, end + 1)) + list(range(first, i))
         points = [(glyph.coordinates[k], glyph.flags[k] & 1) for k in indices]
-        if letter == "G" and weight == 800:
-            # G's rounded terminal has an implicit midpoint in Heavy.
-            j = indices.index(23)
-            a, b = points[j - 1][0], points[j][0]
-            points.insert(j, (tuple((x + y) / 2 for x, y in zip(a, b)), 1))
         knots = [k for k, (_, on) in enumerate(points) if on]
         assert knots[0] == 0
         points.append(points[0])
-        loops[i] = [
+        loops.append([
             [p for p, _ in points[a:b + 1]]
             for a, b in zip(knots, knots[1:] + [len(points) - 1])
-        ]
+        ])
         first = end + 1
-    return [loops[i] for i in starts] if starts else list(loops.values())
+    return loops
 
 
 def quadratics(points, count):
@@ -126,7 +152,8 @@ def build():
             variations[letter].append(TupleVariation({"wght": support}, deltas))
 
     outlines = {c: outline(glyphs[c], c) for c in sorted(set("Cosmos"))}
-    OUTLINES.write_text(json.dumps(outlines, separators=(",", ":")) + "\n")
+    write_json("reel/outlines.json", outlines)
+    bold_specimens(fonts[1])
     fb = FontBuilder(2000, isTTF=True)
     fb.setupGlyphOrder(list(glyphs))
     fb.setupCharacterMap({32: "space", **{ord(c): c for c in LETTERS}})
@@ -139,7 +166,7 @@ def build():
         "familyName": "Cosmos Reel", "styleName": "Regular",
         "fullName": "Cosmos Reel Regular", "psName": "CosmosReel-Regular",
         "uniqueFontIdentifier": "1.000;CosmosReel-Regular", "version": "Version 1.000",
-        "copyright": "\n".join(fonts[i]["name"].getDebugName(0) for i in (0, 2)),
+        "copyright": fonts[0]["name"].getDebugName(0),
         "description": "Variable subset of Lato Regular, Bold and Heavy for the Cosmos reel.",
         "licenseDescription": "SIL Open Font License, Version 1.1",
         "licenseInfoURL": "https://openfontlicense.org/",

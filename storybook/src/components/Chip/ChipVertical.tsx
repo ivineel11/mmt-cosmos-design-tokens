@@ -1,6 +1,7 @@
 import { useState, type ButtonHTMLAttributes } from "react";
 import { Icon, type IconName } from "../Icon/Icon";
-import "../label-alignment.css";
+import "../label-alignment";
+import intrinsic from "../IntrinsicWidth.module.css";
 import chip from "./Chip.module.css";
 import styles from "./ChipVertical.module.css";
 import type { ChipSelectionRole } from "./Chip";
@@ -58,7 +59,7 @@ export function ChipVertical({
   const isSelected = selected ?? inner;
   const selectionAttrs =
     selectionRole === "toggle" ? { "aria-pressed": isSelected } : selectionRole === "radio" ? { role: "radio", "aria-checked": isSelected } : {};
-  return (
+  const surface = (
     <span
       className={[chip.surface, styles.root, className].filter(Boolean).join(" ")}
       style={fullWidth ? { display: "flex", ...style } : style}
@@ -98,4 +99,7 @@ export function ChipVertical({
       </button>
     </span>
   );
+  // Keep the same button mounted when the row switches to equal columns.
+  const slot = fullWidth || className || style ? intrinsic.passthrough : styles.slot;
+  return <span className={slot}>{surface}</span>;
 }

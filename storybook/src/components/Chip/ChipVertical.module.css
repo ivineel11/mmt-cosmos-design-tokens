@@ -3,6 +3,11 @@
  * come from Chip's `.surface` and `.main`; this file holds the stacked layout only.
  */
 
+.slot {
+  composes: slot from "../IntrinsicWidth.module.css";
+  vertical-align: middle;
+}
+
 .root {
   display: inline-flex;
   flex-direction: column;
@@ -41,7 +46,14 @@
 /* Split the height difference around the icon, leaving the glyph untouched. */
 .matched { margin-block: calc((var(--_image) - var(--_glyph)) / 2); }
 
-.text { display: grid; gap: var(--chip-vertical-gap-text); justify-items: center; }
+.text {
+  text-rendering: geometricPrecision;
+  display: grid;
+  gap: var(--chip-vertical-gap-text);
+  justify-items: center;
+  /* Round the label frame. The chip itself must still fill a grid column. */
+  width: calc-size(max-content, round(up, size, var(--border-width-1)));
+}
 .row { display: inline-flex; align-items: center; gap: var(--chip-vertical-gap-trailing); }
 .secondary {
   font-weight: var(--body-small-regular-font-weight);

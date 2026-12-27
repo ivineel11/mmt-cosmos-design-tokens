@@ -1,23 +1,109 @@
 /* Private offsets for labels that opt in. Inheritance follows the nearest brand,
  * including a Lato preview nested in a Goibibo page. */
 [data-brand] {
-  --cosmos-tooltip-action-top: initial;
+  /* Hinted Lato and Rubik produce different advances on Linux. Only labels
+   * that benefit from unhinted Rubik on both platforms opt into this hint. */
+  --cosmos-rubik-rendering: auto;
+  --cosmos-snackbar-rounding: nearest;
+  --cosmos-snackbar-align: center;
+  /* Menu headers and the desktop floating field label. */
+  --cosmos-label-top-12-fixed: calc(var(--space-3xs) / 4);
+  --cosmos-list-meta-inset-12: var(--space-3xs);
+  --cosmos-badge-top-sm: 0px;
+  --cosmos-badge-top-md: 0px;
+  /* Button, Slider, Snackbar and rich Tooltip text with unadjusted Figma line boxes.
+   * A nested Lato scope restores the component's defaults. */
+  --cosmos-label-top-12: initial;
+  --cosmos-label-top-14: initial;
+  --cosmos-tab-label-top: initial;
+  --cosmos-segment-translate-12: initial;
+  --cosmos-segment-translate-14: initial;
   --cosmos-label-translate-14: initial;
-  --cosmos-chip-label-top-16: initial;
+  --cosmos-label-top-16: initial;
   --cosmos-list-title-16: initial;
+  --cosmos-list-touch-detail: initial;
   --cosmos-list-meta-14: initial;
   --cosmos-menu-label-16: initial;
-  --cosmos-menu-text-14: initial;
+  --cosmos-menu-supporting-top: initial;
+  --cosmos-menu-supporting-shift: initial;
   --cosmos-menu-meta-14: initial;
 }
 
 [data-brand="goibibo"] {
-  --cosmos-tooltip-action-top: calc(var(--space-3xs) / 4);
+  --cosmos-rubik-rendering: geometricPrecision;
+  --cosmos-snackbar-rounding: up;
+  --cosmos-snackbar-align: start;
+  --cosmos-label-top-12-fixed: 0px;
+  --cosmos-list-meta-inset-12: 0px;
+  /* Centre Small Rubik in the full badge, compensating for the shared bottom inset. */
+  --cosmos-badge-top-sm: calc(var(--badge-padding-bottom-sm) / 4);
+  --cosmos-badge-top-md: calc(var(--badge-padding-bottom-sm) / 2);
+  --cosmos-label-top-12: 0px;
+  --cosmos-label-top-14: calc(var(--space-3xs) / 4);
+  /* Tabs opt into the responsive 14 px offset for Rubik only. */
+  --cosmos-tab-label-top: var(--cosmos-label-top-14);
+  --cosmos-segment-translate-12: 0 calc(var(--space-3xs) / -4);
+  --cosmos-segment-translate-14: var(--cosmos-label-translate-14);
   --cosmos-label-translate-14: 0 calc(var(--space-3xs) / 4);
-  --cosmos-chip-label-top-16: 0;
+  --cosmos-label-top-16: 0px;
   --cosmos-list-title-16: none;
+  --cosmos-list-touch-detail: 0 calc(var(--space-3xs) / -4);
   --cosmos-list-meta-14: 0 calc(var(--space-3xs) / 2);
   --cosmos-menu-label-16: none;
-  --cosmos-menu-text-14: 0px;
+  --cosmos-menu-supporting-top: 0px;
+  --cosmos-menu-supporting-shift: 0 calc(var(--space-3xs) / -4);
   --cosmos-menu-meta-14: calc(var(--space-3xs) / 4);
+}
+
+/* Touch WebKit can split odd leading and paint some labels half a pixel low.
+ * Both fonts need the correction at 12 px. At 14 px only Lato needs it. */
+:root { --cosmos-split-leading: 0; }
+@media (pointer: coarse) and (min-resolution: 2dppx) {
+  :root, [data-brand] {
+    --cosmos-leading-lift: calc(var(--cosmos-split-leading) * var(--space-3xs) / -4);
+    --cosmos-lato-lift: var(--cosmos-leading-lift);
+    --cosmos-raised-top-12: var(--cosmos-leading-lift);
+    --cosmos-label-top-12: calc(var(--space-3xs) / 2 + var(--cosmos-lato-lift));
+    --cosmos-label-top-14: var(--cosmos-lato-lift);
+  }
+  [data-brand="goibibo"] {
+    --cosmos-lato-lift: 0px;
+    --cosmos-label-top-12: var(--cosmos-leading-lift);
+    --cosmos-label-top-16: var(--cosmos-leading-lift);
+    --cosmos-segment-translate-14: none;
+  }
+
+  /* In Android WebView a third of a CSS pixel moves Lato down one
+   * physical pixel at both 2× and 3×. Keep the 12 px lines independent. */
+  :root, [data-brand] {
+    --cosmos-field-text-top: calc(var(--space-3xs) / 6);
+    --cosmos-field-value-top: var(--cosmos-field-text-top);
+    --cosmos-field-label-top: var(--cosmos-label-top-12);
+    --cosmos-field-support-top: var(--cosmos-lato-lift);
+  }
+  [data-brand="goibibo"] {
+    --cosmos-field-text-top: calc(var(--space-3xs) / -4);
+    --cosmos-field-value-top: calc(var(--space-3xs) / -4);
+    --cosmos-field-label-top: var(--cosmos-leading-lift);
+    --cosmos-field-support-top: calc(var(--cosmos-field-value-top) + var(--cosmos-leading-lift));
+  }
+  @supports (-webkit-touch-callout: none) {
+    :root, [data-brand] {
+      --cosmos-tab-label-top: var(--cosmos-lato-lift);
+      --cosmos-chip-label-top-14: var(--cosmos-lato-lift);
+      /* The badge already reserves an optical inset below its label. */
+      --cosmos-badge-top-sm: calc(var(--badge-padding-bottom-sm) / 4 + var(--cosmos-lato-lift));
+      --cosmos-badge-top-md: var(--cosmos-badge-top-sm);
+      --cosmos-field-text-top: 0px;
+    }
+    [data-brand="goibibo"] {
+      /* Small Chip and plain Tooltip share a raised Figma label frame. */
+      --cosmos-raised-top-12: calc(var(--cosmos-leading-lift) - var(--space-3xs) / 4);
+      --cosmos-chip-label-top-14: calc(var(--space-3xs) / -2);
+      --cosmos-badge-top-sm: calc(var(--cosmos-leading-lift) + var(--badge-padding-bottom-sm) / 4);
+      --cosmos-badge-top-md: calc(var(--badge-padding-bottom-sm) / 4);
+      /* Native bold input text keeps its lift in both baseline modes. */
+      --cosmos-field-text-top: var(--cosmos-leading-lift);
+    }
+  }
 }

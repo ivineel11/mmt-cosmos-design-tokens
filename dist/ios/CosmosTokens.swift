@@ -403,6 +403,7 @@ public enum CosmosTokens {
     public static let buttonRadiusXl = CGFloat(16)
     public static let buttonSpinnerDuration = TimeInterval(0.8)
     public static let buttonSpinnerEasing = CosmosEasing(x1: 0, y1: 0, x2: 1, y2: 1)
+    public static let buttonStateLayerOpacityPressed = 0.14
     public static let checkboxBgSelectedDefault = Color(red: 0, green: 0.533333, blue: 1)
     public static let checkboxBgSelectedDisabled = Color(red: 0.631373, green: 0.631373, blue: 0.631373)
     public static let checkboxBgSelectedErrorDefault = Color(red: 0.756863, green: 0, blue: 0.027451)
@@ -535,6 +536,7 @@ public enum CosmosTokens {
     public static let chipRemoveMinTouchTarget = CGFloat(24)
     public static let chipSecondaryTextDefault = Color(red: 0.321569, green: 0.321569, blue: 0.321569)
     public static let chipSecondaryTextDisabled = Color(red: 0.631373, green: 0.631373, blue: 0.631373)
+    public static let chipStateLayerOpacityPressed = 0.14
     public static let chipVerticalFocusRingRadiusMd = CGFloat(16)
     public static let chipVerticalGapMd = CGFloat(4)
     public static let chipVerticalGapSm = CGFloat(4)
@@ -1357,6 +1359,7 @@ public enum CosmosTokens {
     public static let opacity0 = 0.0
     public static let opacity10 = 0.1
     public static let opacity100 = 1.0
+    public static let opacity14 = 0.14
     public static let opacity15 = 0.15
     public static let opacity16 = 0.16
     public static let opacity20 = 0.2
@@ -1381,6 +1384,7 @@ public enum CosmosTokens {
     public static let opacityScale0 = 0.0
     public static let opacityScale10 = 0.1
     public static let opacityScale100 = 1.0
+    public static let opacityScale14 = 0.14
     public static let opacityScale15 = 0.15
     public static let opacityScale16 = 0.16
     public static let opacityScale20 = 0.2

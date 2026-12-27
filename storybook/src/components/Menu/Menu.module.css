@@ -28,8 +28,7 @@
   --_origin: top left; /* set by the component to the corner nearest the trigger */
   --_lift: calc(var(--space-3xs) / -4);
   --_label-shift: var(--cosmos-menu-label-16, 0 var(--_lift));
-  --_text-nudge: var(--cosmos-menu-text-14, var(--_lift));
-  --_text-shift: var(--cosmos-label-translate-14, none);
+  --_text-shift: var(--cosmos-label-translate-14, 0 var(--_lift));
   --_meta-nudge: var(--cosmos-menu-meta-14, var(--_lift));
 
   position: fixed;
@@ -54,10 +53,9 @@
   transform-origin: var(--_origin);
 }
 .panel[data-density="compact"] {
-  --_label-nudge: var(--cosmos-menu-text-14, var(--_lift));
-  --_label-shift: var(--cosmos-label-translate-14, none);
-  --_text-shift: none;
-  --_meta-shift: 0 calc(var(--space-3xs) / 4);
+  --_label-shift: var(--cosmos-label-translate-14, 0 var(--_lift));
+  --_text-shift: var(--cosmos-menu-supporting-shift, none);
+  --_meta-shift: 0 var(--cosmos-label-top-12-fixed, calc(var(--space-3xs) / 4));
   --_pad: var(--menu-padding-compact);
   --_radius: var(--menu-radius-compact);
   --_item-min: var(--menu-item-min-height-compact);
@@ -78,7 +76,15 @@
   --_header-bottom: var(--menu-section-header-padding-bottom-compact);
   --_divider-space: var(--menu-divider-spacing-compact);
   --_meta-nudge: 0px;
-  --_text-nudge: var(--_lift);
+}
+
+/* Touch always uses Comfortable. Keep Lato's existing baseline on dense
+ * screens and lift only the Rubik supporting line within its frame. */
+@media (pointer: coarse) and (min-resolution: 2dppx) {
+  .panel {
+    --_text-nudge: var(--cosmos-menu-supporting-top, var(--_lift));
+    --_text-shift: var(--cosmos-menu-supporting-shift, none);
+  }
 }
 @starting-style { .panel { opacity: 0; transform: scale(0.96); } }
 /* Closing: the panel stays mounted (and inert) until this fade ends, then unmounts. */
@@ -95,7 +101,10 @@
 }
 
 .header {
-  padding: var(--_header-top) var(--_item-pad-x) var(--_header-bottom);
+  -webkit-font-smoothing: antialiased;
+  /* Move only the type within the header. The first row stays in place. */
+  --_header-shift: var(--cosmos-label-top-12-fixed, calc(var(--space-3xs) / 4));
+  padding: calc(var(--_header-top) + var(--_header-shift)) var(--_item-pad-x) calc(var(--_header-bottom) - var(--_header-shift));
   color: var(--menu-section-header-text);
   font-weight: var(--label-small-bold-font-weight);
   font-size: var(--label-small-bold-font-size);
@@ -105,6 +114,7 @@
 .divider { flex: none; height: var(--menu-divider-width); margin: var(--_divider-space) 0; border: 0; background: var(--menu-divider); }
 
 .item {
+  composes: fill from "../StateLayerFill.module.css";
   --_bg: var(--menu-item-bg-default);
   --_label: var(--menu-label-default);
   --_text: var(--menu-supporting-text-default);
@@ -134,7 +144,10 @@
   --_base: var(--menu-bg);
   --_layer: 0%;
   --_ink: var(--menu-label-default);
-  --_bg: color-mix(in srgb, var(--_ink) var(--_layer), var(--_base));
+  --_fill-ink: var(--_ink);
+  --_fill-amount: var(--_layer);
+  --_fill-base: var(--_base);
+  --_bg: var(--_layer-fill);
   --_text: color-mix(in srgb, var(--menu-state-layer-label) var(--_layer), var(--menu-supporting-text-default));
   --_meta: color-mix(in srgb, var(--menu-state-layer-label) var(--_layer), var(--menu-meta-text-default));
   --_icon: color-mix(in srgb, var(--menu-state-layer-icon) var(--_layer), var(--menu-leading-icon-default));
@@ -169,14 +182,24 @@
 .item[aria-disabled="true"]:focus, .item[aria-disabled="true"]:active { --_bg: var(--menu-item-bg-disabled); }
 
 .icon { flex: none; color: var(--_icon); }
-.main { display: flex; flex: 1 1 auto; align-items: center; gap: var(--_gap-trailing); min-width: 0; }
+.main { display: flex; flex: 1 1 auto; align-items: center; gap: var(--_gap-trailing); min-width: 0; -webkit-font-smoothing: antialiased; }
 .text { display: grid; flex: 1 1 auto; gap: var(--menu-gap-text); min-width: 0; }
 /* Move the ink independently of icon centres, line height and hit targets. */
-.label { position: relative; top: var(--_label-nudge, 0px); translate: var(--_label-shift); }
-.supporting { position: relative; top: var(--_text-nudge); translate: var(--_text-shift); }
+.label { translate: var(--_label-shift); }
+.supporting { position: relative; top: var(--_text-nudge, 0px); translate: var(--_text-shift); }
 .meta { position: relative; top: var(--_meta-nudge); translate: var(--_meta-shift, none); }
 .label { font-weight: var(--_label-weight); font-size: var(--_label-size); line-height: var(--_label-line); overflow-wrap: anywhere; }
 .supporting { overflow-wrap: anywhere; color: var(--_text); font-weight: var(--_text-weight); font-size: var(--_text-size); line-height: var(--_text-line); }
-.meta { flex: none; max-width: 45%; overflow-wrap: anywhere; color: var(--_meta); font-weight: var(--_text-weight); font-size: var(--_text-size); line-height: var(--_text-line); }
+.meta {
+  /* Match Figma's whole-pixel text frame. Keep the existing wrap limit. */
+  flex: none;
+  width: calc-size(max-content, round(up, size, var(--border-width-1)));
+  max-width: 45%;
+  overflow-wrap: anywhere;
+  color: var(--_meta);
+  font-weight: var(--_text-weight);
+  font-size: var(--_text-size);
+  line-height: var(--_text-line);
+}
 .chevron { flex: none; color: var(--_chevron); }
 .check { flex: none; color: var(--_check); }

@@ -13,6 +13,7 @@
  * spinner skips the second part and looks as far from the edge as the text does.
  */
 .root {
+  composes: fill overlay from "../StateLayerFill.module.css";
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
@@ -33,20 +34,65 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* A transparent wash preserves the surface underneath inverse and text buttons.
-   Primary darkens the fill under white content. Other tiers use the resting ink. */
+/* Mix with the actual resting fill, including its alpha, so text and inverse
+   buttons can still sit on arbitrary backgrounds. Primary darkens under white
+   content. Other tiers use the resting ink. */
 .root:enabled {
-  --_strength: 0%;
-  --_tint: var(--_label-default);
-  --_wash: color-mix(in srgb, var(--_tint) var(--_strength), transparent);
-  background: linear-gradient(var(--_wash), var(--_wash)) var(--_bg-default);
+  --_state-opacity: var(--opacity-0);
+  --_strength: calc(var(--_state-opacity) * 100%);
+  --_fill-amount: var(--_strength);
+  --_state-ink: var(--_label-default);
+  --_fill-ink: var(--_state-ink);
+  --_fill-base: var(--_bg-default);
+  background: var(--_layer-fill);
 }
-.root:enabled:has(svg) { --_tint: var(--_icon-default); }
-.root:enabled[data-hierarchy="primary"] { --_tint: var(--color-control-inverse); }
+.root:enabled:has(svg) { --_state-ink: var(--_icon-default); }
+.root:enabled[data-hierarchy="primary"] { --_fill-ink: var(--color-control-inverse); }
 @media (hover: hover) {
-  .root:enabled:hover { --_strength: calc(var(--opacity-state-layer-hover) * 100%); }
+  .root:enabled:hover { --_state-opacity: var(--opacity-state-layer-hover); }
 }
-.root:enabled:active { --_strength: calc(var(--opacity-state-layer-pressed) * 100%); }
+.root:enabled:active { --_state-opacity: var(--button-state-layer-opacity-pressed); }
+
+/* Inverse state layers sit above Secondary's inside stroke or Tertiary's
+ * resting tint and below the label and glyphs. Keep the two paints separate
+ * so each composites against the actual surface under the button. */
+.root:enabled:where([data-surface="inverse"]:not([data-hierarchy="primary"])) {
+  position: relative;
+  isolation: isolate;
+  background: var(--_bg-default);
+}
+.root:enabled:where([data-surface="inverse"][data-hierarchy="tertiary"]) {
+  --_fill-ink: var(--_tint-ink);
+  --_fill-amount: var(--_tint-amount);
+}
+.root:enabled:where([data-surface="inverse"]:not([data-hierarchy="primary"]))::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--_state-ink);
+  opacity: var(--_state-opacity);
+  --_fill-ink: var(--_state-ink);
+  --_fill-amount: var(--_strength);
+}
+/* Use byte-rounded paint where supported. Older WebViews composite the
+ * ink with native opacity. On desktop, repeating a single translucent
+ * sample avoids both gradient dithering and rounding down on dark fills. */
+@supports (opacity: calc(1% / 1%)) and (color: rgb(from currentColor round(r, 1) g b)) {
+  .root:enabled:where([data-surface="inverse"]:not([data-hierarchy="primary"]))::before {
+    opacity: 1;
+  }
+  .root:enabled:where([data-surface="inverse"][data-hierarchy="tertiary"]),
+  .root:enabled:where([data-surface="inverse"]:not([data-hierarchy="primary"]))::before {
+    --_fill-base: transparent;
+    background: var(--_layer-fill);
+    @media (pointer: fine) {
+      background: linear-gradient(var(--_layer-fill), var(--_layer-fill)) 0 0 / var(--border-width-1) var(--border-width-1);
+    }
+  }
+}
 
 /* Strengthen the foreground over the light brand tints. */
 .root:enabled:where([data-surface="default"][data-intent="default"]:not([data-hierarchy="primary"])) {
@@ -74,6 +120,7 @@
   font-size: var(--label-large-bold-font-size);
   line-height: var(--label-large-bold-line-height);
   --_icon-size: var(--button-icon-size-lg);
+  --_nudge: var(--cosmos-label-top-16, 0px);
 }
 .root[data-size="medium"] {
   min-height: var(--button-min-height-md);
@@ -82,7 +129,7 @@
   font-size: var(--label-medium-bold-font-size);
   line-height: var(--label-medium-bold-line-height);
   --_icon-size: var(--button-icon-size-md);
-  --_nudge: calc(var(--space-3xs) / -4);
+  --_nudge: var(--cosmos-label-top-14, calc(var(--space-3xs) / -4));
 }
 .root[data-size="small"] {
   min-height: var(--button-min-height-sm);
@@ -91,16 +138,18 @@
   font-size: var(--label-small-bold-font-size);
   line-height: var(--label-small-bold-line-height);
   --_icon-size: var(--button-icon-size-sm);
-  --_nudge: calc(var(--space-3xs) / 4);
+  --_nudge: var(--cosmos-label-top-12, calc(var(--space-3xs) / 4));
 }
 
-/*
- * Optical centring on the web: browsers round Lato's ascent and descent to whole pixels,
- * which draws 12px text half a pixel above where Figma draws it and 14px text half a
- * pixel below (16px matches). Labels shift by half a pixel, a quarter of space-3xs, to
- * land on the Figma glyph bounds.
- */
-.label { position: relative; top: var(--_nudge, 0); padding-inline: var(--button-content-padding-x); }
+/* Round only the text slot to Figma's whole-pixel width. The parent still
+ * controls stretching and the icon and spinner keep their own centre line. */
+.label {
+  position: relative;
+  top: var(--_nudge, 0);
+  width: calc-size(max-content, round(up, size, var(--border-width-1)));
+  padding-inline: var(--button-content-padding-x);
+  -webkit-font-smoothing: antialiased;
+}
 
 /* Glyphs take the icon token for the current state, not the label colour. */
 .icon { color: var(--_icon-ink, var(--_icon-default)); }
@@ -256,7 +305,9 @@
 }
 
 .root[data-surface="inverse"][data-hierarchy="tertiary"][data-intent="default"] {
-  --_bg-default: color-mix(in srgb, var(--button-bg-tertiary-inverse-default) calc(var(--button-bg-opacity-tertiary-inverse-default) * 100%), transparent);
+  --_tint-ink: var(--button-bg-tertiary-inverse-default);
+  --_tint-amount: calc(var(--button-bg-opacity-tertiary-inverse-default) * 100%);
+  --_bg-default: color-mix(in srgb, var(--_tint-ink) var(--_tint-amount), transparent);
   --_bg-disabled: var(--button-bg-tertiary-inverse-disabled);
   --_border-default: var(--button-border-tertiary-inverse-default);
   --_border-disabled: var(--button-border-tertiary-inverse-disabled);
@@ -268,7 +319,9 @@
 }
 
 .root[data-surface="inverse"][data-hierarchy="tertiary"][data-intent="destructive"] {
-  --_bg-default: color-mix(in srgb, var(--button-bg-tertiary-inverse-destructive-default) calc(var(--button-bg-opacity-tertiary-inverse-destructive-default) * 100%), transparent);
+  --_tint-ink: var(--button-bg-tertiary-inverse-destructive-default);
+  --_tint-amount: calc(var(--button-bg-opacity-tertiary-inverse-destructive-default) * 100%);
+  --_bg-default: color-mix(in srgb, var(--_tint-ink) var(--_tint-amount), transparent);
   --_bg-disabled: var(--button-bg-tertiary-inverse-destructive-disabled);
   --_border-default: var(--button-border-tertiary-inverse-destructive-default);
   --_border-disabled: var(--button-border-tertiary-inverse-destructive-disabled);

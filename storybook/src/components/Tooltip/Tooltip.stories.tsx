@@ -30,6 +30,22 @@ type Story = StoryObj<typeof meta>;
 /** The bubble on its own. In product it floats over its trigger; see Examples. */
 export const Playground: Story = {};
 
+/** Figma uses a fixed measure for Rich. The Playground keeps the natural width. */
+export const FigmaExample: Story = {
+  name: "Figma example",
+  args: {
+    type: "rich",
+    secondaryAction: { label: "Secondary" },
+    primaryAction: { label: "Primary" },
+  },
+  render: (args) => (
+    <TooltipBubble
+      {...args}
+      style={args.type === "rich" ? { ...args.style, width: "var(--tooltip-rich-max-width)" } : args.style}
+    />
+  ),
+};
+
 export const StateLayers: Story = {
   name: "Under test: state layers",
   parameters: { layout: "fullscreen", controls: { disable: true } },

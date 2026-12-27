@@ -100,6 +100,7 @@ Each example is shown in all three thumb styles and both shapes, so they can be 
 
 - **One segment is always selected.** There is no empty state.
 - **Tap.** Tapping a segment selects it, and the thumb slides to it. Tapping the selected segment does nothing, but the thumb still shows its pressed look while the finger is down.
+- **Reading direction.** In an RTL row the first option starts on the right. Measure taps and drag distances from that edge. Left and Right follow the visible positions, while Down and Up move forward and backward in item order. Arrows wrap and skip disabled options.
 - **Slide.** Pressing the thumb and dragging moves it with the finger, clamped to the track. On release it snaps to the nearest enabled segment, and that segment becomes selected.
   - A drag that starts on an unselected segment moves the pressed fill with the finger and selects the segment under the finger on release.
   - `onChange` fires once, on release, and only if the value changed. It never fires for each segment the thumb passes.
@@ -148,7 +149,7 @@ In Figma each selected segment paints its own thumb, so a mock can show any sele
 | Segment and thumb height | 32 | 24 | height minus 2 × track padding |
 | Track radius | 12 | 8 | `segmented-control/track-radius-md`, `track-radius-sm` |
 | Thumb radius (also the pressed fill) | 8 | 4 | `segmented-control/thumb-radius-md`, `thumb-radius-sm` |
-| Segment padding, left and right (minimum) | 16 | 12 | `segmented-control/segment-padding-x-md`, `segment-padding-x-sm` |
+| Segment padding, left and right (minimum) | 16, or 12 on the web with five segments | 12 | `segmented-control/segment-padding-x-md`, `segment-padding-x-sm` |
 | Icon | 16 | 16 | `segmented-control/icon-size` |
 | Gap: icon to label | 4 | 4 | `segmented-control/gap-icon` |
 | Label type | 14 / 20 bold | 12 / 16 bold | `label/medium/bold`, `label/small/bold` |
@@ -161,7 +162,13 @@ On the Rounded shape the track radius is the thumb radius plus the 4 px padding,
 
 **Vertical alignment.** The centred Label alignment frame uses [private Figma insets](../docs/figma.md#private-optical-insets). At Small, `optical-inset/segment-label-bottom-sm` adds 2 px under Lato and 1 px under Rubik. At Medium, `optical-inset/segment-label-bottom` adds 1 px under both fonts. The label moves up by half that inset. Apply the same alignment to every option, including prices and airport codes. The icon and thumb stay centred on the segment.
 
-On the web Small labels use flex centring. Medium labels keep a −0.5 px top offset and translate after layout by −0.5 px for Lato and +0.5 px for Rubik. Chromium can round a half-pixel shift to the same pixel row at 1×. Check both 1× and 2× and preserve the full line height so accents and descenders survive truncation.
+**Fractional edges on the web.** A 343 px track leaves 335 px between its insets. With two options, each gets 167.5 px and their boundary falls at 171.5 px. Keep that fraction in the moving thumb. Paint Brand and Tinted past the boundary by one stroke and clip to the exact radius and width. For Tinted, clip the inner fill one stroke farther in. Neutral keeps the raised shadow. The paint layers leave label positions and hit areas unchanged.
+
+On the web, centre the label frame within its segment and align the text to the start of that frame. Browsers with `calc-size()` round the intrinsic label width up to a whole CSS pixel. Older high-density touch Chromium can instead shift a text-only label towards the leading edge by half the unused fraction of a pixel. Leave visible icon gaps intact. The segment keeps its equal share of the row even if long text needs an ellipsis.
+
+Small Lato labels use flex centring. Small Rubik labels move up 0.5 px after layout. Both fonts use the [touch WebKit correction](../storybook/README.md#component-rules) when the browser splits the leading.
+
+Medium labels keep a −0.5 px top offset and translate after layout by −0.5 px for Lato and +0.5 px for Rubik. On touch screens with a coarse primary pointer at 2× or higher, Medium Rubik keeps only the top offset. In older touch Chromium with CSS rounding but no `calc-size()`, lift both fonts by 0.5 px after layout only. Chromium can round a half-pixel shift to the same pixel row at 1×. Check 1×, 2× and 3× and preserve the full line height so accents and descenders survive truncation.
 
 **Icons are weight 500** in every state, because the label is always bold. At Medium the label strokes are 1.73 px, against 1.53 for a weight 500 icon and 1.00 for weight 300. In React this is built in. See [Icon weight](../docs/design-decisions.md#18-icon-weight).
 

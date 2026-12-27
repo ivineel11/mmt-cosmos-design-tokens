@@ -247,20 +247,24 @@ A leading circle, avatar or thumbnail makes a one-line Comfortable row 12 + 40 +
 
 A mixed group starts titles and dividers at 72 px in Comfortable and 60 px in Compact. Icons alone use 56 and 48 px. Text-only groups start at 16 px. Figma uses the Reserve image space toggle on narrow leading slots. Web lists detect media within their own group.
 
-The following web adjustments move the glyphs independently of the line boxes. Positive values move down. The [private Figma insets](../docs/figma.md#private-optical-insets) compensate for Figma font metrics, keeping the same row heights.
+For trailing Meta with or without a chevron, use `text-rendering: geometricPrecision` and round the full label width up once. The “Meta” sample measures 28 px in Compact and 33 px in Comfortable across all three brands. A trailing status uses the [Badge label rules](badge.md) and still wraps within its available width.
+
+The following web adjustments move the glyphs independently of the line boxes. Positive values move down. The [private Figma insets](../docs/figma.md#private-optical-insets) compensate for Figma font metrics, keeping the same row heights. A browser can round a half-pixel adjustment to zero at 1×.
 
 | Density and font | Title | Supporting and third lines | Meta |
 |---|---:|---:|---:|
-| Comfortable Lato | −0.5 px | 0 | 0 |
+| Comfortable Lato | −0.5 px | −0.5 px | 0 |
 | Comfortable Rubik | 0 | +0.5 px | +1 px |
-| Compact Lato | 0 | 0 | 0 |
+| Compact Lato | −0.5 px | 0 | 0 |
 | Compact Rubik | +0.5 px | 0 | 0 |
+
+Touch uses Comfortable even when Compact is requested. On coarse pointers at 2× or higher, the Lato title moves up 0.5 px and its supporting lines stay in place. Rubik moves up 0.5 px on all three lines. Meta values keep the Comfortable offsets above.
 
 ## Color
 
 **State layers.** Links and action rows tint the container with the resting title colour. Hover uses 8%. Press or keyboard focus replaces it at 10%. Secondary text uses `list/state-layer-label` and bare icons, chevrons and the ring use `list/state-layer-icon`. Controls and their row share feedback on web. Keep a row with a trailing button at rest. Disabled rows take no tint.
 
-On white, hover renders as #EBEBEB and focus or press as #E7E7E7. The inset focus ring renders as #017BE7. Keep the following solid palette for native consumers and comparison.
+On white, the captured action rows use #ECECEC on hover and #E6E6E6 on focus or press. The web inset focus ring renders as #017BE7. Keep the following solid palette for native consumers and comparison.
 
 | State | Row fill | Title | Supporting, third line, meta | Leading icon | Chevron |
 |---|---|---|---|---|---|
@@ -289,7 +293,7 @@ This component adds no semantic roles.
 
 ### Contrast
 
-Across all three brands, hover and press yield 16.60 and 16.01 to 1 for titles, 7.20 and 7.05 to 1 for details and bare leading icons, and 4.47 and 4.43 to 1 for chevrons. The ring measures 3.40 to 1 against the focused row and 4.20 to 1 against white.
+Across all three brands, hover and press on the captured action rows yield 16.75 and 15.86 to 1 for titles, 7.26 and 6.98 to 1 for details and bare leading icons, and 4.51 and 4.39 to 1 for chevrons. The ring measures 3.37 to 1 against the focused row and 4.20 to 1 against white.
 
 The subtle brand text badge uses the existing small-label exception. It measures 3.31:1 for MakeMyTrip, 3.07:1 for myBiz and 3.15:1 for Goibibo. Keep essential information in the title or supporting text. Strong danger measures 6.42:1.
 

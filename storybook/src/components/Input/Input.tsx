@@ -1,5 +1,6 @@
 import { useId, useImperativeHandle, useRef, type InputHTMLAttributes, type ReactNode, type Ref } from "react";
 import { Icon, type IconName } from "../Icon/Icon";
+import "../label-alignment";
 import styles from "./Input.module.css";
 
 export type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "size" | "prefix"> & {

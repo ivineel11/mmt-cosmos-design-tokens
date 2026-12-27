@@ -149,8 +149,8 @@ Every variant ships placeholder copy only. Realistic copy lives in the `Menu exa
 - **Destructive rows** take a red tint on hover, focus and press. They are the last row, set apart by a divider. Deleting or cancelling something the user cannot get back still needs a confirmation dialog after the menu.
 - **Single-select.** The chosen row shows the check; its label does not change colour. Choosing a row moves the check and closes the menu. The trigger should show the current value ("Sort by: Price").
 - **Floating submenus** (desktop, including narrow windows).
-  - A submenu opens `menu/offset` to the right of its parent row, with its first row level with the parent. It flips to the left when there is more room there. If neither side fits, it can overlap the parent panel to stay within the viewport.
-  - Hover opens it after a short intent delay, about 100 ms, and a diagonal pointer path to the submenu keeps it open. Right arrow, Enter or Space open it too.
+  - A submenu opens `menu/offset` to the right of its parent row, with its first row level with the parent. It flips to the left when there is more room there. If clamping to the viewport would cover the opening row, place the submenu 4 px below or above the parent panel. In short windows, keep the opening row clear and scroll the submenu. Overlap the opening row only if there is too little room for one command and the panel insets.
+  - Hover opens it after a short intent delay, about 100 ms. Leaving a row cancels its pending change so a diagonal pointer path across another command can reach the submenu. Right arrow, Enter or Space open it too.
   - Left arrow or Esc closes it and returns the highlight to the parent row, which shows `State=Open` while the submenu is showing.
   - Keep submenus one level deep.
 - **Touch** (coarse primary pointer).
@@ -205,6 +205,8 @@ The rows are inset from the panel edge by `menu/padding-comfortable` or `menu/pa
 
 ### Optical alignment
 
+Section headers use 12 px bold text. On the web, transfer 0.5 px of bottom padding to the top for MakeMyTrip and myBiz. Keep the token insets for Goibibo. The header remains 28 px tall in Comfortable and 22 px in Compact for one line, and the first command stays in place.
+
 The icon and the hit area keep their geometric centres. In Figma, lift the Text stack by 0.5 px for Lato in both densities and for Rubik in Compact. Keep the Comfortable Rubik label at its original height. Lift Compact Lato meta by 0.5 px. For Compact Lato and Comfortable Rubik, move 0.5 px of the 2 px text gap below the supporting line. The [private insets](../docs/figma.md#private-optical-insets) preserve the total height as labels wrap.
 
 In Chromium the font metrics differ. Use the nearest brand for these signed offsets in CSS pixels. Negative values move text up.
@@ -213,8 +215,10 @@ In Chromium the font metrics differ. Use the nearest brand for these signed offs
 |---|---:|---:|---:|
 | Comfortable Lato | −0.5 | −0.5 | −0.5 |
 | Comfortable Rubik | 0 | +0.5 | +0.5 |
-| Compact Lato | −0.5 | −0.5 | +0.5 |
-| Compact Rubik | +0.5 | −0.5 | +0.5 |
+| Compact Lato | −0.5 | 0 | +0.5 |
+| Compact Rubik | +0.5 | −0.5 | 0 |
+
+Use a translation on the desktop label and supporting line to preserve half-pixel offsets within the fixed line boxes. At 2× or higher on coarse pointers, use Comfortable and lift the Rubik supporting line by 0.5 px. Keep the Lato supporting line at −0.5 px using relative positioning. Meta stays hidden on touch. Where supported, round the intrinsic meta width up to a whole CSS pixel before applying its 45% width limit. Keep the text at the start of that frame.
 
 ### Dimensions
 
@@ -306,19 +310,19 @@ This component adds no semantic roles. It adds two primitive widths, `spacing.20
 
 ### Contrast
 
-Rendered ratios use sRGB compositing over the white panel. The neutral row is #EBEBEB on hover and #E7E7E7 on press or keyboard focus. The destructive equivalents are #FAEBEB and #F9E6E6.
+The web and Figma captures use the same 8-bit fills over white. The neutral row is #ECECEC on hover and #E6E6E6 on press or keyboard focus. The destructive equivalents are #FAEBEC and #F8E5E6. Ratios below use the web foreground colours on those fills.
 
 | Foreground | Hover | Press or focus |
 |---|---:|---:|
-| Neutral label | 16.60:1 | 16.01:1 |
-| Supporting text, meta and leading icon | 7.20:1 | 7.05:1 |
-| Chevron | 4.47:1 | 4.43:1 |
-| Destructive label and leading icon | 6.25:1 | 6.17:1 |
-| MakeMyTrip check | 3.39:1 | 3.40:1 |
-| myBiz check | 3.26:1 | 3.24:1 |
-| Goibibo check | 3.23:1 | 3.23:1 |
+| Neutral label | 16.75:1 | 15.86:1 |
+| Supporting text, meta and leading icon | 7.26:1 | 6.98:1 |
+| Chevron | 4.51:1 | 4.39:1 |
+| Destructive label and leading icon | 6.26:1 | 6.12:1 |
+| MakeMyTrip check | 3.42:1 | 3.37:1 |
+| myBiz check | 3.29:1 | 3.21:1 |
+| Goibibo check | 3.26:1 | 3.20:1 |
 
-The keyboard ring measures 4.20:1 against white, 3.40:1 against the neutral fill, 3.50:1 against the destructive fill and 3.12:1 against a focused open row.
+The keyboard ring measures 4.20:1 against white, 3.37:1 against the neutral fill, 3.47:1 against the destructive fill and 3.09:1 against a focused open row.
 
 **Solid palette reference**
 

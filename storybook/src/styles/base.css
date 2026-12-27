@@ -1,18 +1,8 @@
 /*
- * Storybook-wide base styles. Lato and Rubik come from Google Fonts (.storybook/preview-head.html).
+ * Storybook-wide base styles. The preview loads local Lato and Google Fonts Rubik.
  * The docs overrides below give the pages room to breathe, using the Cosmos type and
  * space tokens rather than Storybook's compact defaults.
  */
-
-/* Lato Heavy (800, weight.heavy) is not on Google Fonts, so it comes from the Lato 2.0
-   file the docs site already self-hosts. Without it, 800 would render as Black (900). */
-@font-face {
-  font-family: "Lato";
-  font-style: normal;
-  font-weight: 800;
-  font-display: swap;
-  src: url("../../../docs-site/public/fonts/lato-800.woff2") format("woff2");
-}
 
 body {
   font-family: var(--typeface-default), system-ui, sans-serif;
@@ -94,6 +84,27 @@ body {
   padding: var(--space-6xl) var(--space-5xl);
 }
 .sbdocs.sbdocs-content .sbdocs-preview { margin-block: var(--space-xl) var(--space-3xl); }
+
+/* Keep the 320px field examples centred on phones. Storybook also adds
+   space around the zoom wrapper. Wider matrices can scroll in the canvas. */
+@media (max-width: 600px) {
+  .sbdocs.sbdocs-wrapper { padding: var(--space-xl) var(--space-md); }
+  .sbdocs.sbdocs-content .docs-story { padding-inline: 0; }
+  .sbdocs.sbdocs-content .docs-story > div:first-child {
+    max-width: calc(100% - 2 * var(--space-xs));
+    padding: var(--space-xl) var(--space-xs);
+  }
+  .sbdocs.sbdocs-content :is(p, li) code:not(.docs-story *) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* A wide Controls or Props table scrolls independently of the examples. */
+@media (max-width: 900px) {
+  .sbdocs.sbdocs-content div:has(> .docblock-argstable) { overflow-x: auto; }
+}
+
 /* Props tables: the same roomy rhythm as the token tables, with 14px body text. */
 .sbdocs.sbdocs-content .docblock-argstable {
   font-size: var(--body-medium-regular-font-size);

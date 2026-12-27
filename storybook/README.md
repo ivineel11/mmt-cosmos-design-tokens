@@ -1,6 +1,5 @@
 # Cosmos Storybook
 
-- **Chip and Vertical Chip** centre 12 px text without a shift. Medium labels follow the Segmented control correction. Large labels move up 1 px only for Lato. The 14 px supporting text on Large moves 0.5 px up for Lato and down for Rubik. Test label and secondary text independently of their icons.
 Foundations, token tables and the React components for the Cosmos design system.
 
 ```bash
@@ -12,9 +11,13 @@ npm run build-storybook           # static build in storybook-static/
 
 ## How data gets here
 
+- The Brand toolbar controls the entire Docs page. Menu, Tooltip and Snackbar use embedded previews for their own viewport. Each preview reads the page brand on load and follows later changes. When adding an embedded preview, check it after scrolling into view and switch brands while it remains open.
+- At phone widths the Docs page keeps 16 px side margins. Wide matrices and controls scroll inside their own sections. A single 320 px field fits a 390 px viewport and shrinks on smaller screens.
 - **Styling:** `.storybook/preview.tsx` imports `../dist/web/tokens.css`, so every page and component is drawn with the generated tokens.
 - **Token data:** `npm run tokens` (run automatically before `storybook` and `build-storybook`) runs `../docs-site/scripts/generate-tokens.mjs`. The doc blocks read its output, `../docs-site/data/tokens.json`, through `src/blocks/data.ts`.
-- **Fonts:** Lato 400, 700 and 900 load from Google Fonts in `.storybook/manager-head.html` (the Storybook UI) and `.storybook/preview-head.html` (docs pages and stories). `.storybook/theme.ts` sets Lato as the font for both.
+- The manager and preview share [Lato 2.015](../docs-site/public/fonts/lato.css) with the docs site. Storybook serves the stylesheet, WOFF2 files and licence under `./fonts/` so they work under the GitHub Pages subdirectory too. Visual tests use these same files. The Goibibo preview loads Rubik through Google Fonts. Offline tests use the pinned Fontsource stylesheet with its Unicode ranges so the browser can load Latin Extended for ₹.
+- The existing Heavy subset covers Latin-1 labels. The browser requests the full Lato Heavy file for extended characters such as ₹ and →. [Font tests](visual/fonts.spec.ts) check the actual glyph provider in Chromium and verify the extra request only happens when needed.
+- On high-density touch screens the [shared stylesheet](../docs-site/public/fonts/lato.css) sets Lato's ascent, descent and line gap to 92%, 18% and 10%. This keeps the 120% total while correcting the high Android WebView baseline. Desktop and browsers without metric overrides retain their native metrics. Check the font metrics before adjusting individual labels.
 
 ## Structure
 
@@ -79,9 +82,17 @@ The snippets import from `@mmt/cosmos`, which is a placeholder until the compone
 - Follow the [cross-platform optical alignment decision](../docs/design-decisions.md#19-cross-platform-optical-alignment) for every new or changed component. Establish a baseline for new components and compare affected states before and after edits. Check all three brands before extending the shared offsets below.
 - Each Figma variant axis is a prop with the same values, and Figma boolean properties are boolean props.
 - Every visual value is a `var(--…)` from `dist/web/tokens.css`, using the component tier where one exists. `storybook/component-raw-value` rejects hex colours and px, rem or em lengths in component CSS.
-- For fixed-height **Lato** labels, shift 12 px text down by half a pixel (`calc(var(--space-3xs) / 4)`) and 14 px text up (`/ -4`). Leave 16 px text in place. Compare the glyph bounds with Figma (`absoluteRenderBounds` on the text node).
+- On desktop, for fixed-height **Lato** labels, shift 12 px text down by half a pixel (`calc(var(--space-3xs) / 4)`) and 14 px text up (`/ -4`). Leave 16 px text in place. Compare the glyph bounds with Figma (`absoluteRenderBounds` on the text node).
+- **Chip and Vertical Chip** centre 12 px text on desktop without a shift. Medium labels follow the Segmented control correction. Large labels move up 1 px only for Lato. The 14 px supporting text on Large moves 0.5 px up for Lato and down for Rubik. Test label and secondary text independently of their icons.
 - **List** uses [measured offsets](../components/list.md#optical-alignment) for titles, supporting lines and meta. Keep mixed groups aligned without widening uniform lists.
 - **Menu** adjusts the label, supporting line and meta independently. Its [measured offsets](../components/menu.md#optical-alignment) account for different Lato and Rubik metrics. Keep the icon and hit area centred. Check both densities with short commands and descenders.
-- **Tooltip and Segmented control** use their own [brand-specific alignment](src/components/label-alignment.css). Plain labels and Small segments are centred without a shift. Rich actions move down 0.5 px only for Rubik. Medium segments apply an additional 0.5 px translation up for Lato and down for Rubik. Keep icons and controls fixed. Compare realistic copy with and without descenders at 1× and 2× before extending this treatment to another control.
+- **Text rendering** follows the docs site’s antialiasing setting for Button labels, List text, Menu headers, Segmented control labels, Slider and Tooltip on supported browsers. For segments, centre the whole-pixel text frame and align its contents to the start. Compare both typefaces at native resolution before extending the treatment.
+- **Optical alignment** follows the [nearest brand](src/components/label-alignment.css). Button, Slider and rich Tooltip headings and messages share 12 px and 14 px corrections. Snackbar uses the same 14 px correction for its title, message and action. On desktop the floating Input and PhoneInput labels move 0.5 px down for Lato and stay in place for Rubik. See [field offsets](../components/input.md#optical-alignment-on-the-web) for high-density touch screens. Plain Tooltip labels and rich actions stay centred vertically on desktop. Small segments lift Rubik by 0.5 px. Medium segments apply an additional 0.5 px translation up for Lato and down for Rubik. On high-density touch screens the shared offset is 1 px down for 12 px Lato and zero for 14 px Lato. Medium Rubik segments omit the extra translation. Keep icons and controls fixed. Check text with and without descenders at 1×, 2× and 3×.
+- **Touch WebKit baselines** vary even when iOS versions report the same user agent. On high-density touch WebKit, a [one-time check](src/components/label-alignment.ts) compares the baseline of two system-font lines that differ in height by 1 px. Import `../label-alignment` in components that need this check, including standalone stories. If the baseline moves by half a pixel, lift the following text by 0.5 px relative to its touch position.
+  - Both fonts at 12 px in Button, Slider, Badge, Tooltip, Chip, Vertical Chip and Segmented control. Include 12 px secondary text and actions.
+  - Lato at 14 px in Button, Slider, Badge, Chip, Vertical Chip, Tabs, Tooltip and Snackbar. Keep the Large Chip secondary line independent.
+  - Rubik at 16 px in Button and Chip.
+  - Field labels and supporting text in both fonts, plus Rubik prefixes, placeholders and dial codes. The native Rubik value keeps the same lift in both WebKit modes.
+  - Keep the full line height for wrapped messages and enlarged text. Keep icons, focus rings and hit areas in place. See [Badge](../components/badge.md), [Chip](../components/chip.md) and [Tooltip](../components/tooltip.md) for the starting offsets.
 - Stories: one per variant axis, a kitchen-sink matrix that mirrors the Figma showcase frame with placeholder copy, and an examples story with realistic copy. Options under test get their own story marked "Under test".
 - The MDX page summarises `../components/<name>.md` (Overview, API and screen-reader behaviour) and links to it.

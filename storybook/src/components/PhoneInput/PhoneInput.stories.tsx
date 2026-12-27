@@ -26,7 +26,11 @@ export const CombinedContrast: Story = {
 };
 
 export const Playground: Story = {
-  decorators: [(Story) => <div style={{ width: "var(--spacing-320)" }}>{Story()}</div>],
+  argTypes: {
+    disabled: { type: "boolean", control: "boolean" },
+    readOnly: { type: "boolean", control: "boolean" },
+  },
+  decorators: [(Story) => <div style={{ width: "min(var(--spacing-320), 100vw - var(--spacing-32))", maxWidth: "100%" }}><Story /></div>],
 };
 
 /** Empty and filled, at rest, invalid and disabled. Click into a field for Active and type for Typing. */
@@ -54,7 +58,7 @@ function Validated() {
   const [touched, setTouched] = useState(false);
   const invalid = touched && !!phone?.nationalNumber && !phone.isValid;
   return (
-    <div style={{ display: "grid", gap: "var(--space-sm)", width: "var(--spacing-320)" }}>
+    <div style={{ display: "grid", gap: "var(--space-sm)", width: "var(--spacing-320)", maxWidth: "100%" }}>
       <PhoneInput
         clearable
         onValueChange={(next) => setPhone(next)}
@@ -76,7 +80,7 @@ export const Validation: Story = { render: () => <Validated /> };
 /** The same field for a few countries. */
 export const Countries: Story = {
   render: () => (
-    <div style={{ display: "grid", gap: "var(--space-md)", width: "var(--spacing-320)" }}>
+    <div style={{ display: "grid", gap: "var(--space-md)", width: "var(--spacing-320)", maxWidth: "100%" }}>
       <PhoneInput defaultCountry="IN" defaultValue="9876543210" />
       <PhoneInput defaultCountry="AE" defaultValue="501234567" />
       <PhoneInput defaultCountry="US" defaultValue="2015550123" />

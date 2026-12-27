@@ -56,8 +56,19 @@ export function Tabs({ type = "secondary", items, value, defaultValue, onChange,
     if (!list) return;
     const tabs = Array.from(list.querySelectorAll<HTMLElement>('[role="tab"]'));
     const index = tabs.findIndex(item => item.getAttribute("aria-selected") === "true");
+    // WebKit and older WebViews cannot round max-content in CSS. Measure
+    // the unpadded text, in local coordinates, before sizing the indicator.
+    const labels = layout === "scrollable" && !CSS.supports("width", "calc-size(max-content, round(up, size, 1%))")
+      ? Array.from(list.querySelectorAll<HTMLElement>("." + styles.text))
+      : [];
     const measure = () => {
       if (!list.clientWidth) return;
+      if (labels.length) {
+        const widths = labels.map(text => Math.ceil(parseFloat(getComputedStyle(text).width)));
+        labels.forEach((text, i) => {
+          if (widths[i] > 0) text.parentElement!.style.width = widths[i] + "px";
+        });
+      }
       // Tabs sit edge to edge. Sum their fractional CSS widths in the list's
       // own coordinates so ancestor zoom and rotation cannot distort the result.
       const row = getComputedStyle(list);
@@ -76,7 +87,9 @@ export function Tabs({ type = "secondary", items, value, defaultValue, onChange,
       const tabWidth = parseFloat(style.width);
       let start = 0;
       for (let i = 0; i < index; i++) start += parseFloat(getComputedStyle(tabs[i]).width);
-      const x = (rtl ? rowWidth - start - tabWidth : start) + inset;
+      // Anchor at inline start. In RTL a left-based offset from the previous
+      // viewport can extend the scroll range while the underline is moving.
+      const x = (rtl ? -1 : 1) * (start + inset);
       const width = tabWidth - 2 * inset;
       setIndicator(previous => previous?.x === x && previous.width === width ? previous : { x, width });
       const scroll = rtl ? -list.scrollLeft : list.scrollLeft;
@@ -87,11 +100,22 @@ export function Tabs({ type = "secondary", items, value, defaultValue, onChange,
       }
     };
     measure();
-    const observer = new ResizeObserver(measure);
+    // Defer writes triggered by font swaps until resize delivery ends.
+    let frame = 0;
+    const observer = new ResizeObserver(() => {
+      if (!labels.length) return measure();
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(measure);
+    });
     observer.observe(list);
     // Font and badge changes can move the selected tab without resizing the list.
     tabs.forEach(item => observer.observe(item));
-    return () => observer.disconnect();
+    labels.forEach(text => observer.observe(text));
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      labels.forEach(text => text.parentElement?.style.removeProperty("width"));
+    };
   }, [selected, items, type, layout]);
 
   const select = (id: string) => {
@@ -142,7 +166,9 @@ export function Tabs({ type = "secondary", items, value, defaultValue, onChange,
                   {badge && <Badge {...badge} className={styles.iconBadge} />}
                 </span>
               )}
-              <span className={styles.label}>{item.label}</span>
+              <span className={styles.label}>
+                {layout === "scrollable" ? <span className={styles.text}>{item.label}</span> : item.label}
+              </span>
               {type === "secondary" && badge && <Badge {...badge} />}
             </button>
           );

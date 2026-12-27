@@ -98,15 +98,22 @@ Every variant ships placeholder copy only. Realistic copy lives in the `Slider e
 
 ---
 
+## Web text alignment
+
+At 14 px, the header label and value move up 0.5 px in Lato and down 0.5 px in Rubik. At 12 px, the Small header, both limit labels and the thumb tooltip move down 0.5 px in Lato and stay in place in Rubik. On touch screens with a coarse primary pointer at 2× or higher, 12 px Lato starts 1 px lower and both 14 px fonts start centred. Apply the [touch WebKit correction](../storybook/README.md#component-rules) to both Lato sizes and to 12 px Rubik where needed. These offsets leave the track and thumb centres unchanged.
+
+Browsers with `calc-size()` round the intrinsic widths of the value and maximum up to whole CSS pixels. This keeps both end edges aligned and leaves enough room for a range such as “25 – 75”. Other browsers use natural text widths.
+
 ## Behaviour
 
-- **Drag.** Pressing a thumb and dragging moves it with the pointer or finger, clamped to the track. The track and the header value update as it moves.
+- **Drag.** Pressing a thumb and dragging moves it with the pointer or finger, clamped to the track. The track and the header value update as it moves. On the web, disable text selection only on the track row so the next drag also moves the thumb. Keep the header and limit labels selectable.
 - **Press feedback (under test).** With the halo press, the thumb shows a tint behind it. Web uses the pressed opacity until dragging begins. With the grow press, the held thumb grows to `thumb-size-pressed` (32 on Medium, 20 on Small) and shows no halo. Either way the thumb returns to its default look as soon as the finger or pointer lifts. The hit area stays 48 × 48, and the thumb centre does not move.
 - **Tap the track.** A tap moves the nearest thumb to that point, then it behaves like a drag until release. In a range, a tap between the thumbs moves the nearer one.
 - **Hit area.** Each thumb takes touches in a 48 × 48 area (Medium) or 24 × 24 (Small, web only), whatever its visual size. The whole track row is also tappable.
 - **Steps.** A Discrete slider snaps to the nearest step while dragging. Keep both endpoints reachable, including a shorter final step. For example, a slider from 0 to 10 with step 6 stops at 0, 6 and 10. Round step arithmetic before displaying, announcing or sending the value. On iOS each new step plays a selection haptic (`UISelectionFeedbackGenerator.selectionChanged()`); on Android use `HapticFeedbackConstants.SEGMENT_TICK` (`CLOCK_TICK` before API 34).
 - **Range thumbs never cross.** A thumb stops `minGap` away from the other one. When both sit at the same end, the thumb that can move in the drag direction takes the drag.
 - **Tooltip.** It shows while a thumb is held, dragged or keyboard-focused, and hides on release. Centre the bubble over the thumb until it meets either track edge. Keep the bubble inside the track width and the caret over the thumb. Hiding the caret leaves the bubble in the same position. On touch the header value is the main readout, because a finger covers the thumb.
+- **Web positioning.** Keep the thumb, focus ring, halo and ticks at their fractional positions along the track. This keeps small keyboard steps visible. Browsers with container units translate each centre from the track origin. Older browsers position each centre by percentage. Browsers that can round the intrinsic bubble width also round its starting position to the nearest CSS pixel within the track. This can move the bubble by up to 0.5 px. Clamp it inside the track after rounding and keep the caret aligned to the exact thumb centre. Other browsers keep the fractional position.
 - **Keyboard (web, and hardware keyboards on mobile).** Arrow keys move one step (1% when Continuous). Page Up and Page Down move 10%. Home and End go to `min` and `max`. Each thumb of a range is its own tab stop.
 - **Scroll and cancellation.** A mostly vertical gesture scrolls the sheet without moving the thumb. A tap applies on release. If a horizontal drag is interrupted, restore the starting value through `onChange` so controlled previews also revert. Only completed interactions call `onChangeEnd`.
 - **Right-to-left.** The track mirrors, so `min` is on the right.
@@ -167,7 +174,7 @@ Slider / Tooltip (component set · 870:538 · Caret True or False)
 └─ Caret (triangle, 8 wide and 4 tall, centred under the bubble) · Caret=True only
 ```
 
-In code the halo is drawn under the track, so the track shows through it. The Figma thumb is one component placed on top of the track, so the halo there sits over the track at a light tint that keeps the track readable.
+The web and Figma place the translucent halo over the rail and ticks, under the thumb. Both thumbs stay visible when they are close together.
 
 ### Dimensions
 
@@ -197,7 +204,7 @@ The Medium track row is 48 tall, so the visual gap from the header to the 8 px t
 
 ## Color
 
-**Web state layers.** The active rail darkens as the targeted thumb shows its brand halo. Dragging replaces press with a 16% layer. Grow uses the same rail change and enlarges the thumb with no halo. The thumb stays white in both styles. [Hover and press](../docs/design-decisions.md#11-opacity-tokens) use 8% and 10% respectively. The tables below document the underlying palette.
+**Web state layers.** The active rail darkens as the targeted thumb shows its brand halo. Dragging replaces press with a 16% layer. Grow uses the same rail change and enlarges the thumb with no halo. Hover uses the light grey thumb. The thumb returns to white on press and stays white while dragging. [Hover and press](../docs/design-decisions.md#11-opacity-tokens) use 8% and 10% respectively. The tables below document the underlying palette.
 
 Token names follow `slider/{part}-{active|inactive}-{state}`. Focus uses the Default colours plus the ring.
 

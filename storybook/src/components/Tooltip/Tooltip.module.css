@@ -6,6 +6,8 @@
  */
 
 .bubble {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: var(--cosmos-rubik-rendering, auto);
   --_bg: var(--tooltip-bg-dark);
   --_border: transparent;
   --_shadow: 0 0 transparent;
@@ -18,16 +20,14 @@
   --_primary-pressed: var(--tooltip-primary-label-dark);
   --_secondary: var(--tooltip-secondary-label-dark);
   --_close: var(--tooltip-close-icon-dark);
-  --_control-hover: var(--tooltip-control-bg-dark-hover);
-  --_control-pressed: var(--tooltip-control-bg-dark-pressed);
   --_caret-depth: calc(var(--tooltip-caret-width) / 2);
   /* The Figma spacers share short edges, keeping Start and End either side of centre. */
   --_caret-start: min(var(--tooltip-caret-inset) + var(--_caret-depth), 50% - var(--space-3xs));
   --_available: calc(100vw - 2 * var(--tooltip-viewport-margin));
   --_caret-pos: 50%;
   /* Half-pixel optical shifts: see storybook/README.md, Component rules. */
-  --_nudge-12: calc(var(--space-3xs) / 4);
-  --_nudge-14: calc(var(--space-3xs) / -4);
+  --_nudge-12: var(--cosmos-label-top-12, calc(var(--space-3xs) / 4));
+  --_nudge-14: var(--cosmos-label-top-14, calc(var(--space-3xs) / -4));
 
   position: relative;
   box-sizing: border-box;
@@ -42,22 +42,29 @@
   color: var(--_label);
   font-family: var(--typeface-default), system-ui, sans-serif;
 }
+/* Figma rounds the outer text frame up to the next CSS pixel. The available
+ * width still caps wrapping, with max-content as the fallback. */
+@supports (width: calc-size(max-content, size)) {
+  .bubble[data-type="plain"] { width: calc-size(max-content, round(up, size, var(--border-width-1))); }
+}
 .bubble[data-surface="light"] {
   --_bg: var(--tooltip-bg-light); --_border: var(--tooltip-border-light); --_shadow: var(--tooltip-shadow-light);
   --_label: var(--tooltip-label-light); --_desc: var(--tooltip-description-light); --_icon: var(--tooltip-icon-light); --_media: var(--tooltip-media-bg-light);
   --_primary: var(--tooltip-primary-label-light); --_primary-hover: var(--tooltip-primary-label-light-hover); --_primary-pressed: var(--tooltip-primary-label-light-pressed);
   --_secondary: var(--tooltip-secondary-label-light); --_close: var(--tooltip-close-icon-light);
-  --_control-hover: var(--tooltip-control-bg-light-hover); --_control-pressed: var(--tooltip-control-bg-light-pressed);
 }
 .bubble[data-surface="info"] {
   --_bg: var(--tooltip-bg-info); --_border: var(--tooltip-border-info); --_shadow: var(--tooltip-shadow-info);
   --_label: var(--tooltip-label-info); --_desc: var(--tooltip-description-info); --_icon: var(--tooltip-icon-info); --_media: var(--tooltip-media-bg-info);
   --_primary: var(--tooltip-primary-label-info); --_primary-hover: var(--tooltip-primary-label-info-hover); --_primary-pressed: var(--tooltip-primary-label-info-pressed);
   --_secondary: var(--tooltip-secondary-label-info); --_close: var(--tooltip-close-icon-info);
-  --_control-hover: var(--tooltip-control-bg-info-hover); --_control-pressed: var(--tooltip-control-bg-info-pressed);
 }
 
+.action > span { position: relative; top: var(--cosmos-leading-lift, 0px); }
 .label {
+  text-rendering: geometricPrecision;
+  position: relative;
+  top: var(--cosmos-raised-top-12, 0px);
   display: block;
   font-weight: var(--body-small-regular-font-weight);
   font-size: var(--body-small-regular-font-size);
@@ -66,32 +73,50 @@
 
 /* ---------------------------------------------------------------- caret */
 
-/*
- * A square turned 45° and half covered by the bubble: its free half is the caret, 12 wide
- * and 6 deep. Light and Info draw the border on its two outer sides, so the outline never
- * breaks.
- */
+/* A token-wide square straddles the edge. Only its outer half is visible.
+ * Reflecting the bottom caret preserves the half-pixel centre of odd widths. */
 .caret {
-  --_edge: 0px; /* the bubble's outer edge; its border is drawn inside */
   position: absolute;
-  box-sizing: border-box;
-  width: calc(var(--tooltip-caret-width) / 1.41421);
-  height: calc(var(--tooltip-caret-width) / 1.41421);
-  background: var(--_bg);
-  border: var(--tooltip-border-width) solid var(--_border);
+  width: var(--tooltip-caret-width);
+  height: var(--tooltip-caret-width);
   pointer-events: none;
 }
-.bubble[data-surface="dark"] .caret { border-color: transparent; }
 .bubble[data-caret="none"] .caret { display: none; }
-/* Side is where the bubble sits, so a Top tooltip has its caret on the bottom edge. */
-.bubble[data-side="top"] .caret { bottom: var(--_edge); left: var(--_caret-pos); transform: translate(-50%, 50%) rotate(45deg); border-top-color: transparent; border-left-color: transparent; }
-.bubble[data-side="bottom"] .caret { top: var(--_edge); left: var(--_caret-pos); transform: translate(-50%, -50%) rotate(45deg); border-bottom-color: transparent; border-right-color: transparent; }
-.bubble[data-side="left"] .caret { right: var(--_edge); top: var(--_caret-pos); transform: translate(50%, -50%) rotate(45deg); border-bottom-color: transparent; border-left-color: transparent; }
-.bubble[data-side="right"] .caret { left: var(--_edge); top: var(--_caret-pos); transform: translate(-50%, -50%) rotate(45deg); border-top-color: transparent; border-right-color: transparent; }
+.bubble[data-side="top"] .caret { bottom: 0; left: var(--_caret-pos); transform: translate(-50%, 50%); }
+.bubble[data-side="bottom"] .caret { top: 0; left: var(--_caret-pos); transform: translate(-50%, -50%) scaleY(-1); }
+.bubble[data-side="left"] .caret { right: 0; top: var(--_caret-pos); transform: translate(50%, -50%) rotate(-90deg); }
+.bubble[data-side="right"] .caret { left: 0; top: var(--_caret-pos); transform: translate(-50%, -50%) rotate(90deg); }
+
+.caret::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--_border);
+  clip-path: polygon(0 50%, 100% 50%, 50% 100%);
+}
+.bubble[data-surface="dark"] .caret::before { background: var(--_bg); }
+
+/* On outlined surfaces the inner triangle covers the bubble stroke. A 45°
+ * edge needs √2 times the stroke width measured along the vertical axis. */
+.bubble:not([data-surface="dark"]) .caret::after {
+  --_base: calc(50% - var(--tooltip-border-width));
+  --_inset: calc(var(--tooltip-border-width) * 1.414214);
+  --_join: calc(var(--_inset) - var(--tooltip-border-width));
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--_bg);
+  clip-path: polygon(var(--_join) var(--_base), calc(100% - var(--_join)) var(--_base), 50% calc(100% - var(--_inset)));
+}
 .bubble[data-caret="start"] { --_caret-pos: var(--_caret-start); }
 .bubble[data-caret="end"] { --_caret-pos: calc(100% - var(--_caret-start)); }
-.bubble:is([data-side="top"], [data-side="bottom"]):dir(rtl)[data-caret="start"] { --_caret-pos: calc(100% - var(--_caret-start)); }
-.bubble:is([data-side="top"], [data-side="bottom"]):dir(rtl)[data-caret="end"] { --_caret-pos: var(--_caret-start); }
+/* Only horizontal edges mirror. A floating tooltip supplies its measured
+ * physical position inline and skips this direction adjustment. */
+.bubble:is([data-side="top"], [data-side="bottom"]) {
+  --_caret-distance: calc(var(--cosmos-inline-sign, 1) * (50% - var(--_caret-start)));
+}
+.bubble:is([data-side="top"], [data-side="bottom"])[data-caret="start"] { --_caret-pos: calc(50% - var(--_caret-distance)); }
+.bubble:is([data-side="top"], [data-side="bottom"])[data-caret="end"] { --_caret-pos: calc(50% + var(--_caret-distance)); }
 
 /* ----------------------------------------------------------------- rich */
 
@@ -116,6 +141,9 @@
 .body:not(:has(> .close)) > .header { grid-column: 1 / -1; }
 .body > .footer { grid-row: 2; grid-column: 1 / -1; }
 .body > .close { grid-row: 1; grid-column: 2; }
+/* Leave 48 px between the centres of Close and the nearest action even
+ * when there is only one line of text in the header. */
+.body:has(> .footer) > .close { margin-bottom: calc(var(--tooltip-control-height) - var(--tooltip-close-size)); }
 .header { display: flex; align-items: flex-start; gap: var(--tooltip-rich-gap-inline); padding: var(--tooltip-rich-content-padding); }
 .icon { flex: none; color: var(--_icon); }
 .text { display: grid; flex: 1 1 auto; gap: var(--tooltip-rich-gap-text); min-width: 0; }
@@ -133,6 +161,9 @@
 }
 
 .control {
+  composes: fill from "../StateLayerFill.module.css";
+  /* Tint with the resting ink even when the visible label darkens for contrast. */
+  --_fill-base: var(--_bg);
   position: relative;
   display: inline-flex;
   flex: none;
@@ -141,6 +172,7 @@
   margin: 0;
   border: 0;
   border-radius: var(--tooltip-control-radius);
+  /* Let the panel show through. Painting its colour twice leaves a faint rounded edge. */
   background: transparent;
   font: inherit;
   cursor: pointer;
@@ -155,12 +187,24 @@
   height: max(100%, var(--tooltip-min-touch-target));
   transform: translate(-50%, -50%);
 }
-.control:hover { background: var(--_control-hover); }
-.control:active { background: var(--_control-pressed); }
+@media (hover: hover) {
+  .control:hover {
+    --_fill-amount: calc(var(--opacity-state-layer-hover) * 100%);
+    background-color: var(--_layer-fill);
+  }
+}
+.control:active {
+  --_fill-amount: calc(var(--opacity-state-layer-pressed) * 100%);
+  background-color: var(--_layer-fill);
+}
 .control:focus { outline: none; }
 .control:focus-visible { outline: var(--tooltip-focus-ring-width) solid var(--tooltip-focus-ring); outline-offset: var(--tooltip-focus-ring-offset); }
 .action {
+  text-rendering: geometricPrecision;
   box-sizing: border-box;
+  /* Leave the fractional remainder at the end of the rounded text frame. */
+  justify-content: flex-start;
+  width: calc-size(max-content, round(up, size, var(--border-width-1)));
   min-height: var(--tooltip-control-height);
   max-width: 100%;
   padding: 0 var(--tooltip-control-padding-x);
@@ -170,13 +214,47 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
-/* Only Rubik needs an action offset. */
-.action > span { position: relative; top: var(--cosmos-tooltip-action-top, 0); }
-.primary { color: var(--_primary); }
-.primary:hover { color: var(--_primary-hover); }
+/* Keep each of two 48 px targets on its own side of the 8 px gap.
+ * Short labels may use the outer 8 px inset and half the gap. */
+.action:not(:only-child) {
+  --_half-gap: calc(var(--tooltip-rich-gap-actions) / 2);
+  --_min-action: calc(var(--tooltip-min-touch-target) - var(--tooltip-rich-padding-x) - var(--_half-gap));
+}
+.action:not(:only-child) > span {
+  min-width: calc(var(--_min-action) - 2 * var(--tooltip-control-padding-x));
+  text-align: center;
+}
+.action:not(:only-child)::after {
+  --_inner-edge: clamp(calc(-1 * var(--_half-gap)), (100% - var(--tooltip-min-touch-target)) / 2, 0px);
+  left: auto;
+  transform: translateY(-50%);
+}
+.action:first-child:not(:only-child)::after { inset-inline-end: var(--_inner-edge); }
+.action:last-child:not(:only-child)::after { inset-inline-start: var(--_inner-edge); }
+
+/* The empty grid item reserves the rounded width without stretching the
+ * measured label. Both shrink with the available space when text wraps. */
+@supports not (width: calc-size(max-content, round(up, size, 1%))) {
+  .action {
+    --_label-width: 0px;
+    display: inline-grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+  .action::before, .action > span { grid-area: 1 / 1; }
+  .action::before {
+    content: "";
+    width: var(--_label-width);
+    max-width: 100%;
+  }
+}
+.primary { --_fill-ink: var(--_primary); color: var(--_primary); }
+@media (hover: hover) {
+  .primary:hover { color: var(--_primary-hover); }
+}
 .primary:active { color: var(--_primary-pressed); }
-.secondary { color: var(--_secondary); }
-.close { width: var(--tooltip-close-size); height: var(--tooltip-close-size); padding: 0; color: var(--_close); }
+.secondary { --_fill-ink: var(--_secondary); color: var(--_secondary); }
+.close { --_fill-ink: var(--_close); width: var(--tooltip-close-size); height: var(--tooltip-close-size); padding: 0; color: var(--_close); }
 
 /* ------------------------------------------------------------- floating */
 

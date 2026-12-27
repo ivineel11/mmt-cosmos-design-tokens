@@ -1,4 +1,5 @@
 import type { HTMLAttributes } from "react";
+import "../label-alignment";
 import styles from "./Badge.module.css";
 
 export type BadgeProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
@@ -38,7 +39,7 @@ export function Badge({
   const resolvedIntent = intent ?? (type === "text" ? "neutral" : "danger");
   const content = type === "count" ? (count > max ? `${max.toLocaleString()}+` : count.toLocaleString()) : type === "text" ? label : null;
   const a11y = accessibilityLabel ? { role: "img" as const, "aria-label": accessibilityLabel } : { "aria-hidden": true as const };
-  return (
+  const badge = (
     <span
       {...rest}
       {...(type === "text" && !accessibilityLabel ? {} : a11y)}
@@ -48,7 +49,10 @@ export function Badge({
       data-emphasis={type === "dot" ? "strong" : emphasis}
       data-size={size}
     >
-      {content}
+      {type !== "dot" && <span className={styles.label}>{content}</span>}
     </span>
   );
+  // Leave positioned and wrapping badges under their parent's sizing rules.
+  if (type !== "text" || className || rest.style) return badge;
+  return <span className={styles.slot}>{badge}</span>;
 }

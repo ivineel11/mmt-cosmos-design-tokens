@@ -1,6 +1,6 @@
 import { useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { Icon, type IconName } from "../Icon/Icon";
-import "../label-alignment.css";
+import "../label-alignment";
 import styles from "./Chip.module.css";
 
 /** How the chip reports selection: a toggle (filter), a radio in a group (choice), or none (an action or menu trigger). */
@@ -65,7 +65,7 @@ export function Chip({
   const glyph = autoCheck && isSelected ? "check" : leadingIcon;
   const icon: ReactNode = !leadingImage && glyph ? <Icon name={glyph} size="var(--_glyph)" weight={iconWeight} className={styles.icon} /> : null;
 
-  return (
+  const surface = (
     <span
       className={[styles.surface, styles.root, className].filter(Boolean).join(" ")}
       data-size={size}
@@ -95,11 +95,7 @@ export function Chip({
         <span className={styles.content}>
           {image}
           <span className={styles.text}>
-            <span className={styles.label}>
-              <span>{label}</span>
-              {/* An invisible bold copy holds the label at its selected width. */}
-              <span className={styles.labelReserve} aria-hidden="true">{label}</span>
-            </span>
+            <span className={styles.label}>{label}</span>
             {secondaryText && <span className={styles.secondary}>{secondaryText}</span>}
           </span>
         </span>
@@ -110,6 +106,27 @@ export function Chip({
           <Icon name="close" size="var(--_glyph)" weight={iconWeight} />
         </button>
       )}
+    </span>
+  );
+
+  // Both weights share a grid cell. Only the live surface draws a border or
+  // handles input. The secondary line already contributes to both states.
+  return (
+    <span className={styles.slot} data-chip-slot="">
+      <span className={styles.alignment}>{surface}</span>
+      <span
+        aria-hidden="true"
+        className={`${styles.root} ${styles.reserve}`}
+        data-size={size}
+        data-label-weight={isSelected ? "regular" : "bold"}
+      >
+        {(autoCheck || icon) && <span className={styles.glyphSpace} />}
+        <span className={styles.content}>
+          {image && <span className={styles.image} />}
+          <span className={styles.label}>{label}</span>
+        </span>
+        {(onRemove || trailingIcon) && <span className={styles.glyphSpace} />}
+      </span>
     </span>
   );
 }

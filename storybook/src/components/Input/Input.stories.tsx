@@ -28,8 +28,33 @@ export const CombinedContrast: Story = {
 };
 
 export const Playground: Story = {
-  argTypes: { id: { control: "text" }, "aria-describedby": { control: "text" } },
-  decorators: [(Story) => <div style={{ width: "var(--spacing-320)" }}>{Story()}</div>],
+  argTypes: {
+    id: { control: "text" },
+    "aria-describedby": { control: "text" },
+    defaultValue: { control: "text" },
+    disabled: { type: "boolean", control: "boolean" },
+    readOnly: { type: "boolean", control: "boolean" },
+  },
+  decorators: [(Story) => (
+    <div style={{ width: "min(var(--spacing-240) + var(--spacing-40), 100vw - var(--spacing-32))", maxWidth: "100%" }}>
+      <Story />
+    </div>
+  )],
+};
+
+/** The wider Figma instances exercise the dial code, accented values and wrapped errors. */
+export const FigmaExamples: Story = {
+  name: "Figma examples",
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <div style={{ display: "grid", gap: "var(--space-md)", width: "min(var(--spacing-320), 100vw - var(--spacing-32))", maxWidth: "100%" }}>
+      <PhoneInput supportingText="We will send a 6-digit OTP to this number." />
+      <PhoneInput defaultValue="9876543210" supportingText="We will send a 6-digit OTP to this number." />
+      <PhoneInput defaultValue="9876543210" invalid supportingText="Enter a valid 10-digit mobile number to receive your booking details." />
+      <Input label="Full name" defaultValue="Agnes Müller" supportingText="Enter your name as it appears on your passport." />
+      <Input label="Booking ID" defaultValue="DEL-6Q9Y" invalid supportingText="Check the booking ID and try again. You can find it on your ticket." />
+    </div>
+  ),
 };
 
 export const StateLayers: Story = {
@@ -92,7 +117,7 @@ function Search() {
 /** Prefix, icons, the Clear button of the Typing state (click into "Where to?") and the trailing icon button. */
 export const Slots: Story = {
   render: () => (
-    <div style={{ display: "grid", gap: "var(--space-md)", width: "var(--spacing-320)" }}>
+    <div style={{ display: "grid", gap: "var(--space-md)", width: "var(--spacing-320)", maxWidth: "100%" }}>
       <Input label="Mobile number" type="tel" inputMode="numeric" autoComplete="tel-national" prefix="+91" supportingText="We will send a 6-digit OTP to this number." />
       <Search />
       <Password clearable />

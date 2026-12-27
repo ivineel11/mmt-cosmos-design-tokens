@@ -6,10 +6,11 @@ Use [Button](../components/button.md) as the reference for every component page 
 
 ## Private optical insets
 
-Chip, Vertical Chip, Tooltip, Segmented control, List, Menu and Input (including PhoneInput) use private Figma bindings under `optical-inset/` in MakeMyTrip. The Goibibo extension overrides them and myBiz inherits the defaults. These variables stay hidden from publishing and variable pickers. They are local layout adjustments with no exported token equivalents. Keep the public typography styles and component properties intact.
+Badge, Chip, Vertical Chip, Tooltip, Segmented control, List, Menu and Input (including PhoneInput) use private Figma bindings under `optical-inset/` in MakeMyTrip. The Goibibo extension overrides them and myBiz inherits the defaults. These variables stay hidden from publishing and variable pickers. They are local layout adjustments with no exported token equivalents. Keep the public typography styles and component properties intact.
 
 | Binding | MakeMyTrip and myBiz | Goibibo | Where to bind |
 |---|---|---|---|
+| `badge-top-sm` | `spacing/0` | `spacing/2` | Small Count and Text top padding. Keep `badge/padding-bottom-sm` bound below. |
 | `tooltip-top` | `optical-inset/7` | `optical-inset/7-5` (7.5 px) | Plain Bubble top padding |
 | `tooltip-bottom` | `optical-inset/9` | `optical-inset/8-5` (8.5 px) | Plain Bubble bottom padding |
 | `tooltip-action-bottom` | `spacing/2` | `spacing/0` | Primary and Secondary control bottom padding |

@@ -157,7 +157,13 @@ Add the data in `scripts/generate-tokens.mjs`, extend `TokenData` in `lib/types.
 
 ## Fonts
 
-The site serves Lato 400/700/800/900 from `public/fonts` as needed. Only the root reference and the Goibibo typography specimen request Rubik 400/600/700 through `components/RubikFont.tsx`. The specimen falls back to the system sans when Google Fonts is offline.
+The site and Storybook share [Lato 2.015](public/fonts/lato.css) for MakeMyTrip and myBiz. Regular, Regular Italic, Bold and Black come from the [Lato 2 web package](https://www.latofonts.com/download/) under the [SIL Open Font License](public/fonts/lato-OFL.txt). Heavy retains the existing 800 subset. For characters outside that subset, including ₹ and →, the browser can load the original Lato 2.015 Heavy file on demand. The two Unicode ranges are disjoint so ordinary Latin labels still request only the smaller file. The stylesheet registers the same family name that the generated tokens use. Browsers fetch faces on demand.
+
+Lato has two sets of vertical metrics. Android WebView selects the one with a higher baseline. On touch screens at 2× and above, the shared CSS uses 92% ascent, 18% descent and 10% line gap across all five faces. Both sets add up to 120%. Desktop uses the font defaults. Review 12, 14 and 16 px text on both mobile engines when updating the font or its metrics.
+
+After replacing a Lato source, run `uv run --with 'fonttools[woff]==4.65.0' docs-site/scripts/build-reel-font.py` from the repository root. Review the reel, the Bold ribbon and the letter’s control points in [latoCurve.ts](app/cosmos/latoCurve.ts) alongside the screenshots.
+
+Only the root reference and the Goibibo typography specimen request Rubik 400/600/700 through `components/RubikFont.tsx`. The specimen falls back to the system sans when Google Fonts is offline.
 
 ## Shared with Storybook
 

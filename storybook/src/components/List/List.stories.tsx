@@ -18,7 +18,7 @@ const meta = {
   },
   decorators: [(Story, context) => context.parameters.layout === "fullscreen"
     ? <Story />
-    : <div style={{ width: "var(--spacing-320)" }}><Story /></div>],
+    : <div style={context.parameters.figmaWidth ? { width: "360px", maxWidth: "100%" } : { width: "var(--spacing-320)" }}><Story /></div>],
 } satisfies Meta<typeof List>;
 
 export default meta;
@@ -45,6 +45,67 @@ export const Playground: Story = {
       <ListItem title="Title" supportingText="Supporting text" thirdLine="Third line" leading={{ type: "icon", icon: "plus" }} trailing={{ type: "chevron" }} onPress={() => undefined} />
     </List>
   ),
+};
+
+/** Match the three single-line rows in the 360 px Figma frame. */
+export const FigmaExample: Story = {
+  name: "Figma example",
+  parameters: { figmaWidth: true },
+  render: (args) => (
+    <List {...args}>
+      {[1, 2, 3].map(index => (
+        <ListItem key={index} title="Title" leading={{ type: "icon", icon: "plus" }} trailing={{ type: "chevron" }} onPress={() => undefined} />
+      ))}
+    </List>
+  ),
+};
+
+/** Every line count with a divider. The last row demonstrates the end of the group. */
+export const ItemStates: Story = {
+  parameters: { figmaWidth: true },
+  render: (args) => (
+    <List {...args}>
+      {[false, true].map(disabled => [1, 2, 3].map(lines => (
+        <ListItem
+          key={lines}
+          title="Title"
+          supportingText={lines >= 2 ? "Supporting text" : undefined}
+          thirdLine={lines === 3 ? "Third line" : undefined}
+          leading={{ type: "icon", icon: "plus" }}
+          trailing={{ type: "chevron" }}
+          onPress={() => undefined}
+          disabled={disabled}
+        />
+      )))}
+      <ListItem title="Last row" leading={{ type: "icon", icon: "plus" }} trailing={{ type: "chevron" }} onPress={() => undefined} />
+    </List>
+  ),
+};
+
+/** Compare the leading and trailing instances in both enabled and disabled rows. */
+export const SlotStates: Story = {
+  parameters: { figmaWidth: true },
+  render: function Slots(args) {
+    const [checked, setChecked] = useState(false);
+    const [selected, setSelected] = useState(false);
+    const [enabled, setEnabled] = useState(true);
+    return (
+      <>
+        {[false, true].map(disabled => (
+          <List key={String(disabled)} {...args} header={disabled ? "Disabled" : "Enabled"}>
+            <ListItem title="Chevron" leading={{ type: "icon", icon: "plus" }} trailing={{ type: "chevron" }} disabled={disabled} onPress={() => undefined} />
+            <ListItem title="Meta" leading={{ type: "iconContainer", icon: "plus" }} trailing={{ type: "meta", meta: "Meta" }} disabled={disabled} onPress={() => undefined} />
+            <ListItem title="Meta and chevron" leading={{ type: "iconContainer", icon: "plus", tone: "brand" }} trailing={{ type: "metaChevron", meta: "Meta" }} disabled={disabled} onPress={() => undefined} />
+            <ListItem title="Badge" leading={{ type: "avatar", src: photo }} trailing={{ type: "badge", label: "Label" }} disabled={disabled} onPress={() => undefined} />
+            <ListItem title="Button" leading={{ type: "thumbnail", src: photo }} trailing={{ type: "button", label: "Action" }} disabled={disabled} />
+            <ListItem title="Checkbox" leading={{ type: "checkbox" }} selected={!disabled && checked} onSelectedChange={setChecked} disabled={disabled} />
+            <ListItem title="Radio" leading={{ type: "radio" }} selected={!disabled && selected} onSelectedChange={setSelected} disabled={disabled} />
+            <ListItem title="Switch" trailing={{ type: "switch" }} selected={disabled || enabled} onSelectedChange={setEnabled} disabled={disabled} />
+          </List>
+        ))}
+      </>
+    );
+  },
 };
 
 export const StateLayers: Story = {

@@ -25,6 +25,47 @@ async function scrollableMenu(page: Page, brand: string) {
 
 for (const brand of Object.keys(brands)) {
   for (const density of ["comfortable", "compact"]) {
+    test(brand + " " + density + " menu keeps the meta value on a whole pixel as the label wraps", async ({ page }) => {
+      await openStory(page, "menu--" + density, brand);
+      const panel = page.getByRole("menu");
+      const item = panel.getByRole("menuitem").filter({ hasText: "Meta" });
+      const meta = item.getByText("Meta", { exact: true });
+      const position = () => meta.evaluate(el => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const rect = el.getBoundingClientRect();
+        const text = range.getBoundingClientRect();
+        return { width: rect.width, textWidth: text.width, start: text.left - rect.left, right: rect.right };
+      });
+      const before = await position();
+      expect(before.width).toBe(Math.ceil(before.textWidth));
+      expect(before.start).toBeCloseTo(0, 2);
+      const row = (await item.boundingBox())!;
+      await panel.evaluate(el => el.style.width = el.getBoundingClientRect().width + "px");
+      const copy = "Change the destination of a multi-city booking";
+      await item.getByText("Label", { exact: true }).evaluate((el, value) => el.textContent = value, copy);
+      const after = await position();
+      expect(after.right).toBeCloseTo(before.right, 2);
+      expect(after.width).toBe(before.width);
+      expect((await item.boundingBox())!.height).toBeGreaterThan(row.height);
+      const text = (await item.getByText(copy).boundingBox())!;
+      expect(text.x + text.width).toBeLessThan(after.right - after.width);
+    });
+
+    test(brand + " " + density + " menu keeps its section header height and first row position", async ({ page }) => {
+      await openStory(page, "menu--" + density, brand);
+      const panel = page.getByRole("menu");
+      const header = panel.getByText("Section header", { exact: true });
+      const compact = density === "compact";
+      const shift = brand === "goibibo" ? 0 : 0.5;
+      await expect(header).toHaveCSS("padding-top", (compact ? 4 : 8) + shift + "px");
+      await expect(header).toHaveCSS("padding-bottom", (compact ? 2 : 4) - shift + "px");
+      const bounds = (await header.boundingBox())!;
+      expect(bounds.height).toBe(compact ? 22 : 28);
+      const first = (await panel.getByRole("menuitem").first().boundingBox())!;
+      expect(first.y).toBe(bounds.y + bounds.height);
+    });
+
     test(brand + " " + density + " menu aligns mixed icons within their group", async ({ page }) => {
       const root = await openStory(page, "menu--mixed-icons", brand, "density:" + density);
       await root.getByRole("button", { name: "Trip options" }).click();
@@ -80,6 +121,85 @@ test("a narrow desktop keeps both floating panels within the viewport", async ({
   }
   await page.keyboard.press("ArrowLeft");
   await expect(parent).toBeFocused();
+});
+
+async function pinnedTripMenu(page: Page, brand: string, width: number, edge: "top" | "bottom" = "top") {
+  await page.setViewportSize({ width, height: 630 });
+  const root = await openStory(page, "menu--examples", brand);
+  const trigger = root.getByRole("button", { name: "Goa weekend trip" });
+  await trigger.evaluate((node, edge) => { node.style.cssText = `position:fixed;left:12px;${edge}:12px`; }, edge);
+  await trigger.click();
+  return {
+    parent: page.getByRole("menuitem", { name: "Move to" }),
+    child: page.getByRole("menuitem", { name: "Kerala in March" }),
+    panels: page.getByRole("menu"),
+  };
+}
+
+for (const brand of Object.keys(brands)) {
+  test(brand + " keeps the submenu off its opening row through resize", async ({ page }) => {
+    const { parent, child, panels } = await pinnedTripMenu(page, brand, 390);
+    const submenu = panels.nth(1);
+    await parent.press("ArrowRight");
+    await expect(child).toBeFocused();
+    await expect(panels).toHaveCount(2);
+    await expect.poll(() => measureGap(panels.first(), submenu)).toBe(4);
+
+    // The row is near the bottom in a short window. Allow the panel to
+    // scroll above it, then remove the height limit when a side fits.
+    await page.setViewportSize({ width: 340, height: 180 });
+    await expect.poll(() => measureGap(submenu, parent)).toBe(4);
+    await expect(child).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press("End");
+    const last = page.getByRole("menuitem", { name: "Family visit" });
+    await expect(last).toBeFocused();
+    await expect(last).toBeInViewport({ ratio: 1 });
+
+    await page.setViewportSize({ width: 768, height: 630 });
+    await expect.poll(async () => {
+      const row = (await parent.boundingBox())!;
+      const panel = (await submenu.boundingBox())!;
+      const first = (await child.boundingBox())!;
+      return [panel.x - row.x - row.width, first.y - row.y];
+    }).toEqual([4, 0]);
+    await expect(last).toBeFocused();
+    await page.keyboard.press("ArrowLeft");
+    await expect(parent).toBeFocused();
+  });
+}
+
+test("hovering the chevron on a narrow desktop keeps the pointer over the parent", async ({ page }) => {
+  const { parent, child } = await pinnedTripMenu(page, "mmt", 260);
+  await parent.locator("svg").hover();
+  await expect(child).toBeVisible();
+  await expect(parent).toHaveAttribute("aria-expanded", "true");
+  expect(await parent.evaluate(el => el.matches(":hover"))).toBe(true);
+  await child.hover();
+  await expect(child).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(parent).toBeFocused();
+});
+
+test("crossing a sibling and the gap on the way up leaves the submenu open", async ({ page }) => {
+  const { parent, child, panels } = await pinnedTripMenu(page, "mmt", 390, "bottom");
+  await parent.locator("svg").hover();
+  await expect(panels).toHaveCount(2);
+  await expect.poll(() => measureGap(panels.nth(1), panels.first())).toBe(4);
+  const box = (await panels.first().boundingBox())!;
+  const sibling = page.getByRole("menuitem", { name: "Rename" });
+  const now = new Date("2026-01-01T00:00:00Z");
+  await page.clock.install({ time: now });
+  await page.clock.pauseAt(new Date(now.getTime() + 1000));
+  await sibling.hover();
+  await page.mouse.move(box.x + box.width + 12, box.y - 2);
+  await page.clock.fastForward(200);
+  await expect(parent).toHaveAttribute("aria-expanded", "true");
+  await child.hover();
+  await expect(child).toBeFocused();
+
+  await sibling.hover();
+  await page.clock.fastForward(200);
+  await expect(parent).toHaveAttribute("aria-expanded", "false");
 });
 
 test("an open submenu follows its row when the trigger's container scrolls", async ({ page }) => {

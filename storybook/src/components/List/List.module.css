@@ -27,7 +27,7 @@
   --_header-bottom: var(--list-section-header-padding-bottom-comfortable);
   --_lift: calc(var(--space-3xs) / -4);
   --_title-shift: var(--cosmos-list-title-16, 0 var(--_lift));
-  --_detail-shift: var(--cosmos-label-translate-14, none);
+  --_detail-shift: var(--cosmos-label-translate-14, 0 var(--_lift));
   --_meta-shift: var(--cosmos-list-meta-14, none);
 
   margin: 0;
@@ -55,9 +55,18 @@
   --_text-line: var(--body-small-regular-line-height);
   --_header-top: var(--list-section-header-padding-top-compact);
   --_header-bottom: var(--list-section-header-padding-bottom-compact);
-  --_title-shift: var(--cosmos-label-translate-14, none);
+  --_title-shift: var(--cosmos-label-translate-14, 0 var(--_lift));
   --_detail-shift: none;
   --_meta-shift: none;
+}
+
+/* Touch always uses Comfortable. On dense screens, keep the Lato baselines
+ * and lift the Rubik title and supporting lines together. */
+@media (pointer: coarse) and (min-resolution: 2dppx) {
+  .list {
+    --_title-shift: 0 var(--_lift);
+    --_detail-shift: var(--cosmos-list-touch-detail, none);
+  }
 }
 
 /* Grouped rows sit in a white card that clips them, so edge rows take the card radius. */
@@ -65,6 +74,7 @@
 
 .section + .section { margin-top: var(--list-grouped-gap); }
 .header {
+  text-rendering: var(--cosmos-rubik-rendering, auto);
   margin: 0;
   padding: var(--_header-top) var(--_pad-x) var(--_header-bottom);
   color: var(--list-section-header-text);
@@ -179,6 +189,7 @@
 .image[data-shape="square"] { border-radius: var(--list-image-radius-square); }
 
 .main {
+  text-rendering: var(--cosmos-rubik-rendering, auto);
   position: relative;
   display: flex;
   flex: 1 1 auto;
@@ -191,19 +202,29 @@
 .text { display: grid; flex: 1 1 auto; gap: var(--list-gap-text); min-width: 0; align-self: center; }
 .row[data-lines="3"] .text { align-self: flex-start; }
 .title, .supporting, .meta { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; }
+.header, .title, .supporting, .meta { -webkit-font-smoothing: antialiased; }
 /* Translate ink without moving line boxes, controls or dividers. */
 .title { translate: var(--_title-shift); }
 .supporting { translate: var(--_detail-shift); }
-.meta { translate: var(--_meta-shift); }
+.meta {
+  text-rendering: geometricPrecision;
+  translate: var(--_meta-shift);
+  width: calc-size(max-content, round(up, size, var(--border-width-1)));
+}
+.list[data-density="compact"] .meta { padding-bottom: var(--cosmos-list-meta-inset-12, var(--space-3xs)); }
 .title, .supporting, .meta { overflow-wrap: anywhere; min-width: 0; }
 .title { -webkit-line-clamp: 2; color: var(--_title); font-weight: var(--_title-weight); font-size: var(--_title-size); line-height: var(--_title-line); }
 .supporting { -webkit-line-clamp: 2; color: var(--_text); font-weight: var(--_text-weight); font-size: var(--_text-size); line-height: var(--_text-line); }
 .third { -webkit-line-clamp: 1; }
 
 .trailing { display: flex; flex: none; align-items: center; gap: var(--_gap-trailing); max-width: calc((100% - var(--_pad-x) - var(--_gap-trailing-text)) / 2); }
-.trailing > [data-type="text"] { flex-shrink: 1; min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; height: auto; }
-.trailing > [data-type="text"][data-size="medium"] { min-height: var(--badge-height-md); }
-.trailing > [data-type="text"][data-size="small"] { min-height: var(--badge-height-sm); }
+.trailing > .statusBadge { flex-shrink: 1; min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; height: auto; }
+.trailing > .statusBadge[data-size="medium"] { min-height: var(--badge-height-md); }
+.trailing > .statusBadge[data-size="small"] {
+  min-height: var(--badge-height-sm);
+  /* Include the Badge optical inset in its first line and still allow long statuses to wrap. */
+  line-height: calc(var(--badge-height-sm) - var(--_optical-bottom));
+}
 .trailing > button:not([role="switch"]) { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 .status { position: absolute; width: 0; height: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .meta { -webkit-line-clamp: 1; color: var(--_meta); font-weight: var(--_text-weight); font-size: var(--_text-size); line-height: var(--_text-line); }

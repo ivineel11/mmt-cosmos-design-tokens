@@ -12,13 +12,21 @@ Picks a value, or a range, by dragging a white, raised thumb along a track: pric
 
 ## Web interactions
 
-The active rail darkens as the targeted thumb shows its brand halo. Dragging replaces press with a 16% layer. Grow uses the same rail change and enlarges the thumb with no halo. The thumb stays white in both styles. Hover uses 8% and press replaces it at 10%.
+The thumb, focus ring and halo follow the exact position along the track, even when a keyboard step spans less than one CSS pixel. The value bubble can round to the nearest pixel while its caret follows the thumb.
+
+The active rail darkens as the targeted thumb shows its brand halo. Dragging replaces press with a 16% layer. Grow uses the same rail change and enlarges the thumb with no halo. Hover uses the light grey thumb. The thumb returns to white on press and stays white while dragging. Hover uses 8% and press replaces it at 10%.
 
 ## Compare state layers
 
 Compare the brand halo at 8% hover, 10% press and 16% drag. Hold a thumb, then move it to see the drag replace the press. Try both thumbs on a range slider or switch to Grow.
 
 <Canvas of={Stories.StateLayers} />
+
+## Figma examples
+
+Compare the [Slider variants](https://www.figma.com/design/byPBTSedTYOO0AYwmIlncH/?node-id=811-1622) in order from top to bottom. The first two examples are continuous and the last two are discrete. Each pair shows Single followed by Range. Switch the size in Storybook to see Medium at 320 px or Small at 280 px. Both start with the value bubble off.
+
+<Canvas of={Stories.FigmaExamples} />
 
 ## Types
 

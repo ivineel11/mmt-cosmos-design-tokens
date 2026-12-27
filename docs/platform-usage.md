@@ -11,7 +11,8 @@ Examples assume the files are installed under `dist/` and imports start at the p
 Set `data-brand` to `mmt`, `mybiz` or `goibibo` on the Cosmos container. For the default brand without a brand attribute, use `class="cosmos-typography"`. Both approaches disable standard and rare ligatures (`"liga" 0, "dlig" 0`) for text and form controls. Preserve these settings if a component overrides `font-feature-settings`.
 
 ```css
-@import url("https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap");
+@import "./fonts/lato.css";
+@import url("https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;700&display=swap");
 @import "./dist/web/tokens.css";
 
 .card {

@@ -4,6 +4,7 @@ import { MultiTargetStateLayers } from "../MultiTargetStateLayers";
 import { ICON_NAMES } from "../Icon/paths";
 import { Canvas, Matrix, useRovingRadio } from "../storybook-helpers";
 import { Chip } from "./Chip";
+import styles from "./Chip.module.css";
 import { ChipStateLayers } from "./ChipStateLayers";
 import photo from "./sample-photo.jpg";
 
@@ -29,6 +30,16 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
+
+/** Exercise the two independent targets at any size or selection state. */
+export const Removable: Story = {
+  render: function RemovableChip(args) {
+    const [removed, setRemoved] = useState(false);
+    return removed
+      ? <Chip label="Undo removal" selectionRole="none" size={args.size} onClick={() => setRemoved(false)} />
+      : <Chip {...args} onRemove={() => setRemoved(true)} />;
+  },
+};
 
 export const StateLayers: Story = {
   name: "Under test: state layers",
@@ -90,7 +101,7 @@ function FilterRow() {
   const [picked, setPicked] = useState<string[]>(["Morning"]);
   const toggle = (label: string) => setPicked((current) => (current.includes(label) ? current.filter((l) => l !== label) : [...current, label]));
   return (
-    <div role="group" aria-label="Departure time" style={{ display: "flex", columnGap: "var(--space-xs)", rowGap: "var(--space-md)", flexWrap: "wrap" }}>
+    <div role="group" aria-label="Departure time" className={styles.row} style={{ rowGap: "var(--space-md)" }}>
       {["Non-stop", "Morning", "Afternoon", "Evening"].map((label) => {
         const on = picked.includes(label);
         return <Chip key={label} label={label} bordered={false} selected={on} onSelectedChange={() => toggle(label)} />;
@@ -105,7 +116,7 @@ function DateRow() {
   const [value, setValue] = useState<(typeof dates)[number]>("Fri, 12 Dec");
   const onKeyDown = useRovingRadio(dates, value, setValue);
   return (
-    <div role="radiogroup" aria-label="Departure date" style={{ display: "flex", gap: "var(--space-xs)", flexWrap: "wrap" }}>
+    <div role="radiogroup" aria-label="Departure date" className={styles.row}>
       {dates.map((date) => (
         <Chip key={date} label={date} secondaryText={fares[date]} selectionRole="radio" selected={value === date} tabIndex={value === date ? 0 : -1} onKeyDown={onKeyDown} onSelectedChange={() => setValue(date)} />
       ))}
@@ -116,7 +127,7 @@ function DateRow() {
 function RemovableRow() {
   const [places, setPlaces] = useState(["Goa", "Manali", "Jaipur"]);
   return (
-    <div style={{ display: "flex", gap: "var(--space-xs)", flexWrap: "wrap" }}>
+    <div className={styles.row}>
       {places.map((place) => (
         <Chip key={place} label={place} selected selectionRole="none" onRemove={() => setPlaces((current) => current.filter((p) => p !== place))} />
       ))}
@@ -131,7 +142,7 @@ export const Examples: Story = {
       <Canvas tone="grey"><FilterRow /></Canvas>
       <Canvas>
         <div style={{ display: "grid", gap: "var(--space-xl)" }}>
-          <div style={{ display: "flex", gap: "var(--space-xs)", flexWrap: "wrap" }}>
+          <div className={styles.row}>
             <Chip label="Price" trailingIcon="chevron-down" selectionRole="none" aria-haspopup="menu" aria-expanded={false} />
             <Chip label="IndiGo" leadingImage={photo} />
           </div>

@@ -12,7 +12,7 @@ A compact control for filtering, choosing and tagging: a label with an optional 
 
 ## Web interactions
 
-Single-action chips blend the resting label colour over the chip. Selected chips also darken the label, icon and border. Removable chips keep separate Contextual targets. Hover uses 8% and press replaces it at 10%.
+Single-action chips blend the resting label colour over the chip. Selected chips also darken the label, icon and border. Removable chips keep separate Contextual targets. Hover uses 8% and press replaces it at 14%. Keyboard focus shows a 2 px ring over the resting fill.
 
 ## Compare state layers
 
@@ -22,13 +22,15 @@ Compare Chip, Vertical Chip and Chip Remove across brands. Select one brand to s
 
 ## Pilot 7 · Removable Chip
 
-The web component uses **Contextual**. Remove keeps the chip’s resting fill and border, with feedback confined to the circle. In Live, toggle the filter, remove it and undo removal. The defaults are 8% hover, 10% press and 10% focus with a 2 px ring.
+The web component uses **Contextual**. Remove keeps the chip’s resting fill and border, with feedback confined to the circle. In Live, toggle the filter, remove it and undo removal. The comparison lets you tune the three opacities. To match the component, use 8% hover, 14% press and 0% focus with the 2 px ring.
 
 <Canvas of={Stories.MultiTargetLayers} />
 
 ## Selection and border
 
-The border is a layer, not a variant: choose it by canvas. Turn it on for white pages and cards, and off on the grey `canvas-secondary` canvas, where the white chip already stands off the page. The label is regular when unselected and bold when selected, and it always keeps the width of its bold self, so selecting a chip never makes a row jump. Icons and the remove glyph follow the label: weight 300 when unselected, 500 when selected. Icons and the remove button sit 4 px from the label on small and medium chips and 8 px on large ones; a leading image always sits 8 px away.
+Turn the border on for white pages and cards. Turn it off on the grey `canvas-secondary` canvas, where the white chip already stands out. The outline hugs the regular label at rest and the bold label when selected. Icons and the remove glyph use weight 300 at rest and 500 when selected. Allow 4 px between the label and a glyph on Small and Medium chips and 8 px on Large. A leading image always sits 8 px from the label.
+
+The row reserves space for both label weights so neighbouring chips stay in place. Compare the visible outline with Figma. When a browser can round percentages but lacks `calc-size()`, the slot reserves another half pixel on each side to keep the rounded outline inside the hit area. The example rows count those facing half pixels as part of the 8 px gap.
 
 <Canvas of={Stories.Selection} />
 
@@ -41,6 +43,12 @@ In Figma, choose **Icon 500 / check** for a selected borderless filter. With a p
 ## Slots
 
 <Canvas of={Stories.Slots} />
+
+### Removable
+
+Tab from the label to the Remove button. Press Space to remove the chip, then use **Undo removal** to bring it back.
+
+<Canvas of={Stories.Removable} />
 
 ## Examples
 

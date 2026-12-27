@@ -187,6 +187,16 @@ test("The five roles open the scale, with editable samples, valid weights and br
   );
   await expect(scale.locator(".cg-baseline")).toHaveCount(3);
   const preview = rows.nth(1).locator(".cg-guided-text");
+  await expect(preview).toHaveCSS("font-family", /^Lato\b/);
+  const weights = await page.evaluate(async () => {
+    const faces = await Promise.all(
+      [400, 700, 800, 900].map((weight) =>
+        document.fonts.load(`${weight} 16px Lato`, "Flights"),
+      ),
+    );
+    return faces.flat().map((face) => face.weight);
+  });
+  expect(weights).toEqual(["400", "700", "800", "900"]);
   const features = /^(?=.*"liga" (?:0|off))(?=.*"dlig" (?:0|off))/;
   await expect(preview).toHaveCSS("font-feature-settings", features);
   await expect(scale.getByLabel("Preview text")).toHaveCSS("font-feature-settings", features);
@@ -229,6 +239,7 @@ test("The five roles open the scale, with editable samples, valid weights and br
   await page.getByLabel("Typeface brand").click();
   await page.getByRole("option", { name: "myBiz" }).click();
   await expect(styles.getByRole("combobox")).toHaveText("myBiz");
+  await expect(preview).toHaveCSS("font-family", /^Lato\b/);
   await expect(label).toHaveCSS("font-weight", "800");
   await expect(preview).toHaveCSS("font-weight", "700");
   await expect(page.getByText("Sample text", { exact: true })).toHaveCSS(

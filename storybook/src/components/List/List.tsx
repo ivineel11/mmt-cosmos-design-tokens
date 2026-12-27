@@ -148,6 +148,7 @@ export function ListItem({ title, supportingText, thirdLine, leading, reserveIma
         trail = (
           <>
             <Badge type={type} count={count} label={label} size={compact ? "small" : "medium"}
+              className={type === "text" ? styles.statusBadge : undefined}
               intent={intent ?? (type === "text" ? "brand" : "danger")}
               emphasis={emphasis ?? (type === "text" ? "subtle" : "strong")} aria-hidden="true" />
             <span className={styles.status}>{accessibilityLabel || status}</span>

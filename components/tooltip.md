@@ -128,7 +128,7 @@ In every scene the caret tip sits exactly `offset` (4) from its trigger, and the
 - **Short edges.** Start and End normally put the caret centre 18 px from the nearest corner. Below 40 px, place them 2 px either side of centre to match the Figma spacers. On a 32 px edge, Start, Center and End sit at 14, 16 and 18 px respectively.
 - **Scroll.** On mobile a scroll closes a Plain tooltip. A Rich tooltip follows its trigger and closes once the trigger leaves the screen.
 - **Text.** Plain wraps at `max-width` (240); copy that needs more than two lines belongs in Rich. Rich wraps at `rich-max-width` (320). Text never truncates.
-- **Rich footer.** Align the actions to the trailing edge with an 8 px gap. If both labels cannot fit, stack them with enough room for their 48 px hit areas. Omit the footer when there are no actions.
+- **Rich footer.** Align the actions to the trailing edge with an 8 px gap. Round each label up to a whole CSS pixel before sizing the bubble. If both labels cannot fit, stack them with enough room for their 48 px hit areas. Omit the footer when there are no actions.
 - **Onboarding tour.** The host owns the tour sequence. In the Next action handler, call `event.preventDefault()` and update the title and message to keep the dialog open and preserve button focus. Done and Skip close the dialog and return focus to its trigger. Remember the tour once it ends or is skipped.
 - **Font scaling.** With Dynamic Type or Android font scaling the width stays capped and the bubble grows taller. At the largest sizes on a small phone a Rich tooltip may fill the width minus `screen-margin` on each side.
 - **Right-to-left.** Start and End mirror, Left and Right swap, and the close button and footer mirror.
@@ -184,7 +184,7 @@ The caret row comes after the bubble for Top and Left, and before it for Bottom 
 | Padding (top and bottom x sides) | 8 x 12 | 8 x 8 | `tooltip/padding-y`, `padding-x`, `rich-padding-y`, `rich-padding-x` |
 | Extra padding around the media, icon and text | – | 4, so they sit 12 from the edge | `tooltip/rich-content-padding` |
 | Corner radius | 8 | 12 | `tooltip/radius`, `rich-radius` |
-| Maximum width | 240 | 320 | `tooltip/max-width`, `rich-max-width`. Figma draws Rich at a fixed 320, because wrapping text needs a width; in code it hugs up to 320 |
+| Maximum width | 240 | 320 | `tooltip/max-width`, `rich-max-width`. The Figma master and Storybook Figma example use 320 for Rich. The Playground and product hug the content up to 320. All web examples respect the viewport cap. |
 | Height, one line, no caret | 32 | 106 with title, message and footer | 16 line plus padding |
 | Gap: media to text | – | 12 | `tooltip/rich-gap-section` (8) + `rich-content-padding` (4) |
 | Gap: text to footer | – | 16 | `tooltip/rich-gap-footer` (12) + `rich-content-padding` (4) |
@@ -205,9 +205,17 @@ The caret row comes after the bubble for Top and Left, and before it for Bottom 
 | Hit area: trigger, Skip, close | 48 | 48 | `tooltip/min-touch-target` |
 | Edge margin | 16 mobile, 8 web | same | `tooltip/screen-margin`, `viewport-margin` |
 
-**Plain label alignment.** Measure against the bubble without the caret. Figma uses private `optical-inset/tooltip-top` and `optical-inset/tooltip-bottom` bindings. MakeMyTrip and myBiz use 7 px above and 9 px below, lifting Lato by 1 px. Goibibo uses 7.5 px above and 8.5 px below, lifting Rubik by 0.5 px. On the web all brands use 8 px vertical padding with no extra label offset. The bubble stays 32 px high for one line and grows by 16 px per additional line.
+Use `text-rendering: geometricPrecision` for the Plain label and Rich actions so the browser measures the full string before rounding. For a content-sized Plain bubble, round up to the next whole CSS pixel and keep the viewport cap. On engines with only percentage rounding, a grid track measures the bubble from the physical left edge in both reading directions. Place the caret from the visible bubble bounds. Rich bubbles and custom inline sizing keep their existing width rules.
 
-**Rich footer alignment.** In Figma, [private insets](../docs/figma.md#private-optical-insets) lift both Lato actions by 1 px using 2 px of bottom padding within their 32 px height. Rubik uses zero action inset. On the web Lato actions are centred and Rubik actions retain a 0.5 px downward offset. Keep the header, Close control and focus geometry fixed.
+**Plain label alignment.** Measure against the bubble without the caret. Figma uses private `optical-inset/tooltip-top` and `optical-inset/tooltip-bottom` bindings. MakeMyTrip and myBiz use 7 px above and 9 px below, lifting Lato by 1 px. Goibibo uses 7.5 px above and 8.5 px below, lifting Rubik by 0.5 px. On the web all brands use 8 px vertical padding and keep the caret fixed. On high-density touch WebKit, lift the Rubik label by 0.5 px and apply the [split leading correction](../storybook/README.md#component-rules) to both fonts where needed. The bubble stays 32 px high for one line and grows by 16 px per additional line.
+
+**Rich header alignment.** On the web the 14 px title moves up 0.5 px in Lato and down 0.5 px in Rubik. The 12 px message moves down 0.5 px in Lato and keeps its natural position in Rubik. On touch screens with a coarse primary pointer at 2× or higher, the Lato message starts 1 px lower and both titles start centred. Apply the touch WebKit correction to both Lato lines and to the Rubik message where needed. The header frame, Close control and focus geometry stay fixed.
+
+**Rich footer alignment.** In Figma, [private insets](../docs/figma.md#private-optical-insets) lift both Lato actions by 1 px using 2 px of bottom padding within their 32 px height. Rubik uses zero action inset. Centre both fonts vertically on the web and apply the touch WebKit correction to both fonts where needed. Align the text with the start of its padded frame so any fractional width left by rounding falls after the label.
+
+For two very short actions such as No and OK, centre each label in a minimum 20 px text frame. With 8 px padding on each side, a button occupies at least 36 px. Its invisible 48 px target can use 8 px on the outside and 4 px of the gap. The targets meet at the midpoint. A short header keeps Close and the footer at least 48 px apart centre to centre.
+
+WebKit and older WebViews cannot round the intrinsic width directly. Measure the natural label before placing a floating bubble. Reserve the rounded width in the same grid cell so that the label can still shrink and wrap. Recheck the label after a font or brand changes, even when the bubble stays the same size.
 
 **The close button and text actions of a Rich tooltip sit 4 px closer to the edge than its content does.** The close glyph has empty space in its box and its button, and the text actions have padding of their own. With 12 px all round they looked further in than the text. Now the close glyph is drawn 15.8 px from the top and side (19.8 before) and the primary label ends 16 from the side (20 before). The media, icon and text keep 12 px. See [Optical side padding](../docs/design-decisions.md#17-optical-side-padding).
 
@@ -229,11 +237,13 @@ Token names follow `tooltip/{part}-{surface}[-{state}]`, with `dark`, `light` or
 | Primary action label | `primary-label-dark` → `text-link-inverse` #83DFFF, every state | `primary-label-light` → `text-brand` #0088FF; Hover `-hover` → `text-on-brand-subtlest-hover` #0868C5; Pressed `-pressed` → `text-on-brand-subtlest-pressed` #0D589B | `primary-label-info` → `text-info` #0088FF; Hover `-hover` → `text-on-info-subtlest-hover` #0868C5; Pressed `-pressed` → `text-on-info-subtlest-pressed` #0D589B |
 | Secondary action label | `secondary-label-dark` → `text-inverse-secondary` #A1A1A1 | `secondary-label-light` → `text-secondary` #525252 | `secondary-label-info` → `text-secondary` #525252 |
 | Close glyph | `close-icon-dark` → `icon-inverse-secondary` #A1A1A1 | `close-icon-light` → `icon-secondary` #525252 | `close-icon-info` → `icon-secondary` #525252 |
-| Text actions and close, Hover | `control-bg-dark-hover` → `control-inverse-hover` #171717 | `control-bg-light-hover` → `control-brand-subtlest` #EDFAFF | `control-bg-info-hover` → `control-info-subtlest-hover` #D6F3FF |
-| Text actions and close, Pressed | `control-bg-dark-pressed` → `control-inverse-pressed` #262626 | `control-bg-light-pressed` → `control-brand-subtle` #D6F3FF | `control-bg-info-pressed` → `control-info-subtlest-pressed` #B5EAFF |
+| Primary fill, Hover / Pressed | #131B1D / #161F23 | #EBF6FF / #E5F3FF | #DAF1FF / #D5EFFF |
+| Secondary and close fill, Hover / Pressed | #161616 / #191919 | #F2F2F2 / #EDEDED | #E1EDF2 / #DDE9ED |
 | Focus ring | `focus-ring` → `border-focus` #0088FF | same | same |
 
-At rest and on focus the text actions and close button have no fill; only hover and press add one. On Light that fill is a light brand tint, the same as a Text Button. On Light and Info the primary label darkens with the fill, because the brand and info blues fall to 3.03 and 2.71:1 on the tinted Info hover and pressed fills; on Dark the light blue passes on every fill, so it stays the same. The message keeps the description colour with or without a title.
+The web and Figma use each control’s resting label or icon over the bubble. Hover uses `opacity/state-layer-hover` (8%) and press replaces it with `opacity/state-layer-pressed` (10%). At rest and with keyboard focus alone, controls stay transparent so a second rounded edge cannot appear over the surface. The values above show MakeMyTrip at 8-bit precision. The existing `control-bg-*` colours remain available to clients that use solid palettes.
+
+On Light and Info the web darkens the primary label for contrast while keeping its resting ink as the tint source. Figma keeps the resting foreground. The pressed Info label reaches 6.10:1 on the web. The message keeps the description colour with or without a title.
 
 This component adds no semantic roles.
 
@@ -247,20 +257,20 @@ This component adds no semantic roles.
 |---|---|---|---|
 | Dark: label and title #FFFFFF on #0A0A0A | 19.80:1 | 4.5:1 (1.4.3) | Pass |
 | Dark: message and Skip #A1A1A1 on #0A0A0A | 7.66:1 | 4.5:1 | Pass |
-| Dark: Skip on Hover #171717 / Pressed #262626 | 6.94 / 5.86:1 | 4.5:1 | Pass |
-| Dark: close glyph #A1A1A1 on #0A0A0A / #171717 / #262626 | 7.66 / 6.94 / 5.86:1 | 3:1 (1.4.11) | Pass |
-| Dark: primary action #83DFFF on #0A0A0A / Hover #171717 / Pressed #262626 | 13.16 / 11.92 / 10.06:1 | 4.5:1 | Pass |
-| Light: primary action #0088FF on #FFFFFF / Hover #0868C5 on #EDFAFF / Pressed #0D589B on #D6F3FF | 3.52 / 5.19 / 6.28:1 | 3:1 (azure exception) | Pass |
+| Dark: Skip on Hover #161616 / Pressed #191919 | 7.00 / 6.80:1 | 4.5:1 | Pass |
+| Dark: close glyph #A1A1A1 on #0A0A0A / #161616 / #191919 | 7.66 / 7.00 / 6.80:1 | 3:1 (1.4.11) | Pass |
+| Dark: primary action #83DFFF on #0A0A0A / Hover #131B1D / Pressed #161F23 | 13.16 / 11.61 / 11.13:1 | 4.5:1 | Pass |
+| Light: primary action #0088FF on #FFFFFF / Hover #0868C5 on #EBF6FF / Pressed #0D589B on #E5F3FF | 3.52 / 5.04 / 6.44:1 | 3:1 (azure exception) | Pass |
 | Dark bubble #0A0A0A on a white or grey page | 19.80 / 18.16:1 | 3:1 | Pass |
 | Light: label and title #0A0A0A on #FFFFFF | 19.80:1 | 4.5:1 | Pass |
 | Light: message and Skip #525252 on #FFFFFF | 7.81:1 | 4.5:1 | Pass |
-| Light: Skip and close on Hover #EDFAFF / Pressed #D6F3FF | 7.34 / 6.74:1 | 4.5:1 | Pass |
+| Light: Skip and close on Hover #F2F2F2 / Pressed #EDEDED | 6.97 / 6.67:1 | 4.5:1 | Pass |
 | Light: border #E5E5E5 on white | 1.26:1 | – | Decorative. The overlay shadow carries the edge, as on Menu |
 | Info: label and title #0A0A0A on #EDFAFF | 18.59:1 | 4.5:1 | Pass |
 | Info: message and Skip #525252 on #EDFAFF | 7.33:1 | 4.5:1 | Pass |
-| Info: Skip and close on Hover #D6F3FF / Pressed #B5EAFF | 6.74 / 6.01:1 | 4.5:1 | Pass |
+| Info: Skip and close on Hover #E1EDF2 / Pressed #DDE9ED | 6.54 / 6.30:1 | 4.5:1 | Pass |
 | Info: leading icon #0088FF on #EDFAFF | 3.30:1 | 3:1 | Pass |
-| Info: primary action #0088FF on #EDFAFF / Hover #0868C5 on #D6F3FF / Pressed #0D589B on #B5EAFF | 3.30 / 4.77 / 5.60:1 | 3:1 (azure exception) | Pass |
+| Info: primary action #0088FF on #EDFAFF / Hover #0868C5 on #DAF1FF / Pressed #0D589B on #D5EFFF | 3.30 / 4.74 / 6.10:1 | 3:1 (azure exception) | Pass |
 | Info: bubble #EDFAFF on a white / grey page | 1.06 / 1.02:1 | – | The tint alone does not separate; the border and the overlay shadow carry the edge |
 | Info: border #83DFFF on white / grey / the tint | 1.50 / 1.37 / 1.41:1 | – | Decorative, with the shadow, as on Light |
 | Focus ring #0088FF on #0A0A0A / #FFFFFF / #EDFAFF | 5.62 / 3.52 / 3.30:1 | 3:1 | Pass |
@@ -321,7 +331,7 @@ A Plain tooltip never holds a link or a button, because a pointer or screen read
 - **Literal geometry in Figma.** Everything else binds to a variable. Three values do not: the -1 gap that tucks the caret under the bubble edge, the 7 px drawn depth of the caret row (6 visible plus the 1 px overlap), and the focus ring position (4 outside the control, which is `focus-ring-offset` plus `focus-ring-width`).
 - **Rich width in Figma.** Rich is drawn at a fixed 320; in code it hugs its content up to 320.
 - **Media is a placeholder.** The Media frame carries `media-bg-*`; replace its fill with an image in a mock.
-- **Caret border on Light and Info.** Figma draws the caret over the bubble border, and a mitred Edge stroke rejoins the two so the outline is continuous. Its corner points sit at fractional positions worked out for a 1 px border and a 12 x 6 caret; if `border-width` or `caret-width` changes, redraw the Edge. In code, draw the bubble and caret as one path.
+- **Caret border on Light and Info.** Figma draws the caret over the bubble border. The mitred Edge stroke joins the two outlines. Its corner points assume a 1 px border and a 12 x 6 caret. If `border-width` or `caret-width` changes, redraw the Edge. On the web, an outer triangle draws the outline. The inner fill overlaps the bubble by `tooltip/border-width` and ends √2 times that distance before the tip to keep the diagonal stroke even. Dark uses just the fill. The caret stays centred when a label gives the bubble an odd width.
 - **No dark theme.** All variable collections are single-mode. In a future dark theme the Light and Info surfaces are the ones to adapt.
 - **Info under test.** Info is a trial surface beside Dark and Light. If it is dropped, delete the `*-info` tokens (14 with the primary action labels), the Info variants of both sets and the Info example.
 - **Not uSpec-generated.** This file is hand-authored next to the Figma build.

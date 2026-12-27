@@ -1,20 +1,36 @@
 import type { Preview } from "@storybook/react-vite";
 import { addons } from "storybook/preview-api";
+import type { ChannelEvent } from "storybook/internal/channels";
 import { GLOBALS_UPDATED, SET_GLOBALS } from "storybook/internal/core-events";
 import "../../dist/web/tokens.css";
 import "../src/styles/base.css";
 import { brands, defaultBrand, type BrandId } from "../../dist/web/brands";
 import { cosmosTheme } from "./theme";
 
+// Menu, Tooltip and Snackbar need their own viewport inside Docs. A frame
+// can load after a toolbar change, so it reads the current brand on mount.
+const docsRoot = window.frameElement?.closest(".sb-story")?.ownerDocument.documentElement;
 const setBrand = (brand: unknown) => {
-  document.documentElement.dataset.brand = (brand as BrandId | undefined) ?? defaultBrand;
+  const active = docsRoot?.dataset.brand ?? (brand as BrandId | undefined) ?? defaultBrand;
+  if (document.documentElement.dataset.brand === active) return;
+  document.documentElement.dataset.brand = active;
+  for (const frame of document.querySelectorAll<HTMLIFrameElement>('.sb-story iframe[id^="iframe--"]')) {
+    const root = frame.contentDocument?.documentElement;
+    if (root) root.dataset.brand = active;
+  }
 };
 
-// Decorators only run when a story renders, so pages with no stories, such as
-// Foundations/Colour, would keep the default brand. Follow the toolbar from the channel too.
+// The preview announces its own globals before mounting any stories. Its
+// channel also receives the initial globals from embedded stories. Ignore
+// those so a child cannot reset the page, including pages without decorators.
 const channel = addons.getChannel();
-channel.on(SET_GLOBALS, ({ globals }) => setBrand(globals?.brand));
-channel.on(GLOBALS_UPDATED, ({ globals }) => setBrand(globals?.brand));
+let previewSender: string | undefined;
+function followToolbar(this: ChannelEvent, { globals }: { globals?: { brand?: BrandId } }) {
+  previewSender ??= this.from;
+  if (this.from === previewSender) setBrand(globals?.brand);
+}
+channel.on(SET_GLOBALS, followToolbar);
+channel.on(GLOBALS_UPDATED, followToolbar);
 
 const preview: Preview = {
   // The Brand toolbar switches every story and docs page at once, the way data-brand

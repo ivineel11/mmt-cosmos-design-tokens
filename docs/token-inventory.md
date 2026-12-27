@@ -6,15 +6,15 @@ See [mappings](token-mappings.md) for aliases. Edit the role descriptions and co
 
 <!-- generated:totals -->
 
-[Primitives](#primitive-tokens-320) · [Semantic roles](#semantic-tokens-422) · [Components](#component-tokens-1137) · [Retired tokens](#retired-tokens)
+[Primitives](#primitive-tokens-321) · [Semantic roles](#semantic-tokens-423) · [Components](#component-tokens-1139) · [Retired tokens](#retired-tokens)
 
-**Totals:** 320 primitive tokens · 422 semantic tokens (294 colors + 1 typeface + 4 weight + 36 typography + 10 radius + 3 stroke + 8 icon + 14 space + 29 opacity + 7 shadow + 8 duration + 5 easing + 3 spring) · 1137 component tokens (300 `button/*` + 65 `checkbox/*` + 57 `radio/*` + 61 `input/*` + 85 `chip/*` + 117 `snackbar/*` + 42 `badge/*` + 45 `tab/*` + 67 `list/*` + 55 `switch/*` + 50 `segmented-control/*` + 73 `menu/*` + 47 `slider/*` + 73 `tooltip/*`) · **1987 values on web** · **2071 on iOS and Android** · **0 gradients**
+**Totals:** 321 primitive tokens · 423 semantic tokens (294 colors + 1 typeface + 4 weight + 36 typography + 10 radius + 3 stroke + 8 icon + 14 space + 30 opacity + 7 shadow + 8 duration + 5 easing + 3 spring) · 1139 component tokens (301 `button/*` + 65 `checkbox/*` + 57 `radio/*` + 61 `input/*` + 86 `chip/*` + 117 `snackbar/*` + 42 `badge/*` + 45 `tab/*` + 67 `list/*` + 55 `switch/*` + 50 `segmented-control/*` + 73 `menu/*` + 47 `slider/*` + 73 `tooltip/*`) · **1991 values on web** · **2075 on iOS and Android** · **0 gradients**
 
 <!-- /generated:totals -->
 
 Each typography style expands into four properties. Web keeps each shadow as one `box-shadow` value. Native builds also expand shadow layers into offsets, blur and colour. See [build internals](architecture.md#build-pipeline-internals).
 
-## Primitive tokens (320)
+## Primitive tokens (321)
 
 ### Color — 172 tokens (15 palettes, 166 steps, plus `alpha.transparent` and five shadow alphas)
 
@@ -177,9 +177,9 @@ Apps load [Lato and Rubik](design-decisions.md#5-one-typeface-per-brand-lato-rub
 | `iconSize.48` | 48px |
 | `iconSize.64` | 64px |
 
-### Opacity scale — 24 tokens
+### Opacity scale — 25 tokens
 
-Every 5% from 0 to 100, plus three off-grid steps carrying Material's state-layer and scrim values (`8`, `16`, `32`). Keys are percentages — the number the Figma variable holds — and values are the matching decimal, which is what CSS, SwiftUI and Compose take. Product code should use the `opacity.*` mirrors, not these.
+Every 5% from 0 to 100, plus four intermediate steps for state layers and scrims (`8`, `14`, `16`, `32`). Keys are percentages — the number the Figma variable holds — and values are the matching decimal, which is what CSS, SwiftUI and Compose take. Product code should use the `opacity.*` mirrors, not these.
 
 | Token | Value | Figma |
 |-------|-------|-------|
@@ -187,6 +187,7 @@ Every 5% from 0 to 100, plus three off-grid steps carrying Material's state-laye
 | `opacityScale.5` | 0.05 | 5% |
 | `opacityScale.8` | 0.08 | 8% |
 | `opacityScale.10` | 0.1 | 10% |
+| `opacityScale.14` | 0.14 | 14% |
 | `opacityScale.15` | 0.15 | 15% |
 | `opacityScale.16` | 0.16 | 16% |
 | `opacityScale.20` | 0.2 | 20% |
@@ -278,7 +279,7 @@ How far a spring overshoots, from 0 (none) towards 1. Keyed in hundredths, like 
 
 ---
 
-## Semantic tokens (422)
+## Semantic tokens (423)
 
 ### Color — 294 tokens
 
@@ -598,7 +599,7 @@ T-shirt aliases for layout spacing. Prefer these over primitive `spacing.*` in p
 | `space.6xl` | 48px |
 | `space.7xl` | 64px |
 
-### Opacity — 29 tokens
+### Opacity — 30 tokens
 
 Five role tokens naming what is being dimmed, plus a mirror of every ramp step so product code never has to reach into `opacityScale.*`.
 
@@ -609,7 +610,7 @@ Five role tokens naming what is being dimmed, plus a mirror of every ramp step s
 | `opacity.state-layer-pressed` | `opacityScale.10` | Tint over a control being pressed |
 | `opacity.state-layer-dragged` | `opacityScale.16` | Tint over a control being dragged |
 | `opacity.scrim` | `opacityScale.32` | Wash behind a modal, drawer or bottom sheet |
-| `opacity.0` … `opacity.100` | `opacityScale.0` … `opacityScale.100` | The 24 ramp steps, one-to-one |
+| `opacity.0` … `opacity.100` | `opacityScale.0` … `opacityScale.100` | The 25 ramp steps, one-to-one |
 
 ### Shadow — 7 tokens
 
@@ -660,16 +661,16 @@ Composite `{ duration, bounce }` springs, for motion that follows a gesture or c
 | `spring.smooth` | Sheets, panels and cards settling after a drag, with no overshoot |
 | `spring.bouncy` | Rare moments only: a drag-to-dismiss release, a success confirmation |
 
-## Component tokens (1137)
+## Component tokens (1139)
 
 Component tokens are aliases onto the semantic tier, one key per property × variant × state. They exist so a Figma component can bind every visual property to a named variable and a code component can consume the identical key. Each group mirrors a Figma component set 1:1 and lives in the `component` variable collection.
 
 | Group | Tokens | Figma component set | Spec |
 |-------|--------|---------------------|------|
-| `button/*` | 300 | Button (`58:202`, 240 variants: Hierarchy x State x Size x Intent x Surface, with the Inverse surface for dark sections) | [`components/button.md`](../components/button.md) |
+| `button/*` | 301 | Button (`58:202`, 240 variants: Hierarchy x State x Size x Intent x Surface, with the Inverse surface for dark sections) | [`components/button.md`](../components/button.md) |
 | `checkbox/*` | 65 | Checkbox (`427:62`, 90 variants) | [`components/checkbox.md`](../components/checkbox.md) |
 | `radio/*` | 57 | Radio (`442:415`, 60 variants) | [`components/radio.md`](../components/radio.md) |
-| `chip/*` | 85 | Chip (`559:2943`, 60 variants) and Chip / Vertical (`592:327`, 60 variants) | [`components/chip.md`](../components/chip.md), [`components/chip-vertical.md`](../components/chip-vertical.md) |
+| `chip/*` | 86 | Chip (`559:2943`, 60 variants) and Chip / Vertical (`592:327`, 60 variants) | [`components/chip.md`](../components/chip.md), [`components/chip-vertical.md`](../components/chip-vertical.md) |
 | `snackbar/*` | 117 | Snackbar (`637:3233`, 20 variants) and Snackbar / Control (`636:3088`, 48 variants) | [`components/snackbar.md`](../components/snackbar.md) |
 | `badge/*` | 42 | Badge (`683:2823`, 60 variants) | [`components/badge.md`](../components/badge.md) |
 | `tab/*` | 45 | Tab / Primary (`694:2811`, 10 variants) and Tab / Secondary (`697:59`, 10 variants) | [`components/tab.md`](../components/tab.md) |

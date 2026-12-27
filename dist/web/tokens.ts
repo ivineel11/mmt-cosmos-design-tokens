@@ -615,6 +615,7 @@ export default {
     5: "0.05",
     8: "0.08",
     10: "0.1",
+    14: "0.14",
     15: "0.15",
     16: "0.16",
     20: "0.2",
@@ -992,6 +993,7 @@ export default {
     5: "0.05",
     8: "0.08",
     10: "0.1",
+    14: "0.14",
     15: "0.15",
     16: "0.16",
     20: "0.2",
@@ -1065,6 +1067,7 @@ export default {
     },
   },
   button: {
+    "state-layer-opacity-pressed": "0.14",
     "bg-primary-default": "#0088FF",
     "bg-primary-hover": "#0868C5",
     "bg-primary-pressed": "#0D589B",
@@ -1556,6 +1559,7 @@ export default {
     "country-divider-gap": "8px",
   },
   chip: {
+    "state-layer-opacity-pressed": "0.14",
     "secondary-text-default": "#525252",
     "secondary-text-disabled": "#A1A1A1",
     "bg-unselected-default": "#FFFFFF",

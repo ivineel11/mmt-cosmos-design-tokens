@@ -7,10 +7,8 @@
  */
 
 .root {
+  text-rendering: geometricPrecision;
   --_border: transparent;
-  --_control-bg: var(--snackbar-bg-control-inverse-default);
-  --_control-bg-hover: var(--snackbar-bg-control-inverse-hover);
-  --_control-bg-pressed: var(--snackbar-bg-control-inverse-pressed);
   --_action: var(--snackbar-label-control-inverse-default);
   --_action-hover: var(--snackbar-label-control-inverse-hover);
   --_action-pressed: var(--snackbar-label-control-inverse-pressed);
@@ -18,7 +16,7 @@
   --_close-hover: var(--snackbar-icon-control-inverse-hover);
   --_close-pressed: var(--snackbar-icon-control-inverse-pressed);
   /* Half-pixel optical shift for 14px text: see storybook/README.md, Component rules. */
-  --_nudge: calc(var(--space-3xs) / -4);
+  --_nudge: var(--cosmos-label-top-14, calc(var(--space-3xs) / -4));
 
   box-sizing: border-box;
   display: flex;
@@ -63,8 +61,12 @@
   overflow-wrap: anywhere;
 }
 
-/* Action and close. At rest the fill equals the snackbar, so the action reads as text. */
+/* Action and close share the snackbar surface at rest. */
 .control {
+  composes: fill from "../StateLayerFill.module.css";
+  /* Tint with the resting ink even when the visible label darkens for contrast. */
+  --_fill-base: var(--_bg);
+  text-rendering: inherit;
   position: relative;
   box-sizing: border-box;
   display: inline-flex;
@@ -75,7 +77,8 @@
   margin: 0;
   border: 0;
   border-radius: var(--snackbar-control-radius);
-  background: var(--_control-bg);
+  /* Let the panel show through. Painting its colour twice leaves a faint rounded edge. */
+  background: transparent;
   font: inherit;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -89,17 +92,45 @@
   height: max(100%, var(--snackbar-min-touch-target));
   transform: translate(-50%, -50%);
 }
-.control:hover { background: var(--_control-bg-hover); }
-.control:active { background: var(--_control-bg-pressed); }
+@media (hover: hover) {
+  .control:hover {
+    --_fill-amount: calc(var(--opacity-state-layer-hover) * 100%);
+    background-color: var(--_layer-fill);
+  }
+}
+.control:active {
+  --_fill-amount: calc(var(--opacity-state-layer-pressed) * 100%);
+  background-color: var(--_layer-fill);
+}
 .control:focus { outline: none; }
 .control:focus-visible { outline: var(--snackbar-focus-ring-width) solid var(--snackbar-focus-ring); outline-offset: var(--snackbar-focus-ring-offset); }
 
-.action { padding: 0 var(--snackbar-control-padding-x); color: var(--_action); font-weight: var(--label-medium-bold-font-weight); font-size: var(--label-medium-bold-font-size); line-height: var(--label-medium-bold-line-height); white-space: nowrap; }
+.action {
+  --_fill-ink: var(--_action);
+  /* Leave the rounding remainder after the label when rounding up. */
+  justify-content: var(--cosmos-snackbar-align, center);
+  text-align: var(--cosmos-snackbar-align, center);
+  width: calc-size(max-content, round(var(--cosmos-snackbar-rounding, nearest), size, var(--border-width-1)));
+  padding: 0 var(--snackbar-control-padding-x);
+  color: var(--_action);
+  font-weight: var(--label-medium-bold-font-weight);
+  font-size: var(--label-medium-bold-font-size);
+  line-height: var(--label-medium-bold-line-height);
+  white-space: nowrap;
+}
 .action > span { position: relative; top: var(--_nudge); }
-.action:hover { color: var(--_action-hover); }
+/* Nearest-pixel sizing can remove up to half a pixel. Allow that much of
+   the side padding before breaking the last word of a stacked action. */
+.root[data-layout="stacked"] .action > span {
+  flex: none;
+  max-width: calc(100% + var(--border-width-1) / 2);
+}
+@media (hover: hover) {
+  .action:hover { color: var(--_action-hover); }
+  .close:hover { color: var(--_close-hover); }
+}
 .action:active { color: var(--_action-pressed); }
-.close { width: var(--snackbar-close-size); padding: 0; color: var(--_close); }
-.close:hover { color: var(--_close-hover); }
+.close { --_fill-ink: var(--_close); width: var(--snackbar-close-size); padding: 0; color: var(--_close); }
 .close:active { color: var(--_close-pressed); }
 
 /* The viewport: two live regions that exist before any message arrives. */
@@ -120,35 +151,30 @@
 .root[data-appearance="inverse"][data-intent="neutral"] { --_bg: var(--snackbar-bg-inverse-neutral); --_label: var(--snackbar-label-inverse-neutral); --_icon: var(--snackbar-icon-inverse-neutral); }
 .root[data-appearance="tinted"][data-intent="neutral"] {
   --_bg: var(--snackbar-bg-tinted-neutral); --_border: var(--snackbar-border-tinted-neutral); --_label: var(--snackbar-label-tinted-neutral); --_icon: var(--snackbar-icon-tinted-neutral);
-  --_control-bg: var(--snackbar-bg-control-tinted-neutral-default); --_control-bg-hover: var(--snackbar-bg-control-tinted-neutral-hover); --_control-bg-pressed: var(--snackbar-bg-control-tinted-neutral-pressed);
   --_action: var(--snackbar-label-control-tinted-neutral-default); --_action-hover: var(--snackbar-label-control-tinted-neutral-hover); --_action-pressed: var(--snackbar-label-control-tinted-neutral-pressed);
   --_close: var(--snackbar-icon-control-tinted-neutral-default); --_close-hover: var(--snackbar-icon-control-tinted-neutral-hover); --_close-pressed: var(--snackbar-icon-control-tinted-neutral-pressed);
 }
 .root[data-appearance="inverse"][data-intent="info"] { --_bg: var(--snackbar-bg-inverse-info); --_label: var(--snackbar-label-inverse-info); --_icon: var(--snackbar-icon-inverse-info); }
 .root[data-appearance="tinted"][data-intent="info"] {
   --_bg: var(--snackbar-bg-tinted-info); --_border: var(--snackbar-border-tinted-info); --_label: var(--snackbar-label-tinted-info); --_icon: var(--snackbar-icon-tinted-info);
-  --_control-bg: var(--snackbar-bg-control-tinted-info-default); --_control-bg-hover: var(--snackbar-bg-control-tinted-info-hover); --_control-bg-pressed: var(--snackbar-bg-control-tinted-info-pressed);
   --_action: var(--snackbar-label-control-tinted-info-default); --_action-hover: var(--snackbar-label-control-tinted-info-hover); --_action-pressed: var(--snackbar-label-control-tinted-info-pressed);
   --_close: var(--snackbar-icon-control-tinted-info-default); --_close-hover: var(--snackbar-icon-control-tinted-info-hover); --_close-pressed: var(--snackbar-icon-control-tinted-info-pressed);
 }
 .root[data-appearance="inverse"][data-intent="success"] { --_bg: var(--snackbar-bg-inverse-success); --_label: var(--snackbar-label-inverse-success); --_icon: var(--snackbar-icon-inverse-success); }
 .root[data-appearance="tinted"][data-intent="success"] {
   --_bg: var(--snackbar-bg-tinted-success); --_border: var(--snackbar-border-tinted-success); --_label: var(--snackbar-label-tinted-success); --_icon: var(--snackbar-icon-tinted-success);
-  --_control-bg: var(--snackbar-bg-control-tinted-success-default); --_control-bg-hover: var(--snackbar-bg-control-tinted-success-hover); --_control-bg-pressed: var(--snackbar-bg-control-tinted-success-pressed);
   --_action: var(--snackbar-label-control-tinted-success-default); --_action-hover: var(--snackbar-label-control-tinted-success-hover); --_action-pressed: var(--snackbar-label-control-tinted-success-pressed);
   --_close: var(--snackbar-icon-control-tinted-success-default); --_close-hover: var(--snackbar-icon-control-tinted-success-hover); --_close-pressed: var(--snackbar-icon-control-tinted-success-pressed);
 }
 .root[data-appearance="inverse"][data-intent="caution"] { --_bg: var(--snackbar-bg-inverse-caution); --_label: var(--snackbar-label-inverse-caution); --_icon: var(--snackbar-icon-inverse-caution); }
 .root[data-appearance="tinted"][data-intent="caution"] {
   --_bg: var(--snackbar-bg-tinted-caution); --_border: var(--snackbar-border-tinted-caution); --_label: var(--snackbar-label-tinted-caution); --_icon: var(--snackbar-icon-tinted-caution);
-  --_control-bg: var(--snackbar-bg-control-tinted-caution-default); --_control-bg-hover: var(--snackbar-bg-control-tinted-caution-hover); --_control-bg-pressed: var(--snackbar-bg-control-tinted-caution-pressed);
   --_action: var(--snackbar-label-control-tinted-caution-default); --_action-hover: var(--snackbar-label-control-tinted-caution-hover); --_action-pressed: var(--snackbar-label-control-tinted-caution-pressed);
   --_close: var(--snackbar-icon-control-tinted-caution-default); --_close-hover: var(--snackbar-icon-control-tinted-caution-hover); --_close-pressed: var(--snackbar-icon-control-tinted-caution-pressed);
 }
 .root[data-appearance="inverse"][data-intent="danger"] { --_bg: var(--snackbar-bg-inverse-danger); --_label: var(--snackbar-label-inverse-danger); --_icon: var(--snackbar-icon-inverse-danger); }
 .root[data-appearance="tinted"][data-intent="danger"] {
   --_bg: var(--snackbar-bg-tinted-danger); --_border: var(--snackbar-border-tinted-danger); --_label: var(--snackbar-label-tinted-danger); --_icon: var(--snackbar-icon-tinted-danger);
-  --_control-bg: var(--snackbar-bg-control-tinted-danger-default); --_control-bg-hover: var(--snackbar-bg-control-tinted-danger-hover); --_control-bg-pressed: var(--snackbar-bg-control-tinted-danger-pressed);
   --_action: var(--snackbar-label-control-tinted-danger-default); --_action-hover: var(--snackbar-label-control-tinted-danger-hover); --_action-pressed: var(--snackbar-label-control-tinted-danger-pressed);
   --_close: var(--snackbar-icon-control-tinted-danger-default); --_close-hover: var(--snackbar-icon-control-tinted-danger-hover); --_close-pressed: var(--snackbar-icon-control-tinted-danger-pressed);
 }
