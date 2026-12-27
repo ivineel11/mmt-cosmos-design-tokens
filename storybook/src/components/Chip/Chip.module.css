@@ -240,7 +240,7 @@
 }
 .root[data-size="large"] .label {
   position: relative;
-  top: var(--cosmos-label-top-16, calc(var(--space-3xs) / -2));
+  top: var(--cosmos-chip-label-top-16, var(--cosmos-label-top-16, calc(var(--space-3xs) / -2)));
 }
 .root[data-size="large"] .secondary {
   translate: var(--cosmos-label-translate-14, 0 calc(var(--space-3xs) / -4));

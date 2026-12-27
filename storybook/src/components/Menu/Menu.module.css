@@ -103,7 +103,7 @@
 .header {
   -webkit-font-smoothing: antialiased;
   /* Move only the type within the header. The first row stays in place. */
-  --_header-shift: var(--cosmos-label-top-12-fixed, calc(var(--space-3xs) / 4));
+  --_header-shift: var(--cosmos-menu-header-top, var(--cosmos-label-top-12-fixed, calc(var(--space-3xs) / 4)));
   padding: calc(var(--_header-top) + var(--_header-shift)) var(--_item-pad-x) calc(var(--_header-bottom) - var(--_header-shift));
   color: var(--menu-section-header-text);
   font-weight: var(--label-small-bold-font-weight);

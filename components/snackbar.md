@@ -198,7 +198,7 @@ Inline padding is 8 so that 8 + 32 px action + 8 lands exactly on the 48 px min 
 
 On the web the title, message and action label move together by 0.5 px, up for Lato and down for Rubik. On high-density touch screens centre the text and apply the [touch WebKit correction](../storybook/README.md#component-rules) to Lato where needed. The status icon, controls and focus rings keep their positions.
 
-Where supported, the action rounds its intrinsic width to the nearest pixel for Lato and up to a whole pixel for Rubik. Rubik text starts at the 8 px inset so the rounding remainder falls after the label. Lato keeps the text centred. The default action matches both fonts in the reference. Other labels can differ from Figma by a pixel because font advances vary by renderer.
+Where supported, the action rounds its intrinsic width to the nearest pixel for Lato and up to a whole pixel for Rubik. Rubik text starts at the 8 px inset so the rounding remainder falls after the label. Lato keeps the text centred. On high-density touch devices without intrinsic rounding, shift the Rubik action by its rounding remainder. See the [3× touch Chromium offsets](../storybook/README.md#touch-alignment) for the shared vertical adjustment. Other labels can differ from Figma by a pixel because font advances vary by renderer.
 
 ---
 

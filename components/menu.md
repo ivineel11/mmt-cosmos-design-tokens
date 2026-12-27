@@ -218,7 +218,7 @@ In Chromium the font metrics differ. Use the nearest brand for these signed offs
 | Compact Lato | −0.5 | 0 | +0.5 |
 | Compact Rubik | +0.5 | −0.5 | 0 |
 
-Use a translation on the desktop label and supporting line to preserve half-pixel offsets within the fixed line boxes. At 2× or higher on coarse pointers, use Comfortable and lift the Rubik supporting line by 0.5 px. Keep the Lato supporting line at −0.5 px using relative positioning. Meta stays hidden on touch. Where supported, round the intrinsic meta width up to a whole CSS pixel before applying its 45% width limit. Keep the text at the start of that frame.
+Use a translation on the desktop label and supporting line to preserve half-pixel offsets within the fixed line boxes. At 2× or higher on coarse pointers, use Comfortable and lift the Rubik supporting line by 0.5 px. Start the Lato supporting line at −0.5 px using relative positioning. On high-density touch WebKit, use the 12 px touch offset for the header. Split leading also lifts the Lato supporting line and Rubik label. See the [3× touch Chromium offsets](../storybook/README.md#touch-alignment) for Android. Meta stays hidden on touch. Where supported, round the intrinsic meta width up to a whole CSS pixel before applying its 45% width limit. Keep the text at the start of that frame.
 
 ### Dimensions
 

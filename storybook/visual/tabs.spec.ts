@@ -200,7 +200,8 @@ test.describe("High-density touch Tabs", () => {
         const label = Array.from(node.children).find(el => el.textContent === "Label")!;
         return { height: box.height, top: label.getBoundingClientRect().top - box.top };
       });
-      expect(bounds).toEqual({ height: 48, top: brand === "goibibo" ? 14 : 13.5 });
+      expect(bounds.height).toBe(48);
+      expect(bounds.top).toBeCloseTo(brand === "goibibo" ? 14 + 1 / 3 : 13.5 + 1 / 3, 1);
     }
   });
 });

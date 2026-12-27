@@ -93,6 +93,30 @@ The snippets import from `@mmt/cosmos`, which is a placeholder until the compone
   - Lato at 14 px in Button, Slider, Badge, Chip, Vertical Chip, Tabs, Tooltip and Snackbar. Keep the Large Chip secondary line independent.
   - Rubik at 16 px in Button and Chip.
   - Field labels and supporting text in both fonts, plus Rubik prefixes, placeholders and dial codes. The native Rubik value keeps the same lift in both WebKit modes.
+  - List and Menu section headers transfer 0.5 px of top padding to the bottom when leading splits. Lato supporting lines in both rows also lift another 0.5 px. On a 3× grid the translated Rubik row title and Lato List meta value move up two physical pixels when leading splits.
   - Keep the full line height for wrapped messages and enlarged text. Keep icons, focus rings and hit areas in place. See [Badge](../components/badge.md), [Chip](../components/chip.md) and [Tooltip](../components/tooltip.md) for the starting offsets.
+- **3× touch Chromium** uses the corrections below for the measured Android WebView grid. See [touch alignment](#touch-alignment). Other densities keep the offsets above.
 - Stories: one per variant axis, a kitchen-sink matrix that mirrors the Figma showcase frame with placeholder copy, and an examples story with realistic copy. Options under test get their own story marked "Under test".
 - The MDX page summarises `../components/<name>.md` (Overview, API and screen-reader behaviour) and links to it.
+
+### Touch alignment
+
+The 3× Android WebView comparison used Lato 2.015 and Rubik. One device pixel is ⅓ CSS px. These are the final offsets in CSS px from each unshifted line box, including any translation. Positive values move down. They apply to coarse pointers at 3× in Chromium and preserve line boxes, controls, icons and rings.
+
+| Text | MakeMyTrip and myBiz | Goibibo |
+|---|---:|---:|
+| Medium Button, Medium Slider header, Snackbar and rich Tooltip title | 0 | +⅓ |
+| Large Button | +⅓ | −⅓ |
+| Small Chip, Small Vertical Chip and plain Tooltip | 0 | −½ |
+| Medium Chip and Medium Vertical Chip | −⅔ | −½ |
+| Large Chip | −⅔ | −⅓ |
+| Tab label | −⅙ | +⅓ |
+| Small Badge, relative to the content area | +½ | +½ |
+| Medium Badge, relative to the content area | +½ | +⅔ |
+| List title | −⅙ | −½ |
+| List supporting and third lines | −⅓ | −⅓ |
+| List meta | 0 | +⅓ |
+| Menu label | −⅙ | −⅓ |
+| Menu header, relative to its token padding | +1 | 0 |
+
+On high-density touch browsers without `calc-size()`, Button observes only its unwrapped label and reserves the spare fraction outside the measured box. List rounds the meta track separately from its chevron. End-aligned Slider values and Rubik Snackbar actions move by their own rounding remainder, preserving the layout width. Check words, fares and airport codes before and after switching fonts.

@@ -102,7 +102,7 @@ Every variant ships placeholder copy only. Realistic copy lives in the `Slider e
 
 At 14 px, the header label and value move up 0.5 px in Lato and down 0.5 px in Rubik. At 12 px, the Small header, both limit labels and the thumb tooltip move down 0.5 px in Lato and stay in place in Rubik. On touch screens with a coarse primary pointer at 2× or higher, 12 px Lato starts 1 px lower and both 14 px fonts start centred. Apply the [touch WebKit correction](../storybook/README.md#component-rules) to both Lato sizes and to 12 px Rubik where needed. These offsets leave the track and thumb centres unchanged.
 
-Browsers with `calc-size()` round the intrinsic widths of the value and maximum up to whole CSS pixels. This keeps both end edges aligned and leaves enough room for a range such as “25 – 75”. Other browsers use natural text widths.
+Browsers with `calc-size()` round the intrinsic widths of the value and maximum up to whole CSS pixels. This keeps both end edges aligned and leaves enough room for a range such as “25 – 75”. On high-density touch devices without this feature, shift the ink by the missing fraction toward the start of the line. For vertical alignment see the [3× touch Chromium offsets](../storybook/README.md#touch-alignment).
 
 ## Behaviour
 

@@ -146,7 +146,7 @@ The indicator and focus ring are absolutely positioned, so selecting or focusing
 
 A Primary tab is 8 + 24 + 4 + 20 + 8 = 64 tall, exactly its min height. A Secondary tab is 12 + 20 + 12 = 44 of content, so the 48 min height governs.
 
-On the web, the 14 px Lato label moves up 0.5 px within its line. Rubik moves down 0.5 px and uses its natural position on coarse pointers at 2× density or higher. On high-density touch WebKit, Lato starts centred and moves up 0.5 px only when the browser [splits leading](../storybook/README.md#component-rules). These offsets apply to both tab types and all layouts. The icon, badge, indicator, focus ring and target stay in place.
+On the web, the 14 px Lato label moves up 0.5 px within its line. Rubik moves down 0.5 px and uses its natural position on coarse pointers at 2× density or higher. On high-density touch WebKit, Lato starts centred and moves up 0.5 px only when the browser [splits leading](../storybook/README.md#component-rules). Use the [3× touch Chromium offsets](../storybook/README.md#touch-alignment) for Android at that density. These offsets apply to both tab types and all layouts. The icon, badge, indicator, focus ring and target stay in place.
 
 Explicitly scrollable tabs round each label frame up to a whole CSS pixel. Keep the spare fraction at the trailing edge. Where CSS cannot round intrinsic widths, the indicator measures each natural label in the row’s own coordinates. It updates the frame after font changes, then positions the underline 16 px inside each edge. Auto and Fixed retain their own sizing rules.
 

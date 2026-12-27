@@ -65,6 +65,7 @@
  * Rounding down can cause the range separator to wrap. */
 .value, .limits > span:last-child {
   width: calc-size(max-content, round(up, size, var(--border-width-1)));
+  transform: var(--cosmos-align-end, none);
 }
 
 .header { display: flex; justify-content: space-between; gap: var(--space-md); font-size: var(--_label-size); line-height: var(--_label-line); }

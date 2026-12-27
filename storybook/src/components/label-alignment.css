@@ -1,3 +1,5 @@
+@import "./inline-direction.css";
+
 /* Private offsets for labels that opt in. Inheritance follows the nearest brand,
  * including a Lato preview nested in a Goibibo page. */
 [data-brand] {
@@ -89,6 +91,10 @@
   }
   @supports (-webkit-touch-callout: none) {
     :root, [data-brand] {
+      --cosmos-list-touch-detail: 0 calc(var(--cosmos-lato-lift) - var(--space-3xs) / 4);
+      --cosmos-list-meta-14: 0 var(--cosmos-lato-lift);
+      --cosmos-menu-supporting-top: calc(var(--cosmos-lato-lift) - var(--space-3xs) / 4);
+      --cosmos-menu-header-top: var(--cosmos-label-top-12);
       --cosmos-tab-label-top: var(--cosmos-lato-lift);
       --cosmos-chip-label-top-14: var(--cosmos-lato-lift);
       /* The badge already reserves an optical inset below its label. */
@@ -97,6 +103,9 @@
       --cosmos-field-text-top: 0px;
     }
     [data-brand="goibibo"] {
+      --cosmos-list-touch-title: 0 var(--cosmos-leading-lift);
+      --cosmos-menu-label-16: var(--cosmos-list-touch-title);
+      --cosmos-menu-supporting-top: 0px;
       /* Small Chip and plain Tooltip share a raised Figma label frame. */
       --cosmos-raised-top-12: calc(var(--cosmos-leading-lift) - var(--space-3xs) / 4);
       --cosmos-chip-label-top-14: calc(var(--space-3xs) / -2);
@@ -104,6 +113,59 @@
       --cosmos-badge-top-md: calc(var(--badge-padding-bottom-sm) / 4);
       /* Native bold input text keeps its lift in both baseline modes. */
       --cosmos-field-text-top: var(--cosmos-leading-lift);
+    }
+  }
+
+  /* Without calc-size, end-aligned text starts a fraction of a pixel
+   * too far along the line. Round its own width without resizing the row. */
+  @supports (width: round(up, 100%, 1%)) and (not (width: calc-size(max-content, round(up, size, 1%)))) {
+    :root, [dir] {
+      --cosmos-align-end: translateX(calc(var(--cosmos-inline-sign, 1) * (100% - round(up, 100%, var(--border-width-1)))));
+    }
+    [data-brand] { --cosmos-snackbar-end: none; }
+    [data-brand="goibibo"] { --cosmos-snackbar-end: var(--cosmos-align-end); }
+  }
+}
+
+/* Only the 3× touch grid needs these adjustments. One physical pixel
+ * is a third of a CSS pixel. Keep other densities on their own baselines. */
+@media (pointer: coarse) and (resolution: 3dppx) {
+  @supports (-webkit-touch-callout: none) {
+    /* WebKit rounds translated text differently from positioned text. */
+    [data-brand] {
+      --cosmos-list-meta-14: 0 calc(var(--cosmos-lato-lift) * 4 / 3);
+    }
+    [data-brand="goibibo"] {
+      --cosmos-list-touch-title: 0 calc(var(--cosmos-leading-lift) * 4 / 3);
+    }
+  }
+  @supports (-webkit-tap-highlight-color: transparent) and (not (-webkit-touch-callout: none)) {
+    :root, [data-brand] {
+      --cosmos-pixel: calc(var(--space-3xs) / 6);
+      --cosmos-label-top-16: var(--cosmos-pixel);
+      --cosmos-chip-label-top-16: calc(-2 * var(--cosmos-pixel));
+      /* These labels already have a half-pixel lift. Give one pixel back. */
+      --cosmos-reduced-lift: calc(var(--cosmos-pixel) - var(--space-3xs) / 4);
+      --cosmos-chip-label-top-14: var(--cosmos-reduced-lift);
+      --cosmos-tab-label-top: var(--cosmos-reduced-lift);
+      --cosmos-badge-top-sm: calc(var(--badge-padding-bottom-sm) / 4);
+      --cosmos-badge-top-md: var(--cosmos-badge-top-sm);
+      --cosmos-list-touch-title: 0 var(--cosmos-reduced-lift);
+      --cosmos-list-touch-detail: 0 calc(-1 * var(--cosmos-pixel));
+      --cosmos-menu-label-16: var(--cosmos-list-touch-title);
+      --cosmos-menu-header-top: var(--cosmos-label-top-12);
+    }
+    [data-brand="goibibo"] {
+      --cosmos-label-top-16: calc(-1 * var(--cosmos-pixel));
+      --cosmos-chip-label-top-16: var(--cosmos-label-top-16);
+      --cosmos-label-top-14: var(--cosmos-pixel);
+      --cosmos-tab-label-top: var(--cosmos-label-top-14);
+      --cosmos-raised-top-12: calc(var(--space-3xs) / -4);
+      --cosmos-chip-label-top-14: calc(var(--space-3xs) / -2);
+      --cosmos-badge-top-md: calc(2 * var(--cosmos-pixel));
+      --cosmos-list-touch-title: 0 calc(var(--space-3xs) / -4);
+      --cosmos-list-meta-14: 0 var(--cosmos-pixel);
+      --cosmos-menu-label-16: 0 calc(-1 * var(--cosmos-pixel));
     }
   }
 }

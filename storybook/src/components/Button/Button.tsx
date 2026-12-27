@@ -3,6 +3,26 @@ import { Icon, type IconName } from "../Icon/Icon";
 import "../label-alignment";
 import styles from "./Button.module.css";
 
+// The label never wraps. Observe its content, then add the missing fraction
+// outside that box so a font swap or copy change cannot feed back into the read.
+let labels: ResizeObserver | undefined;
+function roundTouchLabel(node: HTMLSpanElement | null) {
+  if (!node || typeof ResizeObserver === "undefined" ||
+      CSS.supports("width", "calc-size(max-content, round(up, size, 1px))") ||
+      !matchMedia("(pointer: coarse) and (min-resolution: 2dppx)").matches) return;
+
+  labels ??= new ResizeObserver(entries => {
+    for (const { target, contentRect: { width } } of entries) {
+      (target as HTMLElement).style.setProperty("--_label-extra", (Math.ceil(width) - width) + "px");
+    }
+  });
+  labels.observe(node);
+  return () => {
+    labels?.unobserve(node);
+    node.style.removeProperty("--_label-extra");
+  };
+}
+
 export type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children" | "disabled"> & {
   /** Visible text. Word it as the action, including its consequence for destructive actions. */
   label: string;
@@ -54,7 +74,7 @@ export function Button({
     >
       {isLoading && <Icon name="spinner" size={iconSize} weight={500} className={`${styles.icon} ${styles.spinner}`} />}
       {leadingIcon && <Icon name={leadingIcon} size={iconSize} weight={500} className={styles.icon} />}
-      <span className={styles.label}>{label}</span>
+      <span ref={roundTouchLabel} className={styles.label}>{label}</span>
       {trailingIcon && <Icon name={trailingIcon} size={iconSize} weight={500} className={styles.icon} />}
     </button>
   );

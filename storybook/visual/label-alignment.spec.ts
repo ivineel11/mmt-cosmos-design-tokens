@@ -1,8 +1,18 @@
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { brands } from "../../dist/web/brands";
 import { openStory, withoutCalcSize } from "./openStory";
 
 test.use({ deviceScaleFactor: 2 });
+
+// Exercise WebKit's CSS branch in Chromium. Each test supplies the result
+// of the baseline measurement, which varies between iOS versions.
+async function useTouchWebKitStyles(page: Page) {
+  await page.route("**/*.css", async route => {
+    const response = await route.fetch();
+    const body = (await response.text()).replaceAll("-webkit-touch-callout:", "touch-action:");
+    await route.fulfill({ response, body });
+  });
+}
 
 async function centreOffset(label: Locator) {
   return label.evaluate(node => {
@@ -239,6 +249,105 @@ test("a nested tooltip follows the closest brand when the preview switches fonts
 test.describe("high-density touch alignment", () => {
   test.use({ hasTouch: true, deviceScaleFactor: 3, viewport: { width: 390, height: 844 } });
 
+  test("touch Button rounds changing copy without calc-size and still stretches", async ({ page }) => {
+    await withoutCalcSize(page);
+    const root = await openStory(page, "button--playground", "mmt", "size:large;label:Pending");
+    const button = root.getByRole("button");
+    const label = button.locator("span").first();
+    for (const brand of ["mmt", "goibibo", "mybiz"]) {
+      await root.evaluate((el, name) => { el.dataset.brand = name; }, brand);
+      for (const copy of ["Pending", "₹2,450", "DEL"]) {
+        await label.evaluate((el, text) => { el.textContent = text; }, copy);
+        await page.evaluate(() => document.fonts.ready.then(() => undefined));
+        await expect.poll(() => button.evaluate(el => {
+          const style = getComputedStyle(el);
+          const width = el.getBoundingClientRect().width;
+          const content = el.querySelector("span")!.getBoundingClientRect().width;
+          return width - Math.max(parseFloat(style.minWidth), Math.ceil(content) + 2 * parseFloat(style.paddingLeft));
+        })).toBe(0);
+      }
+    }
+    await button.evaluate(el => { el.style.width = "280px"; });
+    await expect(button).toHaveCSS("width", "280px");
+    await expect(button).toHaveCSS("height", "48px");
+  });
+
+  test("3× touch List and Menu keep their row heights while aligning text", async ({ page }) => {
+    for (const brand of Object.keys(brands)) {
+      const list = await openStory(page, "list--item-states", brand);
+      const row = list.locator('[data-lines="3"]').first();
+      await expect(row).toHaveCSS("height", "92px");
+      const top = (el: Locator, parent: Locator) => Promise.all([el.boundingBox(), parent.boundingBox()])
+        .then(([text, box]) => text!.y - box!.y);
+      const detail = await top(row.getByText("Supporting text"), row);
+      expect(detail).toBeCloseTo(38 - 1 / 3);
+      expect(await top(row.getByText("Third line"), row)).toBeCloseTo(detail + 22);
+      await openStory(page, "menu--comfortable", brand);
+      const menu = page.getByRole("menu");
+      const header = menu.getByText("Section header");
+      expect((await header.boundingBox())!.height).toBe(28);
+      const item = menu.getByRole("menuitem").first();
+      expect((await item.boundingBox())!.height).toBe(48);
+      expect(await top(item.getByText("Label"), item)).toBeCloseTo(12 - (brand === "goibibo" ? 1 / 3 : 1 / 6));
+    }
+  });
+
+  test("3× touch WebKit keeps List headers, meta values and dividers in place as leading changes", async ({ page }) => {
+    await useTouchWebKitStyles(page);
+    for (const brand of Object.keys(brands)) {
+      const root = await openStory(page, "list--slot-states", brand);
+      const header = root.getByRole("heading", { name: "Enabled" });
+      const row = root.locator("li").nth(1);
+      const meta = row.locator('[class*="_meta_"]');
+      const before = await Promise.all([header.boundingBox(), row.boundingBox(), meta.boundingBox()]);
+      const padding = () => header.evaluate(el => parseFloat(getComputedStyle(el).paddingTop));
+      const start = await padding();
+      await page.evaluate(() => document.documentElement.style.setProperty("--cosmos-split-leading", "1"));
+      expect(await padding()).toBe(start - 0.5);
+      expect(await header.boundingBox()).toEqual(before[0]);
+      expect(await row.boundingBox()).toEqual(before[1]);
+      const dy = (await meta.boundingBox())!.y - before[2]!.y;
+      expect(dy).toBeCloseTo(brand === "goibibo" ? 0 : -2 / 3);
+    }
+  });
+
+  test("touch List rounds the meta frame without calc-size and keeps a long value beside its chevron", async ({ page }) => {
+    await withoutCalcSize(page);
+    for (const brand of Object.keys(brands)) {
+      const root = await openStory(page, "list--slot-states", brand);
+      const meta = root.locator('[class*="_meta_"]');
+      for (const index of [0, 1]) {
+        const value = meta.nth(index);
+        expect((await value.boundingBox())!.width).toBe(33);
+        const before = await value.boundingBox();
+        await value.evaluate(el => { el.textContent = "Long value ".repeat(10); });
+        const after = (await value.boundingBox())!;
+        expect(after.x + after.width).toBeCloseTo(before!.x + before!.width);
+        expect(after.height).toBe(before!.height);
+        expect(after.width).toBeLessThan(180);
+      }
+    }
+  });
+
+  test("3× touch Badge and Chip offsets follow the nearest brand", async ({ page }) => {
+    const cases = [
+      ["badge--playground", "size:small;type:text", 0.5, 0.5],
+      ["badge--playground", "size:medium;type:text", 0.5, 2 / 3],
+      ["chip--removable", "size:medium", -1 / 6, -1],
+      ["chip--playground", "size:large", -2 / 3, -1 / 3],
+      ["button--playground", "size:large", 1 / 3, -1 / 3],
+    ] as const;
+    for (const [story, args, lato, rubik] of cases) {
+      const root = await openStory(page, story, "goibibo", args);
+      const label = root.getByText("Label", { exact: true }).first();
+      for (const brand of ["mmt", "goibibo", "mybiz"]) {
+        await root.evaluate((el, name) => { el.dataset.brand = name; }, brand);
+        const top = await label.evaluate(el => parseFloat(getComputedStyle(el).top));
+        expect(top).toBeCloseTo(brand === "goibibo" ? rubik : lato);
+      }
+    }
+  });
+
   test("small segments follow split leading without moving the icon or target", async ({ page }) => {
     const root = await openStory(page, "segmented-control--small", "goibibo");
     const segment = root.getByRole("radio").filter({ has: page.locator("svg") }).first();
@@ -280,6 +389,7 @@ test.describe("high-density touch alignment", () => {
   }
 
   test("split leading follows nested brands and keeps a wrapped Tooltip stable", async ({ page }) => {
+    await useTouchWebKitStyles(page);
     const root = await openStory(page, "tooltip--surfaces", "goibibo");
     const dialog = root.getByRole("dialog").first();
     const title = dialog.getByText("Title");
@@ -305,6 +415,7 @@ test.describe("high-density touch alignment", () => {
   });
 
   test("split leading aligns Small and Large buttons without moving their icons", async ({ page }) => {
+    await useTouchWebKitStyles(page);
     for (const size of ["small", "large"]) {
       const root = await openStory(page, "button--playground", "goibibo", `size:${size};leadingIcon:flight`);
       const button = root.getByRole("button", { name: "Label" });
@@ -327,6 +438,7 @@ test.describe("high-density touch alignment", () => {
   });
 
   test("split leading lifts only the 12 px Rubik slider labels", async ({ page }) => {
+    await useTouchWebKitStyles(page);
     for (const size of ["small", "medium"]) {
       const root = await openStory(page, "slider--playground", "goibibo", "size:" + size);
       const thumb = root.getByRole("slider");
@@ -401,16 +513,18 @@ test.describe("high-density touch alignment", () => {
   for (const brand of Object.keys(brands)) {
     test(`${brand} · touch corrections are limited to the intended labels`, async ({ page }) => {
       const small = brand === "goibibo" ? "0px" : "1px";
+      const medium = brand === "goibibo" ? 1 / 3 : 0;
+      const top = (label: Locator) => label.evaluate(el => parseFloat(getComputedStyle(el).top));
       const bar = await openStory(page, "snackbar--playground", brand);
-      await expect(bar.getByText("Message")).toHaveCSS("top", "0px");
-      expect(await centreOffset(bar.getByRole("button", { name: "Action" }).getByText("Action"))).toBe(0);
+      expect(await top(bar.getByText("Message"))).toBeCloseTo(medium);
+      expect(await centreOffset(bar.getByRole("button", { name: "Action" }).getByText("Action"))).toBeCloseTo(medium, 1);
 
       const tooltip = await openStory(page, "tooltip--figma-example", brand);
-      await expect(tooltip.getByText("Title")).toHaveCSS("top", "0px");
+      expect(await top(tooltip.getByText("Title"))).toBeCloseTo(medium);
       await expect(tooltip.getByText("Message")).toHaveCSS("top", small);
 
       const slider = await openStory(page, "slider--playground", brand);
-      await expect(slider.getByText("Label", { exact: true })).toHaveCSS("top", "0px");
+      expect(await top(slider.getByText("Label", { exact: true }))).toBeCloseTo(medium);
       await expect(slider.getByText("100", { exact: true })).toHaveCSS("top", small);
 
       const segments = await openStory(page, "segmented-control--availability", brand);

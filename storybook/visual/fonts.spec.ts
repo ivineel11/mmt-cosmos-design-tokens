@@ -158,8 +158,14 @@ for (const touch of [false, true]) {
           // SVG bounding boxes can return fractional floating-point noise on Linux.
           for (const icon of icons) expect(icon).toBeCloseTo(0, 3);
           if (size === "small") expect(offset).toBe(rubik ? 0 : small);
-          if (size === "medium") expect(offset).toBe(touch ? 0 : medium);
-          if (size === "large") expect(offset).toBe(0);
+          if (size === "medium") {
+            if (touch && rubik) expect(offset).toBeCloseTo(1 / 3, 1);
+            else expect(offset).toBe(touch ? 0 : medium);
+          }
+          if (size === "large") {
+            if (touch) expect(offset).toBeCloseTo(rubik ? -1 / 3 : 1 / 3, 1);
+            else expect(offset).toBe(0);
+          }
         }
       });
     }

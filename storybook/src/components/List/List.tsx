@@ -6,7 +6,7 @@ import { Icon, type IconName } from "../Icon/Icon";
 import { Radio } from "../Radio/Radio";
 import { Switch } from "../Switch/Switch";
 import glyph from "../MaterialGlyph.module.css";
-import "../label-alignment.css";
+import "../label-alignment";
 import styles from "./List.module.css";
 
 type Density = "comfortable" | "compact";

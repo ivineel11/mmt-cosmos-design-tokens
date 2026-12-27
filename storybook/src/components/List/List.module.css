@@ -60,11 +60,10 @@
   --_meta-shift: none;
 }
 
-/* Touch always uses Comfortable. On dense screens, keep the Lato baselines
- * and lift the Rubik title and supporting lines together. */
+/* Touch always uses Comfortable. Adjust each line without moving its box. */
 @media (pointer: coarse) and (min-resolution: 2dppx) {
   .list {
-    --_title-shift: 0 var(--_lift);
+    --_title-shift: var(--cosmos-list-touch-title, 0 var(--_lift));
     --_detail-shift: var(--cosmos-list-touch-detail, none);
   }
 }
@@ -76,7 +75,8 @@
 .header {
   text-rendering: var(--cosmos-rubik-rendering, auto);
   margin: 0;
-  padding: var(--_header-top) var(--_pad-x) var(--_header-bottom);
+  --_header-shift: var(--cosmos-leading-lift, 0px);
+  padding: calc(var(--_header-top) + var(--_header-shift)) var(--_pad-x) calc(var(--_header-bottom) - var(--_header-shift));
   color: var(--list-section-header-text);
   font-family: var(--typeface-default), system-ui, sans-serif;
   font-weight: var(--label-small-bold-font-weight);
@@ -210,6 +210,21 @@
   text-rendering: geometricPrecision;
   translate: var(--_meta-shift);
   width: calc-size(max-content, round(up, size, var(--border-width-1)));
+}
+/* Size the text from its own track. A chevron keeps its width, and long
+ * values still truncate at the trailing slot's existing maximum. */
+@media (pointer: coarse) and (min-resolution: 2dppx) {
+  @supports (width: round(up, 100%, 1%)) and (not (width: calc-size(max-content, round(up, size, 1%)))) {
+    .trailing:has(.meta) {
+      display: grid;
+      grid-auto-flow: column;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .meta {
+      width: round(up, 100%, var(--border-width-1));
+      justify-self: end;
+    }
+  }
 }
 .list[data-density="compact"] .meta { padding-bottom: var(--cosmos-list-meta-inset-12, var(--space-3xs)); }
 .title, .supporting, .meta { overflow-wrap: anywhere; min-width: 0; }

@@ -258,7 +258,7 @@ The following web adjustments move the glyphs independently of the line boxes. P
 | Compact Lato | −0.5 px | 0 | 0 |
 | Compact Rubik | +0.5 px | 0 | 0 |
 
-Touch uses Comfortable even when Compact is requested. On coarse pointers at 2× or higher, the Lato title moves up 0.5 px and its supporting lines stay in place. Rubik moves up 0.5 px on all three lines. Meta values keep the Comfortable offsets above.
+Touch uses Comfortable even when Compact is requested. For Android see the [3× touch Chromium offsets](../storybook/README.md#touch-alignment). On high-density touch WebKit, lift Lato titles and both fonts’ supporting lines by 0.5 px. Start Rubik titles and both meta values at their natural position. When WebKit splits leading, lift the section header, Lato supporting lines, Rubik title and Lato meta without resizing the rows.
 
 ## Color
 

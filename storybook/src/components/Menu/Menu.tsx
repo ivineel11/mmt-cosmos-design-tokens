@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { Icon, type IconName } from "../Icon/Icon";
 import { usePresence } from "../presence";
 import { followAnchor, type Placement } from "./placement";
-import "../label-alignment.css";
+import "../label-alignment";
 import styles from "./Menu.module.css";
 
 export type MenuEntry =

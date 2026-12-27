@@ -147,6 +147,10 @@
   position: relative;
   top: var(--_nudge, 0);
   width: calc-size(max-content, round(up, size, var(--border-width-1)));
+  /* Split the extra space visually. Two half margins can each round down. */
+  --_label-extra: 0px;
+  margin-inline-end: var(--_label-extra);
+  inset-inline-start: calc(var(--_label-extra) / 2);
   padding-inline: var(--button-content-padding-x);
   -webkit-font-smoothing: antialiased;
 }

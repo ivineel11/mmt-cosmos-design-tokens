@@ -118,7 +118,11 @@
   line-height: var(--label-medium-bold-line-height);
   white-space: nowrap;
 }
-.action > span { position: relative; top: var(--_nudge); }
+.action > span {
+  position: relative;
+  top: var(--_nudge);
+  transform: var(--cosmos-snackbar-end, none);
+}
 /* Nearest-pixel sizing can remove up to half a pixel. Allow that much of
    the side padding before breaking the last word of a stacked action. */
 .root[data-layout="stacked"] .action > span {
