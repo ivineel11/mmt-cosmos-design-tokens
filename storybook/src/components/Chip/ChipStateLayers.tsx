@@ -6,8 +6,8 @@ import { composite, contrast, formatRatio } from "../../../../scripts/lib/color.
 import { Button } from "../Button/Button";
 import { Checkbox } from "../Checkbox/Checkbox";
 import { SegmentedControl } from "../SegmentedControl/SegmentedControl";
-import { OpacitySlider, PreviewSelect } from "../StateLayerPreview";
-import ui from "../StateLayerPreview.module.css";
+import { OpacitySlider, PreviewSelect } from "../../previews/state-layers/StateLayerPreview";
+import ui from "../../previews/state-layers/StateLayerPreview.module.css";
 import { Chip } from "./Chip";
 import { ChipVertical } from "./ChipVertical";
 import photo from "./sample-photo.jpg";

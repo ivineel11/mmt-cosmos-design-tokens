@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { NestedStateLayers } from "../NestedStateLayers";
+import { NestedStateLayers } from "../../previews/state-layers/NestedStateLayers";
 import { useState } from "react";
 import { Matrix } from "../storybook-helpers";
 import { PhoneInput, type PhoneValue } from "./PhoneInput";

@@ -1,9 +1,9 @@
 // Storybook only. Keep the real panels mounted so each press can be repeated.
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import tokens from "../../../dist/web/tokens";
-import { SegmentedControl, type SegmentItem, type SegmentedControlProps } from "./SegmentedControl/SegmentedControl";
-import { Snackbar } from "./Snackbar/Snackbar";
-import { TooltipBubble } from "./Tooltip/Tooltip";
+import tokens from "../../../../dist/web/tokens";
+import { SegmentedControl, type SegmentItem, type SegmentedControlProps } from "../../components/SegmentedControl/SegmentedControl";
+import { Snackbar } from "../../components/Snackbar/Snackbar";
+import { TooltipBubble } from "../../components/Tooltip/Tooltip";
 import { Ratio, StateLayerBoard, type Opacity, type Row } from "./StateLayerBoard";
 import { PreviewSelect } from "./StateLayerPreview";
 import { actionPaint, segmentPaint, type Action, type Panel, type Phase, type Surface, type Thumb, type Tone } from "./controlPaint";

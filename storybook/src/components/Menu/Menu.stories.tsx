@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { MultiTargetStateLayers } from "../MultiTargetStateLayers";
-import { NavigationStateLayers } from "../NavigationStateLayers";
+import { MultiTargetStateLayers } from "../../previews/state-layers/MultiTargetStateLayers";
+import { NavigationStateLayers } from "../../previews/state-layers/NavigationStateLayers";
 import { Button } from "../Button/Button";
 import { Icon } from "../Icon/Icon";
 import helpers from "../storybook-helpers.module.css";

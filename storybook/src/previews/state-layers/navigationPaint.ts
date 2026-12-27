@@ -1,7 +1,7 @@
-import { brands, type BrandId } from "../../../dist/web/brands";
+import { brands, type BrandId } from "../../../../dist/web/brands";
 import type { Recipe } from "./StateLayerBoard";
-import tokens from "../../../dist/web/tokens";
-import { composite } from "../../../scripts/lib/color.mjs";
+import tokens from "../../../../dist/web/tokens";
+import { composite } from "../../../../scripts/lib/color.mjs";
 
 export type Kind = "List" | "Menu" | "Tabs";
 export type MenuStyle = "standard" | "checked" | "destructive";

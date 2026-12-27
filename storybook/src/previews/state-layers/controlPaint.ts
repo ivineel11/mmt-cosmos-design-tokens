@@ -1,10 +1,10 @@
-import type { BrandId } from "../../../dist/web/brands";
-import { brands } from "../../../dist/web/brands";
-import tokens from "../../../dist/web/tokens";
-import { composite } from "../../../scripts/lib/color.mjs";
-import type { SnackbarIntent } from "./Snackbar/Snackbar";
-import type { SegmentedControlProps } from "./SegmentedControl/SegmentedControl";
-import type { TooltipBubbleProps } from "./Tooltip/Tooltip";
+import type { BrandId } from "../../../../dist/web/brands";
+import { brands } from "../../../../dist/web/brands";
+import tokens from "../../../../dist/web/tokens";
+import { composite } from "../../../../scripts/lib/color.mjs";
+import type { SnackbarIntent } from "../../components/Snackbar/Snackbar";
+import type { SegmentedControlProps } from "../../components/SegmentedControl/SegmentedControl";
+import type { TooltipBubbleProps } from "../../components/Tooltip/Tooltip";
 import type { Recipe } from "./StateLayerBoard";
 
 export type Tone = "inverse" | SnackbarIntent;

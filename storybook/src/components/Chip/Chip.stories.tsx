@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { MultiTargetStateLayers } from "../MultiTargetStateLayers";
+import { MultiTargetStateLayers } from "../../previews/state-layers/MultiTargetStateLayers";
 import { ICON_NAMES } from "../Icon/paths";
 import { Canvas, Matrix, useRovingRadio } from "../storybook-helpers";
 import { Chip } from "./Chip";

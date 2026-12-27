@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { MaterialStateLayers } from "../MaterialStateLayers";
+import { MaterialStateLayers } from "../../previews/state-layers/MaterialStateLayers";
 import { Matrix } from "../storybook-helpers";
 import { Checkbox } from "./Checkbox";
 

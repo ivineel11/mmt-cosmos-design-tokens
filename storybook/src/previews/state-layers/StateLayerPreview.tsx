@@ -1,6 +1,6 @@
 import type { SelectHTMLAttributes } from "react";
-import { Icon } from "./Icon/Icon";
-import { Slider } from "./Slider/Slider";
+import { Icon } from "../../components/Icon/Icon";
+import { Slider } from "../../components/Slider/Slider";
 import styles from "./StateLayerPreview.module.css";
 
 export function PreviewSelect({ className, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {

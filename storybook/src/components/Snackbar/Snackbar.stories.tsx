@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { StrictMode, useState } from "react";
 import { Button } from "../Button/Button";
-import { ControlStateLayers } from "../ControlStateLayers";
+import { ControlStateLayers } from "../../previews/state-layers/ControlStateLayers";
 import { Matrix } from "../storybook-helpers";
 import { Snackbar, SnackbarViewport, useSnackbarQueue } from "./Snackbar";
 

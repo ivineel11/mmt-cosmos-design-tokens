@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { NestedStateLayers } from "../NestedStateLayers";
+import { NestedStateLayers } from "../../previews/state-layers/NestedStateLayers";
 import { useState } from "react";
-import { NavigationStateLayers } from "../NavigationStateLayers";
+import { NavigationStateLayers } from "../../previews/state-layers/NavigationStateLayers";
 import photo from "../Chip/sample-photo.jpg";
 import { Canvas } from "../storybook-helpers";
 import { List, ListItem } from "./List";

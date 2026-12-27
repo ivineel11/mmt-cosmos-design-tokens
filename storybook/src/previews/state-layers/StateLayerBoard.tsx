@@ -1,10 +1,10 @@
 // The state-layer experiments share controls, brand comparisons and measurements.
 import { useState, type ReactNode } from "react";
-import { brands, type BrandId } from "../../../dist/web/brands";
-import tokens from "../../../dist/web/tokens";
-import { contrast, formatRatio } from "../../../scripts/lib/color.mjs";
-import { Button } from "./Button/Button";
-import { SegmentedControl } from "./SegmentedControl/SegmentedControl";
+import { brands, type BrandId } from "../../../../dist/web/brands";
+import tokens from "../../../../dist/web/tokens";
+import { contrast, formatRatio } from "../../../../scripts/lib/color.mjs";
+import { Button } from "../../components/Button/Button";
+import { SegmentedControl } from "../../components/SegmentedControl/SegmentedControl";
 import { OpacitySlider, PreviewSelect } from "./StateLayerPreview";
 import ui from "./StateLayerPreview.module.css";
 import styles from "./StateLayerBoard.module.css";
