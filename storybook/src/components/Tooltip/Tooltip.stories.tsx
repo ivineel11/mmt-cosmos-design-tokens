@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Chip } from "../Chip/Chip";
 import photo from "../Chip/sample-photo.jpg";
 import { Icon } from "../Icon/Icon";
-import { ControlStateLayers } from "../ControlStateLayers";
+import { ControlStateLayers } from "../../previews/state-layers/ControlStateLayers";
 import { Matrix } from "../storybook-helpers";
 import helpers from "../storybook-helpers.module.css";
 import { Tooltip, TooltipBubble, type TooltipTriggerProps } from "./Tooltip";

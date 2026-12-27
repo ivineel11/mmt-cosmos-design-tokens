@@ -3,9 +3,9 @@ import { brands, type BrandId } from "../../../../dist/web/brands";
 import tokens from "../../../../dist/web/tokens";
 import { composite, contrast, formatRatio } from "../../../../scripts/lib/color.mjs";
 import { Checkbox } from "../Checkbox/Checkbox";
-import { OpacitySlider, PreviewSelect } from "../StateLayerPreview";
+import { OpacitySlider, PreviewSelect } from "../../previews/state-layers/StateLayerPreview";
 import { SegmentedControl } from "../SegmentedControl/SegmentedControl";
-import ui from "../StateLayerPreview.module.css";
+import ui from "../../previews/state-layers/StateLayerPreview.module.css";
 import { Button, type ButtonProps } from "./Button";
 import styles from "./ButtonStateLayers.module.css";
 

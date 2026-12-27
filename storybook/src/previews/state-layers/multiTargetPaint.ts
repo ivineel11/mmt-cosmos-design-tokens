@@ -1,6 +1,6 @@
-import { brands, type BrandId } from "../../../dist/web/brands";
-import tokens from "../../../dist/web/tokens";
-import { composite } from "../../../scripts/lib/color.mjs";
+import { brands, type BrandId } from "../../../../dist/web/brands";
+import tokens from "../../../../dist/web/tokens";
+import { composite } from "../../../../scripts/lib/color.mjs";
 import type { Levels, Phase } from "./materialPaint";
 
 export const kinds = ["Removable Chip", "Submenu", "Scrollable Tabs"] as const;

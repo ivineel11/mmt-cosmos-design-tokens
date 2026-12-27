@@ -23,9 +23,9 @@ const RAW_VALUE = /#[0-9a-fA-F]{3,8}\b|(?<![\w-])(?:\d*\.)?\d+(?:px|rem|em)\b/g;
 
 const componentRawValue = {
   id: "storybook/component-raw-value",
-  description: "Component stylesheets in storybook/src/components use token variables only: no hex colours and no px, rem or em lengths (0 is fine). A value the tokens lack needs a token, not a literal.",
+  description: "Storybook components and previews use token variables for colours and lengths. Hex colours and non-zero px, rem or em lengths are disallowed.",
   check(api) {
-    const files = api.files().filter((f) => /^storybook\/src\/components\/.*\.css$/.test(f));
+    const files = api.files().filter((f) => /^storybook\/src\/(components|previews)\/.*\.css$/.test(f));
     for (const file of files) {
       const lines = (api.read(file) ?? "").split("\n");
       let inComment = false;

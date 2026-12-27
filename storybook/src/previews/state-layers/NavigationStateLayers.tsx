@@ -1,13 +1,13 @@
 // Storybook only. Each component opens the same pilot with its own examples first.
 import { useState, type CSSProperties } from "react";
-import { brands } from "../../../dist/web/brands";
-import { Checkbox } from "./Checkbox/Checkbox";
-import { Icon } from "./Icon/Icon";
-import { List, ListItem } from "./List/List";
-import menu from "./Menu/Menu.module.css";
+import { brands } from "../../../../dist/web/brands";
+import { Checkbox } from "../../components/Checkbox/Checkbox";
+import { Icon } from "../../components/Icon/Icon";
+import { List, ListItem } from "../../components/List/List";
+import menu from "../../components/Menu/Menu.module.css";
 import { Ratio, StateLayerBoard, type Row } from "./StateLayerBoard";
 import { PreviewSelect } from "./StateLayerPreview";
-import { Tabs, type TabItem } from "./Tabs/Tabs";
+import { Tabs, type TabItem } from "../../components/Tabs/Tabs";
 import { navigationPaint, type Kind, type MenuStyle, type Phase } from "./navigationPaint";
 import styles from "./StateLayerBoard.module.css";
 

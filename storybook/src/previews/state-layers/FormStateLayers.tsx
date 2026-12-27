@@ -1,10 +1,10 @@
 // Storybook only. The fixed specimens and live controls use the same paint
 // functions so the measured pairs follow the selected brand and interaction.
 import { useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
-import { Input } from "./Input/Input";
-import { PhoneInput } from "./PhoneInput/PhoneInput";
-import { Slider } from "./Slider/Slider";
-import { Switch } from "./Switch/Switch";
+import { Input } from "../../components/Input/Input";
+import { PhoneInput } from "../../components/PhoneInput/PhoneInput";
+import { Slider } from "../../components/Slider/Slider";
+import { Switch } from "../../components/Switch/Switch";
 import { Ratio, StateLayerBoard, type Row } from "./StateLayerBoard";
 import { PreviewSelect } from "./StateLayerPreview";
 import { inputPaint, sliderPaint, switchPaint, type Levels, type Phase } from "./formPaint";

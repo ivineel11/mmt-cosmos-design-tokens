@@ -274,11 +274,12 @@ describe("generated output", () => {
           ".root { min-height: 48px; color: #fff; margin: 0px; padding: var(--button-padding-x-md); }",
           ".icon { width: 1.5rem; flex: 1 1 0; opacity: 0.5; }",
         ].join("\n"),
+        "storybook/src/previews/state-layers/StateLayerBoard.module.css": ".board { gap: 8px; }\n",
         "storybook/src/blocks/blocks.css": ".doc { width: 120px; }\n",
       },
     });
     const hits = ofRule(await lint(root, "storybook/component-raw-value"), "storybook/component-raw-value");
-    assert.deepEqual(hits.map((h) => `${h.line} ${h.subject}`), ["2 48px", "2 #fff", "3 1.5rem"]);
+    assert.deepEqual(hits.map((h) => `${h.line} ${h.subject}`), ["2 48px", "2 #fff", "3 1.5rem", "1 8px"]);
   });
 
   it("storybook/mdx-prose-brace: a bare {name} in prose, not in code, imports or JSX", async () => {

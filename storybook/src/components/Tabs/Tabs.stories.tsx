@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { MultiTargetStateLayers } from "../MultiTargetStateLayers";
-import { NavigationStateLayers } from "../NavigationStateLayers";
+import { MultiTargetStateLayers } from "../../previews/state-layers/MultiTargetStateLayers";
+import { NavigationStateLayers } from "../../previews/state-layers/NavigationStateLayers";
 import { Tabs, type TabItem } from "./Tabs";
 
 const placeholder = (count: number, withIcon = false): TabItem[] =>

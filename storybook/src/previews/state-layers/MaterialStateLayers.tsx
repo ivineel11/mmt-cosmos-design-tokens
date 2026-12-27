@@ -1,14 +1,14 @@
 // Storybook only. Keep the native inputs, grouping and text from Cosmos.
 // The five masks are the original glyph assets from the Material branch.
 import { useId, useState, type CSSProperties, type KeyboardEvent, type FocusEvent } from "react";
-import tokens from "../../../dist/web/tokens";
-import { Checkbox } from "./Checkbox/Checkbox";
-import { Radio } from "./Radio/Radio";
+import tokens from "../../../../dist/web/tokens";
+import { Checkbox } from "../../components/Checkbox/Checkbox";
+import { Radio } from "../../components/Radio/Radio";
 import { Ratio, StateLayerBoard, type Row } from "./StateLayerBoard";
 import { PreviewSelect } from "./StateLayerPreview";
 import { materialPaint, type Intent, type Levels, type Phase, type Selection } from "./materialPaint";
 import board from "./StateLayerBoard.module.css";
-import glyph from "./MaterialGlyph.module.css";
+import glyph from "../../components/MaterialGlyph.module.css";
 import styles from "./MaterialStateLayers.module.css";
 
 const kinds = ["Checkbox", "Radio button"] as const;

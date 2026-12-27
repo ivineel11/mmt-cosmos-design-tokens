@@ -1,6 +1,6 @@
-import { brands } from "../../../dist/web/brands";
-import tokens from "../../../dist/web/tokens";
-import { composite } from "../../../scripts/lib/color.mjs";
+import { brands } from "../../../../dist/web/brands";
+import tokens from "../../../../dist/web/tokens";
+import { composite } from "../../../../scripts/lib/color.mjs";
 import { defaultOpacity, type Row } from "./StateLayerBoard";
 
 export type Phase = "Default" | "Hover" | "Pressed" | "Focus";

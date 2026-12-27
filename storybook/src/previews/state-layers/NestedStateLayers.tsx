@@ -1,9 +1,9 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
-import { Input } from "./Input/Input";
-import { List, ListItem } from "./List/List";
-import { PhoneInput } from "./PhoneInput/PhoneInput";
-import type { CountryCode } from "./PhoneInput/countries";
-import { SegmentedControl } from "./SegmentedControl/SegmentedControl";
+import { Input } from "../../components/Input/Input";
+import { List, ListItem } from "../../components/List/List";
+import { PhoneInput } from "../../components/PhoneInput/PhoneInput";
+import type { CountryCode } from "../../components/PhoneInput/countries";
+import { SegmentedControl } from "../../components/SegmentedControl/SegmentedControl";
 import { Ratio, StateLayerBoard, type Row } from "./StateLayerBoard";
 import { PreviewSelect } from "./StateLayerPreview";
 import type { Levels, Phase } from "./materialPaint";

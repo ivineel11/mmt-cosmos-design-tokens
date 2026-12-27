@@ -29,6 +29,7 @@ npm run build-storybook           # static build in storybook-static/
 | `src/foundations/*.mdx` | Colour, typography, spacing, radius, stroke, iconography, elevation, opacity, Inverse surface |
 | `src/tokens/*.mdx` | Searchable tables for the primitive, semantic and component tiers |
 | `src/blocks/` | Doc blocks (palettes, colour roles, type scale, scales, shadows, token tables) |
+| `src/previews/state-layers/` | Shared comparison boards, controls and colour calculations for state layer stories. Keep runtime styles with the components. |
 | `src/components/storybook-helpers.tsx` | `Matrix` (labelled variant grid) and `InverseSection` for stories |
 | `src/components/<Name>/` | `<Name>.tsx`, `<Name>.module.css`, `<Name>.stories.tsx` and `<Name>.mdx` per component |
 
@@ -81,7 +82,7 @@ The snippets import from `@mmt/cosmos`, which is a placeholder until the compone
 
 - Follow the [cross-platform optical alignment decision](../docs/design-decisions.md#19-cross-platform-optical-alignment) for every new or changed component. Establish a baseline for new components and compare affected states before and after edits. Check all three brands before extending the shared offsets below.
 - Each Figma variant axis is a prop with the same values, and Figma boolean properties are boolean props.
-- Every visual value is a `var(--…)` from `dist/web/tokens.css`, using the component tier where one exists. `storybook/component-raw-value` rejects hex colours and px, rem or em lengths in component CSS.
+- Every visual value is a `var(--…)` from `dist/web/tokens.css`, using the component tier where one exists. `storybook/component-raw-value` rejects hex colours and px, rem or em lengths in component and preview CSS.
 - On desktop, for fixed-height **Lato** labels, shift 12 px text down by half a pixel (`calc(var(--space-3xs) / 4)`) and 14 px text up (`/ -4`). Leave 16 px text in place. Compare the glyph bounds with Figma (`absoluteRenderBounds` on the text node).
 - **Chip and Vertical Chip** centre 12 px text on desktop without a shift. Medium labels follow the Segmented control correction. Large labels move up 1 px only for Lato. The 14 px supporting text on Large moves 0.5 px up for Lato and down for Rubik. Test label and secondary text independently of their icons.
 - **List** uses [measured offsets](../components/list.md#optical-alignment) for titles, supporting lines and meta. Keep mixed groups aligned without widening uniform lists.
