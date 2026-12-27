@@ -15,6 +15,7 @@ For [brand changes](docs/design-decisions.md#14-brands-makemytrip-mybiz-and-goib
 
 ## Components and Figma
 
+- Apply [cross-platform optical alignment](docs/design-decisions.md#19-cross-platform-optical-alignment) to every new component and every change to an existing component. Keep geometry and tokens consistent across platforms, reuse shared corrections by font, size and rendering behaviour, and require measured improvement across representative examples before adding a platform-specific adjustment. Report checks for all three brands and any coverage gaps.
 - Start with the matching spec in [components/](components/). Each new component token group needs a spec and an inventory row. For [uSpec extraction](docs/uspec.md), use a designer’s Figma Desktop export and the pinned CLI. Keep vendored skills and references intact.
 - Follow the [Storybook component rules](storybook/README.md#component-rules) for props, stories and MDX. Style components with generated CSS variables, preferring component tokens. The docs site imports these components too.
 - When an icon sits beside text at the padded edge of a control, split the side padding into `padding-x-*` on the control and `content-padding-x` around the text. See [optical side padding](docs/design-decisions.md#17-optical-side-padding).

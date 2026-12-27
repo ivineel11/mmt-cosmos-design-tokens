@@ -10,6 +10,7 @@ and any migration steps. Include regenerated dist/ files in the same commit. -->
 
 - [ ] Ran `npm run check` or documented any missing checks below.
 - [ ] Ran relevant builds and browser tests for site or component changes.
+- [ ] For new or changed components, checked shared geometry, tokens and optical alignment across all three brands. Included before/after measurements for any new platform-specific correction and listed untested platforms. See `docs/design-decisions.md` §19.
 
 ## Token migrations
 

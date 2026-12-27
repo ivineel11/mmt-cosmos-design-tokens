@@ -2,7 +2,7 @@
 
 [Cosmos](../README.md) / [Documentation](../README.md#documentation)
 
-Use this guide to choose roles and review changes. Jump to [colour roles](#3-semantic-color-taxonomy), [typography](#which-text-role), [brands](#14-brands-makemytrip-mybiz-and-goibibo), [contrast exceptions](#15-azure-contrast-exception-31-following-apple), [motion](#16-motion-tokens), [optical side padding](#17-optical-side-padding) or [icon weight](#18-icon-weight).
+Use this guide to choose roles and review changes. Jump to [colour roles](#3-semantic-color-taxonomy), [typography](#which-text-role), [brands](#14-brands-makemytrip-mybiz-and-goibibo), [contrast exceptions](#15-azure-contrast-exception-31-following-apple), [motion](#16-motion-tokens), [optical side padding](#17-optical-side-padding), [icon weight](#18-icon-weight) or [cross-platform optical alignment](#19-cross-platform-optical-alignment).
 
 ## 1. Three-tier token model (primitives → semantic → component)
 
@@ -545,3 +545,13 @@ Weight 300 already matches Lato Regular (1.25px each at Medium), so List and Men
 - **Weight 600.** Closest at Small, but 15 to 20% heavier than the label at Medium and Large.
 - **A weight per size or per brand.** A slightly better match, but each step would need its own set of glyphs in Figma and on every platform.
 - **Weight 500 everywhere.** Icons would look heavier than the regular text they sit beside in Input, List and Menu. In Tab / Primary the 24px icon would be a third heavier than its label.
+
+## 19. Cross-platform optical alignment
+
+Apply these rules when creating a component and whenever changing an existing one. The same text can sit at different heights in Figma and in a browser even when the line boxes match.
+
+1. **Keep geometry and tokens identical across platforms.** For the same brand, variant and available space, use the same design tokens and layout. Move only the text that needs correction. Preserve the frame, icon positions, focus ring and hit area.
+2. **Centralise corrections by font, size and rendering behaviour.** On the web, reuse [shared label alignment](../storybook/src/components/label-alignment.css). Select corrections by browser capabilities or measured baseline behaviour. Avoid user-agent checks. Keep [private Figma insets](figma.md#private-optical-insets) separate from exported tokens.
+3. **Require consistent evidence for any new platform-specific correction.** Compare the shared treatment and the proposed correction against the same Figma examples. Measure the visible text centre relative to its container with the same copy, font, weight, size and density. Check short labels, descenders and numbers where applicable. Keep the shared treatment if the improvement depends on a single example or shifts the problem to another affected brand or size.
+
+For a **new component**, establish the Figma and Storybook baseline for MakeMyTrip, myBiz and Goibibo. For an **existing component**, compare affected variants and states before and after the change across all three brands. If a shared correction changes, include its other consumers in the check. Record the measured offsets, platforms and densities tested, and any gaps in the PR. Cover new corrections with [alignment regression tests](../storybook/visual/label-alignment.spec.ts).

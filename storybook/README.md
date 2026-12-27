@@ -76,6 +76,7 @@ The snippets import from `@mmt/cosmos`, which is a placeholder until the compone
 
 ## Component rules
 
+- Follow the [cross-platform optical alignment decision](../docs/design-decisions.md#19-cross-platform-optical-alignment) for every new or changed component. Establish a baseline for new components and compare affected states before and after edits. Check all three brands before extending the shared offsets below.
 - Each Figma variant axis is a prop with the same values, and Figma boolean properties are boolean props.
 - Every visual value is a `var(--…)` from `dist/web/tokens.css`, using the component tier where one exists. `storybook/component-raw-value` rejects hex colours and px, rem or em lengths in component CSS.
 - For fixed-height **Lato** labels, shift 12 px text down by half a pixel (`calc(var(--space-3xs) / 4)`) and 14 px text up (`/ -4`). Leave 16 px text in place. Compare the glyph bounds with Figma (`absoluteRenderBounds` on the text node).
