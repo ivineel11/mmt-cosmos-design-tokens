@@ -117,7 +117,16 @@ The focus ring is drawn outside the auto-layout flow, like on Checkbox, so showi
 
 ## Color
 
-**Web state layers.** The track darkens from its On or Off fill. The optional glyph deepens independently and the thumb stays white. A switch inside a List uses the row’s Combined interaction. [Hover and press](../docs/design-decisions.md#11-opacity-tokens) use 8% and 10% respectively. The tables below document the underlying palette.
+**Web state layers.** The track darkens from its On or Off fill. The optional glyph deepens independently and the thumb stays white. A switch inside a List uses the row’s Combined interaction. [Hover and press](../docs/design-decisions.md#11-opacity-tokens) use 8% and 10% respectively. The web rounds the tint and its opacity to 8-bit channels before compositing, matching Figma exports.
+
+| Web track | Hover · contrast with white thumb | Pressed · contrast with white thumb |
+|---|---|---|
+| Off, all brands | #C4C4C4 · 1.74:1 | #BFBFBF · 1.83:1 |
+| On, MakeMyTrip | #017EEC · 4.04:1 | #017BE6 · 4.21:1 |
+| On, myBiz | #EC4427 · 3.87:1 | #E64326 · 4.04:1 |
+| On, Goibibo | #E25301 · 3.83:1 | #DC5101 · 4.02:1 |
+
+The underlying token palette follows. On the web the Off track remains below 3:1 in both interaction states. Thumb position indicates the value.
 
 Token names follow `switch/{part}-{off|on}-{state}`. Focus uses the Default colours and adds the ring. The thumb is `switch/thumb-default` → `control` #FFFFFF in every state.
 

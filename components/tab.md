@@ -146,13 +146,19 @@ The indicator and focus ring are absolutely positioned, so selecting or focusing
 
 A Primary tab is 8 + 24 + 4 + 20 + 8 = 64 tall, exactly its min height. A Secondary tab is 12 + 20 + 12 = 44 of content, so the 48 min height governs.
 
+On the web, the 14 px Lato label moves up 0.5 px within its line. Rubik moves down 0.5 px and uses its natural position on coarse pointers at 2× density or higher. On high-density touch WebKit, Lato starts centred and moves up 0.5 px only when the browser [splits leading](../storybook/README.md#component-rules). Use the [3× touch Chromium offsets](../storybook/README.md#touch-alignment) for Android at that density. These offsets apply to both tab types and all layouts. The icon, badge, indicator, focus ring and target stay in place.
+
+Explicitly scrollable tabs round each label frame up to a whole CSS pixel. Keep the spare fraction at the trailing edge. Where CSS cannot round intrinsic widths, the indicator measures each natural label in the row’s own coordinates. It updates the frame after font changes, then positions the underline 16 px inside each edge. Auto and Fixed retain their own sizing rules.
+
+Anchor the moving underline at the start of the row, on the right in right-to-left layouts. Its travel then depends only on the preceding tabs. Increasing the viewport width leaves the scroll range clear of any extra space from the previous underline position.
+
 The focus ring sits inside the tab rather than outside, because neighbouring tabs and a scrolling row would clip an outer ring. It is inset 2 px at the top and sides and runs down to the bottom edge, so on a selected tab it encloses the indicator instead of stacking a second line on it. The indicator is drawn above the ring. Since the azure change of 2026-10-07 both are #0088FF, so on a selected tab the underline merges into the ring bottom edge and reads as a thicker bottom stroke. Its radius matches the 8 px tab radius; at the inset top corners a concentric curve would be 6 px, which the radius scale does not have.
 
 ---
 
 ## Color
 
-**Web state layers.** Fixed, scrollable and automatic layouts use Independent feedback. Only the target tab receives a layer. A selected target deepens its label, icon and underline together. Moving focus leaves selection and badges in place. [Hover and press](../docs/design-decisions.md#11-opacity-tokens) use 8% and 10% respectively. The tables below document the underlying palette.
+**Web state layers.** Fixed, scrollable and automatic layouts use Independent feedback. Only the target tab receives a layer. A selected target deepens its label, icon and underline together. Keyboard focus shows the inset ring alone. The fill, label, icon, badge and underline retain their resting colours, even with a pointer on another tab. [Hover and press](../docs/design-decisions.md#11-opacity-tokens) use 8% and 10% respectively. The tables below document the underlying palette.
 
 Token names follow `tab/{property}-{selected|unselected}-{state}`. Disabled has one token per property, whatever the selection.
 

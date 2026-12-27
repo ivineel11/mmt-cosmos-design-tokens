@@ -121,6 +121,8 @@ When mixing icons and photos, turn on **Match image height** for icons. Small ce
 
 Both text rows use the [Chip optical alignment](chip.md#dimensions) independently of their trailing icons. A secondary line adds 18 px, including a 2 px gap.
 
+On the web, round the width of a content-sized chip up to the next whole CSS pixel. Browsers that can only round percentages centre the surface on a grid track with half a pixel of space at each edge. Use the shared Chip row to include those allowances in the gap between neighbours. Equal columns keep their assigned widths, including fractional pixels. A custom class or inline style leaves sizing to the caller.
+
 | Property | Small | Medium | Token |
 |---|---|---|---|
 | Height, icon and label | 56 | 72 | hugs content |
@@ -153,7 +155,7 @@ Each trailing icon is one icon step below its text line height (12 in a 16 line,
 
 ## Color
 
-**Web state layers.** Vertical chips share the single-action Chip layer. Selection deepens the label, icon and border during interaction. Images and secondary text keep their resting colours. [Hover and press](../docs/design-decisions.md#11-opacity-tokens) use 8% and 10% respectively. The tables below document the underlying palette.
+**Web state layers.** Vertical chips share the single-action Chip layer. Selection deepens the label, icon and border during interaction. Images and secondary text keep their resting colours. [Hover and press](../docs/design-decisions.md#11-opacity-tokens) use 8% and 14% respectively. Press uses `chip/state-layer-opacity-pressed`. Keyboard focus keeps the resting fill and adds the ring. The tables below document the underlying palette.
 
 The vertical chip uses the Chip colour tokens unchanged. See [Chip, Color](chip.md#color) for the full tables.
 

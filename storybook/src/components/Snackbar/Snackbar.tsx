@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Icon, type IconName } from "../Icon/Icon";
 import { afterExit } from "../presence";
+import "../label-alignment";
 import styles from "./Snackbar.module.css";
 
 export type SnackbarIntent = "neutral" | "info" | "success" | "caution" | "danger";

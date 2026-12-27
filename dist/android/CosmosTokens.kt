@@ -407,6 +407,7 @@ object CosmosTokens {
   val buttonRadiusXl = 16.dp
   val buttonSpinnerDuration = 800
   val buttonSpinnerEasing = CubicBezierEasing(0f, 0f, 1f, 1f)
+  val buttonStateLayerOpacityPressed = 0.14f
   val checkboxBgSelectedDefault = Color(0xFF0088FF)
   val checkboxBgSelectedDisabled = Color(0xFFA1A1A1)
   val checkboxBgSelectedErrorDefault = Color(0xFFC10007)
@@ -539,6 +540,7 @@ object CosmosTokens {
   val chipRemoveMinTouchTarget = 24.dp
   val chipSecondaryTextDefault = Color(0xFF525252)
   val chipSecondaryTextDisabled = Color(0xFFA1A1A1)
+  val chipStateLayerOpacityPressed = 0.14f
   val chipVerticalFocusRingRadiusMd = 16.dp
   val chipVerticalGapMd = 4.dp
   val chipVerticalGapSm = 4.dp
@@ -1361,6 +1363,7 @@ object CosmosTokens {
   val opacity0 = 0f
   val opacity10 = 0.1f
   val opacity100 = 1f
+  val opacity14 = 0.14f
   val opacity15 = 0.15f
   val opacity16 = 0.16f
   val opacity20 = 0.2f
@@ -1385,6 +1388,7 @@ object CosmosTokens {
   val opacityScale0 = 0f
   val opacityScale10 = 0.1f
   val opacityScale100 = 1f
+  val opacityScale14 = 0.14f
   val opacityScale15 = 0.15f
   val opacityScale16 = 0.16f
   val opacityScale20 = 0.2f

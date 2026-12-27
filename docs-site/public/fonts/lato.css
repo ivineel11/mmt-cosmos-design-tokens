@@ -1,0 +1,112 @@
+/* Lato 2.015. Keep URLs relative for Storybook's GitHub Pages subdirectory. */
+/* The existing Heavy subset covers Latin-1 and a few punctuation marks.
+ * Only fetch the full Heavy file for other ranges, including ₹ and →.
+ * Keep the ranges disjoint in both media queries. */
+@media not all and (pointer: coarse) and (min-resolution: 2dppx) {
+  @font-face {
+    font-family: Lato;
+    font-weight: 400;
+    font-display: swap;
+    src: url("./lato-400.woff2") format("woff2");
+  }
+  @font-face {
+    font-family: Lato;
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
+    src: url("./lato-400-italic.woff2") format("woff2");
+  }
+  @font-face {
+    font-family: Lato;
+    font-weight: 700;
+    font-display: swap;
+    src: url("./lato-700.woff2") format("woff2");
+  }
+  @font-face {
+    font-family: Lato;
+    font-weight: 800;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+2013-2014, U+2018-2019, U+201C-201D, U+2026, U+20AC;
+    src: url("./lato-800.woff2") format("woff2");
+  }
+  @font-face {
+    font-family: Lato;
+    font-weight: 800;
+    font-display: swap;
+    unicode-range: U+0100-0513, U+0E3F, U+1D00-2012, U+2015-2017, U+201A-201B,
+      U+201E-2025, U+2027-20AB, U+20AD-277F, U+2C60-2C77, U+2E17, U+A717-A721,
+      U+F8FF, U+FB00-FB04, U+FE20-FE23, U+FEFF;
+    src: url("./lato-800-extended.woff2") format("woff2");
+  }
+  @font-face {
+    font-family: Lato;
+    font-weight: 900;
+    font-display: swap;
+    src: url("./lato-900.woff2") format("woff2");
+  }
+}
+
+/* Android WebView positions Lato too high using its default OS/2 metrics.
+ * These values keep the font's 120% total and lower the baseline by 0.065em
+ * before pixel rounding. Engines without metric overrides use the same files. */
+@media (pointer: coarse) and (min-resolution: 2dppx) {
+  @font-face {
+    font-family: Lato;
+    font-weight: 400;
+    font-display: swap;
+    ascent-override: 92%;
+    descent-override: 18%;
+    line-gap-override: 10%;
+    src: url("./lato-400.woff2") format("woff2");
+  }
+  @font-face {
+    font-family: Lato;
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
+    ascent-override: 92%;
+    descent-override: 18%;
+    line-gap-override: 10%;
+    src: url("./lato-400-italic.woff2") format("woff2");
+  }
+  @font-face {
+    font-family: Lato;
+    font-weight: 700;
+    font-display: swap;
+    ascent-override: 92%;
+    descent-override: 18%;
+    line-gap-override: 10%;
+    src: url("./lato-700.woff2") format("woff2");
+  }
+  @font-face {
+    font-family: Lato;
+    font-weight: 800;
+    font-display: swap;
+    ascent-override: 92%;
+    descent-override: 18%;
+    line-gap-override: 10%;
+    unicode-range: U+0000-00FF, U+2013-2014, U+2018-2019, U+201C-201D, U+2026, U+20AC;
+    src: url("./lato-800.woff2") format("woff2");
+  }
+  @font-face {
+    font-family: Lato;
+    font-weight: 800;
+    font-display: swap;
+    ascent-override: 92%;
+    descent-override: 18%;
+    line-gap-override: 10%;
+    unicode-range: U+0100-0513, U+0E3F, U+1D00-2012, U+2015-2017, U+201A-201B,
+      U+201E-2025, U+2027-20AB, U+20AD-277F, U+2C60-2C77, U+2E17, U+A717-A721,
+      U+F8FF, U+FB00-FB04, U+FE20-FE23, U+FEFF;
+    src: url("./lato-800-extended.woff2") format("woff2");
+  }
+  @font-face {
+    font-family: Lato;
+    font-weight: 900;
+    font-display: swap;
+    ascent-override: 92%;
+    descent-override: 18%;
+    line-gap-override: 10%;
+    src: url("./lato-900.woff2") format("woff2");
+  }
+}

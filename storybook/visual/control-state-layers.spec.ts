@@ -14,9 +14,11 @@ async function verifyPaint(target: Locator, label: string) {
     const button = label === "Label" ? td.querySelector(`button[data-active="${!!selected}"]`)!
       : label === "Close" ? buttons[buttons.length - 1] : label === "Primary" ? buttons[1] : buttons[0];
     const fill = selected ? td.querySelector('[role="radiogroup"] > span')! : button;
+    const style = selected && fill.parentElement?.getAttribute("data-style");
+    const layer = style === "brand" ? "::before" : style === "tinted" ? "::after" : undefined;
     const svg = button.querySelector("svg");
     return {
-      fg: hex(getComputedStyle(button).color), bg: hex(getComputedStyle(fill).backgroundColor),
+      fg: hex(getComputedStyle(button).color), bg: hex(getComputedStyle(fill, layer).backgroundColor),
       icon: svg ? hex(getComputedStyle(svg).color) : undefined,
     };
   }, label);

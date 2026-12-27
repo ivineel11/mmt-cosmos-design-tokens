@@ -1,8 +1,10 @@
 import { forwardRef, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type MouseEvent, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { Icon, type IconName } from "../Icon/Icon";
+import intrinsic from "../IntrinsicWidth.module.css";
 import { placeTooltip, type Side, type Caret } from "./placement";
-import "../label-alignment.css";
+import "../label-alignment";
+import "../inline-direction.css";
 import styles from "./Tooltip.module.css";
 
 type Action = {
@@ -35,6 +37,35 @@ export type TooltipBubbleProps = {
   style?: CSSProperties;
 };
 
+// In WebKit and older WebViews the fractional widths of two actions add up.
+// Read the natural span widths together before reserving the rounded space.
+function observeActionWidths(container: HTMLElement) {
+  if (CSS.supports("width", "calc-size(max-content, round(up, size, 1%))")) return;
+  const labels = Array.from(container.querySelectorAll<HTMLElement>("." + styles.action + " > span"));
+  if (!labels.length) return;
+  const measure = () => {
+    const widths = labels.map(label => Math.ceil(parseFloat(getComputedStyle(label).width)));
+    labels.forEach((label, i) => {
+      if (Number.isFinite(widths[i])) label.parentElement!.style.setProperty("--_label-width", widths[i] + "px");
+    });
+  };
+  // WebKit can report loadingdone while the old glyph widths are still in use.
+  // A shorter label can change inside a frame whose width stayed the same.
+  let frame = 0;
+  const observer = new ResizeObserver(() => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(measure);
+  });
+  labels.forEach(label => observer.observe(label));
+  return {
+    measure,
+    disconnect() {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    },
+  };
+}
+
 /** The bubble with its caret: components/tooltip.md (Figma 881:362). */
 export const TooltipBubble = forwardRef<HTMLDivElement, TooltipBubbleProps>(function TooltipBubble(
   { type = "plain", surface = "dark", side = "top", caret = "center", label, title, message, icon, media, secondaryAction, primaryAction, showClose = true, onClose, id: idProp, caretPosition, style },
@@ -45,8 +76,20 @@ export const TooltipBubble = forwardRef<HTMLDivElement, TooltipBubbleProps>(func
   const rich = type === "rich";
   const titleId = `${id}-title`;
   const messageId = `${id}-message`;
+  const footer = useRef<HTMLDivElement>(null);
+
+  // The floating wrapper measures its own actions before placement. Observe
+  // standalone bubbles separately, including font changes in a fixed frame.
+  useLayoutEffect(() => {
+    const node = footer.current;
+    if (!node || node.closest("." + styles.floating)) return;
+    const actions = observeActionWidths(node);
+    actions?.measure();
+    return actions?.disconnect;
+  }, [rich, secondaryAction?.label, primaryAction?.label]);
+
   const caretStyle = caretPosition === undefined ? undefined : ({ "--_caret-pos": `${caretPosition}px` } as CSSProperties);
-  return (
+  const bubble = (
     <div
       ref={ref}
       id={id}
@@ -79,7 +122,7 @@ export const TooltipBubble = forwardRef<HTMLDivElement, TooltipBubbleProps>(func
               </div>
             </div>
             {(secondaryAction || primaryAction) && (
-              <div className={styles.footer}>
+              <div className={styles.footer} ref={footer}>
                 {secondaryAction && (
                   <button type="button" className={`${styles.control} ${styles.action} ${styles.secondary}`} onClick={secondaryAction.onAction}>
                     <span>{secondaryAction.label}</span>
@@ -103,6 +146,8 @@ export const TooltipBubble = forwardRef<HTMLDivElement, TooltipBubbleProps>(func
       )}
     </div>
   );
+  if (rich || style) return bubble;
+  return <div className={intrinsic.anchored}>{bubble}</div>;
 });
 
 export type TooltipTriggerProps = {
@@ -231,13 +276,15 @@ export function Tooltip({ children, open, onOpenChange, delay = 300, duration = 
     if (!isOpen || !portal || !trigger || !node) return;
 
     // A portal under body would otherwise lose a nested preview's brand and direction.
-    const layer = node.parentElement!;
-    const update = () => {
+    const layer = node.closest<HTMLElement>("." + styles.floating)!;
+    const actions = rich ? observeActionWidths(node) : undefined;
+    const update = (measureLabels = false) => {
       const scope = trigger.closest<HTMLElement>("[data-brand]");
       const brand = scope !== document.documentElement ? scope?.dataset.brand : undefined;
       if (brand) layer.dataset.brand = brand;
       else delete layer.dataset.brand;
       layer.dir = getComputedStyle(trigger).direction;
+      if (measureLabels) actions?.measure();
       const next = placeTooltip(trigger.getBoundingClientRect(), node, bubble.side, bubble.caret);
       if (!next) {
         setOpen(false);
@@ -246,11 +293,12 @@ export function Tooltip({ children, open, onOpenChange, delay = 300, duration = 
       setPlace(prev => prev && prev.left === next.left && prev.top === next.top &&
         prev.caret === next.caret && prev.side === next.side ? prev : next);
     };
-    update();
-    const resize = new ResizeObserver(update);
+    const remeasure = () => update(true);
+    remeasure();
+    const resize = new ResizeObserver(() => update());
     resize.observe(trigger);
     resize.observe(node);
-    const context = new MutationObserver(update);
+    const context = new MutationObserver(remeasure);
     for (let parent: HTMLElement | null = trigger; parent; parent = parent.parentElement) {
       context.observe(parent, { attributeFilter: ["data-brand", "dir"] });
     }
@@ -261,17 +309,18 @@ export function Tooltip({ children, open, onOpenChange, delay = 300, duration = 
     // A brand change can measure a fallback font between resize notifications.
     // If both brand fonts have the same width, ResizeObserver misses the swap.
     const fonts = trigger.ownerDocument.fonts;
-    fonts.addEventListener("loadingdone", update);
-    window.addEventListener("resize", update);
+    fonts.addEventListener("loadingdone", remeasure);
+    window.addEventListener("resize", remeasure);
     window.addEventListener("scroll", onScroll, true);
     return () => {
+      actions?.disconnect();
       resize.disconnect();
       context.disconnect();
-      fonts.removeEventListener("loadingdone", update);
-      window.removeEventListener("resize", update);
+      fonts.removeEventListener("loadingdone", remeasure);
+      window.removeEventListener("resize", remeasure);
       window.removeEventListener("scroll", onScroll, true);
     };
-  }, [portal, isOpen, rich, bubble.side, bubble.caret, setOpen]);
+  }, [portal, isOpen, rich, bubble.side, bubble.caret, primaryAction?.label, secondaryAction?.label, setOpen]);
 
   // Plain on touch auto-dismisses.
   useEffect(() => {

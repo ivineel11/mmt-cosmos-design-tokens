@@ -1,5 +1,6 @@
 import { useState, type ButtonHTMLAttributes } from "react";
 import { Icon } from "../Icon/Icon";
+import "../inline-direction.css";
 import styles from "./Switch.module.css";
 
 export type SwitchProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onChange" | "role" | "children"> & {

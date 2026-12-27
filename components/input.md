@@ -55,7 +55,7 @@ Three variant axes drive the set:
 ### Figma-only properties
 
 - **State Hover, Pressed and Active** exist for mocks. In code they are `:hover` (pointer devices only), `:active` before the field takes focus, and `:focus`.
-- **State Typing** is an active field with a value, where a clearable field shows its Clear button (the `Clear` layer, Icon / cancel). In code the button appears by itself while `clearable` is set, the field is active and it holds text.
+- **State Typing** is an active field with a value, where a clearable field shows its Clear button (the `Clear` layer, Icon / cancel). In code the button appears by itself while `clearable` is set, the field is active and it holds text. The web keeps the resting fill, including the error fill, and uses a 2 px ring while editing a clearable field. Figma uses a 1 px border. Both use the active field colour, `input/border-active` or `input/border-error-active`. Moving focus to Clear gives the button its own ring and feedback.
 - **State Read-only** is a picker trigger, such as Departure or Travellers. The 24 px `Picker icon` slot shows the chevron by default. Turning on Show Trailing Icon replaces it with the selected icon. The country selector keeps its own chevron. In code, `readOnly` suppresses the caret and typing. Hover, Pressed and keyboard focus still apply.
 - **Value** is drawn as a variant so mocks can show both layouts. In code it follows whether the input holds text.
 - The **Caret** layer marks an active field in mocks. Code uses the platform caret, coloured with `input/caret-*`.
@@ -136,7 +136,24 @@ The Input examples frame (`1013:8`) shows realistic copy:
 - The supporting text starts at the container edge, not under the text.
 - For Input and PhoneInput, align the 16 px error icon with the first 16 px line of the message. Keep the 8 px top inset and 4 px gap as the text wraps. Subsequent lines start under the first word.
 - The outline is drawn inside the container and stays 1 px in every state; the active field changes only its outline colour. `input/border-width-active` is kept as its own token so Active can thicken again without touching components.
-- **Supporting text alignment.** On web the message and error icon share the same top edge. Only the floating label keeps its 0.5 px downward offset. In Figma the [private insets](../docs/figma.md#private-optical-insets) above and below supporting text are 7 and 1 px for MakeMyTrip and myBiz, or 7.5 and 0.5 px for Goibibo. This raises Lato by 1 px and Rubik by 0.5 px without moving the icon or changing the row height.
+- **Supporting text alignment.** In Figma the [private insets](../docs/figma.md#private-optical-insets) above and below supporting text are 7 and 1 px for MakeMyTrip and myBiz, or 7.5 and 0.5 px for Goibibo. This raises Lato by 1 px and Rubik by 0.5 px without moving the icon or changing the row height.
+
+### Optical alignment on the web
+
+Input and PhoneInput keep their 56 px container, native controls and full line heights. In the Playground, Input uses the 280 px master width. The wider Figma examples use 320 px. In product layouts the field fills the available width.
+
+At desktop pointer sizes, only the floating label moves. Lato sits 0.5 px lower and Rubik stays centred. At 2× or higher with a coarse primary pointer, use the following offsets in CSS pixels. Positive values move text down.
+
+| Typeface and renderer | Resting label, prefix, placeholder and dial code | Floating label | Entered value | Supporting text |
+|---|---:|---:|---:|---:|
+| Lato in Chromium | +⅓ | +1 | +⅓ | 0 |
+| Lato in WebKit with whole-pixel leading | 0 | +1 | 0 | 0 |
+| Lato in WebKit with split leading | 0 | +0.5 | 0 | −0.5 |
+| Rubik in Chromium | −0.5 | 0 | −0.5 | −0.5 |
+| Rubik in WebKit with whole-pixel leading | 0 | 0 | −0.5 | −0.5 |
+| Rubik in WebKit with split leading | −0.5 | −0.5 | −0.5 | −1 |
+
+The [baseline check](../storybook/README.md#component-rules) distinguishes WebKit versions that report the same user agent. The entered value and native caret move together. The flag, country selector, divider, field outline and error icon stay fixed. Check a two-line error and a populated phone number when changing any offset.
 
 ---
 
@@ -237,6 +254,8 @@ A mobile number field is the Input with **Show Country** on. A country segment s
 | Selector to divider | `input/country-divider-gap` | 8 |
 | Edge to flag | `input/padding-x` (8) + `input/content-padding-x` (4) | 12 |
 | Divider to text | `input/gap` (8) + `input/content-padding-x` (4) | 12 |
+
+For web engines that can round only percentages, keep the flag at its leading inset and round the country segment up to a whole CSS pixel. The code takes the spare fraction so the native select, chevron and divider stay together. Reserving half a pixel in the adjacent gap keeps the divider-to-text distance within 0.5 CSS px of 12. The target height stays unchanged.
 
 - **Flags** are flag-icons 7.5.0 (MIT licence), 4 by 3. The flag has no outline. Its height is the one size with no token: it follows the artwork from `input/country-flag-width`, in Figma as an 18 px height and in CSS as `aspect-ratio: 4 / 3`. The Figma Icons page holds 14 as `Flag / XX` components in a Flags frame: IN, AE, US, GB, SG, QA, KW, BH, TH, MY, AU, CA, NP and LK. Code bundles every country. A flag keeps its colours when the field is disabled; only the code, chevron and divider grey out.
 - **The dial code stays regular and `text-primary`.** It is the selected value of the segment, not a hint, but regular weight keeps the typed number, in bold, as the focus. This is different from the Input `prefix`, which stays `text-secondary`; a phone field does not also use the prefix.

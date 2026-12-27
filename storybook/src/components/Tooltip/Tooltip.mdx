@@ -10,6 +10,16 @@ A small bubble that explains the thing it points at. **Plain** is one short labe
 <Canvas of={Stories.Playground} />
 <Controls of={Stories.Playground} />
 
+## Figma example
+
+Compare the Rich master at 320 px with the same title, message and two actions. On smaller screens the viewport still limits its width. In the Playground and in product, short content takes only the space it needs.
+
+<Canvas of={Stories.FigmaExample} />
+
+## Control feedback
+
+Each control tints the surface with its resting text or icon colour. Hover uses 8% and press uses 10%. Keyboard focus alone shows the ring. The web keeps darker action labels on light surfaces for contrast.
+
 ## Under test: state layers
 
 Compare primary, secondary and close controls on light, dark and info surfaces. The rich tooltip stays open while you test each control. Start with 8% hover and 10% press.
@@ -24,7 +34,7 @@ Compare primary, secondary and close controls on light, dark and info surfaces. 
 
 ## Side and caret
 
-Side is where the bubble sits; the caret sits at the start, centre or end of the edge facing the trigger, or is hidden while the bubble stays in place. In product the tooltip flips when there is no room, shifts along the edge, and keeps the caret aimed at the trigger.
+Side describes the bubble’s position relative to the trigger. The 12 × 6 px caret points back at the trigger from the start, centre or end of the facing edge. On Light and Info, its fill overlaps the border by 1 px so the outline stays continuous. Hiding the caret leaves the bubble in place. In product the tooltip flips when there is no room, shifts along the edge and keeps the caret aimed at the trigger.
 
 <Canvas of={Stories.SideAndCaret} />
 
@@ -34,7 +44,7 @@ On a 32 px edge the caret centres sit at 14, 16 and 18 px. Focus the trigger bel
 
 ## Long actions
 
-Actions align to the trailing edge and stack when they cannot fit side by side. With no actions, the footer leaves no gap.
+Actions align to the trailing edge and stack when they cannot fit side by side. Even short labels such as No and OK have separate 48 px touch targets. With no actions, the footer leaves no gap.
 
 <Canvas of={Stories.LongActions} />
 

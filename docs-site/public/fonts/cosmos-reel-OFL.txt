@@ -1,4 +1,3 @@
-Copyright (c) 2010-2011 by tyPoland Lukasz Dziedzic with Reserved Font Name "Lato".
 Copyright (c) 2011-2015 by tyPoland Lukasz Dziedzic (http://www.typoland.com/) with Reserved Font Name "Lato".
 
 Cosmos Reel is a variable subset of Lato Regular, Bold and Heavy.

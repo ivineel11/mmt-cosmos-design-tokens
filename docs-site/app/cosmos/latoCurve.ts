@@ -8,20 +8,20 @@ const ease = (n: number) => 1 - (1 - clamp(n)) ** 3;
 // Each contour starts at an on-curve point, then lines or quadratic segments.
 // Map the ink bounds to a 320-unit high drawing, centred at (0, 0).
 const knot = (x: number, y: number): Point => ({
-  x: (x - 508.5) * 0.22,
+  x: (x - 477) * 0.22,
   y: (514.5 - y) * 0.22,
 });
 export const nodes = [
-  [knot(556, 1045), knot(306, 1045), knot(646, 1045)],
-  [knot(936, 648), knot(936, 735), knot(936, 275)],
-  [knot(936, 0)],
-  [knot(379, -16), knot(314, -16), knot(434, -16)],
-  [knot(81, 262), knot(81, 193), knot(81, 320)],
-  [knot(129, 883)],
-  [knot(695, 588), knot(520, 584)],
-  [knot(317, 275), knot(317, 210), knot(317, 308)],
-  [knot(695, 438)],
-  [knot(525, 850)],
+  [knot(524, 1045), knot(275, 1045), knot(614, 1045)],
+  [knot(905, 648), knot(905, 735), knot(905, 275)],
+  [knot(905, 0)],
+  [knot(348, -16), knot(283, -16), knot(403, -16)],
+  [knot(49, 262), knot(49, 193), knot(49, 301)],
+  [knot(98, 883)],
+  [knot(664, 588), knot(547, 585)],
+  [knot(285, 275), knot(285, 210), knot(285, 308)],
+  [knot(664, 438)],
+  [knot(493, 850)],
 ];
 export function nearest(p: Point) {
   let dist = Infinity,

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { brands } from "../../dist/web/brands";
-import { openStory } from "./openStory";
+import { openStory, withoutCalcSize } from "./openStory";
 
 test("Tabs recover keyboard entry when services change and keep activation manual", async ({ page }) => {
   const root = await openStory(page, "tabs--availability", "mmt");
@@ -78,7 +78,83 @@ for (const [context, zoom, transform, direction] of [
   });
 }
 
+test("an RTL resize keeps the sliding indicator inside the tabs' scroll range", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const root = await openStory(page, "tabs--booking-status", "goibibo", "layout:scrollable");
+  const list = root.getByRole("tablist");
+  await list.evaluate(node => {
+    node.setAttribute("dir", "rtl");
+    node.style.width = "191px";
+  });
+  const first = list.getByRole("tab").first();
+  const last = list.getByRole("tab").last();
+  await last.dispatchEvent("click");
+  await expect.poll(() => list.evaluate(node => {
+    const tab = node.querySelector('[role="tab"]:last-of-type')!.getBoundingClientRect();
+    const mark = node.querySelector(":scope > span")!.getBoundingClientRect();
+    return Math.abs(mark.left - tab.left - 16) < 0.1 && Math.abs(node.getBoundingClientRect().left - tab.left) < 1;
+  })).toBe(true);
+  const [before, after] = await list.evaluate(node => {
+    const before = node.scrollWidth;
+    node.style.width = "343px";
+    return [before, node.scrollWidth];
+  });
+  expect(after).toBe(before);
+  await first.dispatchEvent("click");
+  await expect(first).toHaveAttribute("aria-selected", "true");
+  await expect.poll(() => list.evaluate(node => node.scrollLeft)).toBe(0);
+});
+
 for (const brand of Object.keys(brands)) {
+  test(`${brand} · scrollable Tabs round label frames without adding a leading inset`, async ({ page }) => {
+    for (const type of ["primary", "secondary"]) {
+      const root = await openStory(page, `tabs--${type}`, brand, "layout:scrollable");
+      const widths = await root.getByRole("tab").first().evaluate(tab => {
+        const label = Array.from(tab.children).find(el => el.textContent === "Label")!;
+        const range = document.createRange();
+        range.selectNodeContents(label);
+        const text = range.getBoundingClientRect();
+        const rect = tab.getBoundingClientRect();
+        return { width: rect.width, start: text.left - rect.left, text: text.width, top: label.getBoundingClientRect().top - rect.top };
+      });
+      expect(widths.width).toBe(Math.ceil(widths.text) + 32);
+      expect(widths.start).toBeCloseTo(16, 1);
+      expect(widths.top).toBe((type === "primary" ? 36 : 14) + (brand === "goibibo" ? 0.5 : -0.5));
+    }
+  });
+
+  test(`${brand} · without calc-size scrollable Tabs keep the underline aligned through font changes`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", error => errors.push(error.message));
+    await withoutCalcSize(page);
+    for (const type of ["primary", "secondary"]) {
+      const root = await openStory(page, `tabs--${type}`, brand, "layout:scrollable");
+      const list = root.getByRole("tablist");
+      const tab = list.getByRole("tab").nth(1);
+      await list.evaluate(node => { node.style.width = "144px"; });
+      await list.getByRole("tab").first().press("ArrowRight");
+      await expect(tab).toBeFocused();
+      await expect(tab).toHaveAttribute("aria-selected", "false");
+      await tab.press("Enter");
+      await expect(tab).toHaveAttribute("aria-selected", "true");
+      for (const value of [brand, brand === "goibibo" ? "mmt" : "goibibo", brand]) {
+        await root.evaluate(async (node, value) => {
+          node.dataset.brand = value;
+          node.getBoundingClientRect();
+          await document.fonts.ready;
+        }, value);
+        await expect.poll(() => list.evaluate(node => {
+          const selected = node.querySelector('[aria-selected="true"]')!.getBoundingClientRect();
+          const mark = node.querySelector(":scope > span")!.getBoundingClientRect();
+          const first = node.querySelector('[role="tab"]')!.getBoundingClientRect();
+          return [first.width, mark.left - selected.left, selected.right - mark.right];
+        })).toEqual([value === "goibibo" ? 70 : 66, 16, 16]);
+        await expect(tab).toBeFocused();
+      }
+    }
+    expect(errors).toEqual([]);
+  });
+
   test(`${brand} · fixed Tabs keep the label and badge insets and scroll only when needed`, async ({ page }) => {
     const root = await openStory(page, "tabs--booking-status", brand);
     const list = root.getByRole("tablist");
@@ -110,3 +186,22 @@ for (const brand of Object.keys(brands)) {
     }
   });
 }
+
+test.describe("High-density touch Tabs", () => {
+  test.use({ hasTouch: true, deviceScaleFactor: 3, viewport: { width: 390, height: 844 } });
+
+  test("the label follows the nearest brand without moving the tab", async ({ page }) => {
+    const root = await openStory(page, "tabs--secondary", "goibibo", "layout:scrollable");
+    const tab = root.getByRole("tab").first();
+    for (const brand of ["goibibo", "mybiz", "mmt", "goibibo"]) {
+      await root.evaluate((node, value) => node.dataset.brand = value, brand);
+      const bounds = await tab.evaluate(node => {
+        const box = node.getBoundingClientRect();
+        const label = Array.from(node.children).find(el => el.textContent === "Label")!;
+        return { height: box.height, top: label.getBoundingClientRect().top - box.top };
+      });
+      expect(bounds.height).toBe(48);
+      expect(bounds.top).toBeCloseTo(brand === "goibibo" ? 14 + 1 / 3 : 13.5 + 1 / 3, 1);
+    }
+  });
+});

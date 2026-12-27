@@ -15,13 +15,15 @@
 .segments [role="radiogroup"] > span {
   transition-property: translate, scale;
 }
+.segments[data-selected] [role="radiogroup"] > span[data-disabled]::before,
+.segments[data-selected] [role="radiogroup"] > span[data-disabled]::after { transition: none; }
 .segments [data-dragging="true"] > span { transition-property: scale; }
 @media (prefers-reduced-motion: reduce) {
   .segments [role="radiogroup"] > span { transition: none; }
 }
 .segments[data-selected="true"] [role="radiogroup"] > span {
-  --_thumb-border: var(--sample-border, transparent);
-  background: var(--sample-bg);
+  --_layer-fill: var(--sample-bg);
+  --_thumb-border: var(--sample-border, var(--sample-bg));
 }
 .segments[data-selected="true"] [role="radiogroup"] button[data-active="true"],
 .segments[data-selected="false"] button[data-active="false"] {

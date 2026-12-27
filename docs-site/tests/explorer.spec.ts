@@ -1,5 +1,10 @@
 import { test, expect } from "@playwright/test";
-import { componentCount, semanticCount } from "./token-counts";
+import {
+  buttonCount,
+  componentCount,
+  primitiveCount,
+  semanticCount,
+} from "./token-counts";
 
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -125,7 +130,9 @@ test("browse categories and type-specific previews in each tier", async ({
       page.locator('.ex-row [data-kind="' + kind + '"]').first(),
     ).toBeVisible();
   }
-  await page.getByRole("button", { name: /Primitive 320/ }).click();
+  await page
+    .getByRole("button", { name: `Primitive ${primitiveCount}`, exact: true })
+    .click();
   await categories.getByRole("button", { name: /Colours/ }).click();
   await categories.getByRole("button", { name: /Azure/ }).click();
   await expect(
@@ -137,7 +144,9 @@ test("browse categories and type-specific previews in each tier", async ({
       exact: true,
     })
     .click();
-  await categories.getByRole("button", { name: /Button 300/ }).click();
+  await categories
+    .getByRole("button", { name: `Button ${buttonCount}`, exact: true })
+    .click();
   await expect(
     page.getByRole("link", { name: /\bbutton\.bg-primary-default(?=\s|$)/ }),
   ).toBeVisible();

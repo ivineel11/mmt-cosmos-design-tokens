@@ -2,6 +2,19 @@ import { expect, test } from "@playwright/test";
 import { brands } from "../../dist/web/brands";
 import { openStory } from "./openStory";
 
+for (const brand of Object.keys(brands)) {
+  test(brand + " Snackbar rounds action widths without splitting a short stacked label", async ({ page }) => {
+    const root = await openStory(page, "snackbar--playground", brand, "layout:stacked");
+    const action = root.getByRole("button", { name: "Action" });
+    await expect(action).toHaveCSS("height", "32px");
+    await expect(root.locator("[data-layout]")).toHaveCSS("height", "84px");
+    const long = await openStory(page, "snackbar--playground", brand, "layout:stacked;action.label:" + "A".repeat(90));
+    const button = long.getByRole("button", { name: /^A{90}$/ });
+    expect((await button.boundingBox())!.height).toBeGreaterThan(32);
+    expect(await button.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  });
+}
+
 test("Undo stays available while either focus or hover remains, then restarts the full timer", async ({ page }) => {
   const root = await openStory(page, "snackbar--queue", "mmt");
   await page.clock.install();

@@ -5,6 +5,7 @@
  */
 
 .country {
+  box-sizing: border-box;
   display: flex;
   flex: none;
   align-items: center;
@@ -54,12 +55,20 @@
 
 .code {
   color: var(--_code);
+  position: relative;
+  top: var(--cosmos-field-text-top, 0px);
+  /* Keep the chevron and divider on the same pixel grid as the Figma code frame. */
+  text-rendering: geometricPrecision;
+  width: calc-size(max-content, round(up, size, var(--border-width-1)));
   font-weight: var(--body-large-regular-font-weight);
   font-size: var(--body-large-regular-font-size);
   line-height: var(--body-large-regular-line-height);
   white-space: nowrap;
 }
 
+/* Give the spare fraction to the code. The chevron, end of the native
+ * select and divider then move together while the flag stays in place. */
+.selector, .codeRow, .code { flex-grow: 1; }
 .chevron { color: var(--_chevron); }
 
 /*

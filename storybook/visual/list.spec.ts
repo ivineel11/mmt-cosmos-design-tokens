@@ -3,11 +3,42 @@ import { brands } from "../../dist/web/brands";
 import tokens from "../../dist/web/tokens";
 import { composite, contrast } from "../../scripts/lib/color.mjs";
 import { openStory } from "./openStory";
-import { paint } from "./paint";
+import { layerColor, paint } from "./paint";
 
 const { list, color, opacity } = tokens;
 
 for (const brand of Object.keys(brands)) {
+  test(brand + " List trailing slots match the Figma label widths", async ({ page }) => {
+    const rubik = brand === "goibibo";
+    for (const density of ["compact", "comfortable"]) {
+      const root = await openStory(page, "list--slot-states", brand, "density:" + density);
+      const compact = density === "compact";
+      for (const list of await root.getByRole("list").all()) {
+        const trailing = list.locator('[class*="_trailing_"]');
+        await expect(trailing.nth(1)).toHaveCSS("width", compact ? "28px" : "33px");
+        await expect(trailing.nth(2)).toHaveCSS("width", compact ? "48px" : "61px");
+      }
+      const badge = root.getByRole("list", { name: "Enabled" }).locator('[data-type="text"]');
+      const width = compact ? (rubik ? 40 : 37) : (rubik ? 54 : 50);
+      await expect(badge).toHaveCSS("width", width + "px");
+    }
+  });
+
+  test(brand + " List matches the full frame and preserves compact slot heights", async ({ page }) => {
+    const example = await openStory(page, "list--figma-example", brand);
+    await expect(example.locator("section")).toHaveCSS("width", "360px");
+    await expect(example.locator("section")).toHaveCSS("height", "184px");
+    const slots = await openStory(page, "list--slot-states", brand, "density:compact");
+    const enabled = slots.getByRole("list", { name: "Enabled" });
+    await expect(enabled.locator('[data-type="text"]')).toHaveCSS("height", "16px");
+    await expect(slots.getByRole("list", { name: "Disabled" }).locator('[data-type="text"]')).toHaveCount(0);
+    const meta = enabled.locator('[class*="_meta_"]').first();
+    expect((await meta.boundingBox())!.height).toBe(brand === "goibibo" ? 16 : 18);
+    const toggle = enabled.getByRole("switch");
+    await toggle.click();
+    await expect(toggle).not.toBeChecked();
+  });
+
   test(brand + " List titles and dividers use the widest leading within their own group", async ({ page }) => {
     for (const [density, start, uniform] of [["comfortable", 72, 56], ["compact", 60, 48]] as const) {
       const mixed = await openStory(page, "list--leading-slot", brand, "density:" + density);
@@ -38,7 +69,7 @@ for (const brand of Object.keys(brands)) {
         }
         if (phase === "pressed") await page.mouse.down();
         const amount = Number(opacity[`state-layer-${phase}`]);
-        const bg = composite(list["title-default"], amount, color.canvas);
+        const bg = layerColor(list["title-default"], amount, color.canvas);
         await paint(row, bg, "backgroundColor", color.canvas);
         await paint(row.getByText("Supporting text"), composite(color["text-primary"], amount, list["supporting-text-default"]), "color");
         await paint(row.locator("svg").first(), composite(color["icon-primary"], amount, list["leading-icon-default"]), "color");
@@ -63,6 +94,42 @@ for (const brand of Object.keys(brands)) {
     const link = root.getByRole("link", { name: "Notifications 3 new", exact: true });
     await expect(link.locator('[data-type="text"]')).toHaveAttribute("data-intent", "brand");
     await expect(link.locator('[data-type="text"]')).toHaveAttribute("data-emphasis", "subtle");
+  });
+}
+
+for (const hasTouch of [false, true]) {
+  test.describe(hasTouch ? "high-density touch" : "high-density pointer", () => {
+    test.use({ hasTouch, deviceScaleFactor: 2, viewport: { width: 390, height: 844 } });
+
+    for (const brand of Object.keys(brands)) {
+      test(brand + " List aligns three lines without moving the row or divider", async ({ page }) => {
+        const rubik = brand === "goibibo";
+        for (const density of ["comfortable", "compact"]) {
+          const root = await openStory(page, "list--item-states", brand, "density:" + density);
+          const compact = density === "compact" && !hasTouch;
+          await expect(root.getByRole("list")).toHaveAttribute("data-density", compact ? "compact" : "comfortable");
+          const row = root.locator('[data-lines="3"]').first();
+          const metrics = await row.evaluate(el => {
+            const box = el.getBoundingClientRect();
+            const divider = el.querySelector('[class*="_divider_"]')!.getBoundingClientRect();
+            const lines = Array.from(el.querySelectorAll('[class*="_title_"], [class*="_supporting_"]'));
+            return {
+              height: box.height,
+              dividerBottom: divider.bottom - box.top,
+              tops: lines.map(line => line.getBoundingClientRect().top - box.top),
+            };
+          });
+          const height = compact ? 72 : 92;
+          const title = compact ? (rubik ? 8.5 : 7.5) : (rubik && !hasTouch ? 12 : 11.5);
+          const detail = hasTouch ? (rubik ? 37.5 : 38) : (rubik ? 38.5 : 37.5);
+          expect(metrics).toEqual({
+            height,
+            dividerBottom: height,
+            tops: compact ? [title, 30, 48] : [title, detail, detail + 22],
+          });
+        }
+      });
+    }
   });
 }
 

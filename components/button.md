@@ -140,7 +140,8 @@ The code component also passes through native button attributes such as `onClick
 - **Icons and the spinner are weight 500** (Material Symbols Rounded, grade 0, optical size 24), so their strokes match the Heavy label. In Figma pick them from `Icon 500 / *`, not `Icon / *`, which is weight 300. In React this is built in. SwiftUI and Compose must load the weight 500 glyphs. See [Icon weight](../docs/design-decisions.md#18-icon-weight).
 - **The focus ring** sits 4 px outside the container on every side: a 2 px gap, then the 2 px ring. Its radius is the button radius plus 4, so it stays concentric with the corner.
 - **Label weight** uses `weight.button-label` at every size and in every hierarchy. Keep the family, size and line height from `label/*/bold` and bind the weight to this role. MakeMyTrip and myBiz use Lato Heavy (800). Goibibo uses Rubik SemiBold (600).
-- **Web optical centring.** Browsers draw 12 px Lato half a pixel higher and 14 px Lato half a pixel lower than Figma, so the Small and Medium labels shift by a quarter of `space-3xs`. 16 px text matches.
+- **Web optical centring.** Small Lato labels move down 0.5 px and Medium Lato labels move up 0.5 px. Small Rubik labels stay centred and Medium Rubik labels move down 0.5 px. On touch screens with a coarse primary pointer and at least two device pixels per CSS pixel, Small Lato moves down 1 px and Medium starts centred for both fonts. Apply the [touch WebKit correction](../storybook/README.md#component-rules) to Small and Medium Lato and to Small and Large Rubik where needed. Apply the [3× touch Chromium offsets](../storybook/README.md#touch-alignment) to Medium and Large labels. Icons and spinners stay centred. The half-pixel adjustment is a quarter of `space-3xs`.
+- **Web text width.** Browsers with `calc-size()` round the label width up to a whole CSS pixel. High-density touch browsers without this feature reserve the missing fraction outside the text box and centre the ink in the rounded width. Other browsers use natural text width. The button can still stretch to fill its parent.
 
 ### Side padding
 
@@ -165,7 +166,7 @@ Visible space in px, from the edge to the painted glyph or letter:
 
 ## Color
 
-**Web state layers.** Primary darkens its resting fill under white content. Other hierarchies layer the resting icon or label colour over their existing fill, including transparent and inverse surfaces. Light brand actions also darken the label, icon and Secondary border. [Hover and press](../docs/design-decisions.md#11-opacity-tokens) use 8% and 10% respectively. The tables below document the underlying palette.
+**Web state layers.** Primary darkens its resting fill under white content. Other hierarchies layer the resting icon or label colour over their existing fill, including transparent and inverse surfaces. Light brand actions also darken the label, icon and Secondary border. [Hover and press](../docs/design-decisions.md#11-opacity-tokens) use 8% and 14% respectively. Press uses `button/state-layer-opacity-pressed`. Keyboard focus keeps the resting fill and adds the ring. The tables below document the underlying palette.
 
 The [state layer pilot](../proposals/button-state-layers.md) compares these colours with two overlay treatments in Storybook. The [experimental Figma branch](https://www.figma.com/design/byPBTSedTYOO0AYwmIlncH/branch/8KqtmyPgo21V6WG9BXFnIP/Cosmos-Design-Tokens--Experimental-?node-id=3666-57) uses the Cosmos pilot at 8% hover and 14% press. The tables below describe the shared Button.
 
@@ -240,6 +241,7 @@ Only the brand colours change; destructive red, disabled grey and white labels a
 - **Primary keeps the light fills** (#0088FF, destructive #C10007), so it is the same button on every surface. Only Disabled changes, to a solid #262626 fill with a #737373 label.
 - **Secondary, Tertiary and Text use light brand blue.** Labels sit at step 300 (#83DFFF, destructive #FFA2A2). Icons and outlines sit one step deeper, at 400 (#48BBFF, destructive #FF6467). Hover and pressed get one step lighter each, the mirror of the light surface, where they get darker.
 - **Translucent fills.** The Tertiary fill and the hover and pressed fills of Secondary and Text are a tint colour (`control-brand-inverse` #48BBFF, `control-danger-inverse` #FF6467) drawn at a `button/bg-opacity-*` token, so they work on near-black, navy and photos alike. Disabled fills stay solid (`control-inverse-disabled` #262626).
+  - **Web state layers.** Secondary and Text start transparent. Tertiary starts with the 10% tint. Above that base and the Secondary outline, paint the resting label or icon colour at 8% on hover or 14% on press. Keep the content above both layers. Compositing them separately keeps the tint consistent across dark sections and changing backgrounds.
   - CSS: `color-mix(in srgb, var(--button-bg-tertiary-inverse-default) calc(var(--button-bg-opacity-tertiary-inverse-default) * 100%), transparent)`
   - SwiftUI: `.opacity()` on the fill. Compose: `.copy(alpha = …)`.
   - Figma: the `Tint` layer, whose layer opacity binds the variable.
@@ -366,11 +368,12 @@ The brand blue and the myBiz and Goibibo primaries use the 3:1 floor of the azur
 
 ## Token reference
 
-300 tokens under `component.button` in `tokens/tokens.json`, mirrored 1:1 as `button/*` in the Figma `component` collection:
+301 tokens under `component.button` in `tokens/tokens.json`, mirrored 1:1 as `button/*` in the Figma `component` collection:
 
 | Group | Count |
 |---|---|
 | Fills: `bg-{hierarchy}[-destructive]-{state}`, light and inverse | 64 |
+| Press opacity `state-layer-opacity-pressed` | 1 |
 | Inverse fill opacity: `bg-opacity-*` | 14 |
 | Outlines: `border-{hierarchy}[-destructive]-{state}`, light and inverse | 64 |
 | Labels: `label-{hierarchy}[-destructive]-{state}`, light and inverse | 64 |

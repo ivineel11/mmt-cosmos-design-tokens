@@ -1,21 +1,38 @@
 import { expect, type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
 
-// Match the preview's Google Fonts request with pinned assets. Lato 800 is bundled by Vite.
+// Preserve Fontsource's unicode ranges. Rubik puts ₹ in Latin Extended,
+// so serving Latin alone silently substitutes the system currency glyph.
+const rubik = "node_modules/@fontsource-variable/rubik";
+const rubikCss = readFileSync(rubik + "/index.css", "utf8").replaceAll("Rubik Variable", "Rubik");
+
+/** Exercise the percentage fallback with the browser's real fonts and layout. */
+export async function withoutCalcSize(page: Page) {
+  // Tabs makes the same feature check in its indicator measurement.
+  await page.addInitScript(() => {
+    const supports = CSS.supports.bind(CSS);
+    CSS.supports = (property: string, value?: string) => value === undefined
+      ? !property.includes("calc-size(") && supports(property)
+      : !value.includes("calc-size(") && supports(property, value);
+  });
+  await page.route("**/*.css", async route => {
+    const response = await route.fetch();
+    const body = (await response.text()).replaceAll("calc-size(", "unsupported-size(");
+    await route.fulfill({ response, body });
+  });
+}
+
+export async function serveRubik(page: Page) {
+  await page.route("https://fonts.googleapis.com/css2?family=Rubik:**", route =>
+    route.fulfill({ contentType: "text/css", body: rubikCss }));
+  await page.route(/^https:\/\/fonts\.googleapis\.com\/files\/rubik-[a-z-]+-wght-normal\.woff2$/, route => route.fulfill({
+    path: rubik + new URL(route.request().url()).pathname,
+    headers: { "Access-Control-Allow-Origin": "*" },
+  }));
+}
+
 export async function openStory(page: Page, id: string, brand: string, args = "") {
-  const fonts = [
-    ...[400, 700, 900].map(weight => ({
-      family: "Lato", weight, path: "../docs-site/public/fonts/lato-" + weight + ".woff2",
-    })),
-    { family: "Rubik", weight: "300 900", path: "node_modules/@fontsource-variable/rubik/files/rubik-latin-wght-normal.woff2" },
-  ];
-  const css = fonts.map(({ family, weight }, i) =>
-    `@font-face { font-family: ${family}; font-weight: ${weight}; src: url("https://fonts.gstatic.com/visual-font-${i}.woff2"); }`
-  ).join("\n");
-  await page.route("https://fonts.googleapis.com/**", route =>
-    route.fulfill({ contentType: "text/css", body: css }));
-  for (const [i, font] of fonts.entries()) {
-    await page.route("**/visual-font-" + i + ".woff2", route => route.fulfill({ path: font.path, headers: { "Access-Control-Allow-Origin": "*" } }));
-  }
+  await serveRubik(page);
   await page.goto(`/iframe.html?id=components-${id}&viewMode=story&globals=brand:${brand}&args=${args}`);
   await expect(page.locator("html")).toHaveAttribute("data-brand", brand);
   const root = page.locator("#storybook-root");

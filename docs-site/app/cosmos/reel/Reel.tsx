@@ -91,20 +91,31 @@ function useCueMotion(scene: Scene, cue: number, sequence: number) {
   const sample = useRef<HTMLDivElement>(null);
   const pose = useRef(new Map<HTMLElement, { left: number; width: number }>());
   useLayoutEffect(() => {
-    const selector =
-      scene === "colours"
-        ? ".reel-ramp > div"
-        : scene === "range"
-          ? '[role="slider"], [data-tooltip] > div > span:nth-child(2)'
-          : null;
     const before = pose.current;
     const after = new Map<HTMLElement, { left: number; width: number }>();
     pose.current = after;
-    if (!selector || matchMedia("(prefers-reduced-motion: reduce)").matches)
-      return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const root = sample.current!;
-    for (const el of root.querySelectorAll<HTMLElement>(selector)) {
-      after.set(el, { left: el.offsetLeft, width: el.offsetWidth });
+    if (scene === "colours") {
+      for (const el of root.querySelectorAll<HTMLElement>(".reel-ramp > div")) {
+        after.set(el, { left: el.offsetLeft, width: el.offsetWidth });
+      }
+    } else if (scene === "range") {
+      // Translated thumbs have a constant offsetLeft. The active rail ends
+      // at their centres and retains fractional positions in local CSS px.
+      const rail = root.querySelector<HTMLElement>(
+        "[data-tooltip] > div > span:nth-child(2)",
+      )!;
+      const style = getComputedStyle(rail);
+      const left = parseFloat(style.left);
+      const width = parseFloat(style.width);
+      after.set(rail, { left, width });
+      const thumbs = root.querySelectorAll<HTMLElement>('[role="slider"]');
+      thumbs.forEach((thumb, index) => {
+        after.set(thumb, { left: left + index * width, width: thumb.offsetWidth });
+      });
+    } else {
+      return;
     }
     const animations: Animation[] = [];
     for (const [el, { left, width }] of after) {

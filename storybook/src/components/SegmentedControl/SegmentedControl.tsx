@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { Icon, type IconName } from "../Icon/Icon";
-import "../label-alignment.css";
+import "../label-alignment";
+import "../inline-direction.css";
 import styles from "./SegmentedControl.module.css";
 
 export type SegmentItem = { id: string; label: string; icon?: IconName; disabled?: boolean };
@@ -83,14 +84,19 @@ export function SegmentedControl({ items, value, defaultValue, onChange, size = 
     onChange?.(item.id);
   };
 
-  /** Width of one segment, and the index under a viewport x. */
+  /** Measure both the press and the drag from the first option. */
   const geometry = () => {
     const root = rootRef.current!;
     const rect = root.getBoundingClientRect();
-    const pad = parseFloat(getComputedStyle(root).paddingLeft);
+    const style = getComputedStyle(root);
+    const rtl = style.direction === "rtl";
+    const pad = parseFloat(style.paddingInlineStart);
     const width = (rect.width - 2 * pad) / items.length;
-    const indexAt = (x: number) => Math.min(items.length - 1, Math.max(0, Math.floor((x - rect.left - pad) / width)));
-    return { width, indexAt };
+    const indexAt = (x: number) => {
+      const distance = rtl ? rect.right - x : x - rect.left;
+      return Math.min(items.length - 1, Math.max(0, Math.floor((distance - pad) / width)));
+    };
+    return { width, indexAt, rtl };
   };
 
   const reset = () => {
@@ -128,11 +134,11 @@ export function SegmentedControl({ items, value, defaultValue, onChange, size = 
       if (Math.abs(dx) < DRAG_THRESHOLD) return;
       p.dragging = true;
     }
-    const { width, indexAt } = geometry();
+    const { width, indexAt, rtl } = geometry();
     if (p.onThumb) {
       const min = -selectedIndex * width;
       const max = (items.length - 1 - selectedIndex) * width;
-      const offset = Math.min(max, Math.max(min, dx));
+      const offset = Math.min(max, Math.max(min, rtl ? -dx : dx));
       setDrag(offset);
       setHoverIndex(Math.round(selectedIndex + offset / width));
     } else {
@@ -152,7 +158,9 @@ export function SegmentedControl({ items, value, defaultValue, onChange, size = 
 
   // Radio keyboard behaviour: arrows move and select, wrapping, skipping disabled segments.
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>, start: number) => {
-    const step = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
+    const horizontal = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+    const vertical = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
+    const step = horizontal && getComputedStyle(event.currentTarget).direction === "rtl" ? -horizontal : horizontal || vertical;
     if (!step) return;
     event.preventDefault();
     let index = start;

@@ -25,6 +25,25 @@ async function painted(node: Locator, expected: string, pseudo?: string) {
 
 for (const brand of Object.keys(brands) as BrandId[]) {
   const ink = brands[brand].tokens;
+  test(brand + " mirrors Switch thumbs with the nearest direction regardless of language", async ({ page }) => {
+    const root = await openStory(page, "switch--states", brand);
+    const switches = root.getByRole("switch");
+    await expect(switches).toHaveCount(16);
+    for (const dir of ["rtl", "ltr"]) {
+      await root.evaluate((node, direction) => {
+        node.setAttribute("lang", direction === "rtl" ? "en" : "ar");
+        node.setAttribute("dir", direction);
+      }, dir);
+      const insets = await switches.evaluateAll(nodes => nodes.map(node => {
+        const track = node.getBoundingClientRect();
+        const thumb = node.querySelector("span")!.getBoundingClientRect();
+        const on = node.getAttribute("aria-checked") === "true";
+        return on === (getComputedStyle(node).direction === "rtl") ? thumb.left - track.left : track.right - thumb.right;
+      }));
+      for (const inset of insets) expect(inset).toBeCloseTo(2, 1);
+    }
+  });
+
   test(brand + " applies Combined on the entire List label and focuses just its control", async ({ page }) => {
     const root = await openStory(page, "list--selection", brand);
     const checkbox = root.getByRole("checkbox", { name: "Free cancellation" });

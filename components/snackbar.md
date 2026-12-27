@@ -196,6 +196,10 @@ The same in every Appearance and Intent.
 
 Inline padding is 8 so that 8 + 32 px action + 8 lands exactly on the 48 px min height. A one-line message without an action is also 48 tall, held by the min height, and each extra line adds 20 (two lines: 56). Every variant keeps 8 on the right, where the action or close button meets the edge; the text block adds 8 of its own, so with no control beside it the text still ends 16 from the edge, matching the left. The action adds its own 8 px padding, so its label also ends 16 from the edge. The close glyph is drawn 18.7 from the edge, close to the 16 of the text, because its button and its glyph box both have empty space (see [Optical side padding](../docs/design-decisions.md#17-optical-side-padding)). Stacked puts the 32 px close button 8 from the top and 8 from the right; the icon and text drop a further 4 to start 12 from the top. Below the action row it keeps 8, because the 32 px button already carries its own inner space.
 
+On the web the title, message and action label move together by 0.5 px, up for Lato and down for Rubik. On high-density touch screens centre the text and apply the [touch WebKit correction](../storybook/README.md#component-rules) to Lato where needed. The status icon, controls and focus rings keep their positions.
+
+Where supported, the action rounds its intrinsic width to the nearest pixel for Lato and up to a whole pixel for Rubik. Rubik text starts at the 8 px inset so the rounding remainder falls after the label. Lato keeps the text centred. On high-density touch devices without intrinsic rounding, shift the Rubik action by its rounding remainder. See the [3× touch Chromium offsets](../storybook/README.md#touch-alignment) for the shared vertical adjustment. Other labels can differ from Figma by a pixel because font advances vary by renderer.
+
 ---
 
 ## Color
@@ -218,7 +222,7 @@ Title and message use `text-inverse` (#FFFFFF) on Inverse and `text-primary` (#0
 
 ### Action and close — `snackbar/bg-control-*`, `snackbar/label-control-*`, `snackbar/icon-control-*`
 
-| Tone | Fill: default / hover / pressed | Action label: default / hover / pressed | Close glyph |
+| Tone | Solid palette for existing clients (default / hover / pressed) | Action label: default / hover / pressed | Close glyph |
 |---|---|---|---|
 | Inverse | `control-inverse` / `control-inverse-hover` / `control-inverse-pressed` | `text-link-inverse` #83DFFF in all states | `icon-inverse-secondary` #A1A1A1 |
 | Tinted Neutral | `control` / `control-brand-subtlest` / `control-brand-subtle` (the Text Button pattern) | `text-brand` / `text-on-brand-subtlest-hover` / `-pressed` | `icon-secondary` #525252 |
@@ -227,7 +231,7 @@ Title and message use `text-inverse` (#FFFFFF) on Inverse and `text-primary` (#0
 | Tinted Caution | `control-caution-subtlest` / `-hover` / `-pressed` | `text-caution` / `text-on-caution-subtlest-hover` / `-pressed` | `icon-secondary` |
 | Tinted Danger | `control-danger-subtlest` / `-hover` / `-pressed` | `text-danger` / `text-on-danger-subtlest-hover` / `-pressed` | `icon-secondary` |
 
-At rest, the control fill equals the snackbar fill, so the action reads as text. It is a real colour rather than transparent, so the lint can check the label against it. On Tinted, the action follows the intent colour and darkens one step on hover and press, as the Chip selected label does.
+On the web and in Figma each control mixes its own resting label or icon colour over the snackbar surface. Hover uses `opacity/state-layer-hover` (8%). Press replaces it with `opacity/state-layer-pressed` (10%). At rest and with keyboard focus alone, controls stay transparent so a second rounded edge cannot appear over the surface. The web keeps the darker action labels on Tinted surfaces for contrast. Figma keeps the resting foreground. The action and close button can therefore have different fills on the same snackbar.
 
 The focus ring is `snackbar/focus-ring` (`border-focus`, #0088FF) on both appearances.
 
@@ -243,15 +247,15 @@ This component added four semantic roles: **`color.icon-info-inverse`**, **`colo
 |---|---|---|---|
 | Inverse text #FFFFFF on #0A0A0A | 19.79:1 | 4.5:1 (1.4.3) | Pass |
 | Inverse status icons on #0A0A0A (lowest: danger #FF6467) | 6.85:1 | 3:1 (1.4.11) | Pass |
-| Inverse action #83DFFF on rest / hover / pressed | 13.16 / 11.92 / 10.06:1 | 4.5:1 | Pass |
-| Inverse close #A1A1A1, lowest (on pressed #262626) | 5.85:1 | 3:1 | Pass |
+| Inverse action #83DFFF on rest / hover / pressed | 13.16 / 11.61 / 11.13:1 | 4.5:1 | Pass |
+| Inverse close #A1A1A1, lowest (on pressed #191919) | 6.80:1 | 3:1 | Pass |
 | Tinted text #0A0A0A, lowest (on #FEF2F2) | 18.09:1 | 4.5:1 | Pass |
 | Tinted status icons, lowest (info #0088FF on #EDFAFF) | 3.30:1 | 3:1 | Pass |
 | Tinted action at rest, lowest (info #0088FF on #EDFAFF) | 3.30:1 | 3:1 (azure exception) | Pass |
 | Tinted action at rest, lowest outside azure (success #008236 on #F0FDF4) | 4.72:1 | 4.5:1 | Pass |
-| Tinted action hover, lowest (info #0868C5 on #D6F3FF) | 4.77:1 | 3:1 (azure exception) | Pass |
-| Tinted action pressed, lowest (info #0D589B on #B5EAFF) | 5.60:1 | 3:1 (azure exception) | Pass |
-| Tinted close #525252, lowest (on #FFC9C9) | 5.37:1 | 3:1 | Pass |
+| Tinted action hover, lowest (info #0868C5 on #DAF1FF) | 4.74:1 | 3:1 (azure exception) | Pass |
+| Tinted action pressed, lowest (info #0D589B on #D5EFFF) | 6.10:1 | 3:1 (azure exception) | Pass |
+| Tinted close #525252, lowest (on #ECE1E1) | 6.11:1 | 3:1 | Pass |
 | Focus ring #0088FF on #0A0A0A / lowest tint (#FEF2F2) | 5.62 / 3.21:1 | 3:1 | Pass |
 | Tinted border on its tint (lowest: caution) | 1.28:1 | – | Decorative; see below |
 

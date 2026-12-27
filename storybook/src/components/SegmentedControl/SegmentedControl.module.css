@@ -74,21 +74,44 @@
 }
 
 .thumb {
+  composes: fill from "../StateLayerFill.module.css";
+  --_fill-ink: var(--_thumb-ink);
+  --_fill-amount: var(--_thumb-layer);
+  --_fill-base: var(--_thumb);
   position: absolute;
   top: var(--segmented-control-track-padding);
   bottom: var(--segmented-control-track-padding);
-  left: var(--segmented-control-track-padding);
+  inset-inline-start: var(--segmented-control-track-padding);
   width: calc((100% - 2 * var(--segmented-control-track-padding)) / var(--_count));
   border-radius: var(--_thumb-radius);
-  background: color-mix(in srgb, var(--_thumb-ink) var(--_thumb-layer), var(--_thumb));
-  box-shadow: var(--_thumb-shadow, 0 0 transparent), inset 0 0 0 var(--segmented-control-tinted-thumb-border-width) var(--_thumb-border, transparent);
-  translate: calc(var(--_index) * 100% + var(--_drag, 0px)) 0;
+  box-shadow: var(--_thumb-shadow, none);
+  translate: calc(var(--cosmos-inline-sign, 1) * (var(--_index) * 100% + var(--_drag, 0px))) 0;
   scale: var(--_scale, 1);
   transition:
     translate var(--segmented-control-thumb-spring),
     scale var(--segmented-control-press-duration) var(--segmented-control-press-easing),
     background-color var(--segmented-control-press-duration) var(--segmented-control-press-easing);
   pointer-events: none;
+}
+.root[data-style="neutral"] .thumb[data-disabled="false"] { background-color: var(--_layer-fill); }
+
+/* An inset shadow snaps the outline to device pixels. Paint past the slot
+ * by one stroke, then clip both edges at the actual fractional width.
+ * The thumb itself keeps the same size for sliding and dragging. */
+.root:not([data-style="neutral"]) .thumb[data-disabled="false"]::before,
+.root[data-style="tinted"] .thumb[data-disabled="false"]::after {
+  --_stroke: var(--segmented-control-tinted-thumb-border-width);
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--_stroke));
+  clip-path: inset(var(--_stroke) round var(--_thumb-radius));
+  background-color: var(--_thumb-border, var(--_layer-fill));
+  transition: background-color var(--segmented-control-press-duration) var(--segmented-control-press-easing);
+}
+.root[data-style="tinted"] .thumb[data-disabled="false"]::after {
+  inset: 0;
+  clip-path: inset(var(--_stroke) round calc(var(--_thumb-radius) - var(--_stroke)));
+  background-color: var(--_layer-fill);
 }
 .root[data-thumb-pressed="true"] .thumb {
   --_scale: 0.95;
@@ -134,6 +157,11 @@
   font-size: var(--label-small-bold-font-size);
   line-height: var(--label-small-bold-line-height);
 }
+/* Five Medium segments leave only 30 px for text on a 320 px track.
+ * Use the compact inset so the default labels fit in both brand fonts. */
+.root[data-size="medium"]:has(.segment:nth-of-type(5)) .segment {
+  padding-inline: var(--segmented-control-segment-padding-x-sm);
+}
 /* Hit area at least 48 tall, centred on the track. */
 .segment::after {
   content: "";
@@ -144,14 +172,43 @@
   height: max(100%, var(--segmented-control-min-touch-target));
   transform: translateY(-50%);
 }
-.label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Centre the whole-pixel text frame, then start the glyphs at its leading
+ * edge. A long label still shrinks inside the equal-width segment. */
+.label {
+  width: calc-size(max-content, round(up, size, var(--border-width-1)));
+  text-align: start;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
-/* Small is centred by flex. Keep Medium's existing baseline and apply the
- * half-pixel correction after layout so rounding cannot move the icon or thumb. */
+/* Shift only the text after layout so neither the icon nor the thumb moves. */
+.root[data-size="small"] .label {
+  position: relative;
+  top: var(--cosmos-leading-lift, 0px);
+  translate: var(--cosmos-segment-translate-12, none);
+}
 .root[data-size="medium"] .label {
   position: relative;
   top: calc(var(--space-3xs) / -4);
-  translate: var(--cosmos-label-translate-14, 0 calc(var(--space-3xs) / -4));
+  translate: var(--cosmos-segment-translate-14, 0 calc(var(--space-3xs) / -4));
+}
+
+/* Older touch Chromium can round the label's own width in a transform.
+ * Move the text by half the unused fraction toward the leading edge.
+ * Keep the icon gap intact and leave WebKit's text positioning alone. */
+@media (pointer: coarse) and (min-resolution: 2dppx) {
+  @supports (translate: round(up, 100%, 1%)) and (not (width: calc-size(max-content, round(up, size, 1%)))) and (not (-webkit-touch-callout: none)) {
+    .label:only-child, .root[data-hide-icons="true"] .label {
+      --_shift: calc((100% - round(up, 100%, var(--border-width-1))) / 2);
+      transform: translateX(calc(var(--cosmos-inline-sign, 1) * var(--_shift)));
+    }
+    .root[data-size="medium"] .label {
+      top: 0;
+      translate: 0 calc(var(--space-3xs) / -4);
+    }
+  }
 }
 
 .icon { color: color-mix(in srgb, var(--color-icon-primary) var(--_segment-layer), var(--_icon)); flex: none; }

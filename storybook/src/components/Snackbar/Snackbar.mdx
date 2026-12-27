@@ -10,6 +10,10 @@ A brief, non-blocking message about something the app just did or could not do: 
 <Canvas of={Stories.Playground} />
 <Controls of={Stories.Playground} />
 
+## Control feedback
+
+Each control tints the surface with its resting text or icon colour. Hover uses 8% and press uses 10%. Keyboard focus alone shows the ring. The web keeps darker action labels on light surfaces for contrast.
+
 ## Under test: state layers
 
 Compare the action and close button on inverse and tinted surfaces. The examples stay open while you test each control. Start with 8% hover and 10% press.

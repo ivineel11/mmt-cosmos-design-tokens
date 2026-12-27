@@ -6,7 +6,7 @@ import { Icon, type IconName } from "../Icon/Icon";
 import { Radio } from "../Radio/Radio";
 import { Switch } from "../Switch/Switch";
 import glyph from "../MaterialGlyph.module.css";
-import "../label-alignment.css";
+import "../label-alignment";
 import styles from "./List.module.css";
 
 type Density = "comfortable" | "compact";
@@ -148,6 +148,7 @@ export function ListItem({ title, supportingText, thirdLine, leading, reserveIma
         trail = (
           <>
             <Badge type={type} count={count} label={label} size={compact ? "small" : "medium"}
+              className={type === "text" ? styles.statusBadge : undefined}
               intent={intent ?? (type === "text" ? "brand" : "danger")}
               emphasis={emphasis ?? (type === "text" ? "subtle" : "strong")} aria-hidden="true" />
             <span className={styles.status}>{accessibilityLabel || status}</span>

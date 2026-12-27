@@ -1,6 +1,7 @@
 import { expect, test, type Locator } from "@playwright/test";
 import { brands } from "../../dist/web/brands";
-import { openStory } from "./openStory";
+import tokens from "../../dist/web/tokens";
+import { openStory, withoutCalcSize } from "./openStory";
 
 async function caretGeometry(bubble: Locator) {
   return bubble.evaluate(node => {
@@ -17,17 +18,169 @@ async function caretGeometry(bubble: Locator) {
   });
 }
 
+test.describe("high-density Tooltip outline", () => {
+  test.use({ deviceScaleFactor: 3, viewport: { width: 880, height: 600 } });
+
+  test("Info carets cover the bubble border and keep both diagonal edges", async ({ page }) => {
+    const root = await openStory(page, "tooltip--side-and-caret", "mmt", "surface:info");
+    const bubbles = root.locator('[data-caret="center"]');
+    await expect(bubbles).toHaveCount(4);
+    const png = await page.screenshot({ scale: "device" });
+    const samples = await bubbles.evaluateAll(async (nodes, data) => {
+      const image = new Image();
+      image.src = "data:image/png;base64," + data;
+      await image.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const ctx = canvas.getContext("2d")!;
+      ctx.drawImage(image, 0, 0);
+      return nodes.map(node => {
+        const side = node.getAttribute("data-side");
+        const box = node.getBoundingClientRect();
+        const dx = side === "left" ? 1 : side === "right" ? -1 : 0;
+        const dy = side === "top" ? 1 : side === "bottom" ? -1 : 0;
+        const x = box.left + (1 + dx) * box.width / 2;
+        const y = box.top + (1 + dy) * box.height / 2;
+        // Sample along the centreline, then across both sides of the triangle.
+        const pixel = (depth: number, across: number) => {
+          const px = Math.floor((x + depth * dx + across * dy) * devicePixelRatio);
+          const py = Math.floor((y + depth * dy + across * dx) * devicePixelRatio);
+          const rgb = ctx.getImageData(px, py, 1, 1).data;
+          return "#" + Array.from(rgb.slice(0, 3), c => c.toString(16).padStart(2, "0")).join("");
+        };
+        return {
+          side,
+          centre: [-1.5, -0.5, 0.5, 1.5, 2.5, 3.5].map(d => pixel(d, 0)),
+          outline: [-3.25, 3.25].map(a => pixel(2, a)),
+        };
+      });
+    }, png.toString("base64"));
+    for (const { side, centre, outline } of samples) {
+      expect(centre, side!).toEqual(Array(6).fill(tokens.tooltip["bg-info"].toLowerCase()));
+      expect(outline, side!).toEqual(Array(2).fill(tokens.tooltip["border-info"].toLowerCase()));
+    }
+  });
+});
+
 for (const brand of Object.keys(brands)) {
+  test(`${brand} · Plain Tooltip and Rich actions match the Figma label widths`, async ({ page }) => {
+    const rubik = brand === "goibibo";
+    const plain = await openStory(page, "tooltip--playground", brand, "label:Label");
+    await expect(plain.getByRole("tooltip")).toHaveCSS("width", rubik ? "55px" : "53px");
+    const rich = await openStory(page, "tooltip--figma-example", brand,
+      "primaryAction.label:Action;secondaryAction.label:Action");
+    const actions = rich.getByRole("button", { name: "Action", exact: true });
+    await expect(actions).toHaveCount(2);
+    for (const action of await actions.all()) await expect(action).toHaveCSS("width", rubik ? "55px" : "52px");
+  });
+
+  test(`${brand} · Rich actions round independently without calc-size`, async ({ page }) => {
+    await withoutCalcSize(page);
+    const root = await openStory(page, "tooltip--playground", brand,
+      "type:rich;secondaryAction.label:Secondary;primaryAction.label:Primary");
+    const bubble = root.getByRole("dialog");
+    const buttons = bubble.getByRole("button", { name: /^(Secondary|Primary)$/ });
+    await expect(buttons).toHaveCount(2);
+    const check = async () => {
+      await expect.poll(() => buttons.evaluateAll(nodes => nodes.every(button => {
+        const span = button.querySelector("span")!;
+        return button.getBoundingClientRect().width === Math.ceil(span.getBoundingClientRect().width) + 16;
+      }))).toBe(true);
+      const [first, last] = await buttons.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().toJSON()));
+      const frame = (await bubble.boundingBox())!;
+      expect(first.y).toBe(last.y);
+      expect(Math.max(first.left, last.left) - Math.min(first.right, last.right)).toBe(8);
+      expect(frame.width).toBe(first.width + last.width + 24);
+    };
+    await check();
+    await root.evaluate(node => {
+      node.setAttribute("dir", "rtl");
+      node.dataset.brand = node.ownerDocument.documentElement.dataset.brand === "goibibo" ? "mmt" : "goibibo";
+    });
+    await page.evaluate(async () => { document.body.getBoundingClientRect(); await document.fonts.ready; });
+    await check();
+  });
+
+  test(`${brand} · short actions and Close have separate 48 px targets`, async ({ page }) => {
+    const root = await openStory(page, "tooltip--playground", brand,
+      "type:rich;title:;message:Save;secondaryAction.label:No;primaryAction.label:OK");
+    const dialog = root.getByRole("dialog");
+    const first = dialog.getByRole("button", { name: "No" });
+    const last = dialog.getByRole("button", { name: "OK" });
+    const close = dialog.getByRole("button", { name: "Close" });
+    for (const dir of ["ltr", "rtl"]) {
+      await root.evaluate((node, value) => node.setAttribute("dir", value), dir);
+      const a = (await first.boundingBox())!, b = (await last.boundingBox())!, c = (await close.boundingBox())!;
+      const middle = (a.x + a.width / 2 + b.x + b.width / 2) / 2;
+      const direction = dir === "ltr" ? 1 : -1;
+      // Test both sides of the seam, including the far edges of the touch extensions.
+      for (const [button, side] of [[first, -1], [last, 1]] as const) {
+        for (const offset of [1, 47]) {
+          const point = { x: middle + direction * side * offset, y: b.y + b.height / 2 };
+          expect(await button.evaluate((node, p) => document.elementFromPoint(p.x, p.y)?.closest("button") === node, point)).toBe(true);
+        }
+      }
+      expect(b.y + b.height / 2 - c.y - c.height / 2).toBeGreaterThanOrEqual(48);
+      await last.focus();
+      await expect(last).toHaveCSS("outline-width", "2px");
+    }
+  });
+
+  test(`${brand} · Plain Tooltip rounds its visible width and keeps the caret aimed without calc-size`, async ({ page }) => {
+    await withoutCalcSize(page);
+    const root = await openStory(page, "tooltip--placement", brand, "side:top;caret:center;label:Label");
+    const trigger = root.getByRole("button");
+    const bubble = page.getByRole("tooltip");
+    await trigger.focus();
+    await expect(bubble).toBeVisible();
+    for (const direction of ["ltr", "rtl"]) {
+      await root.evaluate((node, dir) => node.setAttribute("dir", dir), direction);
+      await expect(bubble).toHaveCSS("direction", direction);
+      await expect.poll(async () => {
+        const box = (await bubble.boundingBox())!;
+        const anchor = (await trigger.boundingBox())!;
+        const { offset } = await caretGeometry(bubble);
+        return [Number.isInteger(box.width), Math.abs(box.x + offset - anchor.x - anchor.width / 2) < 0.05];
+      }).toEqual([true, true]);
+    }
+    await trigger.press("Escape");
+    await expect(bubble).toBeHidden();
+    await expect(trigger).toBeFocused();
+    const long = await openStory(page, "tooltip--playground", brand, "label:International%20booking%20with%20two%20connecting%20flights%20and%20extra%20baggage");
+    const help = long.getByRole("tooltip");
+    await expect(help).toHaveCSS("width", "240px");
+    expect((await help.boundingBox())!.height).toBeGreaterThan(32);
+  });
+
+  test(`${brand} · the Rich Figma example keeps the design width without changing the Playground`, async ({ page }) => {
+    const preview = await openStory(page, "tooltip--figma-example", brand);
+    const dialog = preview.getByRole("dialog");
+    await expect(dialog).toHaveCSS("width", "320px");
+    await expect(dialog.getByRole("button", { name: "Primary" })).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Secondary" })).toBeVisible();
+    await page.setViewportSize({ width: 260, height: 640 });
+    expect((await dialog.boundingBox())!.width).toBeLessThanOrEqual(244);
+    await page.setViewportSize({ width: 390, height: 844 });
+    const playground = await openStory(page, "tooltip--playground", brand, "type:rich;primaryAction.label:Primary;secondaryAction.label:Secondary");
+    expect((await playground.getByRole("dialog").boundingBox())!.width).toBeLessThan(320);
+  });
+
   test(`${brand} · Start and End stay ordered on all four Tooltip edges`, async ({ page }) => {
     const root = await openStory(page, "tooltip--side-and-caret", brand);
-    for (const side of ["left", "right", "top", "bottom"]) {
-      const row = root.locator(`[data-side="${side}"]`);
-      for (const caret of ["start", "center", "end"]) {
-        const { offset, length } = await caretGeometry(row.and(page.locator(`[data-caret="${caret}"]`)));
-        const start = side === "left" || side === "right" ? 14 : 18;
-        expect(offset).toBeCloseTo(caret === "start" ? start : caret === "end" ? length - start : length / 2, 1);
+    for (const dir of ["ltr", "rtl"]) {
+      await root.evaluate((node, direction) => node.setAttribute("dir", direction), dir);
+      for (const side of ["left", "right", "top", "bottom"]) {
+        const row = root.locator(`[data-side="${side}"]`);
+        const horizontal = side === "top" || side === "bottom";
+        for (const caret of ["start", "center", "end"]) {
+          const { offset, length } = await caretGeometry(row.and(page.locator(`[data-caret="${caret}"]`)));
+          const fromStart = horizontal && dir === "rtl" ? length - offset : offset;
+          const inset = horizontal ? 18 : 14;
+          expect(fromStart).toBeCloseTo(caret === "start" ? inset : caret === "end" ? length - inset : length / 2, 1);
+        }
+        await expect(row.and(page.locator('[data-caret="none"]')).locator('[aria-hidden="true"]')).toBeHidden();
       }
-      await expect(row.and(page.locator('[data-caret="none"]')).locator('[aria-hidden="true"]')).toBeHidden();
     }
   });
 
@@ -132,6 +285,38 @@ test("one Rich action stays at the trailing edge and omitting both removes the f
   const box = (await dialog.boundingBox())!;
   // The message has a 0.5 px optical shift within its 12 px bottom inset.
   expect(box.y + box.height - message.y - message.height).toBeCloseTo(11.5, 1);
+});
+
+test("a floating Rich footer resizes on brand changes without losing focus", async ({ page }) => {
+  await withoutCalcSize(page);
+  const root = await openStory(page, "tooltip--placement", "mmt",
+    "type:rich;secondaryAction.label:Secondary;primaryAction.label:Primary");
+  const trigger = root.getByRole("button");
+  const bubble = page.getByRole("dialog");
+  await trigger.press("Enter");
+  await expect(bubble).toBeFocused();
+  const first = bubble.getByRole("button", { name: "Secondary" });
+  const last = bubble.getByRole("button", { name: "Primary" });
+  await page.keyboard.press("Tab");
+  for (const brand of ["mmt", "goibibo", "mybiz"]) {
+    await root.evaluate((node, name) => {
+      node.dataset.brand = name;
+      node.setAttribute("dir", name === "goibibo" ? "rtl" : "ltr");
+    }, brand);
+    await expect(bubble).toHaveCSS("font-family", brand === "goibibo" ? /^Rubik/ : /^Lato/);
+    await page.evaluate(() => document.fonts.ready);
+    await expect.poll(async () => {
+      const a = (await first.boundingBox())!, b = (await last.boundingBox())!;
+      const frame = (await bubble.boundingBox())!;
+      return [a.width, b.width].every(Number.isInteger) &&
+        Math.abs(frame.width - a.width - b.width - 24) < 0.01 &&
+        (brand === "goibibo" ? a.x > b.x : b.x > a.x);
+    }).toBe(true);
+    await expect(first).toBeFocused();
+  }
+  await first.press("Enter");
+  await expect(bubble).toBeHidden();
+  await expect(trigger).toBeFocused();
 });
 
 test("a floating Tooltip mirrors a short edge and follows nested brand changes", async ({ page }) => {

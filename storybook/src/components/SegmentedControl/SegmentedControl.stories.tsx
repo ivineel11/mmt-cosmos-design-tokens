@@ -69,7 +69,7 @@ export const Availability: Story = {
 export const Segments: Story = {
   decorators: narrow,
   render: (args) => (
-    <div style={{ display: "grid", gap: "var(--space-xl)" }}>
+    <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "var(--space-xl)" }}>
       {[2, 3, 4, 5].map((count) => (
         <SegmentedControl key={count} {...args} items={placeholder(count)} aria-label={`${count} segments`} />
       ))}

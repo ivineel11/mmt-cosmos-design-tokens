@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { Icon, type IconName } from "../Icon/Icon";
 import { usePresence } from "../presence";
 import { followAnchor, type Placement } from "./placement";
-import "../label-alignment.css";
+import "../label-alignment";
 import styles from "./Menu.module.css";
 
 export type MenuEntry =
@@ -350,6 +350,7 @@ function Panel({ id, labelledBy, getAnchor, placement, items, density, touch, ho
             activate(entry, true, radio);
           }
         }}
+        onPointerLeave={cancelHover}
         onPointerMove={(event) => {
           if (touch || event.pointerType === "touch") return;
           // The pointer and the keyboard share one highlight.
@@ -393,7 +394,6 @@ function Panel({ id, labelledBy, getAnchor, placement, items, density, touch, ho
         data-exiting={exiting || undefined}
         inert={exiting || undefined}
         onPointerEnter={cancelHover}
-        onPointerLeave={submenu ? undefined : cancelHover}
         onPointerMove={(event) => {
           // Programmatic focus can retain :focus-visible after arrow navigation.
           if (!touch && event.pointerType !== "touch" && !event.currentTarget.hasAttribute("data-pointer")) {

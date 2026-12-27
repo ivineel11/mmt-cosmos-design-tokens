@@ -3,6 +3,7 @@
 
 /* The docs site is styled with the tokens it documents. */
 :root {
+  --font-lato: var(--font-family-lato);
   --page-max: 1080px;
   --sidebar-width: 268px;
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
@@ -16,8 +17,7 @@ html {
 body {
   background: var(--color-canvas);
   color: var(--color-text-primary);
-  /* --font-lato is the self-hosted face; --font-family-lato is the token value. */
-  font-family: var(--font-lato), var(--font-family-lato), system-ui, sans-serif;
+  font-family: var(--font-lato), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 

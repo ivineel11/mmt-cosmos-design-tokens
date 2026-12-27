@@ -5,6 +5,7 @@
  */
 
 .root {
+  composes: fill from "../StateLayerFill.module.css";
   --_track-w: var(--switch-track-width-md);
   --_track-h: var(--switch-track-height-md);
   --_thumb: var(--switch-thumb-size-md);
@@ -52,7 +53,10 @@
 .root[aria-checked="true"] { --_track: var(--switch-track-on-default); --_icon: var(--switch-icon-on-default); }
 .root:enabled {
   --_strength: 0%;
-  background: color-mix(in srgb, var(--color-control-inverse) var(--_strength), var(--_track));
+  --_fill-base: var(--_track);
+  --_fill-ink: var(--color-control-inverse);
+  --_fill-amount: var(--_strength);
+  background: var(--_layer-fill);
   --_glyph-ink: color-mix(in srgb, var(--color-icon-primary) var(--_strength), var(--_icon));
 }
 @media (hover: hover) {
@@ -80,8 +84,10 @@
 }
 
 /* Travel = track width - thumb - 2 x inset. Mirrors in right-to-left layouts. */
-.root[aria-checked="true"] .thumb { transform: translateX(calc(var(--_track-w) - var(--_thumb) - 2 * var(--switch-thumb-inset))); }
-.root[aria-checked="true"]:dir(rtl) .thumb { transform: translateX(calc(-1 * (var(--_track-w) - var(--_thumb) - 2 * var(--switch-thumb-inset)))); }
+.root[aria-checked="true"] .thumb {
+  --_travel: calc(var(--_track-w) - var(--_thumb) - 2 * var(--switch-thumb-inset));
+  transform: translateX(calc(var(--cosmos-inline-sign, 1) * var(--_travel)));
+}
 
 @media (prefers-reduced-motion: reduce) {
   .thumb { transition: color var(--switch-color-duration) var(--switch-color-easing); }

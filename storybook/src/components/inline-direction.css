@@ -1,0 +1,5 @@
+/* Translate along the inline axis using the nearest explicit direction.
+ * Both production builds rewrite :dir(rtl) as a language check, which
+ * misplaces English content in RTL layouts and Arabic content in LTR. */
+[dir="ltr" i] { --cosmos-inline-sign: 1; }
+[dir="rtl" i] { --cosmos-inline-sign: -1; }

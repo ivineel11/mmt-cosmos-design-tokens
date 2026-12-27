@@ -1,5 +1,6 @@
 import { expect, test, type Locator } from "@playwright/test";
 import records from "../data/tokens.json";
+import { fillRgba } from "./fill-rgba";
 import { componentColourCount, semanticColourCount } from "./token-counts";
 
 test("Phone palette labels meet contrast on every opaque shade", async ({
@@ -107,16 +108,15 @@ test("Colours opens with the spectrum and measured role pairs across brands", as
   await expect(panel).toBeHidden();
   const exampleBrand = page.getByRole("combobox", { name: "Example brand" });
   await expect(exampleBrand).toHaveText("myBiz");
-  await expect(page.locator(".cg-colour-sample button")).toHaveCSS(
-    "background-color",
-    "rgb(255, 73, 41)",
-  );
+  const sample = page.locator(".cg-colour-sample button");
+  await expect.poll(() => fillRgba(sample)).toEqual([255, 73, 41, 255]);
   await exampleBrand.press("Enter");
   await expect(page.getByRole("option", { name: "myBiz" })).toBeFocused();
   await page.keyboard.press("ArrowDown");
   await expect(page.getByRole("option", { name: "Goibibo" })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(brand).toHaveText("Goibibo");
+  await expect.poll(() => fillRgba(sample)).toEqual([244, 89, 0, 255]);
   await expect(rows.first()).toContainText("3.35:1");
   await expect(page.locator(".cg-colour-example")).toContainText(
     "color.thunderbird.600",

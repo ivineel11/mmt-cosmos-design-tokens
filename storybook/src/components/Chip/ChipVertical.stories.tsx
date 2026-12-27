@@ -3,6 +3,7 @@ import { useState } from "react";
 import { ICON_NAMES } from "../Icon/paths";
 import { Canvas, Matrix, useRovingRadio } from "../storybook-helpers";
 import { ChipVertical } from "./ChipVertical";
+import chip from "./Chip.module.css";
 import photo from "./sample-photo.jpg";
 
 const iconControl = { control: "select", options: [undefined, ...ICON_NAMES] } as const;
@@ -91,7 +92,7 @@ function Airlines() {
   const [value, setValue] = useState<(typeof options)[number]>("IndiGo");
   const onKeyDown = useRovingRadio(options, value, setValue);
   return (
-    <div role="radiogroup" aria-label="Airline" style={{ display: "flex", gap: "var(--space-xs)", flexWrap: "wrap" }}>
+    <div role="radiogroup" aria-label="Airline" className={chip.row}>
       {options.map((option) => (
         <ChipVertical key={option} label={option} leading="image" image={photo} secondaryText={fares[option]} selected={value === option} tabIndex={value === option ? 0 : -1} onKeyDown={onKeyDown} onSelectedChange={() => setValue(option)} />
       ))}
@@ -106,7 +107,7 @@ export const Examples: Story = {
       <Canvas>
         <div style={{ display: "grid", gap: "var(--space-xl)" }}>
           <TripType />
-          <div style={{ display: "flex", gap: "var(--space-xs)", flexWrap: "wrap" }}>
+          <div role="group" aria-label="Trip details" className={chip.row}>
             <ChipVertical label="Economy" leading="none" secondaryText="Rs 4,532" labelTrailingIcon="chevron-down" selected selectionRole="none" aria-haspopup="menu" />
             <ChipVertical label="Fri, 12 Dec" leading="none" secondaryText="Rs 4,532" selected selectionRole="toggle" />
             <ChipVertical label="Goa" leading="image" image={photo} imageShape="square" secondaryText="From Rs 3,899" selectionRole="toggle" />

@@ -9,27 +9,49 @@ function place(panel: HTMLElement, anchor: HTMLElement, placement: Placement) {
   const margin = parseFloat(style.getPropertyValue("--space-xs"));
   const rtl = style.direction === "rtl";
   const width = panel.offsetWidth;
+  const height = panel.scrollHeight + panel.offsetHeight - panel.clientHeight;
+  const inset = parseFloat(style.paddingTop) + parseFloat(style.borderTopWidth);
+  let verticalAnchor: DOMRect | null = a;
+  let originRight: boolean;
   let left: number;
-  let top: number;
-  let origin: string;
+
   if (placement === "right-start") {
-    const right = vw - margin - a.right - gap;
-    const leftRoom = a.left - margin - gap;
-    const openRight = rtl ? leftRoom < width && right > leftRoom : right >= width || right > leftRoom;
+    const right = vw - margin - a.right;
+    const leftRoom = a.left - margin;
+    const openRight = rtl
+      ? leftRoom < width + gap && right > leftRoom
+      : right >= width + gap || right > leftRoom;
+    originRight = !openRight;
     left = openRight ? a.right + gap : a.left - gap - width;
-    top = a.top - parseFloat(style.paddingTop) - parseFloat(style.borderTopWidth);
-    origin = openRight ? "top left" : "top right";
+    verticalAnchor = null;
+
+    // Never open a command underneath a hovered chevron if it can be avoided.
+    // Clear the whole menu first. On short screens keep the opening row visible.
+    if (Math.max(right, leftRoom) < width) {
+      const room = (box: DOMRect) => Math.max(vh - box.bottom, box.top) - margin - gap;
+      const parent = anchor.closest("[data-cosmos-menu]")?.getBoundingClientRect();
+      const first = panel.querySelector<HTMLElement>('[role^="menuitem"]');
+      if (parent && room(parent) >= height) verticalAnchor = parent;
+      else if (room(a) >= (first?.offsetHeight ?? 0) + 2 * inset) verticalAnchor = a;
+    }
   } else {
-    const end = (placement === "bottom-end") !== rtl;
-    const below = vh - margin - a.bottom - gap;
-    const above = a.top - margin - gap;
-    const height = panel.scrollHeight + panel.offsetHeight - panel.clientHeight;
-    const down = below >= height || below >= above;
-    panel.style.maxHeight = Math.max(0, down ? below : above) + "px";
-    left = end ? a.right - width : a.left;
-    top = down ? a.bottom + gap : a.top - gap - panel.offsetHeight;
-    origin = `${down ? "top" : "bottom"} ${end ? "right" : "left"}`;
+    originRight = (placement === "bottom-end") !== rtl;
+    left = originRight ? a.right - width : a.left;
   }
+
+  let top: number;
+  let down = true;
+  if (verticalAnchor) {
+    const below = vh - margin - verticalAnchor.bottom - gap;
+    const above = verticalAnchor.top - margin - gap;
+    down = below >= height || below >= above;
+    panel.style.maxHeight = Math.max(0, down ? below : above) + "px";
+    top = down ? verticalAnchor.bottom + gap : verticalAnchor.top - gap - panel.offsetHeight;
+  } else {
+    panel.style.maxHeight = "";
+    top = a.top - inset;
+  }
+  const origin = `${down ? "top" : "bottom"} ${originRight ? "right" : "left"}`;
   panel.style.left = Math.max(margin, Math.min(left, vw - margin - width)) + "px";
   panel.style.top = Math.max(margin, Math.min(top, vh - margin - panel.offsetHeight)) + "px";
   panel.style.setProperty("--_origin", origin);

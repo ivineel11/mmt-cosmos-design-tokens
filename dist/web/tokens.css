@@ -1073,6 +1073,7 @@
   --opacity-scale-5: 0.05;
   --opacity-scale-8: 0.08;
   --opacity-scale-10: 0.1;
+  --opacity-scale-14: 0.14;
   --opacity-scale-15: 0.15;
   --opacity-scale-16: 0.16;
   --opacity-scale-20: 0.2;
@@ -1394,6 +1395,8 @@
   --opacity-8: 0.08;
   /** Barely-there tint, the Material focus and pressed weight. On a control, use state-layer-focus or state-layer-pressed, which alias this step; this raw step is for non-control surfaces that need the same weight. */
   --opacity-10: 0.1;
+  /** Stronger press tint for Button and Chip state layers. Use opacity.state-layer-pressed for the standard press treatment on other controls. */
+  --opacity-14: 0.14;
   /** Light tint — a subtle wash over a surface, or a separator that should read softer than border-subtle. Prefer a role token when one describes the job; ramp steps are for the one-off dimming the roles do not cover. */
   --opacity-15: 0.15;
   /** Light tint, the Material dragged weight. On a control, use state-layer-dragged, which aliases this step; this raw step is for non-control surfaces that need the same weight. */
@@ -1490,6 +1493,8 @@
   --spring-smooth: 590ms linear(0, 0.029, 0.099, 0.189, 0.286, 0.382, 0.471, 0.553, 0.625, 0.688, 0.742, 0.787, 0.826, 0.858, 0.884, 0.906, 0.924, 0.939, 0.951, 0.961, 0.968, 0.975, 0.98, 0.984, 0.987, 0.99, 0.992, 0.994, 0.995, 0.996, 0.997, 0.997, 0.998, 0.998, 0.999, 1);
   /** Playful spring with visible overshoot, for rare moments only, such as a drag-to-dismiss release or a success confirmation. Routine controls use spring.snappy or spring.smooth. */
   --spring-bouncy: 780ms linear(0, 0.02, 0.07, 0.142, 0.227, 0.317, 0.409, 0.498, 0.581, 0.658, 0.727, 0.788, 0.84, 0.884, 0.921, 0.95, 0.974, 0.992, 1.006, 1.016, 1.022, 1.026, 1.028, 1.028, 1.028, 1.026, 1.024, 1.021, 1.019, 1.016, 1.014, 1.011, 1.009, 1.007, 1.006, 1.004, 1.003, 1.002, 1.001, 1.001, 1, 1, 1, 0.999, 0.999, 0.999, 0.999, 1);
+  /** Replace the hover layer while a Button is held. Use the resting fill and focus ring for keyboard focus. */
+  --button-state-layer-opacity-pressed: 0.14;
   /** Background of the primary (solid fill) button — default intent, at rest. */
   --button-bg-primary-default: #0088FF;
   /** Background of the primary (solid fill) button — default intent, on hover. */
@@ -2456,6 +2461,8 @@
   --input-country-divider-height: 24px;
   /** Gap between the country selector (flag, dial code and chevron) and the divider. The divider then sits input/gap plus content-padding-x away from the text. */
   --input-country-divider-gap: 8px;
+  /** Replace hover on the pressed Chip, Vertical Chip or Remove target. Keep the resting fill and show the target ring for keyboard focus. */
+  --chip-state-layer-opacity-pressed: 0.14;
   /** Colour of the optional secondary line under the chip label, in every enabled state and both selection states. Use it for supporting detail such as a price or a date, never for the chip name. */
   --chip-secondary-text-default: #525252;
   /** Colour of the secondary line under the chip label when the chip is disabled. */

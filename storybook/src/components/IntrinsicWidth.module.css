@@ -1,0 +1,29 @@
+/* WebKit and older WebViews can round a percentage but not max-content.
+ * Give the visible control its own intrinsic track. Keep the allowance
+ * outside the surface so it does not change the control's padding. */
+.slot, .leading, .anchored, .passthrough { display: contents; }
+
+@supports (width: round(up, 100%, 1%)) and (not (width: calc-size(max-content, round(up, size, 1%)))) {
+  .slot, .leading, .anchored {
+    display: inline-grid;
+    grid-template-columns: max-content;
+  }
+  :is(.slot, .leading, .anchored) > :only-child {
+    width: round(up, 100%, var(--border-width-1));
+  }
+  .slot { padding-inline: calc(var(--border-width-1) / 2); }
+  .slot > * { justify-self: center; }
+
+  /* The country selector shares an existing gap with the input. Keep its
+   * leading edge fixed and limit the gap change to half a CSS pixel. */
+  .leading { flex: none; padding-inline-end: calc(var(--border-width-1) / 2); }
+  .leading > * { justify-self: start; }
+
+  /* Tooltip placement measures from the physical left, also in RTL. */
+  .anchored {
+    display: grid;
+    width: max-content;
+    padding-right: var(--border-width-1);
+  }
+  .anchored > * { justify-self: left; }
+}

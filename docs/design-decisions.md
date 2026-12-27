@@ -2,7 +2,7 @@
 
 [Cosmos](../README.md) / [Documentation](../README.md#documentation)
 
-Use this guide to choose roles and review changes. Jump to [colour roles](#3-semantic-color-taxonomy), [typography](#which-text-role), [brands](#14-brands-makemytrip-mybiz-and-goibibo), [contrast exceptions](#15-azure-contrast-exception-31-following-apple), [motion](#16-motion-tokens), [optical side padding](#17-optical-side-padding) or [icon weight](#18-icon-weight).
+Use this guide to choose roles and review changes. Jump to [colour roles](#3-semantic-color-taxonomy), [typography](#which-text-role), [brands](#14-brands-makemytrip-mybiz-and-goibibo), [contrast exceptions](#15-azure-contrast-exception-31-following-apple), [motion](#16-motion-tokens), [optical side padding](#17-optical-side-padding), [icon weight](#18-icon-weight) or [cross-platform optical alignment](#19-cross-platform-optical-alignment).
 
 ## 1. Three-tier token model (primitives → semantic → component)
 
@@ -14,7 +14,7 @@ Use this guide to choose roles and review changes. Jump to [colour roles](#3-sem
 
 **Why:** Primitives can be updated globally (e.g. re-tint the brand palette) without touching component code. Semantic tokens give engineers stable, meaningful API names that survive palette changes. Component tokens give each component a complete, enumerable surface that Figma variables bind to 1:1 — which is what lets a design and its implementation be checked against the same key names.
 
-A component tier is only worth the key count when a component has enough variant × state combinations to make the mapping non-obvious. Button (300 tokens), Checkbox (65 tokens), Radio (57 tokens) and Chip (85 tokens, shared by the horizontal and vertical sets) qualify; a one-off layout does not — use semantic tokens there.
+A component tier is only worth the key count when a component has enough variant × state combinations to make the mapping non-obvious. Button (301 tokens), Checkbox (65 tokens), Radio (57 tokens) and Chip (86 tokens, shared by the horizontal and vertical sets) qualify; a one-off layout does not — use semantic tokens there.
 
 ## 2. Tokens Studio as the authoring format
 
@@ -123,13 +123,14 @@ Disable **Ligatures** (`liga`) and **Rare ligatures** (`dlig`) in every shared a
 | MakeMyTrip, myBiz | Lato | 400 | 700 | 800 (Heavy) |
 | Goibibo | Rubik | 400 | 600 (SemiBold) | 700 (Bold) |
 
-Lato and Rubik are Google Fonts ([Lato](https://fonts.google.com/specimen/Lato), [Rubik](https://fonts.google.com/specimen/Rubik)). **Token releases do not include fonts.** Web consumers load the fonts of the brands they serve themselves, for example:
+**Token releases do not include fonts.** For MakeMyTrip and myBiz, use [Lato 2.015](https://www.latofonts.com/download/) across weights to match the letterforms and spacing in Figma. Storybook and the docs site share [one stylesheet](../docs-site/public/fonts/lato.css). Copy it, its Lato WOFF2 files and the [licence](../docs-site/public/fonts/lato-OFL.txt) into your app’s `fonts/` folder. Load [Rubik](https://fonts.google.com/specimen/Rubik) for Goibibo.
 
 ```css
-@import url("https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Rubik:wght@400;600;700&display=swap");
+@import "./fonts/lato.css";
+@import url("https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;700&display=swap");
 ```
 
-**Lato Heavy (800) is not on Google Fonts.** Google Fonts serves the original Lato, which has Regular, Bold and Black but no Heavy. Heavy ships in Lato 2.0 from [latofonts.com](https://www.latofonts.com) under the same Open Font License. Self-host Lato 2.0 Heavy on web, and bundle it in the iOS and Android apps, for the heavy styles. Until then, a browser that only has the Google Fonts files draws 800 with the nearest heavier file, Black (900), which is why the import above still loads 900. Figma needs Lato 2.0 installed on each machine that edits the heavy styles.
+**Include the actual Heavy (800) face.** Without it, a browser can substitute Black (900) for Heavy and change the appearance of button labels. Bundle Heavy with Regular and Bold in the iOS and Android apps. Install the same Lato release on each machine that edits the styles in Figma.
 
 Typography tokens are **composite** — each bundles `fontFamily`, `fontWeight`, `fontSize`, and `lineHeight` in a flat `{group}.{size}.{weight}` shape (e.g. `body.medium.regular`). The build pipeline expands them into individual output properties. Radius, icon, and space T-shirt sizes (`radius.md`, `icon.lg`, `space.md`, etc.) are unrelated and keep their existing names.
 
@@ -216,7 +217,9 @@ Cosmos applies opacity **to a colour token**; it never bakes alpha into a hex. T
 - **Contextual** keeps the selected [chip](../components/chip.md#color) or open [menu row](../components/menu.md#color) at its resting fill while the Remove button or submenu item receives feedback.
 - **Independent** applies feedback only to the targeted [tab](../components/tab.md#color). The underline follows selection, even when keyboard focus moves elsewhere.
 
-Button, Checkbox, Radio, Switch, single-action Chips, actionable List rows, regular Menu items, all Tab layouts, Segmented control and Slider use the shared hover and press opacities on web. Slider drag replaces press with `opacity.state-layer-dragged` (16%). Disabled controls keep their solid fills. Snackbar and Tooltip actions retain their existing palettes.
+Button and both Chip orientations use 8% hover. When pressed, `button.state-layer-opacity-pressed` and `chip.state-layer-opacity-pressed` resolve to `opacity.14` (14%). Remove uses the Chip value on its own circle. Keyboard focus alone keeps the resting fill and adds a 2 px ring.
+
+Checkbox, Radio, Switch, actionable List rows, regular Menu items, all Tab layouts, Segmented control and Slider use the shared hover and press opacities on web. Slider drag replaces press with `opacity.state-layer-dragged` (16%). Disabled controls keep their solid fills. Snackbar and Tooltip actions retain their existing palettes.
 
 The layer starts from the resting colours each time. On a solid brand fill, darken the fill under white content. On a tinted surface, deepen the foreground where the tint would reduce contrast. Keep the solid state tokens for native consumers, Figma components that use them and the Storybook comparisons.
 
@@ -224,13 +227,14 @@ List uses the three `list/state-layer-opacity-*` aliases and separate label and 
 
 Menu uses the same layers in Figma and on the web. The three `menu/state-layer-opacity-*` aliases follow the shared interaction opacities. The foreground wash deepens secondary text and icons, destructive labels, checks and the keyboard ring. The 2 px ring stays inside the row and contrasts with both the panel and the tinted fill. See the [Menu state comparison](https://www.figma.com/design/byPBTSedTYOO0AYwmIlncH/Cosmos?node-id=3763-698).
 
-Pressed contrast on the white canvas with the 10% layer, measured against the rendered fill in the [web interaction tests](../storybook/visual/state-layer-interactions.spec.ts)
+Pressed contrast on the white canvas with the component’s own layer, measured against the rendered fill in the [web interaction tests](../storybook/visual/state-layer-interactions.spec.ts)
 
 | Foreground | MakeMyTrip | myBiz | Goibibo |
 |---|---:|---:|---:|
 | Checked Menu item, checkmark | 3.40:1 | 3.24:1 | 3.23:1 |
 | Selected tab, label | 3.73:1 | 3.54:1 | 3.53:1 |
-| Selected single-action chip, label | 3.53:1 | 3.25:1 | 3.35:1 |
+| Primary Button, white label (14%) | 4.52:1 | 4.34:1 | 4.32:1 |
+| Selected single-action chip, label (14%) | 3.61:1 | 3.35:1 | 3.45:1 |
 
 ## 12. Shadow tokens
 
@@ -545,3 +549,13 @@ Weight 300 already matches Lato Regular (1.25px each at Medium), so List and Men
 - **Weight 600.** Closest at Small, but 15 to 20% heavier than the label at Medium and Large.
 - **A weight per size or per brand.** A slightly better match, but each step would need its own set of glyphs in Figma and on every platform.
 - **Weight 500 everywhere.** Icons would look heavier than the regular text they sit beside in Input, List and Menu. In Tab / Primary the 24px icon would be a third heavier than its label.
+
+## 19. Cross-platform optical alignment
+
+Apply these rules when creating a component and whenever changing an existing one. The same text can sit at different heights in Figma and in a browser even when the line boxes match.
+
+1. **Keep geometry and tokens identical across platforms.** For the same brand, variant and available space, use the same design tokens and layout. Move only the text that needs correction. Preserve the frame, icon positions, focus ring and hit area.
+2. **Centralise corrections by font, size and rendering behaviour.** On the web, reuse [shared label alignment](../storybook/src/components/label-alignment.css). Select corrections by browser capabilities or measured baseline behaviour. Avoid user-agent checks. Keep [private Figma insets](figma.md#private-optical-insets) separate from exported tokens.
+3. **Require consistent evidence for any new platform-specific correction.** Compare the shared treatment and the proposed correction against the same Figma examples. Measure the visible text centre relative to its container with the same copy, font, weight, size and density. Check short labels, descenders and numbers where applicable. Keep the shared treatment if the improvement depends on a single example or shifts the problem to another affected brand or size.
+
+For a **new component**, establish the Figma and Storybook baseline for MakeMyTrip, myBiz and Goibibo. For an **existing component**, compare affected variants and states before and after the change across all three brands. If a shared correction changes, include its other consumers in the check. Record the measured offsets, platforms and densities tested, and any gaps in the PR. Cover new corrections with [alignment regression tests](../storybook/visual/label-alignment.spec.ts).

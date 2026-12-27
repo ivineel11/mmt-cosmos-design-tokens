@@ -12,7 +12,7 @@ Switch between views of the same context without leaving the screen, such as Fli
 
 ## Web interactions
 
-Fixed, scrollable and automatic layouts use Independent feedback. Only the target tab receives a layer. A selected target deepens its label, icon and underline together. Moving focus leaves selection and badges in place. Hover uses 8% and press replaces it at 10%.
+Fixed, scrollable and automatic layouts use Independent feedback. Only the target tab receives a layer. A selected target deepens its label, icon and underline together. Keyboard focus shows the inset ring alone. The fill, label, icon, badge and underline retain their resting colours, even with a pointer on another tab. Hover uses 8% and press replaces it at 10%.
 
 ## Compare state layers
 
@@ -47,6 +47,8 @@ The indicator slides to the new tab over `tab/indicator-duration` (200 ms). With
 ### Changing width and availability
 
 Fixed tabs share the width equally when they fit. A longer label can use extra space. The row scrolls before either 16 px inset is lost.
+
+Primary and Secondary labels align to the active brand. Lato sits 0.5 px higher in its line. Rubik sits 0.5 px lower on desktop and uses its natural position on high-density touch screens. The badge and indicator keep their positions.
 
 <Canvas of={Stories.BookingStatus} />
 

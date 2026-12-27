@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { FormStateLayers } from "../FormStateLayers";
 import { Matrix } from "../storybook-helpers";
-import { Slider } from "./Slider";
+import { Slider, type SliderProps } from "./Slider";
 
 const meta = {
   title: "Components/Slider",
@@ -23,6 +23,33 @@ const narrow: NonNullable<Story["decorators"]> = [(Story) => <div style={{ width
 
 /** Drag a thumb, tap the track, or focus a thumb and use the arrow keys. */
 export const Playground: Story = { decorators: narrow };
+
+const types = ["single continuous", "range continuous", "single discrete", "range discrete"] as const;
+
+function sample(type: typeof types[number]): Pick<SliderProps, "defaultValue" | "step" | "showTicks"> {
+  const discrete = type.endsWith("discrete");
+  return {
+    defaultValue: type.startsWith("range") ? [25, 75] : discrete ? 75 : 60,
+    step: discrete ? 25 : undefined,
+    showTicks: discrete,
+  };
+}
+
+/** The Figma masters use plain numbers and reserve no space for a value bubble. */
+export const FigmaExamples: Story = {
+  name: "Figma examples",
+  args: { showTooltip: false },
+  parameters: { controls: { include: ["size", "disabled", "pressStyle", "showTooltip"] } },
+  render: (args) => (
+    <div style={{ display: "grid", gap: "var(--space-5xl)", width: args.size === "small" ? "calc(var(--spacing-240) + var(--spacing-40))" : "var(--spacing-320)" }}>
+      {types.map(type => (
+        <div key={type} role="group" aria-label={type}>
+          <Slider {...args} {...sample(type)} />
+        </div>
+      ))}
+    </div>
+  ),
+};
 
 export const StateLayers: Story = {
   name: "Under test: state layers",
@@ -50,27 +77,21 @@ export const Budget: Story = {
 export const Types: Story = {
   render: (args) => (
     <Matrix
-      rows={["single continuous", "range continuous", "single discrete", "range discrete"] as const}
+      rows={types}
       columns={["enabled", "disabled"] as const}
-      cell={(row, column) => {
-        const range = row.startsWith("range");
-        const discrete = row.endsWith("discrete");
-        return (
-          <div style={{ width: args.size === "small" ? "var(--spacing-240)" : "var(--spacing-320)" }}>
-            <Slider
-              label="Label"
-              size={args.size}
-              pressStyle={args.pressStyle}
-              showLimits
-              defaultValue={range ? [25, 75] : discrete ? 75 : 60}
-              step={discrete ? 25 : undefined}
-              showTicks={discrete}
-              disabled={column === "disabled"}
-              formatValue={(v) => `${v}%`}
-            />
-          </div>
-        );
-      }}
+      cell={(row, column) => (
+        <div style={{ width: args.size === "small" ? "var(--spacing-240)" : "var(--spacing-320)" }}>
+          <Slider
+            label="Label"
+            size={args.size}
+            pressStyle={args.pressStyle}
+            showLimits
+            {...sample(row)}
+            disabled={column === "disabled"}
+            formatValue={(v) => `${v}%`}
+          />
+        </div>
+      )}
     />
   ),
 };

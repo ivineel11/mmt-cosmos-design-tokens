@@ -4,6 +4,7 @@ import { AsYouType, getCountryCallingCode, parsePhoneNumberFromString, validateP
 import { Icon } from "../Icon/Icon";
 import { Input, type InputProps } from "../Input/Input";
 import inputStyles from "../Input/Input.module.css";
+import intrinsic from "../IntrinsicWidth.module.css";
 import { getCountryGroups, type CountryCode } from "./countries";
 import styles from "./PhoneInput.module.css";
 
@@ -193,7 +194,7 @@ export function PhoneInput({
       {...rest}
       ref={inputRef}
       label={label}
-      start={segment}
+      start={<div className={intrinsic.leading}>{segment}</div>}
       type="tel"
       inputMode="tel"
       autoComplete="tel-national"

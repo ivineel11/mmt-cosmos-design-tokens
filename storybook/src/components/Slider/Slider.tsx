@@ -1,4 +1,5 @@
 import { useId, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import "../label-alignment";
 import styles from "./Slider.module.css";
 
 type Value = number | [number, number];
@@ -194,6 +195,7 @@ export function Slider({
   const fillStart = isRange ? pct(values[0]) : 0;
   const fillEnd = pct(values[values.length - 1]);
   const at = (ratio: number, width = "100%") => `calc(var(--_thumb) / 2 + (${width} - var(--_thumb)) * ${ratio})`;
+  const positionAt = (v: number) => ({ "--_center": at(pct(v), "var(--_track-width)") } as CSSProperties);
   const ticks = showTicks && step ? Array.from({ length: Math.floor((max - min) / step) + 1 }, (_, i) => stepAt(i)) : [];
   if (ticks.length && ticks[ticks.length - 1] < max) ticks.push(max);
   const thumbState = (index: number): ThumbState => (disabled ? "default" : active?.index === index ? active.state : hovered === index && active === null ? "hover" : "default");
@@ -218,14 +220,14 @@ export function Slider({
             style={isRange ? { left: at(fillStart), width: `calc((100% - var(--_thumb)) * ${fillEnd - fillStart})` } : { left: 0, width: at(fillEnd) }}
           />
           {ticks.map((t) => (
-            <span key={t} className={styles.tick} style={{ left: at(pct(t)) }} data-active={pct(t) >= fillStart && pct(t) <= fillEnd} />
+            <span key={t} className={styles.tick} style={positionAt(t)} data-active={pct(t) >= fillStart && pct(t) <= fillEnd} />
           ))}
           {values.map((v, index) => {
             const state = thumbState(index);
             const name = isRange ? `${index === 0 ? "Minimum" : "Maximum"} ${label.charAt(0).toLowerCase()}${label.slice(1)}` : label;
             return (
-              <span key={index}>
-                {pressStyle === "halo" && <span className={styles.halo} data-state={state} style={{ left: at(pct(v)) }} />}
+              <span key={index} style={positionAt(v)}>
+                {pressStyle === "halo" && <span className={styles.halo} data-state={state} />}
                 <span
                   role="slider"
                   tabIndex={disabled ? -1 : 0}
@@ -238,7 +240,6 @@ export function Slider({
                   className={styles.thumb}
                   data-state={state}
                   data-focus-visible={focused === index}
-                  style={{ left: at(pct(v)) } as CSSProperties}
                   onKeyDown={onKeyDown(index)}
                   onPointerEnter={event => { if (event.pointerType !== "touch") setHovered(index); }}
                   onPointerLeave={() => setHovered((h) => (h === index ? null : h))}
@@ -246,7 +247,7 @@ export function Slider({
                   onBlur={() => setFocused((f) => (f === index ? null : f))}
                 />
                 {showTooltip && !disabled && (active?.index === index || focused === index) && (
-                  <span className={styles.tooltip} data-caret={tooltipCaret} data-lifted={active?.index === index} style={{ "--_center": at(pct(v), "100cqw") } as CSSProperties} aria-hidden="true">
+                  <span className={styles.tooltip} data-caret={tooltipCaret} data-lifted={active?.index === index} aria-hidden="true">
                     <span className={styles.tooltipText}>{format(v)}</span>
                   </span>
                 )}
@@ -254,13 +255,13 @@ export function Slider({
             );
           })}
         </div>
+        {showLimits && (
+          <div className={styles.limits} aria-hidden="true">
+            <span>{format(min)}</span>
+            <span>{format(max)}</span>
+          </div>
+        )}
       </div>
-      {showLimits && (
-        <div className={styles.limits} aria-hidden="true">
-          <span>{format(min)}</span>
-          <span>{format(max)}</span>
-        </div>
-      )}
     </div>
   );
 }

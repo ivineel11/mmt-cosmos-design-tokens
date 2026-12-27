@@ -31,6 +31,7 @@
 .list[data-layout="scrollable"] .tab { flex: none; }
 
 .tab {
+  composes: fill from "../StateLayerFill.module.css";
   --_bg: var(--tab-bg-unselected-default);
   --_label: var(--tab-label-unselected-default);
   --_icon: var(--tab-icon-unselected-default);
@@ -57,17 +58,13 @@
 .tab[aria-selected="true"] { --_bg: var(--tab-bg-selected-default); --_label: var(--tab-label-selected-default); --_icon: var(--tab-icon-selected-default); }
 .tab:disabled { --_bg: var(--tab-bg-disabled); --_label: var(--tab-label-disabled); --_icon: var(--tab-icon-disabled); cursor: not-allowed; }
 
-/* Independent in every layout. Share the amount with the underline only
-   when the selected tab itself is the interacting target. */
+/* Share pointer feedback with the selected tab's underline. Keyboard focus
+   uses only the inset ring, suppressing a pointer parked on any sibling. */
 @media (hover: hover) {
   .list:where(:not(:has(.tab:focus-visible))) .tab:enabled:hover,
   .list:where(:not(:has(.tab:focus-visible))) .tab:enabled:hover[aria-selected="true"] ~ .indicator {
     --_tab-layer: calc(var(--opacity-state-layer-hover) * 100%);
   }
-}
-.list .tab:enabled:focus-visible,
-.list .tab:enabled:focus-visible[aria-selected="true"] ~ .indicator {
-  --_tab-layer: calc(var(--opacity-state-layer-focus) * 100%);
 }
 .list .tab:enabled:active,
 .list .tab:enabled:active[aria-selected="true"] ~ .indicator {
@@ -75,8 +72,10 @@
 }
 /* An unset layer falls back to the transparent resting fill. */
 .tab:enabled {
-  --_wash: color-mix(in srgb, var(--_label) var(--_tab-layer), var(--color-canvas));
-  background: var(--_wash, var(--_bg));
+  --_fill-ink: var(--_label);
+  --_fill-amount: var(--_tab-layer);
+  --_fill-base: var(--color-canvas);
+  background: var(--_layer-fill, var(--_bg));
 }
 .tab:enabled[aria-selected="true"] {
   color: color-mix(in srgb, var(--color-text-primary) var(--_tab-layer, 0%), var(--_label));
@@ -114,7 +113,7 @@
 .indicator {
   position: absolute;
   bottom: 0;
-  left: 0;
+  inset-inline-start: 0;
   z-index: 1;
   height: var(--tab-indicator-height);
   border-radius: var(--tab-indicator-radius);
@@ -125,10 +124,22 @@
 .indicator[data-disabled="true"] { background: var(--tab-indicator-disabled); }
 @media (prefers-reduced-motion: reduce) { .indicator { transition: none; } }
 
-/*
- * Optical centring on the web: browsers round Lato's ascent and descent to whole pixels,
- * which draws 12px text half a pixel above where Figma draws it and 14px text half a
- * pixel below (16px matches). Labels shift by half a pixel, a quarter of space-3xs, to
- * land on the Figma glyph bounds.
- */
-.label { position: relative; top: calc(var(--space-3xs) / -4); }
+/* Move the label within its line. Lato stays 0.5 px up. Rubik sits 0.5 px
+ * down on desktop and on its natural baseline on high-density touch screens. */
+.label {
+  position: relative;
+  top: var(--cosmos-tab-label-top, calc(var(--space-3xs) / -4));
+  text-rendering: geometricPrecision;
+}
+
+/* Figma rounds each hugged label up. Keep the text at the start of that
+ * frame so the extra fraction never shifts the first glyph. */
+.list[data-layout="scrollable"] .label {
+  width: calc-size(max-content, round(up, size, var(--border-width-1)));
+  text-align: start;
+}
+
+/* Keep the natural text independent of the rounded label frame. */
+@supports not (width: calc-size(max-content, round(up, size, 1%))) {
+  .text { display: block; width: max-content; }
+}

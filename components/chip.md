@@ -108,7 +108,7 @@ The root is a horizontal auto-layout row, `counterAxisAlignItems = CENTER`, hug 
 
 ### Dimensions
 
-**Optical alignment.** Both Chip layouts centre their text inside the line height. [Private Figma insets](../docs/figma.md#private-optical-insets) lift 12 px Lato labels and secondary text by 1 px. Rubik labels rise 0.5 px at that size and Rubik secondary text stays centred. Both fonts rise 0.5 px at 14 px. Large 16 px labels rise 1 px only in Lato. The web uses the [browser corrections](../storybook/README.md#component-rules) for each font. The line boxes keep their original heights.
+**Optical alignment.** Both Chip layouts centre their text inside the line height. [Private Figma insets](../docs/figma.md#private-optical-insets) lift 12 px Lato labels and secondary text by 1 px. Rubik labels rise 0.5 px at that size and Rubik secondary text stays centred. Both fonts rise 0.5 px at 14 px. Large 16 px labels rise 1 px only in Lato. The web uses the [browser corrections](../storybook/README.md#component-rules) for each font. On high-density touch WebKit, start Small Rubik labels 0.5 px higher and keep their secondary text centred. The Medium label starts 0.5 px above centre for each font after combining its offset and translation. If WebKit splits leading, lift 12 px text in both fonts, Medium Lato labels and Large Rubik labels by a further 0.5 px. The line boxes keep their original heights.
 
 In Figma, single-line removable Chips reduce that lift by 0.25 px for Medium and Large in MakeMyTrip and myBiz, and for Small in Goibibo. The remove icon stays centred. Turning on Show secondary text restores the standard lift for both lines.
 
@@ -143,7 +143,9 @@ The label weight follows `Selected`, not `State`: regular when unselected, bold 
 
 **Icons follow the label weight.** The leading icon, trailing icon and remove glyph are weight 300 beside the regular label and weight 500 beside the bold one, so their strokes stay about as thick as the letters. They follow `Selected` too, including when disabled. The glyph box is the same at both weights, so nothing moves. In React this is built in. In Figma one icon swap serves both `Selected` values and cannot change weight with them, so on a selected chip pick the glyph from `Icon 500 / *`. See [Icon weight](../docs/design-decisions.md#18-icon-weight).
 
-Bold text is wider than regular, so in code the label always takes the width of its bold self, and the regular label is centred in it (aligned to the start when a secondary line sits under it). Selecting a chip therefore never changes its width, and a row of chips never jumps. Figma cannot reserve that width, so an unselected chip in Figma hugs its regular label and is a few pixels narrower than the same chip in code.
+The visible surface hugs the current label in both Figma and code. On the web an inline grid reserves the wider of the regular and bold layouts. A hidden copy measures the other weight and the space for any artwork and trailing control. It has no interactive children. The main hit area covers the whole slot and Remove keeps its own target. Changing selection keeps nearby chips in place.
+
+Browsers with `calc-size()` round up each label width and leave any odd spare pixel at the trailing edge. Browsers with only percentage rounding centre the outline on its natural grid track and round the outline up. The shared slot reserves an extra 0.5 CSS px on each side so even the widest outline fits. In wrapping examples the two facing half pixels count towards the 8 px gap. This leaves 7 px between hit areas and 0.5 px of extra room at each end of the row. Browsers without either feature keep the natural width.
 
 At Small and Medium the icon gap is tighter than the image gap, because a glyph is light and reads as part of the label, while a filled photo, logo or avatar reads heavier and needs more room before the text. At Large the 24 px glyph beside 16 px type needs the same 8 px as the image, so the two gaps match.
 
@@ -151,11 +153,11 @@ At Small and Medium the icon gap is tighter than the image gap, because a glyph 
 
 ## Color
 
-**Web state layers.** Single-action chips blend the resting label colour over the chip. Selected chips also darken the label, icon and border. Removable chips keep separate Contextual targets. [Hover and press](../docs/design-decisions.md#11-opacity-tokens) use 8% and 10% respectively. The tables below document the underlying palette.
+**Web state layers.** Single-action chips blend the resting label colour over the chip. Selected chips also darken the label, icon and border. Removable chips keep separate Contextual targets. [Hover and press](../docs/design-decisions.md#11-opacity-tokens) use 8% and 14% respectively. Press uses `chip/state-layer-opacity-pressed`. Keyboard focus keeps the resting fill and adds the ring. The tables below document the underlying palette.
 
 Token names follow `chip/{property}-{selection}-{state}`. In the base palette, `State=Focus` uses the default colours and adds the ring.
 
-**Removable chips on web use Contextual state layers.** The body blends the resting label colour over the chip fill. Remove blends the resting icon colour over the selected or unselected fill, leaving the body and border unchanged. Only the active target gets a layer. Hover uses 8%, press uses 10% and keyboard focus uses 10% plus the target’s 2 px ring. The opacity values come from `opacity.state-layer-*`. The palette tables below describe the underlying tokens.
+**Removable chips on web use Contextual state layers.** The body blends the resting label colour over the chip fill. Remove blends the resting icon colour over the selected or unselected fill, leaving the body and border unchanged. Only the active target gets a layer. Hover uses 8%, press uses 14% and keyboard focus shows the target’s 2 px ring over the resting fill. The palette tables below describe the underlying tokens.
 
 ### Container fill — `chip/bg-*`
 
@@ -259,7 +261,7 @@ The secondary text joins the accessible name after the label ("Fri, 12 Dec, Rs 4
 - **Leading image is not dimmed when disabled.** Disabled is a solid colour change in Cosmos, never an opacity, and an image cannot be recoloured. Desaturate it in code if needed.
 - **Icon and image are both allowed on at once.** Figma booleans cannot enforce exclusivity; the component description and this spec say to use one.
 - The Remove palette has matching hover and pressed fills. On web the two opacity tokens distinguish these states.
-- **Unselected chips are narrower in Figma than in code.** Code reserves the bold label width so selection never shifts a row; Figma hugs the regular label. The difference is a few pixels and only on unselected chips.
+- **Compare the visible outline.** A Goibibo Medium “Label” chip is 60 px wide at rest and 62 px when selected. With intrinsic rounding, the slot stays 62 px wide. With percentage rounding it can be up to 1 px wider and also stays fixed through selection.
 - **Chip group layout is out of scope.** Wrapping vs horizontal scrolling, the gap between chips, and single-select keyboard behaviour belong to a future Chip group pattern.
 - **`chip/focus-ring-offset` is not bound in Figma.** As on Checkbox, the 4 px outset is ring geometry, not a bindable property. The ring radius binds `chip/focus-ring-radius-*`.
 - **No dark mode.** All variable collections are single-mode.
@@ -269,10 +271,11 @@ The secondary text joins the accessible name after the label ("Fri, 12 Dec, Rs 4
 
 ## Token reference
 
-67 tokens under `component.chip` in `tokens/tokens.json` are used by this set, mirrored 1:1 as `chip/*` in the Figma `component` collection. The remaining 18 `chip/vertical-*` tokens belong to [Chip / Vertical](chip-vertical.md).
+68 tokens under `component.chip` in `tokens/tokens.json` are used by this set, mirrored 1:1 as `chip/*` in the Figma `component` collection. The remaining 18 `chip/vertical-*` tokens belong to [Chip / Vertical](chip-vertical.md).
 
 | Group | Count |
 |---|---|
+| `state-layer-opacity-pressed` | 1 |
 | `bg-*` | 8 |
 | `border-*` (colour) | 8 |
 | `label-*` / `secondary-text-*` | 7 |

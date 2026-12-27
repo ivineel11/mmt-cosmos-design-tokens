@@ -1,5 +1,6 @@
 /* This story uses the same resolved variant properties as Button.module.css.
    Only the samples in the comparison have these classes. */
+.grid :is(.kit, .pilot, .palette):enabled::before { content: none; }
 .grid .palette:enabled:is(:hover, [data-preview="Hover"]) {
   background: var(--_bg-hover);
   color: var(--_label-hover);

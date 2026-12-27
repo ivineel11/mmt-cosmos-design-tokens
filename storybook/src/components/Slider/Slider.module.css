@@ -6,6 +6,7 @@
  */
 
 .root {
+  -webkit-font-smoothing: antialiased;
   --_track-h: var(--slider-track-height-md);
   --_thumb: var(--slider-thumb-size-md);
   --_thumb-pressed: var(--slider-thumb-size-pressed-md);
@@ -52,16 +53,20 @@
   --_limit-color: var(--slider-text-disabled);
 }
 
-/*
- * Optical centring on the web: browsers round Lato's ascent and descent to whole pixels,
- * which draws 12px text half a pixel above where Figma draws it and 14px text half a
- * pixel below (16px matches). Labels shift by half a pixel, a quarter of space-3xs, to
- * land on the Figma glyph bounds.
- */
-.root { --_nudge: calc(var(--space-3xs) / -4); }
-.root[data-size="small"] { --_nudge: calc(var(--space-3xs) / 4); }
+/* The limits and value bubble use 12 px text at both slider sizes. */
+.root {
+  --_nudge-12: var(--cosmos-label-top-12, calc(var(--space-3xs) / 4));
+  --_nudge: var(--cosmos-label-top-14, calc(var(--space-3xs) / -4));
+}
+.root[data-size="small"] { --_nudge: var(--_nudge-12); }
 .label, .value { position: relative; top: var(--_nudge); }
-.limits > span, .tooltipText { position: relative; top: calc(var(--space-3xs) / 4); }
+.limits > span, .tooltipText { position: relative; top: var(--_nudge-12); }
+/* End-aligned numbers start at the leading edge of a whole-pixel frame.
+ * Rounding down can cause the range separator to wrap. */
+.value, .limits > span:last-child {
+  width: calc-size(max-content, round(up, size, var(--border-width-1)));
+  transform: var(--cosmos-align-end, none);
+}
 
 .header { display: flex; justify-content: space-between; gap: var(--space-md); font-size: var(--_label-size); line-height: var(--_label-line); }
 .label { color: var(--_label-color); font-weight: var(--_label-weight); }
@@ -75,7 +80,17 @@
   padding-top: calc(2 * var(--slider-tooltip-padding-y) + var(--label-small-bold-line-height) + var(--slider-tooltip-gap) + var(--slider-tooltip-caret-width) / 2 - (var(--_row) - var(--_thumb)) / 2);
 }
 
-.row { position: relative; container-type: inline-size; height: var(--_row); touch-action: pan-y; cursor: pointer; }
+.row {
+  --_track-width: 100%;
+  --_center: calc(var(--_track-width) / 2);
+  position: relative;
+  container-type: inline-size;
+  height: var(--_row);
+  touch-action: pan-y;
+  /* A text selection left by one drag can turn the next into a native drag. */
+  user-select: none;
+  cursor: pointer;
+}
 .root[data-disabled="true"] .row { cursor: not-allowed; }
 
 /* The thumb centre travels between the ends inset by half a thumb. */
@@ -96,18 +111,18 @@
   .row:has(.thumb[data-state="hover"]) { --_rail-layer: var(--opacity-state-layer-hover); }
 }
 .fill {
-  background: color-mix(in srgb, var(--color-control-inverse) calc(var(--_rail-layer, var(--opacity-0)) * 100%), var(--_track-active));
+  composes: fill from "../StateLayerFill.module.css";
+  --_fill-ink: var(--color-control-inverse);
+  --_fill-amount: calc(var(--_rail-layer, var(--opacity-0)) * 100%);
+  --_fill-base: var(--_track-active);
+  background: var(--_layer-fill);
 }
 
 .tick {
-  position: absolute;
-  top: 50%;
   z-index: 1;
   width: var(--_tick);
   height: var(--_tick);
-  border-radius: var(--slider-radius);
   background: var(--_tick-inactive);
-  transform: translate(-50%, -50%);
   pointer-events: none;
 }
 .tick[data-active="true"] { background: var(--_tick-active); }
@@ -118,15 +133,26 @@
  * the track. With transform: translate(), the scale runs about the unshifted box and the
  * thumb drifts up and left (4px at Medium) as it grows.
  */
-.thumb, .halo {
+.thumb, .halo, .tick {
   position: absolute;
   top: 50%;
+  left: var(--_center);
   border-radius: var(--slider-radius);
   translate: -50% -50%;
 }
-/* The halo sits under the track, so the track shows through it. */
+/* A fractional left can snap to a whole pixel before paint. Translate from
+ * the track origin so the ring, thumb, halo and ticks share the same centre
+ * even when consecutive steps are less than one pixel apart. */
+@supports (width: 1cqw) {
+  .row { --_track-width: 100cqw; }
+  .thumb, .halo, .tick {
+    left: 0;
+    translate: calc(var(--_center) - 50%) -50%;
+  }
+}
+/* Paint after the rail and ticks at the same stacking level, below both thumbs. */
 .halo {
-  z-index: 0;
+  z-index: 1;
   width: var(--_halo);
   height: var(--_halo);
   background: var(--_track-active);
@@ -157,7 +183,7 @@
   transform: translate(-50%, -50%);
 }
 @media (hover: hover) {
-  .thumb[data-state="hover"] { box-shadow: var(--slider-thumb-shadow-raised); }
+  .thumb[data-state="hover"] { background: var(--slider-thumb-hover); box-shadow: var(--slider-thumb-shadow-raised); }
 }
 .thumb:is([data-state="pressed"], [data-state="dragged"]) { box-shadow: var(--slider-thumb-shadow-raised); }
 .root[data-press="grow"] .thumb:is([data-state="pressed"], [data-state="dragged"]) { scale: calc(var(--_thumb-pressed) / var(--_thumb)); }
@@ -168,11 +194,11 @@
 .tooltip {
   /* cqw measures the track, % measures the bubble. Stop its left edge
    * at either end and leave the caret on the thumb centre. */
-  --_center: 50cqw;
   --_left: clamp(0%, var(--_center) - 50%, 100cqw - 100%);
   position: absolute;
   left: 0;
   width: max-content;
+  width: calc-size(max-content, round(up, size, var(--border-width-1)));
   box-sizing: border-box;
   max-width: 100%;
   bottom: calc(50% + var(--_thumb) / 2 + var(--slider-tooltip-gap));
@@ -187,6 +213,13 @@
   overflow-wrap: anywhere;
   transform: translateX(var(--_left));
   pointer-events: none;
+}
+/* A whole-pixel width can still land between pixels. Snap the start before
+ * clamping it to the row. The caret uses the original thumb centre below. */
+@supports (width: calc-size(max-content, round(up, size, 1%))) {
+  .tooltip {
+    --_left: clamp(0%, round(nearest, var(--_center) - 50%, var(--border-width-1)), 100cqw - 100%);
+  }
 }
 /* The bubble sits a caret height above the gap, with or without the caret, so it never moves. */
 .tooltip { margin-bottom: calc(var(--slider-tooltip-caret-width) / 2); }

@@ -1,5 +1,10 @@
 /* Badge: components/badge.md. Every value is a badge/* or semantic token. */
 
+.slot {
+  composes: slot from "../IntrinsicWidth.module.css";
+  flex: none;
+}
+
 .root {
   box-sizing: border-box;
   display: inline-flex;
@@ -7,6 +12,7 @@
   justify-content: center;
   flex: none;
   font-family: var(--label-small-bold-font-family), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
   white-space: nowrap;
   border-radius: var(--badge-radius);
 }
@@ -14,14 +20,8 @@
 .root[data-emphasis="strong"] { background: var(--_bg-strong); color: var(--_label-strong); }
 .root[data-emphasis="subtle"] { background: var(--_bg-subtle); color: var(--_label-subtle); }
 
-/*
- * Optical centring on the web. Figma takes 2 of bottom padding at Small and none at
- * Medium (badge.md, Optical centring). Browsers round Lato's ascent and descent to
- * whole pixels, which puts the baseline half a pixel off Figma's: too high at Small,
- * too low at Medium. A bottom padding of 1 at both sizes puts the glyph ink exactly
- * where Figma draws it (measured against the Figma glyph bounds: Small 3.23 to 12.1,
- * Medium 6.77 to 17.11).
- */
+/* List includes this inset when laying out a wrapping status. Adjust
+ * Rubik on the inner text so inline baselines and row heights stay fixed. */
 .root { --_optical-bottom: calc(var(--badge-padding-bottom-sm) / 2); }
 
 .root[data-size="small"] {
@@ -41,6 +41,31 @@
   line-height: var(--label-medium-bold-line-height);
 }
 
+/* Keep one-digit counts circular. Centre the rounded label frame even
+ * when a very short word leaves spare space inside the minimum width. */
+.label { position: relative; min-width: 0; }
+.root[data-size="small"] .label { top: var(--cosmos-badge-top-sm, 0px); }
+.root[data-size="medium"] .label { top: var(--cosmos-badge-top-md, 0px); }
+.root[data-type="count"], .root[data-type="text"] .label {
+  width: calc-size(max-content, round(up, size, var(--border-width-1)));
+}
+.root[data-type="text"] .label {
+  /* Preserve fractional glyph advances until the complete label is rounded. */
+  text-rendering: geometricPrecision;
+  text-align: start;
+}
+@supports (width: round(up, 100%, 1%)) and (not (width: calc-size(max-content, round(up, size, 1%)))) {
+  .slot .root {
+    display: inline-grid;
+    grid-template-columns: max-content;
+    /* At Small the line is taller than the area above the optical inset. */
+    align-content: center;
+  }
+  .slot .root .label {
+    width: round(up, 100%, var(--border-width-1));
+    justify-self: center;
+  }
+}
 .root[data-type="text"] { border-radius: var(--badge-radius-text); }
 .root[data-type="text"][data-size="small"] { padding-inline: var(--badge-padding-x-text-sm); }
 .root[data-type="text"][data-size="medium"] { padding-inline: var(--badge-padding-x-text-md); }

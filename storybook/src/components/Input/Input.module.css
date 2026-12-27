@@ -5,6 +5,8 @@
  */
 
 .root {
+  text-rendering: var(--cosmos-rubik-rendering, auto);
+  -webkit-font-smoothing: antialiased;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   font-family: var(--body-large-regular-font-family), system-ui, sans-serif;
@@ -22,8 +24,12 @@
 }
 
 .field {
+  composes: fill from "../StateLayerFill.module.css";
   --_field-layer: 0%;
-  --_bg: color-mix(in srgb, var(--_label-ink) var(--_field-layer), var(--_surface));
+  --_fill-ink: var(--_label-ink);
+  --_fill-amount: var(--_field-layer);
+  --_fill-base: var(--_surface);
+  --_bg: var(--_layer-fill);
   --_label: color-mix(in srgb, var(--color-text-primary) var(--_field-layer), var(--_label-ink));
   position: relative;
   box-sizing: border-box;
@@ -64,7 +70,10 @@
   text-overflow: ellipsis;
   cursor: inherit;
 }
-.labelText { position: relative; top: calc(var(--space-3xs) / 4); }
+.labelText {
+  position: relative;
+  top: var(--cosmos-field-label-top, var(--cosmos-label-top-12-fixed, calc(var(--space-3xs) / 4)));
+}
 /* The label covers the whole field, so a click anywhere focuses the input. */
 .label::after { content: ""; position: absolute; inset: 0; }
 
@@ -81,7 +90,16 @@
 
 .input, .placeholder { grid-area: 1 / 2; min-width: 0; }
 
+/* Match the resting label and dial code, leaving the native caret with
+ * the entered value. The grid keeps the same line height in either state. */
+@media (pointer: coarse) and (min-resolution: 2dppx) {
+  .prefix, .placeholder { position: relative; top: var(--cosmos-field-text-top); }
+  .input { top: var(--cosmos-field-value-top); }
+}
+
 .input {
+  text-rendering: inherit;
+  -webkit-font-smoothing: inherit;
   position: relative;
   z-index: 1;
   width: 100%;
@@ -115,7 +133,7 @@
 
 /* Resting and empty: the label takes the value's place and size, and the row collapses. */
 .field:has(.input:placeholder-shown:is(:not(:focus), [readonly])) {
-  .labelText { top: 0; }
+  .labelText { top: var(--cosmos-field-text-top, 0px); }
   .label {
     font-weight: var(--body-large-regular-font-weight);
     font-size: var(--body-large-regular-font-size);
@@ -175,7 +193,7 @@
   font-size: var(--body-small-regular-font-size);
   line-height: var(--body-small-regular-line-height);
 }
-.supportingText { overflow-wrap: anywhere; }
+.supportingText { position: relative; top: var(--cosmos-field-support-top, 0px); overflow-wrap: anywhere; }
 .errorIcon { color: var(--input-supporting-icon-error); }
 
 /* Typing: the Clear button shows only while the field is active and has a value. */
@@ -212,6 +230,12 @@
 .field:has(.action, .countryAction):has(.input:focus-visible):not(:active) {
   --_border: var(--_action-ring);
   --_border-width: var(--input-focus-ring-width);
+}
+/* The field owns the active border while editing. Keep the 2 px width
+   and resting fill. Clear and the country selector own their focus rings. */
+.field:has(.clear):has(.input:focus-visible):not(:active) {
+  --_border: var(--_field-ring);
+  --_field-layer: 0%;
 }
 
 .root[data-invalid="true"] {

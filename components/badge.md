@@ -120,7 +120,7 @@ The Figma page has a live `Badge examples` frame (`686:177`) with counts on the 
 
 ```text
 Badge (component set · 683:2823)
-├─ Type=Count · horizontal auto layout · hug width, fixed height · centred · Small: bottom padding padding-bottom-sm
+├─ Type=Count · horizontal auto layout · hug width, fixed height · centred · Small: bottom padding padding-bottom-sm and private top inset
 │  └─ Count (text · label/small/bold or label/medium/bold)
 ├─ Type=Text · the same frame with radius-text
 │  └─ Label (text · label/small/bold or label/medium/bold)
@@ -135,7 +135,7 @@ Badge (component set · 683:2823)
 | Min width (Count, Text) | 16 | 24 | `badge/min-width-sm`, `badge/min-width-md` |
 | Padding left and right, Count | 4 | 4 | `badge/padding-x-count` |
 | Padding left and right, Text | 4 | 8 | `badge/padding-x-text-sm`, `badge/padding-x-text-md` |
-| Padding top / bottom (Count, Text) | 0 / 2 | 0 / 0 | `badge/padding-bottom-sm` |
+| Figma padding top / bottom (Count, Text) | Lato 0 / 2, Rubik 2 / 2 | 0 / 0 | `badge/padding-bottom-sm` and private `optical-inset/badge-top-sm` |
 | Type | 12 / 16 bold | 14 / 20 bold | `label/small/bold`, `label/medium/bold` |
 | Dot | 8 × 8 | 12 × 12 | `badge/dot-size-sm`, `badge/dot-size-md` |
 | Radius (Count, Dot) | pill | pill | `badge/radius` |
@@ -143,9 +143,15 @@ Badge (component set · 683:2823)
 
 Min width equals height, so a one-digit count is a perfect circle. Count padding is 4 at both sizes: at 8, a medium "3" would come out 25 wide and turn oval. Padding only shows once the content is wider than the circle, so "12" and "99+" stretch into a pill. Text badges get 8 at Medium so a tag beside a card title does not look cramped.
 
-**Optical centring.** Lato places its capitals low in a line box. In a 16 px box at 12 px, the glyphs sit about 0.65 px below centre: 4.2 px of space above them and 2.9 px below. Small badges therefore take 2 px of bottom padding and no top padding. The 16 px line box stays in the 14 px content area and is centred, so the label rises 1 px, and its ink ends about 0.3 px above geometric centre, which reads as centred. Medium badges measure within 0.15 px of centre, so they need no offset. In code, keep the fixed height and centre alignment, and correct with bottom padding. Do not trim the text box or change the line height instead, because that detaches the text style in Figma and changes the metrics on each platform.
+**Optical centring.** In Figma, keep 2 px below the Small label. The [private top inset](../docs/figma.md#private-optical-insets) is zero for MakeMyTrip and myBiz, lifting Lato by 1 px. Goibibo adds 2 px above the label to centre Rubik in the full 16 px frame. This moves “Label” from 1.2 px above centre to 0.2 px above and “3” from 1.14 px above to 0.14 px above. Medium needs no inset. Preserve the text styles and line heights.
 
-**On the web the padding differs from Figma.** Browsers round the ascent and descent of Lato to whole pixels, and Figma does not, so the same box puts the baseline half a pixel off: too high at Small and too low at Medium. Use 1 px of bottom padding at both sizes (half of `badge/padding-bottom-sm`). Measured in Chrome against the glyph bounds of the Figma variants, the ink then matches Figma exactly: 3.23 to 12.1 px in the Small box and 6.77 to 17.11 px in the Medium box. Check iOS and Android against the Figma glyph bounds in the same way, because their text engines place the baseline differently again.
+**Web alignment.** Use 1 px of bottom padding at both sizes (half of `badge/padding-bottom-sm`). List accounts for this inset when a status wraps. Keep the Lato label centred within the content area. For Rubik, move the inner label down 0.5 px at Small and 1 px at Medium. This centres the Small line box within the badge while preserving the inline baseline and surrounding row height.
+
+See the [3× touch Chromium offsets](../storybook/README.md#touch-alignment) for Android. On high-density touch WebKit, start Lato 0.5 px lower at both sizes. Start Rubik 0.5 px lower at both sizes, relative to the centre of the content area. When the browser [splits leading](../storybook/README.md#component-rules), lift both Lato sizes and Small Rubik by 0.5 px. Run the same baseline check for standalone badges and badges inside Tabs or List.
+
+Where the browser supports intrinsic size rounding, round the Text label width up to a whole pixel and start the glyphs at its leading edge. Centre that frame within the badge. Round the outer width of Count instead, keeping a single digit centred in the minimum circle. Check longer labels, fares, two digits and the capped count at each size. For Text, use `text-rendering: geometricPrecision` on the label so Chromium preserves fractional glyph advances until rounding the entire word. Keep the inherited rendering for Count, including counts in Tabs.
+
+Browsers that can only round percentages use a grid track for standalone Text badges. Reserve half a pixel at each edge and centre the label vertically above the optical inset. At Small the 16 px line extends equally above and below the 15 px content area. List controls its own wrapping status, and a custom class or inline style keeps the caller in charge of positioning and sizing.
 
 The medium dot is 12 rather than 10. There is no 10 px step in the semantic space scale, and component tokens may not point at primitives.
 
