@@ -12,7 +12,9 @@ function countTokens(node: unknown, type?: string): number {
   );
 }
 
+export const primitiveCount = countTokens(source.primitives);
 export const semanticCount = countTokens(source.semantic);
 export const semanticColourCount = countTokens(source.semantic.color);
 export const componentCount = countTokens(source.component);
+export const buttonCount = countTokens(source.component.button);
 export const componentColourCount = countTokens(source.component, "color");

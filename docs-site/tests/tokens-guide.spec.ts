@@ -1,14 +1,5 @@
-import { test, expect, type Locator } from "@playwright/test";
-
-// Chromium can serialize a color-mix() fill as color(srgb …) even at 0% overlay.
-function fillRgba(control: Locator) {
-  return control.evaluate((el) => {
-    const ctx = new OffscreenCanvas(1, 1).getContext("2d")!;
-    ctx.fillStyle = getComputedStyle(el).backgroundColor;
-    ctx.fillRect(0, 0, 1, 1);
-    return Array.from(ctx.getImageData(0, 0, 1, 1).data);
-  });
-}
+import { test, expect } from "@playwright/test";
+import { fillRgba } from "./fill-rgba";
 
 test("A brand changes both fills and keeps the checkbox focus ring", async ({
   page,
@@ -44,7 +35,7 @@ test("A brand changes both fills and keeps the checkbox focus ring", async ({
       "background-color",
       colour,
     );
-    await expect(button).toHaveCSS("background-color", colour);
+    await expect.poll(() => fillRgba(button)).toEqual([...rgb, 255]);
     await expect.poll(() => fillRgba(checkbox)).toEqual([...rgb, 255]);
     await expect(checkbox).toHaveCSS("outline-color", "rgb(0, 136, 255)");
   }
@@ -55,11 +46,16 @@ test("Colour examples pair text with its surface", async ({ page }) => {
   await page.goto("/cosmos#Tokens");
   await page.getByRole("button", { name: "Choosing tokens" }).click();
   const message = page.getByText("Booking confirmed", { exact: true });
-  const badge = page.getByText("Confirmed", { exact: true });
+  const badge = page.locator('[data-type="text"][data-intent="success"]').filter({
+    hasText: /^Confirmed$/,
+  });
   await expect(message).toHaveCSS("color", "rgb(0, 130, 54)");
   await expect(message).toHaveCSS("background-color", "rgb(240, 253, 244)");
   await expect(badge).toHaveCSS("background-color", "rgb(0, 130, 54)");
-  await expect(badge).toHaveCSS("color", "rgb(255, 255, 255)");
+  await expect(badge.getByText("Confirmed", { exact: true })).toHaveCSS(
+    "color",
+    "rgb(255, 255, 255)",
+  );
 });
 
 test("Best practices contrasts an invalid check-out with an advisory and traces the error tokens", async ({

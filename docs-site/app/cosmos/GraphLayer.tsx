@@ -268,8 +268,19 @@ export class GraphLayer extends Component<Props, object, Snapshot | null> {
     const wires = layer.querySelector<SVGSVGElement>(":scope > .tg-wires")!;
     const paths = wires.querySelectorAll("path");
     const reveal = { ...enter, duration: 120, delay: move.duration * 0.72 };
+    // New links only fade in. Count those separately so expanding a branch
+    // doesn't detach the existing curves from cards that are still moving.
+    const limit = 160;
+    let shared = 0;
+    if (paths.length > limit) {
+      for (const path of paths) {
+        if (starts.has(path.dataset.from!) && starts.has(path.dataset.to!))
+          shared++;
+      }
+    }
     if (
-      paths.length > 160 ||
+      shared > limit ||
+      paths.length - shared > limit ||
       scene.vertical ||
       !CSS.supports("d", 'path("M0 0")')
     ) {
