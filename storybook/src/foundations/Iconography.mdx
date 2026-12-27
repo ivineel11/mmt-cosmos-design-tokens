@@ -7,7 +7,7 @@ import { Scale } from "../blocks";
 
 Icon sizes use the T-shirt sized `icon.*` scale. Icon colour comes from the `icon-*` colour tokens (see Colour), kept separate from text so icon weight can be tuned on its own.
 
-Glyphs are Material Symbols Rounded in two weights. Use 300, the default, beside regular text. Use 500 beside a Heavy label, as Button does.
+Material Symbols Rounded defaults to weight 300. Use weight 500 beside the label in Button, Segmented control and selected horizontal Chips, and for the icon after the Vertical Chip label. Its larger leading icon and the icons in Tabs stay at 300. In Figma choose `Icon 500 / *` for the heavier glyph. In React use `<Icon name="plus" weight={500} />`.
 
 <Scale kind="icon" prefix="icon" />
 

@@ -177,13 +177,13 @@ Material's state layer takes **the colour of the content it belongs to**, so it 
 | Selected, Default intent | `radio/state-layer-selected` | `color.border-brand` |
 | Either selection, Error intent | `radio/state-layer-error` | `color.border-danger-strong` |
 
-Opacity is a separate token so it can vary per state while the colours stay shared: `radio/state-layer-opacity-focus`, which aliases the system-wide `opacity.state-layer-focus` (10%, matching Material's focus value). Retune it there, not here. The hover (8%) and pressed (10%) steps now exist as `opacity.state-layer-hover` and `-pressed`, but no component consumes them yet — see Known gaps.
+The standard Figma Radio binds its focus halo to `radio/state-layer-opacity-focus`, an alias of `opacity.state-layer-focus` (10%). The web Radio also uses `opacity.state-layer-hover` (8%) and `opacity.state-layer-pressed` (10%).
 
 ---
 
 ## Focus
 
-The Figma variant uses a single element for focus, Material's **state layer**, a 40 dp circle for a 20 dp control (2×) filled with the content colour at 10% opacity.
+The standard Figma variant uses a single element for focus, Material's **state layer**, a 40 dp circle for a 20 dp control (2×) filled with the content colour at 10% opacity.
 
 | Element | Spec | Token |
 |---|---|---|
@@ -191,7 +191,7 @@ The Figma variant uses a single element for focus, Material's **state layer**, a
 
 It is absolutely positioned and outside the auto-layout flow, so focus never reflows the row, and it is the first child so it sits under the control rather than over it. Because the layer takes the *content* colour, an unselected radio focuses to a neutral halo and a selected one to a brand halo.
 
-This matches what [m3.material.io](https://m3.material.io/components/radio-button/specs) shows for the focus state. Note that Material's own web implementation does not stop there — `material-web` attaches an `md-focus-ring` (3 px outline, 2 px outward offset, full shape) on `:focus-visible` in addition to the state layer. Cosmos Radio deliberately omits that ring.
+The standard Figma Radio uses the halo alone. Radio Material and the standalone web Radio add a separate 2 px outline. On the web the ring uses `color.border-focus` or the error colour. Keep it visible even when the halo is present.
 
 ### Focus contrast in Figma
 
@@ -265,7 +265,7 @@ The control, the dot and the ring are presentational; the label supplies the acc
 - **The state layer's position is not bound in Figma.** Its diameter binds to `radio/state-layer-size-*`, but the absolute offset that centres it on the control (half the control size) is not a variable-bindable property, so it is baked as geometry on each variant. Changing a control size in Figma means re-centring the layer by hand.
 - **`radio/min-touch-target` is not represented in the component.** It is an implementation concern only — expanding the Figma component would have broken the control/line-height alignment that the layout depends on.
 - **The group is not modelled.** Radio ships as a single option. The `radiogroup` wrapper — legend, group-level error message, roving focus — is a code concern and has no Figma counterpart yet. A `Radio Group` component would be the natural follow-up.
-- Figma uses the layer for focus only. Web also layers hover and press.
+- The standard Figma set uses a layer for focus only. The Material comparison and web Radio also layer hover and press.
 - **Opacity carries different units in Figma and JSON.** `radio/state-layer-opacity-focus` resolves to `0.1`, which is what CSS, Swift and Compose all want, while Figma's opacity binding is percentage-based and holds `10`. This is no longer a radio quirk: it is the family-wide convention, where the primitive's key *is* the Figma number (`opacityScale.10` = `0.1` = Figma `10`), and `mmt/validate-opacity` now fails the build if a percentage reaches the JSON. See [Opacity tokens](../docs/design-decisions.md#11-opacity-tokens).
 - **At Medium, the state layer overlaps the text block by 2 px.** The layer is 40 px wide on a 20 px control, so it reaches 10 px past the control, while the text starts 8 px past it. Small and Large clear their text exactly. The layer is 10% opacity and sits behind the text, so the effect is invisible in practice; widening `gap-md` to fix it would break the footprint match with Checkbox, which is worth more.
 - **`Show Label` toggles the whole text block**, not just the label line. Named for consistency with Checkbox; documented here because the name under-describes it.

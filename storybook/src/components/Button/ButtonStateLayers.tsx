@@ -12,8 +12,7 @@ import styles from "./ButtonStateLayers.module.css";
 const hierarchies = ["Primary", "Secondary", "Tertiary", "Text"].map(label => ({ id: label.toLowerCase(), label }));
 const states = ["Default", "Hover", "Pressed"] as const;
 const initialHover = Math.round(Number(tokens.opacity["state-layer-hover"]) * 100);
-// The last whole-percent press that keeps light destructive Tertiary above 4.5:1.
-const initialPress = 14;
+const initialPress = Math.round(Number(tokens.button["state-layer-opacity-pressed"]) * 100);
 
 // Resolve CSS colour spaces and translucent bases in the browser. Use the
 // linter's sRGB rounding for the layer rather than quantising alpha to 8 bits.

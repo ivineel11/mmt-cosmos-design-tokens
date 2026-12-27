@@ -70,6 +70,6 @@ Hints and errors start 8 px below the field in all three brands. When an error w
 - The input keeps the IDs in `aria-describedby` in their original order and adds the supporting text ID once. The visible label names the field. An invalid field sets `aria-invalid`.
 - The placeholder only shows while the field is focused and never replaces the label.
 - Pass the right `type`, `inputMode` and `autoComplete`, such as `tel` and `tel-national` for a mobile number.
-- The resting outline is 1.48:1 on white, below WCAG 1.4.11. This is an accepted deviation: the label inside the field identifies it, and every interactive state clears 3:1.
+- The resting outline is 1.48:1 on white, below WCAG 1.4.11. The label identifies the field. Web hover and press tint the fill and keep that outline. Keyboard focus adds a separate 2 px ring.
 
 <ArgTypes of={Stories} />

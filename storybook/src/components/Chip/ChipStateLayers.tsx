@@ -20,7 +20,7 @@ const components = [
 ];
 const states = ["Default", "Hover", "Pressed", "Live"] as const;
 const initialHover = Math.round(Number(tokens.opacity["state-layer-hover"]) * 100);
-const initialPress = 14;
+const initialPress = Math.round(Number(tokens.chip["state-layer-opacity-pressed"]) * 100);
 type Column = typeof states[number];
 type State = Exclude<Column, "Live">;
 type Recipe = "palette" | "layer" | "pilot";

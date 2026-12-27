@@ -115,6 +115,8 @@ for (const width of [320, 768, 1440]) {
         name: "How to read token names",
       });
       await expect(name.locator("h2")).toBeFocused();
+      await expect(name).toContainText("solid palette");
+      await expect(name).toContainText("button.state-layer-opacity-pressed");
       await expect(name.locator(".cg-name-parts dt")).toHaveText([
         "Foundation",
         "Property",

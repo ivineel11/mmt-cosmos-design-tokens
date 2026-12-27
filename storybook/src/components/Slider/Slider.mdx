@@ -24,13 +24,15 @@ Compare the brand halo at 8% hover, 10% press and 16% drag. Hold a thumb, then m
 
 ## Figma examples
 
-Compare the [Slider variants](https://www.figma.com/design/byPBTSedTYOO0AYwmIlncH/?node-id=811-1622) in order from top to bottom. The first two examples are continuous and the last two are discrete. Each pair shows Single followed by Range. Switch the size in Storybook to see Medium at 320 px or Small at 280 px. Both start with the value bubble off.
+The [Slider set](https://www.figma.com/design/byPBTSedTYOO0AYwmIlncH/?node-id=811-1622) has 64 variants. Slider / Thumb has 16. Both include Pressed and Dragged, with a grow alternative for each. Choose `pressStyle="grow"` to try both grow states in one gesture.
+
+Compare these examples in order from top to bottom. The first two examples are continuous and the last two are discrete. Each pair shows Single followed by Range. Switch the size in Storybook to see Medium at 320 px or Small at 280 px. These examples match the Figma default with the value bubble off and limits on. The React defaults are `showTooltip={true}` and `showLimits={false}`.
 
 <Canvas of={Stories.FigmaExamples} />
 
 ## Types
 
-Continuous moves freely; Discrete snaps to `step` and can show a tick at each step (12 steps or fewer). Range thumbs never cross and stay `minGap` apart. Hover, press and focus a thumb to see its states; the tooltip shows while a thumb is held or keyboard-focused.
+Use `defaultValue` to set an initial value or `value` and `onChange` for a controlled slider. Continuous moves freely with a default `minGap` of zero. Discrete snaps to `step` and can show a tick at each step (12 steps or fewer). Range thumbs never cross and stay `minGap` apart. Hover, press and focus a thumb to see its states; the tooltip shows while a thumb is held or keyboard-focused.
 
 <Canvas of={Stories.Types} />
 <Canvas of={Stories.Small} />

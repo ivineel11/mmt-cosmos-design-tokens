@@ -4,7 +4,7 @@ import { Meta } from "@storybook/addon-docs/blocks";
 
 # Cosmos
 
-Cosmos is the MakeMyTrip design system. One Tokens Studio file, `tokens/tokens.json`, is compiled by Style Dictionary into CSS, TypeScript, Swift and Kotlin. Everything in this Storybook reads those generated files, so what you see here is what ships.
+Cosmos is the design system for MakeMyTrip, myBiz and Goibibo. Use the Brand toolbar to compare the same component or token across all three. Storybook reads the generated web styles and the token data behind the [Cosmos guide](https://mmt-cosmos.vercel.app/cosmos#Components).
 
 ## Three tiers
 
@@ -12,15 +12,16 @@ Cosmos is the MakeMyTrip design system. One Tokens Studio file, `tokens/tokens.j
 |------|---------------|-------------|
 | **Primitives** | Raw values: hex colours, pixel sizes, the Lato and Rubik families | Token authors only |
 | **Semantic** | Role names that describe intent, such as `text-primary` and `control-brand` | Product code and Figma |
-| **Component** | One key per property, variant and state, such as `button/bg-primary-hover` | Cosmos components and their Figma variable bindings |
+| **Component** | A component property such as `button/bg-primary-default` | Cosmos components and their Figma variable bindings |
 
-Each tier only references the tier below it. Product code uses semantic tokens; components use their own component tokens.
+Use semantic roles for product layout and component tokens inside shared controls. For example, `button/bg-primary-default` uses `color.control-brand`. The brand chooses the palette step. A few fixed dimensions, such as `button/min-width`, still refer directly to spacing primitives.
 
 ## How to read this Storybook
 
-- **Foundations** explains each visual layer (colour, type, space, shape, elevation, opacity) with live specimens.
+- **Foundations** explains each visual layer (colour, type, space, shape, iconography, elevation, opacity and motion) with live specimens.
 - **Tokens** lists every token in each tier. Search by name, value, alias or description, and switch between CSS, JS, Swift and Kotlin names. Click a name to copy it.
-- **Components** has a live React component for each Figma component set, with every Figma variant axis as a control. Available now: Button, Badge, Switch, Checkbox, Radio, Chip, Chip / Vertical, Tabs, Segmented control, Slider, List, Menu, Snackbar and Tooltip. Top app bar follows.
+- **Components** shows the React API, examples and accessibility guidance. Choose a Playground to change props. Hover, press, focus and drag the controls to see browser states. Stories marked **Under test** compare alternatives.
+- **Shared families** use the same token group. Find Phone input under `input` and Chip / Vertical under `chip` in the token table. In [Figma](https://www.figma.com/design/byPBTSedTYOO0AYwmIlncH/Cosmos?node-id=1011-900), turn on **Show Country** in Input for `PhoneInput`.
 
 ## Using the tokens on web
 

@@ -521,14 +521,4 @@ writeGuide("typeGroups", typography.map(({ id, title, sizes }) => ({
   })),
 })));
 
-const total =
-  countTokens(palettes) +
-  countTokens(expressive) +
-  semanticColorGroups.reduce((n, g) => n + g.tokens.length, 0) +
-  typography.reduce((n, g) => n + g.sizes.length * 3, 0) +
-  [data.primitives.fontFamily, data.primitives.fontWeight, data.primitives.fontSize,
-   data.primitives.lineHeight, data.primitives.spacing, data.primitives.borderRadius,
-   data.primitives.iconSize, data.semantic.space, data.semantic.radius, data.semantic.icon]
-    .reduce((n, list) => n + list.length, 0);
-
-console.log(`✓ Generated data/tokens.json — ${total} tokens documented.`);
+console.log(`✓ Generated data/tokens.json — ${data.all.length} tokens documented.`);

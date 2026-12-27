@@ -5,6 +5,8 @@ import { TokenTable } from "../blocks";
 
 # Component tokens
 
-One key per property, variant and state for each Cosmos component, named `{group}/{property}-{variant}-{intent}-{state}`. Each aliases a semantic token, and each Figma component binds to these keys one to one. Pick a group to see one component.
+Select a group to see the properties, variants and states it supports. For example, `chip` covers both Chip layouts and `input` includes the country selector for Phone input.
+
+New component tokens reference semantic roles. A few existing dimensions use a spacing primitive where the semantic scale has no matching step. Figma also has private optical adjustments and local paint bindings. Use this table to find the keys available in code.
 
 <TokenTable set="component" />
