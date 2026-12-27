@@ -1,6 +1,6 @@
 # Cosmos Storybook
 
-Foundations, token tables and the React components for the Cosmos design system.
+[Live Storybook](https://ivineel11.github.io/mmt-cosmos-design-tokens/) hosts the React API, variant galleries and interactive comparisons on GitHub Pages. The [Cosmos guide on Vercel](https://mmt-cosmos.vercel.app/cosmos#Components) uses the same React components and generated tokens.
 
 ```bash
 (cd .. && npm run build:tokens)   # the stories read ../dist/web/tokens.css
@@ -26,7 +26,7 @@ npm run build-storybook           # static build in storybook-static/
 | `.storybook/theme.ts` | The shared Lato theme for the Storybook UI and docs pages |
 | `src/styles/base.css` | Base text styles and the docs page spacing, set with Cosmos type and space tokens |
 | `src/Introduction.mdx` | Landing page |
-| `src/foundations/*.mdx` | Colour, typography, spacing, radius, stroke, iconography, elevation, opacity, Inverse surface |
+| `src/foundations/*.mdx` | Colour, typography, spacing, radius, stroke, iconography, elevation, opacity, inverse surface and motion |
 | `src/tokens/*.mdx` | Searchable tables for the primitive, semantic and component tiers |
 | `src/blocks/` | Doc blocks (palettes, colour roles, type scale, scales, shadows, token tables) |
 | `src/previews/state-layers/` | Shared comparison boards, controls and colour calculations for state layer stories. Keep runtime styles with the components. |
@@ -35,7 +35,7 @@ npm run build-storybook           # static build in storybook-static/
 
 ## Icons
 
-`src/components/Icon/paths.ts` holds the glyph paths exported from the Figma **Icons** page (`Icon / *`, 24 × 24, one filled path each). `<Icon>` draws them in `currentColor`, so each component colours its glyphs with its own icon tokens. Re-export a glyph from Figma rather than editing a path by hand, and keep it to the glyphs on the Figma Icons page (38 are in).
+`src/components/Icon/paths.ts` holds the glyph paths exported from the Figma **Icons** page (`Icon / *`, 24 × 24, one filled path each). `<Icon>` draws them in `currentColor`, so each component colours its glyphs with its own icon tokens. Re-export a glyph from Figma rather than editing a path by hand, and include only glyphs with both weights. The library currently ships 38 pairs.
 
 Every glyph comes in two weights of Material Symbols Rounded. `Icon / *` is weight 300, the default. `Icon 500 / *` is weight 500, for a glyph beside a bold or heavy label: `<Icon name="plus" weight={500} />`. Button, Chip, Chip / Vertical and Segmented control set it for you. Add a new glyph in both weights. See [icon weight](../docs/design-decisions.md#18-icon-weight) for when to use each.
 
@@ -52,7 +52,7 @@ Code Connect shows the React snippet for a selected component in Figma Dev Mode.
 How the templates map Figma to code:
 
 - **Defaults are left out.** A snippet only shows the props that differ from the component defaults, so a plain Primary Button is just `<Button label="Book now" />`.
-- **State is design-only except Disabled.** Hover, Pressed, Focus and Open are browser states, so only `State=Disabled` reaches code (`disabled` or `isDisabled`). The Slider's `Pressed grow` state becomes `pressStyle="grow"`.
+- **State is design-only except Disabled.** Hover, Pressed, Focus and Open are browser states, so only `State=Disabled` reaches code (`disabled` or `isDisabled`). Slider maps both `Pressed grow` and `Dragged grow` to `pressStyle="grow"`. Pointer movement determines when a press becomes a drag.
 - **Selection becomes the starting value.** Checked, Selected and On become `defaultChecked` or `defaultSelected`, so the snippet renders the same picture without wiring state.
 - **Icons come from the icon templates.** Each `Icon / *` and `Icon 500 / *` template reports its code name, which the templates for Button, Chip, Tabs, Menu, List and the rest read from swapped or nested icons.
 - **Parts report to their parent.** A tab, a segment, a list row, a menu row and the list leading and trailing parts each have their own template. Selected alone, they show the entry they become (an item object, or a `leading` or `trailing` prop). Inside a Segmented control, List or Menu panel, the parent builds its snippet from them, including rows added to the More rows or More items slot.

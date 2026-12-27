@@ -607,7 +607,7 @@ Five role tokens naming what is being dimmed, plus a mirror of every ramp step s
 |-------|-----------|---------|
 | `opacity.state-layer-hover` | `opacityScale.8` | Tint over a control under the pointer |
 | `opacity.state-layer-focus` | `opacityScale.10` | Tint over a control holding keyboard focus |
-| `opacity.state-layer-pressed` | `opacityScale.10` | Tint over a control being pressed |
+| `opacity.state-layer-pressed` | `opacityScale.10` | Standard press tint. Button and both Chip layouts use their own 14% press aliases |
 | `opacity.state-layer-dragged` | `opacityScale.16` | Tint over a control being dragged |
 | `opacity.scrim` | `opacityScale.32` | Wash behind a modal, drawer or bottom sheet |
 | `opacity.0` … `opacity.100` | `opacityScale.0` … `opacityScale.100` | The 25 ramp steps, one-to-one |
@@ -663,13 +663,13 @@ Composite `{ duration, bounce }` springs, for motion that follows a gesture or c
 
 ## Component tokens (1139)
 
-Component tokens are aliases onto the semantic tier, one key per property × variant × state. They exist so a Figma component can bind every visual property to a named variable and a code component can consume the identical key. Each group mirrors a Figma component set 1:1 and lives in the `component` variable collection.
+Component tokens name the part, variant and state a component uses. New tokens reference semantic roles. Some [fixed dimensions](design-decisions.md#7-semantic-spacing-via-space) still point directly to spacing primitives. A token group can cover several Figma sets and React components. For example, `input` serves Input and PhoneInput, and `chip` serves both Chip layouts. The table counts exported tokens. [Private Figma bindings](figma.md#private-optical-insets) stay in the design file.
 
 | Group | Tokens | Figma component set | Spec |
 |-------|--------|---------------------|------|
 | `button/*` | 301 | Button (`58:202`, 240 variants: Hierarchy x State x Size x Intent x Surface, with the Inverse surface for dark sections) | [`components/button.md`](../components/button.md) |
-| `checkbox/*` | 65 | Checkbox (`427:62`, 90 variants) | [`components/checkbox.md`](../components/checkbox.md) |
-| `radio/*` | 57 | Radio (`442:415`, 60 variants) | [`components/radio.md`](../components/radio.md) |
+| `checkbox/*` | 65 | Checkbox (`427:62`, 90 variants) and the Material comparison (`3250:290`, 90 variants) | [`components/checkbox.md`](../components/checkbox.md) |
+| `radio/*` | 57 | Radio (`442:415`, 60 variants) and the Material comparison (`3255:206`, 60 variants) | [`components/radio.md`](../components/radio.md) |
 | `chip/*` | 86 | Chip (`559:2943`, 60 variants) and Chip / Vertical (`592:327`, 60 variants) | [`components/chip.md`](../components/chip.md), [`components/chip-vertical.md`](../components/chip-vertical.md) |
 | `snackbar/*` | 117 | Snackbar (`637:3233`, 20 variants) and Snackbar / Control (`636:3088`, 48 variants) | [`components/snackbar.md`](../components/snackbar.md) |
 | `badge/*` | 42 | Badge (`683:2823`, 60 variants) | [`components/badge.md`](../components/badge.md) |
@@ -677,7 +677,7 @@ Component tokens are aliases onto the semantic tier, one key per property × var
 | `list/*` | 67 | List (`797:4533`, 2 variants, with a More rows slot), List / Item (`710:474`, 30 variants), List / Leading (`709:119`, 28 variants), List / Trailing (`709:2983`, 24 variants) and List / Section header (`710:479`, 2 variants) | [`components/list.md`](../components/list.md) |
 | `switch/*` | 55 | Switch (`731:172`, 40 variants); .Switch / Outlined (`732:191`, 40 variants) is a hidden, unpublished backup and its `outlined-*` tokens are not for product use | [`components/switch.md`](../components/switch.md) |
 | `segmented-control/*` | 50 | Segmented control (`765:186`, 48 variants) and Segmented control / Segment (`764:131`, 96 variants). Three thumb styles (`neutral-*`, `brand-*`, `tinted-*`) and two shapes (Rounded, `pill-radius`) are under test; the losing options will be deleted | [`components/segmented-control.md`](../components/segmented-control.md) |
-| `slider/*` | 47 | Slider (`811:1622`, 48 variants), Slider / Thumb (`809:83`, 12 variants) and Slider / Tooltip (`870:538`, 2 variants), with the internal .Slider / Position spacer (`821:664`, 42 variants) exposed as the thumb position pickers. A Pressed grow state (the thumb enlarges instead of showing a halo) is under test beside Pressed | [`components/slider.md`](../components/slider.md) |
+| `slider/*` | 47 | Slider (`811:1622`, 64 variants), Slider / Thumb (`809:83`, 16 variants), Slider / Tooltip (`870:538`, 2 variants) and .Slider / Position (`821:664`, 42 variants). Both halo and grow have separate pressed and dragged states | [`components/slider.md`](../components/slider.md) |
 | `menu/*` | 73 | Menu / Item (`781:231`, 22 variants), Menu / Section header (`781:3971`, 2 variants), Menu / Divider (`781:3972`, 2 variants), and the panels Menu / Comfortable (`781:3973`) and Menu / Compact (`781:4046`), including foreground and background state layers | [`components/menu.md`](../components/menu.md) |
 | `tooltip/*` | 73 | Tooltip (`881:362`, 96 variants: Type x Surface x Side x Caret, with Dark, Light and the Info surface under test) and Tooltip / Control (`876:95`, 36 variants) for the primary and secondary text actions and the close button | [`components/tooltip.md`](../components/tooltip.md) |
 | `input/*` | 61 | Input (`1011:900`, 26 variants: Value x State x Intent, with Pressed, Typing and Read-only states), with a label inside the field, optional prefix, leading and trailing icons, a Clear button while typing, and an Error intent; Show Country nests Input / Country (`1026:410`, 2 variants) for a phone number field | [`components/input.md`](../components/input.md) |

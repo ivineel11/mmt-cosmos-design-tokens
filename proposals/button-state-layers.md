@@ -1,14 +1,14 @@
 # Button state layers
 
-**Under test in Storybook and Figma.** Open [Button → Under test → State layers](http://localhost:6006/?path=/story/components-button--state-layers) with Storybook running. Hover or hold a live button next to the fixed samples. Try Primary and Tertiary in each brand before switching to Inverse. The [shared Button](../components/button.md), token exports and main Figma library still use the current palette.
+**Adopted for the web Button and the [Figma Button set](https://www.figma.com/design/byPBTSedTYOO0AYwmIlncH/Cosmos?node-id=58-202).** [Compare treatments in Storybook](https://ivineel11.github.io/mmt-cosmos-design-tokens/?path=/story/components-button--state-layers). The solid palette remains available for other clients. See the [Button spec](../components/button.md#color) for current usage.
 
-The [experimental branch](https://www.figma.com/design/byPBTSedTYOO0AYwmIlncH/branch/8KqtmyPgo21V6WG9BXFnIP/Cosmos-Design-Tokens--Experimental-?node-id=3666-57) shows all three brands side by side. The 96 Hover and Pressed variants use two Figma-only variables, **button/state-layer-opacity-hover** and **button/state-layer-opacity-pressed**. The latter references **opacity/14** so other components keep the standard 10% press. In Figma, the extra label, icon and stroke paints use two identical variable-bound gradient stops to preserve independent paint opacity. If you change the layer percentages, match those paint opacities on light, default-intent Secondary, Tertiary and Text.
+The 96 Hover and Pressed variants use 8% hover and 14% press. The Figma hover alias points to `opacity.state-layer-hover`. The exported `button/state-layer-opacity-pressed` references `opacity.14`. Both Chip layouts use the same step through their own component alias. In Figma, the extra label, icon and stroke paints use two identical variable-bound gradient stops to preserve independent paint opacity. If you change the layer percentages, match those paint opacities on light, default-intent Secondary, Tertiary and Text.
 
 The comparison removes the shared web Button’s downward half-pixel shift on Small labels across all rows. This keeps the 16px line box centred within the 32px button. Medium and Large keep their usual alignment.
 
 **Adjust the pilot.** Hover starts at 8% and press at 14%. Each slider runs from 0% to 100% in one-point steps. The swatches, live button and ratios respond as you drag. Reset restores the starting percentages. The two reference rows stay fixed. To compare with the first pilot, set press to 10%, the value of `opacity.state-layer-pressed`.
 
-**Recommendation.** Keep the experiment on Button. Raising press from 10% to 14% improves white text on the MakeMyTrip Primary from 4.20:1 to 4.52:1. Stronger fills reduce contrast on destructive Tertiary. On white, 14% gives 4.53:1 and 15% gives 4.46:1. That makes 14% the highest whole percentage that clears the Cosmos minimum across the tested cases.
+**Why 14%.** Raising press from 10% to 14% improves white text on the MakeMyTrip Primary from 4.20:1 to 4.52:1. Stronger fills reduce contrast on destructive Tertiary. On white, 14% gives 4.53:1 and 15% gives 4.46:1. That makes 14% the highest whole percentage that clears the Cosmos minimum across the tested cases.
 
 ## What the linked kit actually does
 
@@ -28,7 +28,7 @@ The [story](../storybook/src/components/Button/ButtonStateLayers.tsx) renders th
 |---|---|---|---|
 | Current palette | `button/*-hover` | `button/*-pressed` | Existing fill, foreground, outline and inverse tint roles |
 | Material kit | 8% | 8% | Resting icon colour, or the resting label colour without an icon |
-| Cosmos pilot | Adjustable from `opacity.state-layer-hover` (8%) | Adjustable from 14%, local to this experiment | Dark neutral on Primary, resting foreground elsewhere |
+| Cosmos pilot | Adjustable from `opacity.state-layer-hover` (8%) | Adjustable from `button/state-layer-opacity-pressed` (14%) | Dark neutral on Primary, resting foreground elsewhere |
 
 The [pilot CSS](../storybook/src/components/Button/ButtonStateLayers.module.css) paints a single layer over `button/bg-*-default` and below the stroke and content. Press replaces hover. On Inverse Tertiary the existing resting tint stays underneath. On transparent buttons the canvas shows through. The inverse icon and label have different colours, so removing the icon also changes the tint.
 

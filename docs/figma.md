@@ -4,6 +4,21 @@
 
 Use [Button](../components/button.md) as the reference for every component page in the [Cosmos Figma file](https://www.figma.com/design/byPBTSedTYOO0AYwmIlncH/Cosmos). For components with two top-level sets such as Chip and Chip / Vertical, lay out a separate column for each set and align their first showcases. The [inventory](token-inventory.md) links each set to its spec.
 
+## From a Figma binding to code
+
+Look up the key in the [component inventory](token-inventory.md) or [Storybook token table](https://ivineel11.github.io/mmt-cosmos-design-tokens/?path=/docs/tokens-component--docs). Several sets can share a group. Input and PhoneInput both use `input/*`. The two Chip layouts use `chip/*`. Top app bar and Search bar have design variables in Figma but no exported token group or React component.
+
+Figma needs separate bindings for paints that the web component combines at runtime. The [drift checker](../scripts/figma/variables.mjs) verifies these local aliases against their exact semantic targets and checks that they stay private. A local paint name is not a CSS custom property. For example, Figma uses a Button hover alias and the web Button reads `--opacity-state-layer-hover` directly.
+
+| Interaction | Implementation |
+|---|---|
+| Hover | Apply `opacity.state-layer-hover` (8%) over the resting fill. |
+| Press | Replace hover with `opacity.state-layer-pressed` (10%) on most controls. Button uses `button/state-layer-opacity-pressed` and both Chip layouts and Remove use `chip/state-layer-opacity-pressed` (14%). |
+| Slider drag | Replace the press layer with `opacity.state-layer-dragged` (16%). The grow variant enlarges the thumb without a halo. |
+| Keyboard focus | Use a separate ring. Where a tint is also present, use `opacity.state-layer-focus` (10%). Button and Chip keep their resting fill. |
+
+List and Menu export their own layer aliases. See [web state layers](design-decisions.md#11-opacity-tokens) for nested controls and the [solid palette comparison](https://ivineel11.github.io/mmt-cosmos-design-tokens/?path=/story/components-button--state-layers) for clients that use state colours directly.
+
 ## Private optical insets
 
 Badge, Chip, Vertical Chip, Tooltip, Segmented control, List, Menu and Input (including PhoneInput) use private Figma bindings under `optical-inset/` in MakeMyTrip. The Goibibo extension overrides them and myBiz inherits the defaults. These variables stay hidden from publishing and variable pickers. They are local layout adjustments with no exported token equivalents. Keep the public typography styles and component properties intact.
@@ -81,7 +96,7 @@ Every value aliases a primitive. Keep the optical primitives private too. The Me
   - the variant formula (for example "Hierarchy × State × Size × Intent × Surface") and the non-variant properties
   - which axes are design-only (State: Hover, Pressed and Focus exist for mocks; in code they are `:hover`, `:active` and `:focus-visible`)
   - that variants carry placeholder copy
-  - the binding rule, with one example key mapping (`button/bg-primary-hover` here is `--button-bg-primary-hover` in code)
+  - the binding rule, with one exported key mapping (`button/bg-primary-default` in Figma maps to `--button-bg-primary-default` in code)
   - the spec path
 - The quickest start is to clone the Button Docs card and replace its two texts.
 
@@ -110,7 +125,7 @@ The Figma scripting API cannot load SF Mono, so labels created by scripts come o
 
 - Variants carry placeholder copy that names the slot: `Label`, `Title`, `Message`, `Action`. Expose each text as a TEXT component property.
 - Realistic copy lives only in a separate examples frame, named `{Component} examples`, below the last showcase.
-- Every fill, stroke, radius, padding, gap and size binds to a `{component}/*` variable. Check this with a script before publishing.
+- Prefer `{component}/*` bindings for fills, strokes, radii, padding, gaps and sizes. Check private paint and optical bindings separately before publishing.
 
 ## Verify the page
 

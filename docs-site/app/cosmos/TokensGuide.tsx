@@ -215,8 +215,8 @@ function TokenName({ brand }: { brand: BrandData }) {
       </h2>
       <p>
         Read a semantic token from left to right. For example,{" "}
-        <code>{hoverFill.path}</code> tells you which colour to use for a brand
-        fill on hover. Switch states to see how the name changes.
+        <code>{hoverFill.path}</code> names the solid brand fill for hover.
+        Switch states to compare the solid palette.
       </p>
       <div className="cg-name-example">
         <div className="cg-role-options" role="group" aria-label="Button state">
@@ -255,6 +255,12 @@ function TokenName({ brand }: { brand: BrandData }) {
           <span>{description}</span>
         </div>
       </div>
+      <p>
+        The live <a href="#button">Button</a> on the web starts from the
+        resting fill and adds a layer. Hover uses{" "}
+        <code>opacity.state-layer-hover</code>. Press replaces it with{" "}
+        <code>button.state-layer-opacity-pressed</code>.
+      </p>
       <dl className="cg-token-choices">
         <div>
           <dt>Foundation</dt>

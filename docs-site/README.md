@@ -23,7 +23,7 @@ The usage examples compare five common typography decisions. Turn on measurement
 
 The [Tokens guide](http://localhost:3000/cosmos#Tokens) opens with the Front + Readable view of a continuous 42-second network. Solid lines trace token references. Dotted curves connect different properties of the same component. Reduced motion shows the complete Azure branch as a still drawing.
 
-Follow a button fill through the three tiers. Switch brands to compare the fill with a checkbox focus ring, then change the button state to see how its token name changes. The Figma and code example shows how to space two fields with `space.md`. The platform picker shares its selection with the [Token Explorer](http://localhost:3000/cosmos#TokenExplorer), where you can filter the full list, open a token and follow its references.
+Follow a button fill through the three tiers. Switch brands to compare the fill with a checkbox focus ring, then compare the solid state tokens with the layers used by the live web Button. The Figma and code example shows how to space two fields with `space.md`. The platform picker shares its selection with the [Token Explorer](http://localhost:3000/cosmos#TokenExplorer), where you can filter the full list, open a token and follow its references.
 
 ### Cover previews
 

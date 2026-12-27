@@ -8,6 +8,32 @@ const hex = channel => Math.round(channel * 255).toString(16).padStart(2, "0");
 // Figma binds exact face names to avoid resolving Lato Heavy as ExtraBold.
 const fontFaces = { 400: "Regular", 600: "SemiBold", 700: "Bold", 800: "Heavy" };
 
+// Figma needs separate paint and opacity bindings where CSS composes a layer.
+// Only these exact private aliases may supplement the exported component keys.
+const localPaints = new Map();
+function paint(groups, property, role) {
+  for (const group of groups.split(" ")) localPaints.set(group + "/" + property, role);
+}
+paint("button chip tab snackbar tooltip switch input slider checkbox radio", "state-layer-opacity-hover", "opacity/state-layer-hover");
+paint("tab snackbar tooltip segmented-control switch input slider checkbox radio", "state-layer-opacity-pressed", "opacity/state-layer-pressed");
+paint("slider", "state-layer-opacity-dragged", "opacity/state-layer-dragged");
+paint("checkbox", "state-layer-opacity-focus", "opacity/state-layer-focus");
+paint("button chip tab snackbar tooltip segmented-control input", "state-layer-label", "color/text-primary");
+paint("button chip tab snackbar tooltip segmented-control switch", "state-layer-icon", "color/icon-primary");
+paint("checkbox radio", "state-layer-glyph", "color/icon-primary");
+paint("button chip segmented-control", "state-layer-border", "color/border-inverse");
+paint("button", "state-layer-primary", "color/control-inverse");
+paint("tab", "state-layer-indicator", "color/control-inverse");
+paint("segmented-control", "state-layer-brand", "color/control-inverse");
+paint("switch slider", "state-layer-track", "color/control-inverse");
+paint("slider", "state-layer-halo", "color/control-brand");
+paint("checkbox", "state-layer-selected", "color/control-brand");
+paint("checkbox", "state-layer-unselected", "color/border-strong");
+paint("checkbox", "state-layer-error", "color/border-danger-strong");
+paint("radio", "focus-ring", "color/border-focus");
+paint("radio", "focus-ring-error", "color/border-danger-strong");
+paint("radio", "focus-ring-width", "stroke/focus");
+
 function literal(value, type) {
   if (type === "fontWeights") return fontFaces[value] ?? value;
   if (type === "color") return value.toLowerCase() + (value.length === 7 ? "ff" : "");
@@ -76,6 +102,7 @@ export function compareVariables(source, retired, { variableCollections, variabl
     expected.set(base + "/optical-inset/" + role, opticalAlias(lato));
     expected.set("Goibibo/optical-inset/" + role, opticalAlias(rubik));
   }
+  if (source.component.badge) opticalInset("badge-top-sm", 0, 2);
   if (source.component.tooltip) {
     opticalInset("tooltip-top", 7, 7.5);
     opticalInset("tooltip-bottom", 9, 8.5);
@@ -194,6 +221,13 @@ export function compareVariables(source, retired, { variableCollections, variabl
         const key = name + "/" + v.name;
         if (actual.has(key)) errors.push("Duplicate variable " + key);
         if (v.name.startsWith("optical-inset/") && !v.hiddenFromPublishing) errors.push(key + " must be private");
+        const role = name === tiers.component && localPaints.get(v.name);
+        if (role && Object.hasOwn(source.component, v.name.split("/")[0]) &&
+            !expected.has(key) && expected.has(base + "/" + role)) {
+          if (!collection.hiddenFromPublishing && !v.hiddenFromPublishing) errors.push(key + " must be private");
+          expected.set(key, "→ " + base + "/" + role);
+          notes.push("Figma-only paint " + key);
+        }
         actual.set(key, figmaValue(v.valuesByMode[mode.modeId], variableName));
       }
     }

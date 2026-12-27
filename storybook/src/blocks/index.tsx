@@ -562,17 +562,22 @@ export function MotionScale({ kind }: { kind: MotionKind }) {
 
 /** Every semantic colour meant for dark sections, drawn on surface-inverse. */
 export function InverseSamples() {
-  const tokens = select("semantic", "color.").filter((token) => /inverse/.test(token.path) && !token.path.startsWith("color.surface-inverse"));
+  const tokens = select("semantic", "color.").filter((token) => token.path.includes("inverse") && token.path !== "color.surface-inverse");
   return (
     <Doc>
       <div className="doc-inverse">
         {tokens.map((token) => {
           const role = token.path.replace("color.", "");
-          const isFill = role.startsWith("bg-") || role.startsWith("border-");
+          const isFill = role.startsWith("control-") || role.startsWith("surface-");
+          const tint = role === "control-brand-inverse" ? "var(--button-bg-opacity-tertiary-inverse-default)"
+            : role === "control-danger-inverse" ? "var(--button-bg-opacity-tertiary-inverse-destructive-default)"
+            : undefined;
           return (
             <div key={token.path} className="doc-inverse-row">
               {isFill ? (
-                <span className="doc-chip" style={{ background: cssVar(token), borderColor: "var(--color-border-inverse)" }} />
+                <span className="doc-chip" style={{ background: cssVar(token), opacity: tint, borderColor: "var(--color-border-inverse)" }} />
+              ) : role.startsWith("border-") ? (
+                <span className="doc-chip" style={{ borderColor: cssVar(token) }} />
               ) : (
                 <span style={{ color: cssVar(token), fontWeight: "var(--weight-bold)" as CSSProperties["fontWeight"] }}>{role.startsWith("icon") ? "●" : "View offer"}</span>
               )}

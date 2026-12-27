@@ -14,7 +14,7 @@ export type SliderProps = {
   step?: number;
   /** A mark at each step. Use only with 12 steps or fewer. */
   showTicks?: boolean;
-  /** Range only: the closest the two thumbs can get. Defaults to one step. */
+  /** Minimum distance between range thumbs. Defaults to one step or zero for a continuous range. */
   minGap?: number;
   /** Names the slider in the header and for assistive tech. */
   label: string;

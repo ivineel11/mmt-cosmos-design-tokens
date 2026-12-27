@@ -5,10 +5,19 @@ import { OpacityScale } from "../blocks";
 
 # Opacity
 
-Opacity is applied **to a colour token**, never baked into a hex and never set on a whole control. A scrim is `surface-inverse` at `opacity.scrim`; a state layer is a separate element filled with the control colour at a state-layer opacity.
+Apply opacity to the tint so the label and icon stay legible. A scrim uses `color.surface-inverse` with `opacity.scrim`. The transparent and shadow colours in the alpha palette already include alpha.
 
-Web controls use 8% on hover and 10% on press. A slider drag replaces press at 16%. Disabled controls keep their solid neutrals and receive no layer.
+| Interaction | Token | Opacity |
+| --- | --- | --- |
+| Hover | `opacity.state-layer-hover` | 8% |
+| Press on most controls | `opacity.state-layer-pressed` | 10% |
+| Press on Button | `button.state-layer-opacity-pressed` | 14% |
+| Press on Chip, Vertical Chip or Remove | `chip.state-layer-opacity-pressed` | 14% |
+| Drag a Slider thumb | `opacity.state-layer-dragged` | 16% |
+| Focus tint where used | `opacity.state-layer-focus` | 10% |
 
-Opacity is not T-shirt sized. Named steps say what they dim; the rest mirror the percent ramp. Values are decimals from 0 to 1.
+Press replaces hover and drag replaces press. Keyboard focus has a separate ring. Button and Chip keep their resting fill when only keyboard focus is present. Disabled controls receive no layer.
+
+Figma shows percentages. CSS, Swift and Kotlin use decimals, so 14% appears as `0.14`.
 
 <OpacityScale />

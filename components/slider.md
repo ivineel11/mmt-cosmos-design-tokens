@@ -6,7 +6,7 @@
 <!-- Figma: https://www.figma.com/design/byPBTSedTYOO0AYwmIlncH/?node-id=811-1622 -->
 <!-- Authored at: 2026-09-30 -->
 
-> **Two press styles are under test.** `Pressed` shows a brand halo around the thumb. `Pressed grow` enlarges the thumb instead, from 24 to 32 (16 to 20 on Small), with no halo, and shrinks it back on release. Both are built side by side. Once one is chosen, delete the other State value and rename the survivor `Pressed`. If Grow wins, also delete `halo-pressed`; if Halo wins, delete `thumb-size-pressed-md` and `thumb-size-pressed-sm`.
+> **Two interaction styles are under test.** `Pressed` and `Dragged` show a brand halo. `Pressed grow` and `Dragged grow` enlarge the thumb from 24 to 32 px (16 to 20 px on Small) without a halo. The thumb returns to its resting size on release. Keep the press and drag variants paired when comparing styles.
 
 ## Overview
 
@@ -21,12 +21,12 @@ There are three components on the Slider page (`809:2`), plus one internal helpe
 - **Slider / Tooltip** is the value bubble shown above a thumb while it is held or focused. One variant axis, `Caret` (True or False), and a `Value` text property. It is the same at both sizes.
 - **.Slider / Position** (internal, unpublished) is a transparent spacer that places a thumb. Size × Value = 42 variants, 0% to 100% in 5% steps.
 
-Four variant axes drive Slider:
+Slider has 64 variants across four axes. Slider / Thumb uses Size and State for 16 variants.
 
 - **Type**: Single (one thumb) or Range (two thumbs).
 - **Steps**: Continuous or Discrete. Discrete snaps to steps and shows a tick mark at each one.
 - **Size**: Medium or Small. Small is for dense web layouts such as a filter side panel and is not for touch.
-- **State**: Default, Hover, Pressed, Pressed grow, Focus and Disabled. Pressed grow is under test beside Pressed. In Range, Hover, the two pressed states and Focus are shown on the maximum thumb.
+- **State** includes Default, Hover, Pressed, Pressed grow, Dragged, Dragged grow, Focus and Disabled. Range examples show interaction on the maximum thumb. On the web, either thumb can receive it.
 
 ### When to use something else
 
@@ -34,7 +34,7 @@ Four variant axes drive Slider:
 |---|---|
 | Two to five named options, such as One way / Round trip | [Segmented control](segmented-control.md) |
 | An exact small count, such as guests or rooms | A stepper (not in Cosmos yet) |
-| An exact number the user already knows, such as a budget of ₹4,500 | A text field (not in Cosmos yet). A slider with paired inputs is a known gap |
+| An exact number the user already knows, such as a budget of ₹4,500 | [Input](input.md) for a typed value. Bind it to the same value as a controlled Slider if you offer both |
 | A single setting that is on or off | [Switch](switch.md) |
 | Filters that are on or off, several at once | [Chip](chip.md) |
 
@@ -49,20 +49,22 @@ Four variant axes drive Slider:
 
 ## API
 
-> `State` is design-only except `Disabled`. `Hover`, `Pressed`, `Pressed grow` and `Focus` exist so a mock can show them; in code they come from the pointer, touch and focus state of the platform.
+> On the web, use `disabled` to disable the control. Pointer and keyboard events drive the other states. Code Connect maps `Pressed grow` and `Dragged grow` to `pressStyle="grow"`. The other interactive states use the default halo.
 
 | Property | Type | Values | Default | Notes |
 |---|---|---|---|---|
-| `value` | number or [number, number] | – | – | A number for a single slider. A `[min, max]` pair makes it a range slider. |
+| `value` | number or [number, number] | – | – | Controlled value. Pass a number for Single or a pair for Range and update it in `onChange`. |
+| `defaultValue` | number or [number, number] | – | `min` | Starting value for an uncontrolled slider. Pass a pair to start in Range. |
 | `min`, `max` | number | – | `0`, `100` | The ends of the track. |
 | `step` | number | – | – | Leave unset for Continuous. When set, the thumb snaps to steps. |
 | `showTicks` | boolean | true \| false | `false` | Draws a mark at each step. Use it only when there are 12 steps or fewer, such as a 1 to 5 rating or 6-hour blocks of the day. |
-| `minGap` | number | – | one `step` | Range only. The closest the two thumbs can get. |
+| `minGap` | number | – | one `step` or `0` for Continuous | Range only. The closest the two thumbs can get. |
 | `label` | string | (string) | – | Required. It names the slider in the header row and is the accessible name. |
 | `formatValue` | function | `(v) => string` | `String(v)` | Formats the header value, the tooltip, the limit labels and the spoken value, such as "₹2,000" or "06:00". Without a step it receives the value rounded to a whole number, so no label shows decimals. |
-| `showHeader` | boolean | true \| false | `true` | Hides the header row visually. The label stays the accessible name. |
+| `showHeader` | boolean | true \| false | `true` | Set to `false` to hide the header. The label stays the accessible name. |
 | `showLimits` | boolean | true \| false | `false` | Shows the formatted `min` and `max` under the ends of the track. |
-| `showTooltip` | boolean | true \| false | `true` on web, `false` on touch | Shows the value over a thumb while it is held or focused. |
+| `showTooltip` | boolean | true \| false | `true` | Shows the value while held, dragged or keyboard-focused, including on touch devices. The Figma master starts with Show tooltip off. |
+| `pressStyle` | enum | halo \| grow | `halo` | Use the halo on press and drag. The grow comparison enlarges the thumb without a halo. |
 | `tooltipCaret` | boolean | true \| false | `true` | Draws the caret under the tooltip. Turn it off in dense layouts or where the caret would clash with nearby content; the bubble stays in the same place. |
 | `size` | enum | medium \| small | `medium` | Small only on web. |
 | `disabled` | boolean | true \| false | `false` | |
@@ -90,7 +92,7 @@ Every variant ships placeholder copy only. Realistic copy lives in the `Slider e
 |---|---|---|
 | 1 | Range, Continuous, Medium, label "Price per night", value ₹2,000 – ₹8,000, limits ₹500 and ₹20,000+ | Hotel results filter sheet. |
 | 2 | Range, Discrete, Medium, label "Departure time", steps of 6 hours, value 06:00 – 18:00, limits 00:00 and 24:00 | Flight results filter sheet. |
-| 3 | Range, Continuous, Medium, Pressed, header hidden, tooltip "₹8,000" on the maximum thumb | The price filter being dragged on web. |
+| 3 | Range, Continuous, Medium, Pressed, header hidden, tooltip "₹8,000" on the maximum thumb | The price filter on press, before the thumb moves. |
 | 3b | The same with the tooltip `Caret` off | The caret-less tooltip. |
 | 3c | The same in `Pressed grow` | The grow press, for comparison with 3. |
 | 4 | Single, Continuous, Medium, label "Distance from centre", value "Up to 6 km", limits 0 km and 10 km | Hotel results filter sheet. |
@@ -161,9 +163,9 @@ Slider (component set · 811:1622)
 │     └─ Max (text · label/small/regular)
 
 Slider / Thumb (component set · 809:83)
-├─ Halo (circle, 40 or 28, centred) · Hover and Pressed only · decorative
+├─ Halo (circle, 40 or 28, centred) · Hover, Pressed and Dragged in the halo style · decorative
 ├─ Focus ring (circle, 2 outside the thumb) · Focus only · decorative
-└─ Thumb (circle, 24 or 16, white, light grey on Hover; 32 or 20 in Pressed grow) · shadow.card, or shadow.raised on Hover, Pressed and Pressed grow · no shadow when Disabled
+└─ Thumb (circle, 24 or 16, white, light grey on Hover; 32 or 20 in Pressed grow and Dragged grow) · shadow.card, or shadow.raised on hover, press and drag · no shadow when Disabled
 
 .Slider / Position (component set · 821:664 · internal)
 └─ Spacer (transparent rectangle, 0% to 100% of the travel wide) · the variant hugs it, so swapping Value resizes the bar
@@ -194,7 +196,7 @@ The web and Figma place the translucent halo over the rail and ticks, under the 
 | Tooltip caret | 8 × 4 | 8 × 4 | `slider/tooltip-caret-width` |
 | Gap: thumb top to caret tip | 8 | 8 | `slider/tooltip-gap` |
 | Gap: thumb top to bubble, caret off | 12 | 12 | `slider/tooltip-gap` plus the caret height |
-| Tooltip space, only with Show tooltip | 24 (28 in Pressed grow) | 32 (34 in Pressed grow) | tooltip height plus `slider/tooltip-gap`, less the space between the track row top and the thumb |
+| Tooltip space, only with Show tooltip | 24 (28 while growing) | 32 (34 while growing) | tooltip height plus `slider/tooltip-gap`, less the space between the track row top and the thumb |
 | Label and value type | 14 / 20 | 12 / 16 | `label/medium/*`, `label/small/*` |
 | Limit and tooltip type | 12 / 16 | 12 / 16 | `label/small/regular`, `label/small/bold` |
 
@@ -290,7 +292,7 @@ Dragging is never the only way to set the value. Keyboard, switch and screen rea
 - **`focus-ring-offset` and `tooltip-gap` are not bound in Figma.** They are geometry: the ring and tooltip are placed at those distances. The focus ring size (thumb plus 8) and the active track length are not bound either, because they follow the value.
 - **Thumb positions come in 5% steps and assume the default width.** Figma has no number property and does not allow resizing layers inside an instance, so positions are presets on the exposed .Slider / Position spacers. They are sized for the 320 Medium and 280 Small widths; on a resized slider, the grey ticks stretch but the thumbs keep their pixel positions. For another width or an exact value, detach the instance.
 - **Min thumb and Max thumb are not linked.** Figma cannot stop Min thumb going past Max thumb; keep Min at or below Max.
-- **Two press styles live side by side** until one is chosen: `Pressed` (halo) and `Pressed grow`. Only one is meant to ship. The State dropdown lists Pressed grow last, because Figma keeps the original option order.
+- **Two styles are under test.** Compare `Pressed` and `Dragged` with `Pressed grow` and `Dragged grow`. The held thumb keeps its style when the drag begins.
 - **No dark mode.** All variable collections are single-mode.
 - **Not uSpec-generated.** This file is hand-authored next to the Figma build.
 

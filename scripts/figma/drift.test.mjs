@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { audit } from "./audit.mjs";
 import { compareVariables } from "./variables.mjs";
@@ -9,6 +10,19 @@ import tokens from "../../tokens/tokens.json" with { type: "json" };
 
 const alias = id => ({ type: "VARIABLE_ALIAS", id });
 const leaf = (value, type = "color") => ({ value, type });
+
+test("the component inventory lists each Code Connect owner and its variant count", () => {
+  const inventory = readFileSync(new URL("../../docs/token-inventory.md", import.meta.url), "utf8");
+  const rows = inventory.split("\n").filter(line => line.includes("/*` |"));
+  for (const [name, { id, count }] of Object.entries(contracts)) {
+    const owner = "`" + id + "`";
+    const row = rows.find(line => line.includes(owner));
+    assert.ok(row, name + " missing from the inventory (" + id + ")");
+    if (count > 1) {
+      assert.ok(row.includes(owner + ", " + count + " variants"), name + " should list " + count + " variants");
+    }
+  }
+});
 
 function fixture() {
   const source = {
@@ -93,6 +107,24 @@ test("units, style exclusions, sparse overrides and aliases match", () => {
   assert.deepEqual(fixture().compare(), { errors: [], notes: [], checked: 13 });
 });
 
+test("Figma-only paints must be private and target the exact shared role", () => {
+  const { source, variables, variableCollections, variable, compare } = fixture();
+  source.semantic.opacity = { "state-layer-hover": leaf("{opacityScale.32}", "opacity") };
+  variables.hover = variable("s", "opacity/state-layer-hover", alias("opacity"));
+  variableCollections.c.hiddenFromPublishing = true;
+  const name = "button/state-layer-opacity-hover";
+  variables.paint = variable("c", name, alias("hover"));
+  assert.deepEqual(compare().errors, []);
+  assert.deepEqual(compare().notes, ["Figma-only paint component/" + name]);
+  variableCollections.c.hiddenFromPublishing = false;
+  variables.paint.valuesByMode.base = alias("opacity");
+  variables.other = variable("c", "button/state-layer-opacity-other", alias("hover"));
+  const errors = compare().errors.join("\n");
+  assert.match(errors, /opacity-hover must be private/);
+  assert.match(errors, /opacity-hover expected → MakeMyTrip\/opacity\/state-layer-hover/);
+  assert.match(errors, /Unexpected component\/button\/state-layer-opacity-other/);
+});
+
 test("List slots inherit one private foreground tint per interaction mode", () => {
   const { compare, source, variables, variableCollections, variable } = fixture();
   source.primitives.spacing = {};
@@ -125,6 +157,7 @@ test("List slots inherit one private foreground tint per interaction mode", () =
 
 test("private optical insets follow Goibibo and remain inherited in myBiz", () => {
   const { compare, source, variable, variables, variableCollections: { b, g } } = fixture();
+  source.component.badge = {};
   source.component.tooltip = {};
   source.component.chip = {};
   source.component.input = {};
@@ -141,6 +174,7 @@ test("private optical insets follow Goibibo and remain inherited in myBiz", () =
     variables[id] = { ...variable("p", "optical-inset/" + id, value), hiddenFromPublishing: true };
   }
   for (const [role, base, rubik] of [
+    ["badge-top-sm", "0", "2"],
     ["tooltip-top", "7", "7-5"],
     ["tooltip-bottom", "9", "8-5"],
     ["tooltip-action-bottom", "2", "0"],
@@ -185,6 +219,7 @@ test("private optical insets follow Goibibo and remain inherited in myBiz", () =
     g.variableOverrides[role] = { ext: alias(rubik) };
   }
   assert.deepEqual(compare().errors, []);
+  g.variableOverrides["badge-top-sm"].ext = alias("0");
   delete g.variableOverrides["tooltip-top"];
   b.variableOverrides["tooltip-bottom"] = { ext: alias("8-5") };
   variables["segment-label-bottom"].hiddenFromPublishing = false;
@@ -197,6 +232,7 @@ test("private optical insets follow Goibibo and remain inherited in myBiz", () =
   g.variableOverrides["chip-removable-top-sm"].ext = alias("0");
   variables["chip-removable-top"].valuesByMode.base = alias("0");
   const errors = compare().errors.join("\n");
+  assert.match(errors, /Goibibo\/optical-inset\/badge-top-sm expected/);
   assert.match(errors, /Missing Goibibo\/optical-inset\/tooltip-top/);
   assert.match(errors, /Unexpected myBiz\/optical-inset\/tooltip-bottom/);
   assert.match(errors, /segment-label-bottom must be private/);

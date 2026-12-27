@@ -12,7 +12,7 @@ Use this guide to choose roles and review changes. Jump to [colour roles](#3-sem
 | **Semantic** | Role-based names that describe *intent* (`text-primary`, `control-brand`) | Product engineers, designers in Figma |
 | **Component** | Per-component keys for every property × variant × state (`button/bg-primary-hover`, `checkbox/border-selected-error-pressed`, `radio/dot-selected-default`) | Design system components, and the Figma variable bindings behind them |
 
-**Why:** Primitives can be updated globally (e.g. re-tint the brand palette) without touching component code. Semantic tokens give engineers stable, meaningful API names that survive palette changes. Component tokens give each component a complete, enumerable surface that Figma variables bind to 1:1 — which is what lets a design and its implementation be checked against the same key names.
+**Why:** Primitives can be updated globally (e.g. re-tint the brand palette) without touching component code. Semantic tokens give engineers stable, meaningful API names that survive palette changes. Shared component keys connect Figma bindings to code. Multiple component sets can use one group. Private optical insets stay in Figma, and [fixed dimensions](#7-semantic-spacing-via-space) can reference a primitive when the layout scale has no matching step.
 
 A component tier is only worth the key count when a component has enough variant × state combinations to make the mapping non-obvious. Button (301 tokens), Checkbox (65 tokens), Radio (57 tokens) and Chip (86 tokens, shared by the horizontal and vertical sets) qualify; a one-off layout does not — use semantic tokens there.
 
@@ -199,7 +199,7 @@ Where a family spans both tiers, the primitive root carries the longer technical
 
 ## 11. Opacity tokens
 
-Cosmos applies opacity **to a colour token**; it never bakes alpha into a hex. The only 8-digit hexes are in the `color.alpha.*` palette: `transparent`, and the five shadow colours, which need their alpha inside the colour because a shadow layer takes a single colour (see Shadow tokens below). There is no `rgba()` anywhere. A scrim is `color.surface-inverse` rendered at `opacity.scrim`; a focus state layer is `radio/state-layer-*` rendered at `radio/state-layer-opacity-focus`. Keeping the two separable is what lets a state layer take its control's own content colour.
+For scrims and interaction layers, apply opacity **to a colour token**. The only 8-digit hexes are in the `color.alpha.*` palette: `transparent`, and the five shadow colours, which need their alpha inside the colour because a shadow layer takes a single colour (see Shadow tokens below). There is no `rgba()` anywhere. A scrim is `color.surface-inverse` rendered at `opacity.scrim`; the Radio focus halo in Figma uses `radio/state-layer-opacity-focus`. Web Radio uses a focus ring. Keeping the two separable is what lets a state layer take its control's own content colour.
 
 **Primitives are keyed by percent and valued as decimals.** `opacityScale.32` = `0.32`. The key is the number Figma's opacity binding holds; the value is the number CSS, SwiftUI and Compose want. This is a deliberate exception to the "name is the value" rule that governs the other primitive scales, and it is what makes the Figma file and `tokens.json` verifiable against each other at a glance.
 
@@ -219,7 +219,7 @@ Cosmos applies opacity **to a colour token**; it never bakes alpha into a hex. T
 
 Button and both Chip orientations use 8% hover. When pressed, `button.state-layer-opacity-pressed` and `chip.state-layer-opacity-pressed` resolve to `opacity.14` (14%). Remove uses the Chip value on its own circle. Keyboard focus alone keeps the resting fill and adds a 2 px ring.
 
-Checkbox, Radio, Switch, actionable List rows, regular Menu items, all Tab layouts, Segmented control and Slider use the shared hover and press opacities on web. Slider drag replaces press with `opacity.state-layer-dragged` (16%). Disabled controls keep their solid fills. Snackbar and Tooltip actions retain their existing palettes.
+Checkbox, Radio, Switch, actionable List rows, regular Menu items, all Tab layouts, Segmented control and Slider use the shared hover and press opacities on web. Slider drag replaces press with `opacity.state-layer-dragged` (16%). Disabled controls keep their solid fills. Snackbar and Tooltip actions layer the resting label or icon colour over the surface at 8% on hover and 10% on press. Focus alone shows the ring. The solid state colours remain available for clients that use them.
 
 The layer starts from the resting colours each time. On a solid brand fill, darken the fill under white content. On a tinted surface, deepen the foreground where the tint would reduce contrast. Keep the solid state tokens for native consumers, Figma components that use them and the Storybook comparisons.
 
@@ -269,12 +269,13 @@ Cosmos has one elevation scale, written as shadows. There is no separate `elevat
 Cosmos has one light theme, but products still place controls on dark sections: hero banners, offer cards on navy, dark tooltips and snackbars, and photos under a scrim. A light control fails there. Brand blue text (`#0088FF`) is 5.62:1 on `#0A0A0A` but only 3.50:1 on navy (`azure.950`), and a light grey disabled fill turns into a bright slab. Button therefore has an **Inverse** surface. Its `button/*-inverse-*` keys put the surface after the hierarchy, for example `button/label-secondary-inverse-destructive-hover`.
 
 - **Inverse, not dark mode.** A dark theme would be a mode on the semantic collection, and the `button/*` keys would follow it unchanged. Inverse is a surface inside the light theme, named by role, so it stays valid when a dark theme arrives and inverted surfaces flip to light.
-- **Steps on dark.**
+- **Solid palette on dark.**
   - Labels sit at step 300 (`text-brand-inverse` `#83DFFF`, `text-danger-inverse` `#FFA2A2`).
   - Icons and outlines sit one step deeper, at 400, like the existing inverse status icons.
   - Hover and pressed get lighter by one step each, mirroring light, where they get darker.
 - **Translucent tints.** Hover, pressed and the Tertiary fill must work on near-black, on navy and on photos. They are a colour (`control-brand-inverse`, `control-danger-inverse`) rendered at a `button/bg-opacity-*` token (10, 15 or 20%). This is the same split as a scrim or Radio's state layer, never an alpha hex. Disabled stays solid (`control-inverse-disabled`).
-- **Primary keeps its fill.** The brand and destructive fills are shared with light, so Primary is the same button on every surface. Its hover and pressed fills get darker, and the pressed fill is only 2.72:1 against `#0A0A0A`. The white label reads at 3.52:1 at rest (the azure exception, section 15) and 5.53:1 or more on hover and press.
+- **Web interaction.** Primary darkens the resting fill beneath white content. The other hierarchies tint the surface with the resting foreground. On inverse Tertiary, the resting tint stays underneath. See [Button](../components/button.md#color) for the 8% hover and 14% press layers.
+- **Primary in the solid palette.** The brand and destructive fills are shared with light, so Primary is the same button on every surface. Its hover and pressed fills get darker, and the pressed fill is only 2.72:1 against `#0A0A0A`. The white label reads at 3.52:1 at rest (the azure exception, section 15) and 5.53:1 or more on hover and press.
 - **Contrast is linted on the dark canvas.** `tokens/contrast` checks an `-inverse` key against `surface-inverse`, blending a tint over it at its `bg-opacity-*` value first.
 
 ## 14. Brands (MakeMyTrip, myBiz and Goibibo)

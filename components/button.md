@@ -168,7 +168,7 @@ Visible space in px, from the edge to the painted glyph or letter:
 
 **Web state layers.** Primary darkens its resting fill under white content. Other hierarchies layer the resting icon or label colour over their existing fill, including transparent and inverse surfaces. Light brand actions also darken the label, icon and Secondary border. [Hover and press](../docs/design-decisions.md#11-opacity-tokens) use 8% and 14% respectively. Press uses `button/state-layer-opacity-pressed`. Keyboard focus keeps the resting fill and adds the ring. The tables below document the underlying palette.
 
-The [state layer pilot](../proposals/button-state-layers.md) compares these colours with two overlay treatments in Storybook. The [experimental Figma branch](https://www.figma.com/design/byPBTSedTYOO0AYwmIlncH/branch/8KqtmyPgo21V6WG9BXFnIP/Cosmos-Design-Tokens--Experimental-?node-id=3666-57) uses the Cosmos pilot at 8% hover and 14% press. The tables below describe the shared Button.
+[Compare the solid palette and both layer treatments in Storybook](https://ivineel11.github.io/mmt-cosmos-design-tokens/?path=/story/components-button--state-layers). The [Figma Button set](https://www.figma.com/design/byPBTSedTYOO0AYwmIlncH/Cosmos?node-id=58-202) uses the same 8% hover and 14% press as the web component.
 
 Every colour binds a `button/*` token named `button/{part}-{hierarchy}[-destructive]-{state}`, where part is `bg`, `border`, `label` or `icon` and state is `default`, `hover`, `pressed` or `disabled`. The tables give the semantic token each one points to and its MakeMyTrip value. Focus has no colour state of its own: a focused button keeps its resting colours and adds the ring.
 

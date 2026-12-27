@@ -7,18 +7,20 @@ for (const [component, story] of [["snackbar", "queue"], ["menu", "comfortable"]
     await page.goto(`/?path=/docs/components-${component}--docs&globals=brand:goibibo`);
     const docs = page.frameLocator("#storybook-preview-iframe");
     const embed = docs.locator(`#iframe--components-${component}--${story}`);
-    await embed.scrollIntoViewIfNeeded();
     const child = embed.contentFrame();
-    await expect(child.locator("#storybook-root > *").first()).toBeVisible();
     for (const [brand, name, font] of [["goibibo", "Goibibo", "Rubik"], ["mybiz", "myBiz", "Lato"], ["mmt", "MakeMyTrip", "Lato"]]) {
       if (brand !== "goibibo") {
         await page.getByRole("button").filter({ hasText: brand === "mybiz" ? "Goibibo" : "myBiz" }).click();
         await page.getByText(name, { exact: true }).last().click();
       }
-      for (const frame of [docs, child]) {
-        await expect(frame.locator("html")).toHaveAttribute("data-brand", brand);
-        await expect(frame.locator("body")).toHaveCSS("font-family", new RegExp(font));
-      }
+      await expect(docs.locator("html")).toHaveAttribute("data-brand", brand);
+      await expect(docs.locator("body")).toHaveCSS("font-family", new RegExp(font));
+
+      // Docs can remount a lazy iframe outside the viewport on a brand change.
+      await embed.scrollIntoViewIfNeeded();
+      await expect(child.locator("#storybook-root > *").first()).toBeVisible();
+      await expect(child.locator("html")).toHaveAttribute("data-brand", brand);
+      await expect(child.locator("body")).toHaveCSS("font-family", new RegExp(font));
     }
   });
 }

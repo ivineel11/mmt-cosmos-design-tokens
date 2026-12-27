@@ -208,7 +208,7 @@ The [baseline check](../storybook/README.md#component-rules) distinguishes WebKi
 
 Disabled states are exempt from WCAG 1.4.3 and 1.4.11. For reference, disabled text is 2.37:1 on its `#F5F5F5` fill.
 
-**The resting field boundary does not meet WCAG 2.1 SC 1.4.11.** This is a known, accepted deviation, chosen for a quieter resting form. The fill adds nothing on white (`#FFFFFF`), and the outline is 1.48:1. The label inside the field, at 7.81:1, is what makes a resting field findable, and every interactive state clears 3:1. To restore conformance, repoint `input/border-default` to `color.border-strong` (4.74:1); hover would then need a darker neutral border than the semantic tier has today.
+**The resting field boundary does not meet WCAG 2.1 SC 1.4.11.** This is a known, accepted deviation, chosen for a quieter resting form. The fill adds nothing on white (`#FFFFFF`), and the outline is 1.48:1. The label inside the field is 7.81:1. The hover and press figures above describe the solid palette. The web field keeps the resting outline on hover and press, so its outer edge on white remains 1.48:1. Keyboard focus adds a 2 px ring on the active target. To restore conformance, repoint `input/border-default` to `color.border-strong` (4.74:1); hover would then need a darker neutral border than the semantic tier has today.
 
 ### Semantics
 
