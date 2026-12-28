@@ -5,7 +5,7 @@
 import figma from "figma";
 
 export default {
-  example: figma.tsx`<Icon name="alert-triangle" />`,
+  example: figma.code`<Icon name="alert-triangle" />`,
   imports: ['import { Icon } from "@mmt/cosmos"'],
   id: "icon-alert-triangle",
   metadata: { nestable: true, props: { name: "alert-triangle" } },

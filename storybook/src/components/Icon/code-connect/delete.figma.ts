@@ -5,7 +5,7 @@
 import figma from "figma";
 
 export default {
-  example: figma.tsx`<Icon name="delete" />`,
+  example: figma.code`<Icon name="delete" />`,
   imports: ['import { Icon } from "@mmt/cosmos"'],
   id: "icon-delete",
   metadata: { nestable: true, props: { name: "delete" } },

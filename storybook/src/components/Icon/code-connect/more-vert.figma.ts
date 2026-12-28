@@ -5,7 +5,7 @@
 import figma from "figma";
 
 export default {
-  example: figma.tsx`<Icon name="more-vert" />`,
+  example: figma.code`<Icon name="more-vert" />`,
   imports: ['import { Icon } from "@mmt/cosmos"'],
   id: "icon-more-vert",
   metadata: { nestable: true, props: { name: "more-vert" } },

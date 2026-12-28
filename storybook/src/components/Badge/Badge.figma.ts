@@ -2,7 +2,7 @@
 // source=https://github.com/ivineel11/mmt-cosmos-design-tokens/blob/main/storybook/src/components/Badge/Badge.tsx
 // component=Badge
 import figma from "figma";
-import { firstNumber, str, expr, tag } from "../../code-connect/helpers";
+import { badgeCount, str, expr, tag } from "../../code-connect/helpers";
 
 const instance = figma.selectedInstance;
 
@@ -19,7 +19,7 @@ const intent = instance.getEnum("Intent", {
 const defaultIntent = type === "text" ? "neutral" : "danger";
 const emphasis = instance.getEnum("Emphasis", { Strong: undefined, Subtle: "subtle" });
 const size = instance.getEnum("Size", { Small: undefined, Medium: "medium" });
-const count = type === "count" ? firstNumber(instance.getString("Count")) : undefined;
+const count = type === "count" ? badgeCount(instance.getString("Count")) : undefined;
 
 const attrs = [
   type !== "count" && str("type", type),
@@ -32,7 +32,7 @@ const attrs = [
 ];
 
 export default {
-  example: figma.tsx`${tag("Badge", attrs)}`,
+  example: figma.code`${tag("Badge", attrs)}`,
   imports: ['import { Badge } from "@mmt/cosmos"'],
   id: "badge",
   metadata: { nestable: true, props: { type, count, label: type === "text" ? instance.getString("Label") : undefined, intent } },

@@ -5,7 +5,7 @@
 import figma from "figma";
 
 export default {
-  example: figma.tsx`<Icon name="bookmark" />`,
+  example: figma.code`<Icon name="bookmark" />`,
   imports: ['import { Icon } from "@mmt/cosmos"'],
   id: "icon-bookmark",
   metadata: { nestable: true, props: { name: "bookmark" } },

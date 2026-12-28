@@ -5,7 +5,7 @@
 import figma from "figma";
 
 export default {
-  example: figma.tsx`<Icon name="search" />`,
+  example: figma.code`<Icon name="search" />`,
   imports: ['import { Icon } from "@mmt/cosmos"'],
   id: "icon-search",
   metadata: { nestable: true, props: { name: "search" } },

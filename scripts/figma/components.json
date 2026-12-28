@@ -611,7 +611,7 @@
     }
   },
   "Segment": {
-    "parentVariants": ["Style", "Shape", "State", "Size"],
+    "parentVariants": ["Style", "Shape", "Size"],
     "id": "764:131",
     "properties": {
       "Label": "TEXT",

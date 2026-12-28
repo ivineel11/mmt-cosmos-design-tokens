@@ -21,31 +21,58 @@ const state = instance.getEnum("State", {
   "Dragged grow": "grow",
 });
 
-// Min, Max and Value are display copy in Figma, such as "₹500"; only their numbers reach code.
-const min = firstNumber(instance.getString("Min"));
-const max = firstNumber(instance.getString("Max"));
-const values = numbers(instance.getString("Value"));
-const value = range ? (values.length >= 2 ? `[${values[0]}, ${values[1]}]` : undefined) : values.length ? String(values[0]) : undefined;
+// Keep whole-hour examples in hours. Use minutes if any time has a fractional hour.
+const copy = instance.getString("Value");
+const lower = instance.getString("Min");
+const upper = instance.getString("Max");
+const times = [lower, upper, copy].join(" ");
+const clock = /\d:[0-5]\d\b/.test(times);
+const minutes = /\d:(?!00)[0-5]\d\b/.test(times);
+function readTimes(text: string) {
+  return text.replace(/(\d{1,2}):([0-5]\d)\b/g, (_, h, m) => minutes ? String(Number(h) * 60 + Number(m)) : h);
+}
+const min = firstNumber(readTimes(lower)) ?? 0;
+const max = firstNumber(readTimes(upper)) ?? (clock ? (minutes ? 1440 : 24) : 100);
+
+// Use the exposed thumb positions when the display copy still says "Value".
+function position(layer: string, fallback: number) {
+  const thumb = instance.findInstance(layer);
+  const value = thumb.type === "INSTANCE" && thumb.getPropertyValue("Value");
+  const percent = typeof value === "string" ? firstNumber(value) ?? fallback : fallback;
+  return min + (max - min) * percent / 100;
+}
+
+const values = numbers(readTimes(copy).replace(/(\d)-(?=\d)/g, "$1 "));
+const value = range
+  ? values.length >= 2 ? values.slice(0, 2) : [position("Min thumb", 25), position("Max thumb", 75)]
+  : values[0] ?? position("Thumb position", discrete ? 75 : 60);
 const showLimits = instance.getBoolean("Show limits");
+const showTooltip = instance.getBoolean("Show tooltip");
+const tooltip = showTooltip && instance.findInstance("Tooltip");
+const hideCaret = tooltip && tooltip.type === "INSTANCE" && tooltip.getEnum("Caret", { True: false, False: true });
 
 const attrs = [
   str("label", instance.getString("Label")),
-  expr("defaultValue", value),
-  min !== undefined && min !== 0 && expr("min", String(min)),
-  max !== undefined && max !== 100 && expr("max", String(max)),
-  // Discrete thumbs snap to steps; the step size is not in Figma, so set it to suit the data.
-  discrete && expr("step", "1"),
+  value !== min && expr("defaultValue", Array.isArray(value) ? `[${value.join(", ")}]` : String(value)),
+  min !== 0 && expr("min", String(min)),
+  max !== 100 && expr("max", String(max)),
+  // The discrete Figma track has four equal intervals.
+  discrete && expr("step", String((max - min) / 4)),
   discrete && flag("showTicks", true),
+  clock && expr("formatValue", minutes
+    ? '(v) => [Math.floor(v / 60), v % 60].map(n => String(n).padStart(2, "0")).join(":")'
+    : '(v) => String(v).padStart(2, "0") + ":00"'),
   !instance.getBoolean("Show header") && expr("showHeader", "false"),
   flag("showLimits", showLimits),
-  !instance.getBoolean("Show tooltip") && expr("showTooltip", "false"),
+  !showTooltip && expr("showTooltip", "false"),
+  hideCaret && expr("tooltipCaret", "false"),
   str("size", size),
   state === "grow" && str("pressStyle", "grow"),
   flag("disabled", state === "disabled"),
 ];
 
 export default {
-  example: figma.tsx`${tag("Slider", attrs)}`,
+  example: figma.code`${tag("Slider", attrs)}`,
   imports: ['import { Slider } from "@mmt/cosmos"'],
   id: "slider",
   metadata: { nestable: true },

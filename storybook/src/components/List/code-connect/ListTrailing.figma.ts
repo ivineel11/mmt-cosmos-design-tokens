@@ -2,7 +2,7 @@
 // source=https://github.com/ivineel11/mmt-cosmos-design-tokens/blob/main/storybook/src/components/List/List.tsx
 // component=ListItem
 import figma from "figma";
-import { childProps, code, firstNumber, literal } from "../../../code-connect/helpers";
+import { childProps, code, badgeCount, literal } from "../../../code-connect/helpers";
 
 const instance = figma.selectedInstance;
 
@@ -27,7 +27,7 @@ if (type === "badge") {
       Neutral: "neutral", Brand: "brand", Info: "info", Success: "success", Caution: "caution", Danger: "danger",
     });
     const emphasis = badge.getEnum("Emphasis", { Strong: "strong", Subtle: "subtle" });
-    if (kind === "count") trailing = { type, count: firstNumber(badge.getString("Count")) ?? 1 };
+    if (kind === "count") trailing = { type, count: badgeCount(badge.getString("Count")) ?? 1 };
     else if (kind === "dot") trailing = { type, dot: true };
     else trailing = { type, label: badge.getString("Label") };
     if (intent) trailing.intent = intent;
@@ -41,7 +41,7 @@ if (type === "button") {
 if (type === "switch") selected = childProps(instance.findInstance("Switch")).selected === true;
 
 export default {
-  example: figma.tsx`// The trailing part of a <ListItem>
+  example: figma.code`// The trailing part of a <ListItem>
 trailing={${literal(trailing)}}`,
   imports: ['import { ListItem } from "@mmt/cosmos"'],
   id: "list-trailing",

@@ -35,7 +35,7 @@ const attrs = [
 ];
 
 export default {
-  example: figma.tsx`${tag("ChipVertical", attrs)}`,
+  example: figma.code`${tag("ChipVertical", attrs)}`,
   imports: ['import { ChipVertical } from "@mmt/cosmos"'],
   id: "chip-vertical",
   metadata: { nestable: true },

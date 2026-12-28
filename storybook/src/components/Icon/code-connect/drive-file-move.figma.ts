@@ -5,7 +5,7 @@
 import figma from "figma";
 
 export default {
-  example: figma.tsx`<Icon name="drive-file-move" />`,
+  example: figma.code`<Icon name="drive-file-move" />`,
   imports: ['import { Icon } from "@mmt/cosmos"'],
   id: "icon-drive-file-move",
   metadata: { nestable: true, props: { name: "drive-file-move" } },

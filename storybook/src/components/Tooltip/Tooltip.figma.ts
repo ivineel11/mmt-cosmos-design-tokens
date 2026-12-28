@@ -41,7 +41,7 @@ if (!rich) {
 
 // The trigger is whatever the tooltip explains; a Button stands in for it here.
 export default {
-  example: figma.tsx`${openTag("Tooltip", attrs)}
+  example: figma.code`${openTag("Tooltip", attrs)}
   {(trigger) => <Button {...trigger} label="Trigger" />}
 </Tooltip>`,
   imports: ['import { Button, Tooltip } from "@mmt/cosmos"'],

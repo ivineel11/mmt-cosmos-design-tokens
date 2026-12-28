@@ -1,3 +1,5 @@
+import { uniqueId } from "../../code-connect/helpers";
+
 export type Part = { entry?: Record<string, unknown>; checked?: boolean };
 
 /** Fixed rows and More items share one ID namespace. Derive the checked ID
@@ -12,10 +14,7 @@ export function menuEntries(parts: Part[]) {
       entries.push(entry);
       continue;
     }
-    let id = entry.id;
-    let suffix = 2;
-    while (used.has(id)) id = `${entry.id}-${suffix++}`;
-    used.add(id);
+    const id = uniqueId(entry.id, used);
     if (checked && !selected) selected = id;
     entries.push({ ...entry, id });
   }

@@ -7,7 +7,7 @@ import { literal } from "../../../code-connect/helpers";
 const entry = { type: "divider" };
 
 export default {
-  example: figma.tsx`// An entry in <Menu items={[...]} />
+  example: figma.code`// An entry in <Menu items={[...]} />
 ${literal(entry)}`,
   imports: ['import { Menu } from "@mmt/cosmos"'],
   id: "menu-divider",

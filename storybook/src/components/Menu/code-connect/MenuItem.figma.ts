@@ -28,7 +28,7 @@ const entry = {
 const checked = instance.getBoolean("Show check");
 
 export default {
-  example: figma.tsx`// An entry in <Menu items={[...]} />${checked ? `, chosen: selectionMode="single" value="${entry.id}"` : ""}
+  example: figma.code`// An entry in <Menu items={[...]} />${checked ? `, chosen: selectionMode="single" value="${entry.id}"` : ""}
 ${literal(entry)}`,
   imports: ['import { Menu } from "@mmt/cosmos"'],
   id: "menu-item",

@@ -1,5 +1,5 @@
 import type { InstanceHandle } from "figma";
-import { firstNumber, slug } from "../../code-connect/helpers";
+import { badgeCount, slug } from "../../code-connect/helpers";
 
 /** A localized label without ASCII letters must not give every tab the id "item". */
 export function tabId(label: string, instance: InstanceHandle) {
@@ -17,7 +17,7 @@ export function tabBadge(tab: InstanceHandle) {
   });
   if (type === "dot") return { type, intent };
   if (type !== "count") return;
-  const count = firstNumber(badge.getString("Count"));
+  const count = badgeCount(badge.getString("Count"));
   const emphasis = badge.getEnum("Emphasis", { Strong: undefined, Subtle: "subtle" });
   if (count) return { count, intent, emphasis };
 }

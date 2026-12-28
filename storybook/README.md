@@ -47,13 +47,17 @@ For cross-brand visual tests, see [Component screenshots](../CONTRIBUTING.md#com
 
 See [Figma drift](../CONTRIBUTING.md#figma-drift) for the offline template checks and read-only library audit.
 
-Code Connect shows the React snippet for a selected component in Figma Dev Mode. Templates are `.figma.ts` files next to the component they describe, and `figma.config.json` picks them up. Every Storybook component is connected, and so is every `Icon / *` and `Icon 500 / *` glyph.
+Code Connect shows the React snippet for a selected component in Figma Dev Mode. Each `.figma.ts` template uses `figma.code`. The shared `figma.config.json` sets the React label and TSX language. Every Storybook component is connected, including both weights of every glyph in `Icon/paths.ts`.
+
+Run `npm run connect:check` to parse the templates and run the [snippet tests](scripts/code-connect.test.mjs) offline. The tests exercise the generated bundles with sample Figma properties and nested instances.
 
 How the templates map Figma to code:
 
 - **Defaults are left out.** A snippet only shows the props that differ from the component defaults, so a plain Primary Button is just `<Button label="Book now" />`.
 - **State is design-only except Disabled.** Hover, Pressed, Focus and Open are browser states, so only `State=Disabled` reaches code (`disabled` or `isDisabled`). Slider maps both `Pressed grow` and `Dragged grow` to `pressStyle="grow"`. Pointer movement determines when a press becomes a drag.
 - **Selection becomes the starting value.** Checked, Selected and On become `defaultChecked` or `defaultSelected`, so the snippet renders the same picture without wiring state.
+- **Slider values come from the display text.** For placeholder text, the template uses the exposed thumb positions. Discrete tracks have four equal intervals.
+- **Overflow counts use a sample value.** A badge showing `99+` maps to `count={100}`, the lowest count that displays that label.
 - **Icons come from the icon templates.** Each `Icon / *` and `Icon 500 / *` template reports its code name, which the templates for Button, Chip, Tabs, Menu, List and the rest read from swapped or nested icons.
 - **Parts report to their parent.** A tab, a segment, a list row, a menu row and the list leading and trailing parts each have their own template. Selected alone, they show the entry they become (an item object, or a `leading` or `trailing` prop). Inside a Segmented control, List or Menu panel, the parent builds its snippet from them, including rows added to the More rows or More items slot.
 - **Placeholders are marked as such.** Things Figma cannot know, such as an image source, a radio group name, a click handler or an `aria-label` for a control with no visible label, appear as obvious placeholders (`"/path/to/image.jpg"`, `"group-name"`, `() => {}`, `"Describe the setting"`).

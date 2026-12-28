@@ -31,7 +31,7 @@ const attrs = [
 ];
 
 export default {
-  example: figma.tsx`${tag("Radio", attrs)}`,
+  example: figma.code`${tag("Radio", attrs)}`,
   imports: ['import { Radio } from "@mmt/cosmos"'],
   id: "radio-material",
   metadata: { nestable: true, props: { selected } },

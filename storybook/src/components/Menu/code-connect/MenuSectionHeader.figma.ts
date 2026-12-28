@@ -8,7 +8,7 @@ const instance = figma.selectedInstance;
 const entry = { type: "header", label: instance.getString("Label") };
 
 export default {
-  example: figma.tsx`// An entry in <Menu items={[...]} />
+  example: figma.code`// An entry in <Menu items={[...]} />
 ${literal(entry)}`,
   imports: ['import { Menu } from "@mmt/cosmos"'],
   id: "menu-section-header",

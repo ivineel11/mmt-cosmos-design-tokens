@@ -5,7 +5,7 @@
 import figma from "figma";
 
 export default {
-  example: figma.tsx`<Icon name="calendar" />`,
+  example: figma.code`<Icon name="calendar" />`,
   imports: ['import { Icon } from "@mmt/cosmos"'],
   id: "icon-calendar",
   metadata: { nestable: true, props: { name: "calendar" } },

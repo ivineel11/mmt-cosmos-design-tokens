@@ -5,7 +5,7 @@
 import figma from "figma";
 
 export default {
-  example: figma.tsx`<Icon name="spinner" />`,
+  example: figma.code`<Icon name="spinner" />`,
   imports: ['import { Icon } from "@mmt/cosmos"'],
   id: "icon-spinner",
   metadata: { nestable: true, props: { name: "spinner" } },

@@ -31,7 +31,7 @@ const control = type === "checkbox" ? instance.findInstance("Checkbox") : type =
 const selected = childProps(control).selected === true;
 
 export default {
-  example: figma.tsx`// The leading part of a <ListItem>
+  example: figma.code`// The leading part of a <ListItem>
 leading={${literal(leading)}}`,
   imports: ['import { ListItem } from "@mmt/cosmos"'],
   id: "list-leading",

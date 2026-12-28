@@ -5,7 +5,7 @@
 import figma from "figma";
 
 export default {
-  example: figma.tsx`<Icon name="check-circle" weight={500} />`,
+  example: figma.code`<Icon name="check-circle" weight={500} />`,
   imports: ['import { Icon } from "@mmt/cosmos"'],
   id: "icon-check-circle-500",
   metadata: { nestable: true, props: { name: "check-circle" } },

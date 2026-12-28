@@ -20,7 +20,7 @@ const badge = disabled ? undefined : tabBadge(instance);
 const item = { id, label, icon, badge, disabled: disabled || undefined };
 
 export default {
-  example: figma.tsx`// An item in <Tabs type="secondary" items={[...]} />${selected ? `, selected: defaultValue="${id}"` : ""}
+  example: figma.code`// An item in <Tabs type="secondary" items={[...]} />${selected ? `, selected: defaultValue="${id}"` : ""}
 ${literal(item)}`,
   imports: ['import { Tabs } from "@mmt/cosmos"'],
   id: "tab-secondary",

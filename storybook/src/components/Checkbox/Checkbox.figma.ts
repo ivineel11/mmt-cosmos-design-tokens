@@ -11,8 +11,9 @@ const selection = instance.getEnum("Selection", { Unchecked: "unchecked", Checke
 const disabled = instance.getEnum("State", { Default: false, Hover: false, Pressed: false, Focus: false, Disabled: true });
 const size = instance.getEnum("Size", { Small: "small", Medium: undefined, Large: "large" });
 const invalid = instance.getEnum("Intent", { Default: false, Error: true });
-const label = instance.getBoolean("Show Label") ? instance.getString("Label") : undefined;
-const description = instance.getBoolean("Show Description") ? instance.getString("Description") : undefined;
+const showText = instance.getBoolean("Show Label");
+const label = showText ? instance.getString("Label") : undefined;
+const description = showText && instance.getBoolean("Show Description") ? instance.getString("Description") : undefined;
 
 const attrs = [
   str("label", label),
@@ -27,7 +28,7 @@ const attrs = [
 ];
 
 export default {
-  example: figma.tsx`${tag("Checkbox", attrs)}`,
+  example: figma.code`${tag("Checkbox", attrs)}`,
   imports: ['import { Checkbox } from "@mmt/cosmos"'],
   id: "checkbox",
   metadata: { nestable: true, props: { selected: selection === "checked" } },

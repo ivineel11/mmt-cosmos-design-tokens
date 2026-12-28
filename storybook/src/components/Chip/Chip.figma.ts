@@ -39,7 +39,7 @@ const attrs = [
 ];
 
 export default {
-  example: figma.tsx`${tag("Chip", attrs)}`,
+  example: figma.code`${tag("Chip", attrs)}`,
   imports: ['import { Chip } from "@mmt/cosmos"'],
   id: "chip",
   metadata: { nestable: true },

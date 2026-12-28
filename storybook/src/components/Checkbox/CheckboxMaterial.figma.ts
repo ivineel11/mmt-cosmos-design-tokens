@@ -35,7 +35,7 @@ const attrs = [
 ];
 
 export default {
-  example: figma.tsx`${tag("Checkbox", attrs)}`,
+  example: figma.code`${tag("Checkbox", attrs)}`,
   imports: ['import { Checkbox } from "@mmt/cosmos"'],
   id: "checkbox-material",
   metadata: { nestable: true, props: { selected: selection === "checked" } },

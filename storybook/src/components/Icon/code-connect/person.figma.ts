@@ -5,7 +5,7 @@
 import figma from "figma";
 
 export default {
-  example: figma.tsx`<Icon name="person" />`,
+  example: figma.code`<Icon name="person" />`,
   imports: ['import { Icon } from "@mmt/cosmos"'],
   id: "icon-person",
   metadata: { nestable: true, props: { name: "person" } },

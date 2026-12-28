@@ -113,7 +113,7 @@ const connect = (name, nodeId, suffix, weight) => {
 import figma from "figma";
 
 export default {
-  example: figma.tsx\`<Icon name="${name}"${weight} />\`,
+  example: figma.code\`<Icon name="${name}"${weight} />\`,
   imports: ['import { Icon } from "@mmt/cosmos"'],
   id: "icon-${name}${suffix}",
   metadata: { nestable: true, props: { name: "${name}" } },

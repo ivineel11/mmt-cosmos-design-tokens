@@ -5,7 +5,7 @@
 import figma from "figma";
 
 export default {
-  example: figma.tsx`<Icon name="arrow-back" />`,
+  example: figma.code`<Icon name="arrow-back" />`,
   imports: ['import { Icon } from "@mmt/cosmos"'],
   id: "icon-arrow-back",
   metadata: { nestable: true, props: { name: "arrow-back" } },

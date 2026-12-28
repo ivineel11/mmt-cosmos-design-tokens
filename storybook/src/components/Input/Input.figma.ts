@@ -74,7 +74,7 @@ const attrs = [
 ];
 
 export default {
-  example: isPhone ? figma.tsx`${tag("PhoneInput", phoneAttrs)}` : figma.tsx`${tag("Input", attrs)}`,
+  example: isPhone ? figma.code`${tag("PhoneInput", phoneAttrs)}` : figma.code`${tag("Input", attrs)}`,
   imports: isPhone ? ['import { PhoneInput } from "@mmt/cosmos"'] : ['import { Input } from "@mmt/cosmos"'],
   id: "input",
   metadata: { nestable: true, props: { label } },

@@ -5,7 +5,7 @@
 import figma from "figma";
 
 export default {
-  example: figma.tsx`<Icon name="edit" />`,
+  example: figma.code`<Icon name="edit" />`,
   imports: ['import { Icon } from "@mmt/cosmos"'],
   id: "icon-edit",
   metadata: { nestable: true, props: { name: "edit" } },

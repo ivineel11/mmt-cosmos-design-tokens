@@ -5,7 +5,7 @@
 import figma from "figma";
 
 export default {
-  example: figma.tsx`<Icon name="arrow-right" />`,
+  example: figma.code`<Icon name="arrow-right" />`,
   imports: ['import { Icon } from "@mmt/cosmos"'],
   id: "icon-arrow-right",
   metadata: { nestable: true, props: { name: "arrow-right" } },

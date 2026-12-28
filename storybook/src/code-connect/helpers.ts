@@ -1,6 +1,6 @@
 // Shared helpers for the Code Connect templates (*.figma.ts). The CLI bundles this file into each
 // template that imports it. Everything here builds plain strings, so templates can join them freely;
-// only nested template output (executeTemplate().example) must go straight into figma.tsx.
+// only nested template output (executeTemplate().example) must go straight into figma.code.
 import type { ErrorHandle, InstanceHandle } from "figma";
 
 type Handle = InstanceHandle | ErrorHandle | undefined | null;
@@ -27,10 +27,10 @@ export function swapIcon(instance: InstanceHandle, swapProp: string, showProp?: 
   return iconName(instance.getInstanceSwap(swapProp));
 }
 
-/** A text attribute. Values with a double quote use braces so the JSX stays valid. */
+/** Preserve quotes, literal entities and line breaks when JSX parses the attribute. */
 export function str(name: string, value: string | undefined | null | false): Attr {
   if (value === undefined || value === null || value === false) return undefined;
-  return value.includes('"') ? `${name}={${JSON.stringify(value)}}` : `${name}="${value}"`;
+  return /["&\r\n]/.test(value) ? `${name}={${JSON.stringify(value)}}` : `${name}="${value}"`;
 }
 
 /** An expression attribute: name={code}. */
@@ -85,6 +85,15 @@ export function slug(label: string): string {
   return label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "item";
 }
 
+/** Repeated or translated labels can produce the same slug within one control. */
+export function uniqueId(base: string, used: Set<string>): string {
+  let id = base;
+  let suffix = 2;
+  while (used.has(id)) id = `${base}-${suffix++}`;
+  used.add(id);
+  return id;
+}
+
 /** The numbers in a piece of copy: "₹2,000 – ₹8,000" → [2000, 8000]. */
 export function numbers(text: string): number[] {
   return (text.replace(/,/g, "").match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
@@ -93,4 +102,9 @@ export function numbers(text: string): number[] {
 /** The first number in a piece of copy, or undefined. */
 export function firstNumber(text: string): number | undefined {
   return numbers(text)[0];
+}
+
+/** The smallest count that displays the default overflow label is 100. */
+export function badgeCount(text: string): number | undefined {
+  return text.trim() === "99+" ? 100 : firstNumber(text);
 }

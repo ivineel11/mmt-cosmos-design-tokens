@@ -32,7 +32,7 @@ const attrs = [
 ];
 
 export default {
-  example: figma.tsx`${tag("Snackbar", attrs)}`,
+  example: figma.code`${tag("Snackbar", attrs)}`,
   imports: ['import { Snackbar } from "@mmt/cosmos"'],
   id: "snackbar",
   metadata: { nestable: false },

@@ -40,7 +40,7 @@ const attrs = [
 ];
 
 export default {
-  example: figma.tsx`${tag("Button", attrs)}`,
+  example: figma.code`${tag("Button", attrs)}`,
   imports: ['import { Button } from "@mmt/cosmos"'],
   id: "button",
   metadata: { nestable: true, props: { label } },

@@ -8,11 +8,12 @@ const instance = figma.selectedInstance;
 
 // One Figma segment is one entry in the items array of <SegmentedControl>.
 const label = instance.getString("Label");
-const item = { id: slug(label), label, icon: swapIcon(instance, "Icon", "Show icon") };
+const disabled = instance.getEnum("State", { Default: undefined, Pressed: undefined, Focus: undefined, Disabled: true });
+const item = { id: slug(label), label, icon: swapIcon(instance, "Icon", "Show icon"), disabled };
 const selected = instance.getEnum("Selected", { False: false, True: true });
 
 export default {
-  example: figma.tsx`// An item in <SegmentedControl items={[...]} />${selected ? `, selected: defaultValue="${item.id}"` : ""}
+  example: figma.code`// An item in <SegmentedControl items={[...]} />${selected ? `, selected: defaultValue="${item.id}"` : ""}
 ${literal(item)}`,
   imports: ['import { SegmentedControl } from "@mmt/cosmos"'],
   id: "segment",

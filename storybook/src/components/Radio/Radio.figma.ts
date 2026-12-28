@@ -11,8 +11,9 @@ const selected = instance.getEnum("Selection", { Unselected: false, Selected: tr
 const disabled = instance.getEnum("State", { Default: false, Hover: false, Pressed: false, Focus: false, Disabled: true });
 const size = instance.getEnum("Size", { Small: "small", Medium: undefined, Large: "large" });
 const invalid = instance.getEnum("Intent", { Default: false, Error: true });
-const label = instance.getBoolean("Show Label") ? instance.getString("Label") : undefined;
-const description = instance.getBoolean("Show Description") ? instance.getString("Description") : undefined;
+const showText = instance.getBoolean("Show Label");
+const label = showText ? instance.getString("Label") : undefined;
+const description = showText && instance.getBoolean("Show Description") ? instance.getString("Description") : undefined;
 
 const attrs = [
   // Every radio in a group shares one name; Figma has no equivalent, so this is a placeholder.
@@ -27,7 +28,7 @@ const attrs = [
 ];
 
 export default {
-  example: figma.tsx`${tag("Radio", attrs)}`,
+  example: figma.code`${tag("Radio", attrs)}`,
   imports: ['import { Radio } from "@mmt/cosmos"'],
   id: "radio",
   metadata: { nestable: true, props: { selected } },

@@ -5,7 +5,7 @@
 import figma from "figma";
 
 export default {
-  example: figma.tsx`<Icon name="chevron-down" />`,
+  example: figma.code`<Icon name="chevron-down" />`,
   imports: ['import { Icon } from "@mmt/cosmos"'],
   id: "icon-chevron-down",
   metadata: { nestable: true, props: { name: "chevron-down" } },

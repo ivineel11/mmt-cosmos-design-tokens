@@ -22,7 +22,7 @@ const attrs = [
 ];
 
 export default {
-  example: figma.tsx`${tag("Switch", attrs)}`,
+  example: figma.code`${tag("Switch", attrs)}`,
   imports: ['import { Switch } from "@mmt/cosmos"'],
   id: "switch",
   metadata: { nestable: true, props: { selected: on } },

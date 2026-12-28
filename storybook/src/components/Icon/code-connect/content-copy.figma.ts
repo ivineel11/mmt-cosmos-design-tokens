@@ -5,7 +5,7 @@
 import figma from "figma";
 
 export default {
-  example: figma.tsx`<Icon name="content-copy" />`,
+  example: figma.code`<Icon name="content-copy" />`,
   imports: ['import { Icon } from "@mmt/cosmos"'],
   id: "icon-content-copy",
   metadata: { nestable: true, props: { name: "content-copy" } },

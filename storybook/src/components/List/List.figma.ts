@@ -33,7 +33,7 @@ const body = rows
 const attrs = [str("variant", variant), str("density", density), str("header", header), str("selectionMode", selectionMode), expr("dividers", dividers)];
 
 export default {
-  example: figma.tsx`${openTag("List", attrs)}
+  example: figma.code`${openTag("List", attrs)}
   ${body}
 </List>`,
   imports: ['import { List, ListItem } from "@mmt/cosmos"'],

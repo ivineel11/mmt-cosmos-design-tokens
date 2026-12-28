@@ -29,7 +29,7 @@ const attrs = [
 const jsx = tag("ListItem", attrs);
 
 export default {
-  example: figma.tsx`${jsx}`,
+  example: figma.code`${jsx}`,
   imports: ['import { ListItem } from "@mmt/cosmos"'],
   id: "list-item",
   metadata: {

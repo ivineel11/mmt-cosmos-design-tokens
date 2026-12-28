@@ -5,7 +5,7 @@
 import figma from "figma";
 
 export default {
-  example: figma.tsx`<Icon name="map" />`,
+  example: figma.code`<Icon name="map" />`,
   imports: ['import { Icon } from "@mmt/cosmos"'],
   id: "icon-map",
   metadata: { nestable: true, props: { name: "map" } },

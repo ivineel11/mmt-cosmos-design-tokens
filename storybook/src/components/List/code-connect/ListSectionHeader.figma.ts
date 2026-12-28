@@ -11,7 +11,7 @@ const density = instance.getEnum("Density", { Comfortable: undefined, Compact: "
 
 // In code the section header is the header prop of the List that holds its rows.
 export default {
-  example: figma.tsx`${openTag("List", [str("header", label), str("density", density)])}
+  example: figma.code`${openTag("List", [str("header", label), str("density", density)])}
   {/* ListItem rows */}
 </List>`,
   imports: ['import { List } from "@mmt/cosmos"'],

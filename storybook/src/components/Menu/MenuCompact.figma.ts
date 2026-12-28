@@ -31,7 +31,7 @@ const attrs = [
 ];
 
 export default {
-  example: figma.tsx`${tag("Menu", attrs)}`,
+  example: figma.code`${tag("Menu", attrs)}`,
   imports: ['import { Button, Menu } from "@mmt/cosmos"'],
   id: "menu-compact",
   metadata: { nestable: false },

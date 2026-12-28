@@ -5,7 +5,7 @@
 import figma from "figma";
 
 export default {
-  example: figma.tsx`<Icon name="visibility" />`,
+  example: figma.code`<Icon name="visibility" />`,
   imports: ['import { Icon } from "@mmt/cosmos"'],
   id: "icon-visibility",
   metadata: { nestable: true, props: { name: "visibility" } },
