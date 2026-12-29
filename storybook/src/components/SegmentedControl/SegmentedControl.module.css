@@ -116,8 +116,9 @@
 .root[data-thumb-pressed="true"] .thumb {
   --_scale: 0.95;
 }
-/* While dragging, the thumb follows the finger directly. */
-.root[data-dragging="true"] .thumb {
+/* The thumb tracks a drag or arrow-key selection directly. */
+.root[data-dragging="true"] .thumb,
+.root:has(.segment:focus-visible) .thumb {
   transition:
     scale var(--segmented-control-press-duration) var(--segmented-control-press-easing),
     background-color var(--segmented-control-press-duration) var(--segmented-control-press-easing);

@@ -12,6 +12,7 @@ import TokensHero from "./tokens-hero/TokensHero";
 import { useReducedMotion } from "./useReducedMotion";
 import { scrollToSection } from "./coverHelpers";
 import { CopyValue } from "./Specimens";
+import { TabLine } from "./TabLine";
 import { token } from "./tokens-hero/token";
 import type { PlatformProps } from "./useTokenFilter";
 import "./colours.css";
@@ -269,6 +270,7 @@ function TokenName({ brand }: { brand: BrandData }) {
               {option.name}
             </button>
           ))}
+          <TabLine value={state.name} />
         </div>
         <div className="cg-name-content flex items-center justify-evenly flex-wrap gap-8 py-[clamp(2rem,4cqi,4rem)] px-0 bg-site-surface">
           <dl className="cg-name-parts flex text-center text-[clamp(0.875rem,3cqi,1.875rem)]">
@@ -504,6 +506,7 @@ function Workflows({ platform, onPlatform }: PlatformProps) {
                   {id === "js" ? "JavaScript" : label}
                 </button>
               ))}
+              <TabLine value={platform} />
             </div>
             <p>{instructions[platform]}</p>
           </div>

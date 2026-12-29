@@ -20,6 +20,25 @@ type TokenZoom = {
 };
 type Snapshot = { cards: Positions; trip?: TokenZoom };
 
+// A brand can change token values without moving either end of a wire.
+// Compare layout data before taking any DOM snapshots.
+function sameLayout(a: Scene, b: Scene) {
+  if (a === b) return true;
+  if (
+    a.vertical !== b.vertical || a.width !== b.width || a.height !== b.height ||
+    a.nodes.size !== b.nodes.size || a.links.length !== b.links.length
+  ) return false;
+  for (const [id, node] of a.nodes) {
+    const other = b.nodes.get(id);
+    if (!other || node.x !== other.x || node.y !== other.y ||
+        node.w !== other.w || node.h !== other.h) return false;
+  }
+  return a.links.every(({ from, to, kind, parallel }, i) => {
+    const edge = b.links[i];
+    return from === edge.from && to === edge.to && kind === edge.kind && parallel === edge.parallel;
+  });
+}
+
 function visible(
   layer: HTMLElement,
   clip: DOMRect,
@@ -82,7 +101,10 @@ export class GraphLayer extends Component<Props, object, Snapshot | null> {
 
   getSnapshotBeforeUpdate(prev: Props) {
     const { scene, wide, details, stage, focus } = this.props;
-    if (scene === prev.scene && wide === prev.wide && details === prev.details)
+    if (
+      wide === prev.wide && details === prev.details &&
+      focus === prev.focus && sameLayout(scene, prev.scene)
+    )
       return null;
     const layer = this.layer.current!;
     // A detour through other Focus tokens must still lead back to the

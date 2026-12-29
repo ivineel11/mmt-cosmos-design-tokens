@@ -205,7 +205,9 @@ export default function TokenGraph({
         scene={scene}
         focus={root?.item.path}
         overviewKey={groupId}
-        details={details}
+        // Only the desktop inspector changes the canvas bounds. A sheet
+        // floats above the same graph and must leave its connections intact.
+        details={details && !mobile}
         anchor={branch ?? root?.item.path ?? current?.id}
         child={
           branch

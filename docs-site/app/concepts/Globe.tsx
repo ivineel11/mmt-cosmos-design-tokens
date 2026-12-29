@@ -66,6 +66,7 @@ export default function Globe({ night, still }: SceneProps) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [route, set] = useState(0);
   const angle = useRef(61);
+  const lastRoute = useRef<number>(undefined);
   const elapsed = useRef(0);
   useEffect(() => {
     const canvas = ref.current!;
@@ -85,11 +86,12 @@ export default function Globe({ night, still }: SceneProps) {
       gold = color("amber-300");
     const [, to] = routes[route];
     let drag: number | null = null,
-      target = (77 + to) * 0.5 + 10,
+      target = still && lastRoute.current === route ? angle.current : (77 + to) * 0.5 + 10,
       frame = 0,
       time = elapsed.current,
       last = 0,
       visible = true;
+    lastRoute.current = route;
     const tilt = 22 * rad,
       ct = Math.cos(tilt),
       st = Math.sin(tilt);
@@ -98,12 +100,12 @@ export default function Globe({ night, still }: SceneProps) {
       if (!visible) return;
       const dt = Math.min(45, now - last);
       last = now;
-      if (!still) time += dt / 1000;
+      // Hold the idle offset at its displayed angle throughout a drag.
+      if (!still && drag === null) time += dt / 1000;
       angle.current +=
         (target - angle.current) *
         (still || drag !== null ? 1 : 1 - Math.exp(-dt * 0.006));
-      const a =
-        (angle.current + (drag === null ? Math.sin(time * 0.32) * 5 : 0)) * rad;
+      const a = (angle.current + Math.sin(time * 0.32) * 5) * rad;
       const ca = Math.cos(a),
         sa = Math.sin(a);
       const scale = canvas.width / 800;
@@ -250,7 +252,8 @@ export default function Globe({ night, still }: SceneProps) {
     }
     function up() {
       drag = null;
-      target = (77 + to) * 0.5 + 10;
+      if (!still) target = (77 + to) * 0.5 + 10;
+      last = performance.now();
       draw(performance.now());
     }
     canvas.onpointerdown = down;

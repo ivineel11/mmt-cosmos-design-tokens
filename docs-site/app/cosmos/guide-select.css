@@ -43,27 +43,15 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .cg-surface:not([data-input="keyboard"])
+  :is(.cg-surface, .cg-comparison):not([data-input="keyboard"])
     .cg-guide-select
     [data-slot="select-trigger"]
     > svg:last-child {
-    transition: transform 160ms var(--cg-out);
+    transition: transform var(--duration-sm) var(--cg-out);
   }
   .cg-guide-select
     [data-slot="select-trigger"][data-state="open"]
     > svg:last-child {
     transform: rotate(180deg);
-  }
-  .cg-surface:not([data-input="keyboard"])
-    .cg-guide-select
-    [data-slot="select-content"] {
-    transform-origin: var(--radix-select-content-transform-origin);
-    transition:
-      transform 160ms var(--cg-out),
-      opacity 120ms ease;
-    @starting-style {
-      opacity: 0;
-      transform: scale(0.98);
-    }
   }
 }

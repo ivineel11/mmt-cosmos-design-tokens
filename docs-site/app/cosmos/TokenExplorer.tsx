@@ -28,10 +28,13 @@ import {
   Type,
   X,
 } from "lucide-react";
+import { usePresence } from "../../../storybook/src/components/presence";
 import { SelectItem } from "@/components/ui/select";
 import { BrandPicker, brands } from "./FoundationControls";
 import { GuideSelect } from "./GuideSelect";
-import { CopyValue } from "./Specimens";
+import { CopyValue, ViewLabel } from "./Specimens";
+import { TabLine } from "./TabLine";
+import { ExplorerHeading } from "./LoadingChapter";
 import { ExplorerDetail, Preview } from "./ExplorerDetail";
 import {
   catalogue,
@@ -45,6 +48,7 @@ import {
   type Tier,
 } from "./explorerData";
 import type { PlatformProps } from "./useTokenFilter";
+import { useShowMore } from "./useShowMore";
 import "./explorer.css";
 
 const TokenGraph = lazy(() => import("./TokenGraph"));
@@ -125,10 +129,23 @@ export default function TokenExplorer({
   const [limit, setLimit] = useState(() =>
     Math.max(60, filtered.findIndex((row) => row.item.path === focused) + 1),
   );
+  const showMore = useShowMore(() => setLimit(limit + 60));
   const list = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLAnchorElement | null>(null);
   const search = useRef<HTMLInputElement>(null);
+  const resumeSearch = useRef(false);
   const layout = useRef<HTMLDivElement>(null);
+  // Closing releases the native dialog immediately. Keep its last token
+  // painted while it slides out, including when Back changes the URL.
+  const sheet = usePresence(
+    mobile && !!inspect,
+    () => layout.current?.querySelector(".ex-sheet") ?? null,
+  );
+  const detail = inspect
+    ? selected
+    : mobile && sheet.exiting
+      ? data.byName.get(previous)
+      : null;
   const picker = graph && suggest && searching;
   function showGraph(path = "", details = false) {
     setSuggest(false);
@@ -193,6 +210,10 @@ export default function TokenExplorer({
     chooseCategory("");
   }
   useLayoutEffect(() => {
+    if (graph && resumeSearch.current) {
+      resumeSearch.current = false;
+      search.current?.focus({ preventScroll: true });
+    }
     if (
       graph &&
       !inspect &&
@@ -206,7 +227,7 @@ export default function TokenExplorer({
     if (!graph && !focused) {
       if (document.activeElement === document.body)
         opener.current?.focus({ preventScroll: true });
-      opener.current?.scrollIntoView({ block: "nearest" });
+      opener.current?.scrollIntoView({ block: "nearest", behavior: "instant" });
       return;
     }
     // The narrower list can wrap onto extra lines when the panel opens.
@@ -215,7 +236,7 @@ export default function TokenExplorer({
       list.current?.querySelector<HTMLAnchorElement>('a[aria-current="true"]');
     if (row) {
       opener.current = row;
-      row.scrollIntoView({ block: "nearest" });
+      row.scrollIntoView({ block: "nearest", behavior: "instant" });
     }
     function escape(e: KeyboardEvent) {
       if (
@@ -289,19 +310,10 @@ export default function TokenExplorer({
       data-open={!!inspect}
       data-search={graph || active === "all"}
     >
-      <div className="ex-top flex items-center justify-between gap-site-md pbs-[clamp(1.5rem,4.4vh,3.75rem)] pbe-[1.6rem]">
-        <div>
-          <h1 className="text-[clamp(2.125rem,3.5vw,3.5rem)] font-bold leading-[1.1]">
-            Token Explorer
-          </h1>
-          <p className="text-site-secondary text-site-xl leading-[1.45] mbs-2.5">
-            {graph
-              ? "Explore how tokens connect across the system."
-              : "Find the right token for your design."}
-          </p>
-        </div>
+      <div className="ex-top flex items-start justify-between gap-site-md pbs-[clamp(1rem,3vh,2.4rem)] pbe-site-lg">
+        <ExplorerHeading graph={graph} />
         <div
-          className="ex-views site-segments flex items-center bg-site-surface"
+          className="ex-views cg-view-switch site-segments"
           role="group"
           aria-label="Explorer view"
         >
@@ -312,7 +324,7 @@ export default function TokenExplorer({
             }}
           >
             <Table2 size={17} />
-            Table
+            <ViewLabel>Table</ViewLabel>
           </button>
           <button
             aria-pressed={graph}
@@ -322,15 +334,12 @@ export default function TokenExplorer({
                   selected?.item.path ??
                   (searching ? filtered[0]?.item.path : undefined);
                 showGraph(path, !!selected);
-                if (searching && !path) {
-                  setSuggest(true);
-                  search.current?.focus();
-                }
+                resumeSearch.current = searching && !path;
               }
             }}
           >
             <Workflow size={17} />
-            Graph
+            <ViewLabel>Graph</ViewLabel>
           </button>
         </div>
       </div>
@@ -473,6 +482,7 @@ export default function TokenExplorer({
                 Details
               </button>
             )}
+            <TabLine value={selected ? "focus" : "overview"} />
           </div>
         ) : (
           <div
@@ -502,6 +512,7 @@ export default function TokenExplorer({
                 </span>
               </button>
             ))}
+            <TabLine value={active} />
           </div>
         )}
         {graph && (
@@ -545,7 +556,7 @@ export default function TokenExplorer({
         {graph ? (
           <Suspense
             fallback={
-              <p className="cg-loading" role="status">
+              <p className="cg-loading cg-pending" role="status">
                 Loading graph…
               </p>
             }
@@ -681,7 +692,7 @@ export default function TokenExplorer({
               {limit < filtered.length && (
                 <button
                   className="ex-more flex items-center justify-center h-13 text-site-accent w-full gap-site-xs"
-                  onClick={() => setLimit(limit + 60)}
+                  onClick={showMore}
                 >
                   Show more ({filtered.length - limit} left)
                   <ChevronRight size={16} />
@@ -690,10 +701,11 @@ export default function TokenExplorer({
             </div>
           </>
         )}
-        {inspect && selected && (
+        {detail && (
           <ExplorerDetail
             graphParams={graph ? graphParams : ""}
-            row={selected}
+            row={detail}
+            exiting={!inspect}
             brand={brand}
             data={data}
             platform={format}

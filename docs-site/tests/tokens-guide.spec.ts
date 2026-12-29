@@ -145,6 +145,12 @@ for (const width of [320, 768, 1440]) {
         "Role",
         "State",
       ]);
+      await page.evaluate(() => document.fonts.ready);
+      const origin = () =>
+        name
+          .locator(".cg-name-parts")
+          .evaluate((el) => el.getBoundingClientRect().left);
+      const prefix = await origin();
       for (const [state, semantic, reference, colour] of [
         [
           "Hover",
@@ -169,6 +175,7 @@ for (const width of [320, 768, 1440]) {
         await expect(option).toBeVisible();
         await option.press("Enter");
         await expect(option).toHaveAttribute("aria-pressed", "true");
+        expect(await origin()).toBeCloseTo(prefix, 1);
         await expect(option).toHaveCSS("font-weight", "600");
         await expect(formats.locator("code")).toHaveText([
           semantic.replace(".", "/"),

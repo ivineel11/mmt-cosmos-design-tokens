@@ -105,7 +105,7 @@ The Figma `Snackbar Examples` frame (`637:3330`) includes both widths. Choose In
   - when the action is activated
   - when the close button is pressed
   - on a horizontal swipe on mobile
-  - on Escape on web, while focus is inside the snackbar or the snackbar is the most recent one
+  - on Escape on web, while focus is inside the snackbar or the snackbar is the most recent one. If a dialog or other control already handled Escape, keep the snackbar open.
 - **Focus.** The snackbar never moves focus when it appears. The action is reachable by keyboard: on web, add it to the tab order at the end of the page region, or bind F6 to reach the live region. After dismissal, focus returns to where it was, if it had moved into the snackbar.
 - **Placement.** Stay above bottom navigation, a floating action button and the home indicator. Respect the safe area, with an inset of `snackbar/margin-mobile` (16) or `snackbar/margin-desktop` (24). On mobile the snackbar spans the width minus margins. On web it hugs content between 288 and 560 px wide.
 - **Copy.** Keep the message to two lines. Write it in sentence case with no full stop on a single sentence. Keep the action to one or two words where possible, in title case per MakeMyTrip button copy.

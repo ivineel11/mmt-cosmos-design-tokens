@@ -1,7 +1,8 @@
 import { GuideSelect } from "./GuideSelect";
 import { SelectItem } from "@/components/ui/select";
 import { directory } from "./directory";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { useCopyNotice } from "@/lib/useCopyFeedback";
 import { Check, Link2, RotateCcw } from "lucide-react";
 import { examples, type Example, type Settings } from "./examples";
 import {
@@ -82,23 +83,21 @@ export function Playground({
   });
   const [values, set] = useState(() => initial(example, config));
   const [version, restart] = useState(0);
-  const [notice, notify] = useState("");
+  const { notice, copy, clear } = useCopyNotice(3000);
   const preview = useRef<HTMLDivElement>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
   const change = (patch: Settings) => {
-    notify("");
+    clear();
     set((v) => ({ ...v, ...patch }));
   };
   function changeBrand(item: BrandData) {
     setBrand(item);
-    notify("");
+    clear();
   }
   const fields = Object.entries(example.fields);
   const selected = values[example.variant];
   const family = directory[topic].family;
 
-  async function copy() {
+  function copyLink() {
     const url = new URL(location.href);
     const params = new URLSearchParams();
     const defaults = initial(example, "");
@@ -109,14 +108,7 @@ export function Playground({
     }
     if (brand !== brands[0]) params.set("brand", brand.id);
     url.hash = topic + (params.size ? "?" + params : "");
-    clearTimeout(timer.current);
-    try {
-      await navigator.clipboard.writeText(url.href);
-      notify("Copied");
-      timer.current = setTimeout(() => notify(""), 3000);
-    } catch {
-      notify(url.href);
-    }
+    void copy(url.href);
   }
 
   const demo = (
@@ -150,20 +142,22 @@ export function Playground({
               set(initial(example, ""));
               setBrand(brands[0]);
               restart((v) => v + 1);
-              notify("");
+              clear();
             }}
           >
             <RotateCcw size={14} />
             Reset
           </button>
           <button
-            onClick={copy}
+            onClick={copyLink}
+            data-copied={notice === "Copied" || undefined}
             aria-label="Copy link"
             title="Copy a link to these controls"
           >
             {notice === "Copied" ? <Check size={14} /> : <Link2 size={14} />}
-            <span role="status">
-              {notice === "Copied" ? "Copied" : "Copy link"}
+            <span className="cg-copy-label">
+              <span aria-hidden>Copy link</span>
+              <span role="status">{notice === "Copied" && "Copied"}</span>
             </span>
           </button>
         </div>
@@ -272,15 +266,19 @@ export function Playground({
                   aria-pressed={selected === key}
                   aria-label={display(key) + " variant"}
                   aria-describedby={"variant-" + key}
-                  onClick={() => {
+                  onClick={(event) => {
                     change({ [example.variant]: key });
-                    if (
-                      (preview.current?.getBoundingClientRect().top ?? 0) < 60
-                    )
-                      preview.current?.scrollIntoView({
+                    const panel = preview.current;
+                    if (panel && panel.getBoundingClientRect().top < 60) {
+                      if (event.detail === 0)
+                        panel
+                          .querySelector("h2")
+                          ?.focus({ preventScroll: true });
+                      panel.scrollIntoView({
                         behavior: "instant",
                         block: "start",
                       });
+                    }
                   }}
                 >
                   <span>

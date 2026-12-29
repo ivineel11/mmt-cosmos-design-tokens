@@ -23,14 +23,17 @@
   outline: solid 0.16rem currentColor;
   @apply outline-offset-[0.23rem];
 }
-.cx :is(button, a):not([data-hierarchy]) {
+.cx :is(button, a):not([data-hierarchy], [data-slot="command-item"]) {
   transition:
     transform 0.15s var(--settle),
     background-color 0.2s ease,
     color 0.2s ease;
 }
-.cx :is(button, a):not([data-hierarchy]):active {
-  transform: scale(0.97);
+@media (prefers-reduced-motion: no-preference) {
+  .cx .site:not([data-input="keyboard"])
+    :is(button, a):not([data-hierarchy], [data-slot="command-item"]):active {
+    transform: scale(0.97);
+  }
 }
 .cx .tools > * {
   @apply flex items-center justify-center;
@@ -424,16 +427,16 @@
 .cx .brand-switch button[aria-pressed="true"] {
   @apply bg-(--ink) text-(--paper) outline-(--ink);
 }
-.cx .paint,
 .cx .button-stage {
   transition: background-color 0.32s ease;
 }
 .cx .button-stage {
   --label-medium-bold-font-family: var(--font-lato);
 }
-.cx .paint button {
-  @apply flex items-center gap-[0.6rem] text-(--black) bg-(--white) rounded-[5rem] py-[0.72rem] px-[1.2rem];
+.cx .paint :is(button, input) {
+  @apply flex items-center justify-center gap-[0.6rem] text-center text-(--black) bg-(--white) rounded-[5rem] py-[0.72rem] px-[1.2rem];
   font: 500 1rem var(--font-geist-mono);
+  width: calc(7ch + 4rem);
 }
 .cx .paint svg {
   @apply w-4;
@@ -492,10 +495,28 @@
     @apply grid place-items-center;
   }
   .cx nav {
-    @apply hidden;
+    @apply hidden absolute top-[97%] inset-x-0 bg-(--intro) gap-0 pt-site-md px-(--inset) pb-8 border-b border-b-(--rule);
   }
   .cx nav.opened {
-    @apply absolute top-[97%] inset-x-0 bg-(--intro) grid gap-0 pt-site-md px-(--inset) pb-8 border-b border-b-(--rule);
+    @apply grid;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cx .site:not([data-input="keyboard"], .paused) nav {
+      transition:
+        opacity var(--duration-sm) ease,
+        transform var(--duration-md) var(--settle),
+        display var(--duration-sm) allow-discrete;
+      &:not(.opened) {
+        pointer-events: none;
+        opacity: 0;
+        transform: translateY(-0.375rem);
+        transition-duration: var(--duration-xs);
+      }
+      @starting-style {
+        opacity: 0;
+        transform: translateY(-0.375rem);
+      }
+    }
   }
   .cx .globe {
     @apply right-0 top-[49%];
@@ -608,6 +629,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .cx *:not(.train, .clouds),
+  .cx nav a::after,
   .cx .paused :is(.train, .clouds) {
     animation: none !important;
     transition: none !important;
@@ -619,13 +641,15 @@
     scroll-behavior: auto;
   }
 }
-.cx .paused :is(.hero-copy, .objects, .globe canvas, .landscape) {
+.cx .site:not([data-arrive]) :is(.hero-copy, .objects, .globe canvas, .landscape) {
   animation: none;
 }
-.cx .paused * {
+.cx .paused *,
+.cx .paused nav a::after,
+.cx [data-input="keyboard"] nav a::after {
   transition: none !important;
 }
-html:has(.cx .paused) {
+html:has(.cx .paused, .cx [data-input="keyboard"]) {
   scroll-behavior: auto;
 }
 @view-transition {

@@ -125,6 +125,7 @@ export function Preview({
 
 export function ExplorerDetail({
   row,
+  exiting,
   brand,
   platform,
   chooseFormat,
@@ -134,6 +135,7 @@ export function ExplorerDetail({
   graphParams,
 }: {
   row: Row;
+  exiting: boolean;
   brand: BrandData;
   platform: Format;
   chooseFormat: (value: string) => void;
@@ -168,13 +170,13 @@ export function ExplorerDetail({
   }
   useLayoutEffect(() => {
     const element = panel.current;
-    if (!element) return;
+    if (!element || exiting) return;
     element.showModal();
     return () => element.close();
-  }, [mobile]);
+  }, [mobile, exiting]);
   useLayoutEffect(() => {
-    article.current?.focus({ preventScroll: true });
-  }, [item.path, mobile]);
+    if (!exiting) article.current?.focus({ preventScroll: true });
+  }, [item.path, mobile, exiting]);
   const details = (
     <article
       ref={article}
@@ -298,6 +300,7 @@ export function ExplorerDetail({
   return mobile ? (
     <dialog
       className="ex-sheet"
+      inert={exiting}
       closedby="any"
       ref={panel}
       aria-labelledby="ex-token-name"

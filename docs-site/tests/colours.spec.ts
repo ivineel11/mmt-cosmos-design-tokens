@@ -675,8 +675,15 @@ test("Filtering reuses matching rows and only builds details on demand", async (
   expect(
     await rows.first().evaluate((row, original) => row === original, first),
   ).toBe(true);
+  await tiers.evaluate((root) => {
+    root.addEventListener("transitionrun", (event) => {
+      if ((event.target as Element).matches(".cg-fold"))
+        root.setAttribute("data-collapse", (event as TransitionEvent).propertyName);
+    });
+  });
   await tiers.getByRole("button", { name: /^Azure/ }).click();
   await expect(rows).toHaveCount(0);
+  await expect(tiers).toHaveAttribute("data-collapse", "grid-template-rows");
   await search.fill("color.azure.700");
   await expect(rows).toHaveCount(1);
   await rows.click();
@@ -742,7 +749,8 @@ test("The colour reference floats details without moving rows and keeps token li
     .getByRole("dialog")
     .getByRole("link", { name: "color.control-brand" })
     .click();
-  await expect(page.locator("h1")).toHaveText("color.control-brand");
+  await expect(page.locator("main h1")).toHaveText("Token Explorer");
+  await expect(page.locator("article h2")).toHaveText("color.control-brand");
 });
 
 test("The four Colours section headings have the same responsive size", async ({

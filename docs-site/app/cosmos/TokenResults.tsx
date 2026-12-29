@@ -6,6 +6,7 @@ import { directory } from "./directory";
 import { brands } from "./FoundationControls";
 import { format } from "./matchToken";
 import { CopyValue } from "./Specimens";
+import { useShowMore } from "./useShowMore";
 import { useTokenFilter, type PlatformProps } from "./useTokenFilter";
 
 export default memo(function TokenResults({
@@ -66,6 +67,7 @@ export default memo(function TokenResults({
     { platform, onPlatform },
     focused ? { path: focused, topic } : undefined,
   );
+  const showMore = useShowMore(() => more(limit + 50));
   if (specific)
     content.sort(
       (a, b) =>
@@ -139,7 +141,7 @@ export default memo(function TokenResults({
       )}
       {content.slice(0, limit).map(renderToken)}
       {limit < content.length && (
-        <button className="cg-more" onClick={() => more(limit + 50)}>
+        <button className="cg-more" onClick={showMore}>
           Show more ({content.length - limit} left)
         </button>
       )}

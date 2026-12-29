@@ -94,9 +94,8 @@ export function Tabs({ type = "secondary", items, value, defaultValue, onChange,
       setIndicator(previous => previous?.x === x && previous.width === width ? previous : { x, width });
       const scroll = rtl ? -list.scrollLeft : list.scrollLeft;
       if (start < scroll || start + tabWidth > scroll + rowWidth) {
-        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         const target = Math.max(0, start - inset);
-        list.scrollTo({ left: rtl ? -target : target, behavior: reduced ? "instant" : "smooth" });
+        list.scrollTo({ left: rtl ? -target : target });
       }
     };
     measure();

@@ -46,8 +46,9 @@ export function SegmentedControl({ items, value, defaultValue, onChange, size = 
   if (value === undefined && selected !== undefined && selected !== inner) setInner(selected);
 
   const rootRef = useRef<HTMLDivElement>(null);
+  const thumbRef = useRef<HTMLSpanElement>(null);
   const [hideIcons, setHideIcons] = useState(false);
-  const press = useRef<{ x: number; y: number; startIndex: number; onThumb: boolean; dragging: boolean; cancelled: boolean } | null>(null);
+  const press = useRef<{ x: number; y: number; startIndex: number; onThumb: boolean; offset: number; dragging: boolean; cancelled: boolean } | null>(null);
   const [pressedIndex, setPressedIndex] = useState<number | null>(null);
   const [thumbPressed, setThumbPressed] = useState(false);
   const [drag, setDrag] = useState<number | null>(null); // thumb offset in px while dragging
@@ -109,11 +110,24 @@ export function SegmentedControl({ items, value, defaultValue, onChange, size = 
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return;
-    const { indexAt } = geometry();
+    const { indexAt, rtl, width } = geometry();
     const startIndex = indexAt(event.clientX);
     if (items[startIndex]?.disabled) return;
-    const onThumb = startIndex === selectedIndex;
-    press.current = { x: event.clientX, y: event.clientY, startIndex, onThumb, dragging: false, cancelled: false };
+    // Catch a settling thumb at its painted position. Its centre is stable
+    // even while the press feedback scales the thumb around that centre.
+    const thumb = thumbRef.current?.getBoundingClientRect();
+    const hit = thumb && event.clientX >= thumb.left && event.clientX <= thumb.right;
+    const onThumb = startIndex === selectedIndex || (!!hit && !items[selectedIndex].disabled);
+    let offset = 0;
+    if (hit && !items[selectedIndex].disabled) {
+      const slot = event.currentTarget.querySelector('[aria-checked="true"]')!.getBoundingClientRect();
+      offset = (thumb.left + thumb.width / 2 - slot.left - slot.width / 2) * (rtl ? -1 : 1);
+      if (Math.abs(offset) > 0.5) {
+        setDrag(offset);
+        setHoverIndex(Math.round(selectedIndex + offset / width));
+      }
+    }
+    press.current = { x: event.clientX, y: event.clientY, startIndex, onThumb, offset, dragging: false, cancelled: false };
     event.currentTarget.setPointerCapture(event.pointerId);
     if (onThumb) setThumbPressed(true);
     else setPressedIndex(startIndex);
@@ -138,7 +152,7 @@ export function SegmentedControl({ items, value, defaultValue, onChange, size = 
     if (p.onThumb) {
       const min = -selectedIndex * width;
       const max = (items.length - 1 - selectedIndex) * width;
-      const offset = Math.min(max, Math.max(min, rtl ? -dx : dx));
+      const offset = Math.min(max, Math.max(min, p.offset + (rtl ? -dx : dx)));
       setDrag(offset);
       setHoverIndex(Math.round(selectedIndex + offset / width));
     } else {
@@ -152,7 +166,7 @@ export function SegmentedControl({ items, value, defaultValue, onChange, size = 
     if (!p || p.cancelled) return reset();
     const { width, indexAt } = geometry();
     if (p.onThumb && p.dragging && drag !== null) commit(nearestEnabled(items, selectedIndex + drag / width));
-    else if (!p.onThumb) commit(indexAt(event.clientX));
+    else if (p.startIndex !== selectedIndex) commit(indexAt(event.clientX));
     reset();
   };
 
@@ -193,7 +207,7 @@ export function SegmentedControl({ items, value, defaultValue, onChange, size = 
       onPointerUp={onPointerUp}
       onPointerCancel={reset}
     >
-      {selectedIndex >= 0 && <span className={styles.thumb} data-disabled={Boolean(items[selectedIndex]?.disabled)} aria-hidden="true" />}
+      {selectedIndex >= 0 && <span ref={thumbRef} className={styles.thumb} data-disabled={Boolean(items[selectedIndex]?.disabled)} aria-hidden="true" />}
       {items.map((item, index) => (
         <button
           key={item.id}

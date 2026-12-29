@@ -2,7 +2,7 @@
 
 import { NavigationMenu, NavigationMenuLink } from "./ui/navigation-menu";
 import { SearchField } from "./ui/input";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { ALL_SECTION_IDS, NAV, type NavItem } from "@/lib/nav";
 
 type SidebarProps = {
@@ -15,7 +15,7 @@ type SidebarProps = {
 };
 
 /** Highlights the section currently closest to the top of the viewport. */
-function useActiveSection() {
+function useActiveSection(populated: Set<string>) {
   const [active, setActive] = useState<string>(ALL_SECTION_IDS[0]);
 
   useEffect(() => {
@@ -29,12 +29,13 @@ function useActiveSection() {
       { rootMargin: "-8% 0px -80% 0px", threshold: 0 },
     );
 
-    for (const id of ALL_SECTION_IDS) {
+    // Filtering removes sections, so observe their replacements after clearing it.
+    for (const id of populated) {
       const element = document.getElementById(id);
       if (element) observer.observe(element);
     }
     return () => observer.disconnect();
-  }, []);
+  }, [populated]);
 
   return active;
 }
@@ -93,7 +94,23 @@ export function Sidebar({
   populated,
   matchCount,
 }: SidebarProps) {
-  const active = useActiveSection();
+  const active = useActiveSection(populated);
+  const collapse = useRef<HTMLButtonElement>(null);
+  const expand = useRef<HTMLButtonElement>(null);
+  const restoreFocus = useRef(false);
+  const [keyboard, setKeyboard] = useState(false);
+
+  function toggle(event: MouseEvent<HTMLButtonElement>) {
+    restoreFocus.current = true;
+    setKeyboard(event.detail === 0);
+    onToggle();
+  }
+
+  useLayoutEffect(() => {
+    if (!restoreFocus.current) return;
+    restoreFocus.current = false;
+    (open ? collapse : expand).current?.focus({ preventScroll: true });
+  }, [open]);
 
   return (
     <>
@@ -103,20 +120,21 @@ export function Sidebar({
         data-open={open ? "true" : "false"}
         style={{
           width: open ? "var(--sidebar-width)" : 0,
-          transition: open
+          transition: keyboard ? "none" : open
             ? `width var(--duration-xl) var(--easing-sheet)`
             : `width var(--duration-lg) var(--easing-standard)`,
         }}
       >
         <aside
           aria-hidden={!open}
+          inert={!open}
           className="flex h-full flex-col overflow-y-auto border-r"
           style={{
             width: "var(--sidebar-width)",
             borderColor: open ? "var(--cg-line)" : "transparent",
             opacity: open ? 1 : 0,
             transform: open ? "translateX(0)" : "translateX(-100%)",
-            transition: open
+            transition: keyboard ? "none" : open
               ? `opacity var(--duration-sm) var(--easing-standard) 40ms, transform var(--duration-xl) var(--easing-sheet), border-color var(--duration-sm) var(--easing-state)`
               : `opacity var(--duration-sm) var(--easing-standard), transform var(--duration-lg) var(--easing-standard), border-color var(--duration-sm) var(--easing-state)`,
             pointerEvents: open ? "auto" : "none",
@@ -132,7 +150,8 @@ export function Sidebar({
               </a>
               <button
                 type="button"
-                onClick={onToggle}
+                ref={collapse}
+                onClick={toggle}
                 aria-label="Collapse sidebar"
                 aria-expanded={open}
                 className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-site-secondary transition-colors hover:bg-site-surface hover:text-site-primary"
@@ -198,7 +217,9 @@ export function Sidebar({
       {/* Re-entry control — sits at the edge so the page can reopen the rail. */}
       <button
         type="button"
-        onClick={onToggle}
+        ref={expand}
+        inert={open}
+        onClick={toggle}
         aria-label="Expand sidebar"
         aria-expanded={open}
         className="fixed top-6 left-4 z-30 hidden h-9 w-9 items-center justify-center rounded-lg border border-site-border bg-site-canvas text-site-primary shadow-sm transition-colors hover:bg-site-surface lg:flex"
@@ -206,7 +227,7 @@ export function Sidebar({
           opacity: open ? 0 : 1,
           transform: open ? "translateX(-8px) scale(0.96)" : "translateX(0) scale(1)",
           pointerEvents: open ? "none" : "auto",
-          transition: open
+          transition: keyboard ? "none" : open
             ? `opacity var(--duration-xs) var(--easing-standard), transform var(--duration-xs) var(--easing-standard), background-color var(--duration-xs) var(--easing-state)`
             : `opacity var(--duration-sm) var(--easing-standard) 80ms, transform var(--duration-md) var(--easing-standard) 40ms, background-color var(--duration-xs) var(--easing-state)`,
         }}

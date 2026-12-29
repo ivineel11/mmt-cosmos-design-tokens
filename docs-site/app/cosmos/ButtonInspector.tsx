@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { CodeXml, ExternalLink } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { SelectItem } from "@/components/ui/select";
@@ -26,6 +26,17 @@ export function ButtonStage({
   children: ReactNode;
 }) {
   const [showCode, setShowCode] = useState(false);
+  const stage = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    // The phone preview stops sticking when the snippet needs the extra room.
+    const panel = stage.current;
+    if (!showCode || !panel) return;
+    if (
+      panel.getBoundingClientRect().top <
+      parseFloat(getComputedStyle(panel).scrollMarginTop)
+    )
+      panel.scrollIntoView({ behavior: "instant", block: "start" });
+  }, [showCode]);
   const code = useRef<HTMLElement>(null);
   const snippet = buttonCode(values as ButtonValues, brand.id);
   const size =
@@ -33,7 +44,10 @@ export function ButtonStage({
   const height = token("button.min-height-" + size);
   const radius = token("button.radius-" + (size === "sm" ? "md" : size));
   return (
-    <div className="bi-stage grid grid-rows-[auto_1fr_auto] grid-cols-1">
+    <div
+      ref={stage}
+      className="bi-stage grid grid-rows-[auto_1fr_auto] grid-cols-1 scroll-mt-(--cg-header)"
+    >
       <div className="bi-tools flex items-center gap-site-xs justify-between py-site-sm px-site-md border-b border-b-site-border">
         <BrandPicker label="Button brand" brand={brand} onBrand={onBrand} />
         <button

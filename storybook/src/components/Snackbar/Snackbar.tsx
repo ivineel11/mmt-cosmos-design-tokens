@@ -102,7 +102,7 @@ export function Snackbar({ message, title, appearance = "inverse", intent = "neu
   useEffect(() => {
     if (!onDismiss) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onDismiss("escape");
+      if (event.key === "Escape" && !event.defaultPrevented) onDismiss("escape");
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);

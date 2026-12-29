@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
 import { copyText } from "@/lib/clipboard";
+import { useCopyFeedback } from "@/lib/useCopyFeedback";
 
 type CopyableProps = {
   value: string;
@@ -13,17 +13,11 @@ type CopyableProps = {
 
 /** Click-to-copy wrapper that flashes a confirmation without shifting layout. */
 export function Copyable({ value, label, className = "", style, children }: CopyableProps) {
-  const [copied, setCopied] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-
-  useEffect(() => () => clearTimeout(timer.current), []);
-
-  const copy = useCallback(async () => {
-    if (!(await copyText(value))) return;
-    setCopied(true);
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setCopied(false), 1400);
-  }, [value]);
+  const { copied, confirm } = useCopyFeedback(value);
+  async function copy() {
+    if (await copyText(value)) confirm();
+    else window.prompt("Copy manually", value);
+  }
 
   return (
     <button
@@ -44,7 +38,7 @@ export function Copyable({ value, label, className = "", style, children }: Copy
           color: "var(--color-text-on-success)",
         }}
       >
-        Copied
+        {copied && "Copied"}
       </span>
     </button>
   );

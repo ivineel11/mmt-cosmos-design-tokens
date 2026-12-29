@@ -267,8 +267,9 @@ test("All typography tokens are grouped, searchable and inspectable", async ({
     "19",
   ]);
   await reference.getByRole("button", { name: /Text styles/ }).click();
-  await reference.getByRole("button", { name: /Show more/ }).click();
+  await reference.getByRole("button", { name: /Show more/ }).press("Enter");
   await expect(reference.locator(".cg-token-row")).toHaveCount(36);
+  await expect(reference.locator(".cg-token-row").last()).toBeFocused();
   const filter = reference.getByRole("searchbox");
   await filter.fill("no-match");
   await expect(reference.getByRole("status")).toBeVisible();

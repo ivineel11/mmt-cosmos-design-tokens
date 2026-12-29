@@ -1,6 +1,13 @@
 import { buttonFields, buttonProps } from "./buttonSettings";
 import type { ComponentName } from "./directory";
-import { useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { usePresence } from "../../../storybook/src/components/presence";
 import photo from "../../../storybook/src/components/Chip/sample-photo.jpg";
 import { Badge } from "../../../storybook/src/components/Badge/Badge";
 import { Button } from "../../../storybook/src/components/Button/Button";
@@ -76,12 +83,14 @@ const inputStates = {
   Disabled: false,
 };
 
-function ActionButton(props: React.ComponentProps<typeof Button>) {
-  const [done, set] = useState(false);
+function ActionButton({ values }: { values: Values<typeof buttonFields> }) {
+  // Clear the result on edits without restarting the live loading indicator.
+  const props = buttonProps(values);
+  const [done, set] = useState<typeof values>();
   return (
     <div className="cg-stack">
-      <Button {...props} onClick={() => !props.isLoading && set(true)} />
-      {done && (
+      <Button {...props} onClick={() => !props.isLoading && set(values)} />
+      {done === values && (
         <span role="status">
           {props.label === "Search flights"
             ? "12 flights found"
@@ -97,14 +106,29 @@ function ChipExample({
   ...props
 }: React.ComponentProps<typeof Chip> & { removable: boolean }) {
   const [removed, set] = useState(false);
-  return removed && removable ? (
-    <Button
-      label="Restore filter"
-      hierarchy="text"
-      onClick={() => set(false)}
-    />
-  ) : (
-    <Chip {...props} onRemove={removable ? () => set(true) : undefined} />
+  const host = useRef<HTMLDivElement>(null);
+  const transfer = useRef(false);
+  function replace(next: boolean) {
+    transfer.current = true;
+    set(next);
+  }
+  useLayoutEffect(() => {
+    if (!transfer.current) return;
+    transfer.current = false;
+    host.current?.querySelector("button")?.focus({ preventScroll: true });
+  }, [removed]);
+  return (
+    <div ref={host} className="contents">
+      {removed && removable ? (
+        <Button
+          label="Restore filter"
+          hierarchy="text"
+          onClick={() => replace(false)}
+        />
+      ) : (
+        <Chip {...props} onRemove={removable ? () => replace(true) : undefined} />
+      )}
+    </div>
   );
 }
 
@@ -250,24 +274,57 @@ function TripMenu({
   );
 }
 
-function Notice(props: React.ComponentProps<typeof Snackbar>) {
-  const [reason, set] = useState("");
+function Notice({
+  settings,
+  ...props
+}: React.ComponentProps<typeof Snackbar> & { settings: Settings }) {
+  const [reason, setReason] = useState<string>();
+  const [previous, setPrevious] = useState(settings);
+  if (previous !== settings) {
+    setPrevious(settings);
+    setReason(undefined);
+  }
+  const host = useRef<HTMLDivElement>(null);
+  const { mounted, exiting } = usePresence(
+    !reason,
+    () => host.current?.firstElementChild ?? null,
+  );
+  // Keep the timer running through appearance edits.
+  const dismiss = useCallback((reason: string) => {
+    if (reason === "escape" && document.querySelector("dialog:modal")) return;
+    // Park focus here while the outgoing controls are inert. A timeout
+    // should never pull focus away from the rest of the page.
+    if (host.current?.contains(document.activeElement))
+      host.current.focus({ preventScroll: true });
+    setReason(reason);
+  }, []);
+  useLayoutEffect(() => {
+    if (!mounted && document.activeElement === host.current)
+      host.current?.querySelector("button")?.focus({ preventScroll: true });
+  }, [mounted]);
   return (
     <div
+      ref={host}
+      tabIndex={-1}
       className="cg-notice"
       role={props.intent === "danger" ? "alert" : "status"}
     >
-      {reason ? (
+      {mounted ? (
+        <div inert={exiting}>
+          <Snackbar {...props} onDismiss={exiting ? undefined : dismiss} />
+        </div>
+      ) : (
         <div className="cg-stack">
           {reason === "action" ? "Trip restored" : "Notification dismissed"}
           <Button
             label="Show again"
             hierarchy="secondary"
-            onClick={() => set("")}
+            onClick={() => {
+              host.current?.focus({ preventScroll: true });
+              setReason(undefined);
+            }}
           />
         </div>
-      ) : (
-        <Snackbar {...props} onDismiss={set} />
       )}
     </div>
   );
@@ -381,7 +438,7 @@ export const examples: Record<string, PlaygroundExample> = {
       "Start with a verb and name the result. Use destructive intent only for actions that remove data or cancel a reservation.",
     interaction:
       "Enter or Space activates a focused button. Loading adds a spinner and announces a busy state. Guard the action against repeat submissions while the request is pending.",
-    render: (v) => <ActionButton key={JSON.stringify(v)} {...buttonProps(v)} />,
+    render: (v) => <ActionButton values={v} />,
   }),
   checkbox: example({
     fields: { State: ["unchecked", "checked", "mixed"], ...selection },
@@ -765,7 +822,7 @@ export const examples: Record<string, PlaygroundExample> = {
     experimental: "Inverse and tinted appearances are under review.",
     render: (v) => (
       <Notice
-        key={JSON.stringify(v)}
+        settings={v}
         message="Trip removed"
         title={v.Title ? "Saved trips" : undefined}
         appearance={v.Appearance}

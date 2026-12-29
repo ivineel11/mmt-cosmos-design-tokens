@@ -37,8 +37,17 @@ for (const [i, c] of concepts.entries()) {
     if (i === 1) {
       await page.getByRole("button", { name: "Inspect Luggage" }).click();
       await expect(page.getByRole("dialog")).toContainText("Shape");
+      await page.keyboard.press("Control+k");
+      await expect(page.locator(".docs-search-dialog")).toHaveCount(0);
       await page.keyboard.press("Escape");
     }
+    await page.getByTitle("Play motion").click();
+    await expect(page.locator(".hero-copy")).toHaveCSS("animation-name", "none");
+    await page.getByTitle("Navigation").press("Enter");
+    await expect(page.getByRole("navigation").getByText("Get started")).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(page.getByTitle("Navigation")).toBeFocused();
+    await page.getByTitle("Pause motion").click();
     await page.getByTitle("Navigation").click();
     await page.getByRole("navigation").getByText("Tokens").click();
     await page.getByRole("button", { name: "Goibibo" }).click();
@@ -69,6 +78,33 @@ test("Compare, resize and replay in reduced motion", async ({ page }) => {
   await expect(concept.locator(".night")).toBeVisible();
   await page.getByTitle("Replay").click();
   await expect(concept.getByTitle("Day theme")).toBeVisible();
+});
+
+test("Copying the same colour renews feedback and a failed retry stays in place", async ({ page }) => {
+  await page.addInitScript(() => {
+    let writes = 0;
+    Object.defineProperty(navigator, "clipboard", { value: {
+      async writeText() {
+        if (++writes === 3) throw new Error("Denied");
+      },
+    } });
+  });
+  await page.goto("/concepts/visual-playbook");
+  const copy = page.getByTitle("Copy colour", { exact: true });
+  await copy.scrollIntoViewIfNeeded();
+  const position = await page.locator(".chain-row").first().boundingBox();
+  const value = await copy.innerText();
+  await page.clock.install();
+  await copy.click();
+  await page.clock.fastForward(1000);
+  await copy.click();
+  await page.clock.fastForward(800);
+  await expect(copy).toHaveText("Copied");
+  await copy.click();
+  const manual = page.getByLabel("Copy colour manually");
+  await expect(manual).toBeFocused();
+  await expect(manual).toHaveValue(value);
+  expect(await page.locator(".chain-row").first().boundingBox()).toEqual(position);
 });
 
 test("3D objects remain usable without WebGL", async ({ page }) => {

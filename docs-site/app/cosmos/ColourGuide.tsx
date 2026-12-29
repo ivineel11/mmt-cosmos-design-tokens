@@ -2,6 +2,8 @@ import { SearchField } from "@/components/ui/input";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 import { TokenPanel } from "./TokenPanel";
+import { useShowMore } from "./useShowMore";
+import { TabLine } from "./TabLine";
 import { SelectItem } from "@/components/ui/select";
 import { GuideSelect } from "./GuideSelect";
 import type { BrandData, ContrastPair, FlatToken, Platform } from "@/lib/types";
@@ -143,6 +145,7 @@ export function ColourTokenRow({
 function RoleList({ group, brand }: { group: ColorGroup; brand: BrandData }) {
   const [filter, setFilter] = useState("");
   const [expanded, expand] = useState(false);
+  const showAll = useShowMore(() => expand(true));
   const text = group.id === "text";
   const query = filter.trim().toLowerCase();
   const rows = group.tokens
@@ -253,7 +256,7 @@ function RoleList({ group, brand }: { group: ColorGroup; brand: BrandData }) {
           </div>
         ))}
       {rows.length > initial && (
-        <button className="cg-role-more" onClick={() => expand(!expanded)}>
+        <button className="cg-role-more" onClick={expanded ? () => expand(false) : showAll}>
           {expanded ? "Show fewer" : "Show all " + rows.length + " tokens"}
         </button>
       )}
@@ -314,6 +317,7 @@ export function ColourGuide({
               {g.title}
             </button>
           ))}
+          <TabLine value={group.id} />
         </div>
         <RoleList key={group.id} group={group} brand={brand} />
       </section>

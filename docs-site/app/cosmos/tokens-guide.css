@@ -266,8 +266,25 @@
 .cg-name-parts div + div {
   @apply ml-[1em];
 }
-.cg-name-parts div:last-child {
-  @apply min-w-[4.2em];
+/* Reserve the longest suffix even for the unsuffixed default role. */
+.cg-name-parts div:nth-child(4),
+.cg-name-parts:not(:has(> :nth-child(4)))::after {
+  flex: 0 0 4.4em;
+}
+.cg-name-parts:not(:has(> :nth-child(4)))::after {
+  content: "";
+  margin-inline-start: 1em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cg-surface:not([data-input="keyboard"]) .cg-name-parts div:nth-child(4) {
+    transition:
+      opacity var(--duration-xs) var(--easing-state),
+      transform var(--duration-sm) var(--cg-out);
+    @starting-style {
+      opacity: 0;
+      transform: translateX(-0.25rem);
+    }
+  }
 }
 .cg-name-parts dt {
   @apply text-[clamp(0.7rem,1.6cqi,0.9375rem)] text-site-secondary font-[460];
@@ -311,7 +328,7 @@
   display: none;
 }
 .cg-name-implementation[open] summary svg {
-  rotate: 180deg;
+  transform: rotate(180deg);
 }
 .cg-name-formats {
   @apply mt-site-md mb-6 gap-y-site-md;
@@ -542,6 +559,10 @@
 
   .cg-name-result {
     @apply flex-col gap-1.5 text-center;
+  }
+  .cg-name-result span {
+    min-height: 2lh;
+    text-wrap: balance;
   }
   .cg-name-result svg {
     rotate: 90deg;

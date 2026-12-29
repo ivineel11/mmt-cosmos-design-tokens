@@ -52,18 +52,23 @@ export function HeroComparison({
   const [paused, setPaused] = useState(false);
   const reduced = useReducedMotion();
   const canvas = useRef<HTMLCanvasElement>(null);
+  const followArt = useRef(false);
   const current = ideas[index];
+  const restart = useCallback(() => {
+    setPaused(false);
+    setReplay((r) => r + 1);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, []);
   const choose = useCallback(
     (i: number) => {
       const next = (i + ideas.length) % ideas.length;
+      if (index === next) return;
       const url = new URL(location.href);
       url.searchParams.set("variant", ideas[next].key);
       history.replaceState(null, "", url);
-      setPaused(false);
-      setReplay((r) => r + 1);
-      window.scrollTo({ top: 0, behavior: "instant" });
+      restart();
     },
-    [ideas],
+    [ideas, index, restart],
   );
   useEffect(() => {
     function cycle(event: KeyboardEvent) {
@@ -80,12 +85,20 @@ export function HeroComparison({
         return;
       if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
         event.preventDefault();
+        followArt.current = !!(event.target as HTMLElement).closest(".tp-art, .cg-curve-editor");
         choose(index + (event.key === "ArrowRight" ? 1 : -1));
       }
     }
     window.addEventListener("keydown", cycle);
     return () => window.removeEventListener("keydown", cycle);
   }, [index, choose]);
+  useLayoutEffect(() => {
+    if (followArt.current) {
+      followArt.current = false;
+      document.querySelector<HTMLButtonElement>(".tp-art, .cg-curve-editor button")
+        ?.focus({ preventScroll: true });
+    }
+  }, [index]);
   useLayoutEffect(() => {
     if (canvas.current && current.draw)
       return mount(canvas.current, current.draw, reduced);
@@ -192,7 +205,7 @@ export function HeroComparison({
                 type="button"
                 title={current.reel ? "Replay reel" : "Replay entrance"}
                 aria-label={current.reel ? "Replay reel" : "Replay entrance"}
-                onClick={() => choose(index)}
+                onClick={restart}
               >
                 <RotateCcw size={17} />
               </button>

@@ -207,14 +207,17 @@
   content: "";
   @apply w-[clamp(1rem,4cqi,1.875rem)] rounded-[50%] border-[0.16rem] border-current;
   aspect-ratio: 1;
-  transform: scale(0);
-  transition: transform 190ms var(--cg-ease);
+  opacity: 0;
+  transform: scale(0.85);
 }
 .cg-inks button[aria-pressed="true"]::after {
+  opacity: 1;
   transform: scale(1);
 }
-.cg-inks button:hover:not([aria-pressed="true"])::after {
-  transform: scale(0.52);
+@media (hover: hover) and (pointer: fine) {
+  .cg-inks button:hover:not([aria-pressed="true"])::after {
+    opacity: 0.6;
+  }
 }
 .cg-inkwell button:focus-visible {
   outline-color: currentColor !important;
@@ -285,14 +288,19 @@
       animation-range: exit-crossing 0% exit-crossing 100%;
     }
   }
-  .cg-specimen {
-    transition: background-color 220ms ease;
+  .cg-surface:not([data-input="keyboard"]) .cg-inks button::after {
+    transition:
+      transform var(--duration-sm) var(--cg-out),
+      opacity var(--duration-xs) var(--easing-state);
   }
-  .cg-diagram {
-    animation: cg-inspect 210ms cubic-bezier(0.2, 0.7, 0.3, 1);
+  .cg-surface:not([data-input="keyboard"]) .cg-specimen {
+    transition: background-color var(--duration-md) var(--easing-state);
   }
-  .cg-sample-nav button:active {
-    transform: scale(0.96);
+  .cg-surface:not([data-input="keyboard"]) .cg-diagram {
+    transition: opacity var(--duration-sm) var(--easing-state);
+    @starting-style {
+      opacity: 0.65;
+    }
   }
 }
 @keyframes cg-route {
@@ -316,14 +324,7 @@
     offset-distance: 100%;
   }
 }
-@keyframes cg-inspect {
-  from {
-    opacity: 0.76;
-    transform: translateY(0.35rem);
-  }
-}
 @media (prefers-reduced-motion: reduce) {
-  .cg-inks button::after,
   .cg-explore svg {
     transition: none;
   }

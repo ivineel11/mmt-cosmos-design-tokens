@@ -71,16 +71,27 @@ test.describe("Before the guide JavaScript loads", () => {
   test("Direct guide links show the requested introduction without the reel", async ({
     page,
   }) => {
-    for (const topic of ["Colours", "Typography", "Tokens"]) {
+    for (const [topic, name] of [
+      ["Colours", "Colours"],
+      ["Typography", "Typography"],
+      ["Tokens", "Design Tokens"],
+      ["Components", "All components"],
+      ["Components?view=list", "All components"],
+      ["TokenExplorer", "Token Explorer"],
+      ["TokenExplorer?view=graph", "Token Explorer"],
+    ]) {
       await page.goto("/cosmos#" + topic);
       await expect(
         page.getByRole("heading", {
           level: 1,
-          name: topic === "Tokens" ? "Design Tokens" : topic,
+          name,
           exact: true,
         }),
       ).toBeVisible();
       await expect(page.locator(".cosmos-reel")).toBeHidden();
+      await expect(page.locator(".cg-search")).toBeDisabled();
+      await expect(page.locator(".cg-menu")).toBeDisabled();
+      await expect(page.locator('header a[href="#Tokens"]')).toHaveAttribute("href", "#Tokens");
     }
   });
 });

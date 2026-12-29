@@ -467,6 +467,37 @@
 .ml-notice span {
   @apply block py-[10px] px-[16px] rounded-[10px] bg-(--ink) text-(--paper) text-[13px] wrap-anywhere;
 }
+.ml-notice span[aria-hidden="true"] {
+  visibility: hidden;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ml[data-reduced="false"]:not([data-input="keyboard"]) {
+    .ml-notice span,
+    .ml-modal[open] {
+      transition:
+        opacity var(--duration-sm) var(--easing-state),
+        transform var(--duration-md) var(--easing-standard);
+      @starting-style {
+        opacity: 0;
+        transform: translateY(0.375rem);
+      }
+    }
+    .ml-notice span[aria-hidden="true"] {
+      transition:
+        opacity var(--duration-xs) ease,
+        transform var(--duration-xs) ease,
+        visibility 0s var(--duration-xs);
+      transform: translateY(0.375rem);
+    }
+    .ml-modal[open]::backdrop {
+      transition: opacity var(--duration-sm) var(--easing-state);
+      @starting-style {
+        opacity: 0;
+      }
+    }
+  }
+}
 .ml-modal {
   box-shadow: var(--shadow-overlay);
 }
