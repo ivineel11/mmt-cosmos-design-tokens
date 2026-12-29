@@ -52,8 +52,10 @@ test("A brand changes both fills and keeps the checkbox focus ring", async ({
       colour,
     );
     await expect.poll(() => fillRgba(button)).toEqual([...rgb, 255]);
-    await expect.poll(() => fillRgba(checkbox)).toEqual([...rgb, 255]);
-    await expect(checkbox).toHaveCSS("outline-color", "rgb(0, 136, 255)");
+    await expect.poll(() => fillRgba(checkbox, "::after")).toEqual([...rgb, 255]);
+    await expect(checkbox.evaluate((node) =>
+      getComputedStyle(node.parentElement!, "::before").boxShadow,
+    )).resolves.toContain("rgb(0, 136, 255)");
   }
 });
 

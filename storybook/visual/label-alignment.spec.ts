@@ -37,6 +37,43 @@ test.describe("Badge widths at 1×", () => {
 });
 
 for (const brand of Object.keys(brands)) {
+  test(`${brand} · Material choices align the icon, target, halo and first line`, async ({ page }) => {
+    const smallShift = brand === "goibibo" ? 0 : 0.5;
+    const mediumShift = brand === "goibibo" ? 0.5 : -0.5;
+    for (const story of ["checkbox--invalid", "radio--invalid"]) {
+      const root = await openStory(page, story, brand);
+      for (const [size, frame, height, labelShift, descriptionShift] of [
+        ["small", 20, 38, smallShift, smallShift],
+        ["medium", 24, 42, mediumShift, smallShift],
+        ["large", 32, 52, 0, mediumShift],
+      ] as const) {
+        const row = root.locator(`label[data-size="${size}"]`).first();
+        const geometry = await row.evaluate(node => {
+          const [input, control, text] = Array.from(node.children);
+          const target = input.getBoundingClientRect();
+          const icon = control.getBoundingClientRect();
+          const [label, description] = Array.from(text.children, el => el.getBoundingClientRect());
+          const halo = getComputedStyle(node, "::before");
+          return {
+            height: node.getBoundingClientRect().height,
+            frame: [icon.width, icon.height],
+            target: [target.width, target.height, target.x - icon.x, target.y - icon.y],
+            halo: [halo.width, halo.height, halo.left, halo.top],
+            gap: label.left - icon.right,
+            labelOffset: label.top + label.height / 2 - icon.top - icon.height / 2,
+            descriptionGap: description.top - label.bottom,
+          };
+        });
+        const inset = (frame - 48) / 2;
+        expect(geometry, `${story} · ${size}`).toEqual({
+          height, frame: [frame, frame], target: [48, 48, inset, inset],
+          halo: [`${frame + 8}px`, `${frame + 8}px`, "-4px", "-4px"],
+          gap: 8, labelOffset: labelShift, descriptionGap: 4 + descriptionShift - labelShift,
+        });
+      }
+    }
+  });
+
   test(`${brand} · only the floating field label gets the font correction`, async ({ page }) => {
     for (const story of ["input--playground", "phone-input--playground"]) {
       const root = await openStory(page, story, brand);

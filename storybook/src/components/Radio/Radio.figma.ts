@@ -1,4 +1,4 @@
-// url=https://www.figma.com/design/byPBTSedTYOO0AYwmIlncH/Cosmos?node-id=442-415
+// url=https://www.figma.com/design/byPBTSedTYOO0AYwmIlncH/Cosmos?node-id=3255-206
 // source=https://github.com/ivineel11/mmt-cosmos-design-tokens/blob/main/storybook/src/components/Radio/Radio.tsx
 // component=Radio
 import figma from "figma";

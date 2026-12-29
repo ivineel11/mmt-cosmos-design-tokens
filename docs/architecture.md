@@ -28,14 +28,14 @@ For a component, name the part and the state. Include any behaviour that a reade
 A numeric step like `spacing.16` needs no description. The [primitive description script](../scripts/describe-primitives.mjs) documents the following cases.
 
 - **Colour ramps** list the contrast of `text-primary` and `text-inverse` against each swatch and flag where neither passes AA for normal text. Alpha colours describe their intended use.
-- **The steps the name under-specifies** — `spacing.10`, `spacing.86`, `spacing.200`, `spacing.240` and `spacing.320` and their few consumers (Radio dot, Button minimum width, Menu width range, Tooltip maximum widths), the negative steps and their `minusN` build rename, the `borderRadius.999` pill sentinel, the font weight ramp.
+- **The steps the name under-specifies** — `spacing.10`, `spacing.86`, `spacing.200`, `spacing.240` and `spacing.320` and their few consumers (legacy Radio dot, Button minimum width, Menu width range, Tooltip maximum widths), the negative steps and their `minusN` build rename, the `borderRadius.999` pill sentinel, the font weight ramp.
 - **Unused primitives** are flagged as raw scale values.
 
 After editing a primitive colour, refresh the ratios with `node scripts/describe-primitives.mjs` and commit the result.
 
 Keep the Description field on the corresponding Figma variable in sync with the JSON.
 
-Where a token and the Figma component disagree, the description says so rather than papering over it — `button/gap-sm` is applied at every size despite its suffix, `button/min-height-md` and `-sm` sit below the WCAG 2.5.8 target, and `radio/state-layer-opacity-focus` is an accepted 1.4.11 deviation. Each points at the component spec in `components/` that records the anomaly.
+Where a token and the Figma component disagree, the description says so rather than papering over it — `button/gap-sm` is applied at every size despite its suffix, `button/min-height-md` and `-sm` sit below the WCAG 2.5.8 target. Each points at the component spec in `components/` that records the anomaly.
 
 The `mmt/description/comment` transform writes descriptions above custom properties in `dist/web/tokens.css`. The [other platform outputs](#adding-descriptions-to-other-platforms) omit descriptions.
 

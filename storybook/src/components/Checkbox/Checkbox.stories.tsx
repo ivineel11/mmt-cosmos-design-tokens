@@ -7,7 +7,7 @@ import { Checkbox } from "./Checkbox";
 const meta = {
   title: "Components/Checkbox",
   component: Checkbox,
-  args: { label: "Label", description: "", size: "medium", invalid: false, disabled: false, indeterminate: false, defaultChecked: false },
+  args: { label: "Label", description: "Description text", size: "medium", invalid: false, disabled: false, indeterminate: false, defaultChecked: false },
   argTypes: { size: { control: "inline-radio", options: ["small", "medium", "large"] } },
 } satisfies Meta<typeof Checkbox>;
 
@@ -17,15 +17,16 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {};
 
 export const StateLayers: Story = {
-  name: "Under test: Material state layers",
+  name: "Material state layers",
   parameters: { layout: "fullscreen", controls: { disable: true } },
   render: () => <MaterialStateLayers initial="Checkbox" />,
 };
 
-const COLUMNS = ["unchecked", "checked", "indeterminate", "unchecked disabled", "checked disabled"] as const;
+const COLUMNS = ["unchecked", "checked", "indeterminate", "unchecked disabled", "checked disabled", "indeterminate disabled"] as const;
 
 /** Selection by size, enabled and disabled. Hover and press a box to see the states. */
 export const Selection: Story = {
+  args: { description: "" },
   render: (args) => (
     <Matrix
       rows={["large", "medium", "small"] as const}
@@ -37,7 +38,7 @@ export const Selection: Story = {
           size={size}
           invalid={args.invalid}
           defaultChecked={column.startsWith("checked")}
-          indeterminate={column === "indeterminate"}
+          indeterminate={column.startsWith("indeterminate")}
           disabled={column.endsWith("disabled")}
         />
       )}
@@ -47,18 +48,6 @@ export const Selection: Story = {
 
 /** The Error intent: box and description carry the error, the label stays neutral. */
 export const Invalid: Story = { ...Selection, args: { invalid: true, description: "Description text" } };
-
-/** Box radius per size comes from checkbox/radius-sm, -md and -lg. Under test: see issue #39. */
-export const UnderTestRadius: Story = {
-  name: "Under test: box radius",
-  render: () => (
-    <div style={{ display: "flex", gap: "var(--space-xl)" }}>
-      {(["small", "medium", "large"] as const).map((size) => (
-        <Checkbox key={size} size={size} label={size} defaultChecked />
-      ))}
-    </div>
-  ),
-};
 
 function SelectAll() {
   const options = ["Free cancellation", "Breakfast included", "Pay at hotel"];

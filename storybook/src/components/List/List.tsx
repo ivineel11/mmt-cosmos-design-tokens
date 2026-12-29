@@ -5,7 +5,6 @@ import { Checkbox } from "../Checkbox/Checkbox";
 import { Icon, type IconName } from "../Icon/Icon";
 import { Radio } from "../Radio/Radio";
 import { Switch } from "../Switch/Switch";
-import glyph from "../MaterialGlyph.module.css";
 import "../label-alignment";
 import styles from "./List.module.css";
 
@@ -181,11 +180,8 @@ export function ListItem({ title, supportingText, thirdLine, leading, reserveIma
   if (standaloneAction) row = <div {...common}>{content}</div>;
   else if (selection || setting) {
     // The whole row is the label of its control, so a tap anywhere toggles it.
-    const symbol = leading?.type === "checkbox" ? (selected ? "Checked" : "Unchecked")
-      : leading?.type === "radio" ? (selected ? "Selected" : "Unselected") : undefined;
     row = (
-      <label {...common} htmlFor={controlId} data-selection={symbol}
-        className={[styles.row, styles.choice, symbol && glyph.symbol].filter(Boolean).join(" ")}>
+      <label {...common} htmlFor={controlId} className={`${styles.row} ${styles.choice}`}>
         {content}
       </label>
     );

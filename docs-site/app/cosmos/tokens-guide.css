@@ -242,9 +242,9 @@
   width: 100%;
 }
 /* Show the keyboard state in the inert specimen, independently of page focus. */
-.cg-flight-controls input + span {
-  outline: var(--checkbox-focus-ring-width) solid var(--checkbox-focus-ring);
-  outline-offset: var(--checkbox-focus-ring-offset);
+.cg-flight-controls label:has(input[type="checkbox"])::before {
+  background: color-mix(in srgb, var(--checkbox-state-layer-selected) calc(var(--checkbox-state-layer-opacity-focus) * 100%), transparent);
+  box-shadow: inset 0 0 0 var(--checkbox-focus-ring-width) var(--checkbox-focus-ring);
 }
 .cg-token-roles > div {
   @apply py-site-xl;

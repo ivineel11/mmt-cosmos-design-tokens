@@ -14,7 +14,7 @@ async function verify(target: Locator, index = 0) {
     const shape = getComputedStyle(control, "::after");
     const plate = hex(getComputedStyle(control, "::before").backgroundColor);
     const glyph = hex(shape.backgroundColor);
-    const layer = getComputedStyle(option, "::before");
+    const layer = getComputedStyle(option.querySelector("label")!, "::before");
     const halo = hex(layer.backgroundColor);
     const pairs: Record<string, string[]> = { Glyph: [glyph, halo] };
     const mark = { Checked: "Tick", Indeterminate: "Dash", Selected: "Dot" }[option.getAttribute("data-selection")!];
@@ -35,7 +35,7 @@ async function verify(target: Locator, index = 0) {
   }
 }
 
-test("the saved Material choices match the branch across brands", async ({ page }) => {
+test("the Material choice previews match Figma across brands", async ({ page }) => {
   for (const kind of ["checkbox", "radio"]) {
     const root = await openStory(page, kind + "--state-layers", "goibibo");
     await expect(root.getByRole("rowheader")).toHaveText(["MakeMyTrip", "myBiz", "Goibibo"]);
@@ -52,7 +52,7 @@ test("the saved Material choices match the branch across brands", async ({ page 
     for (const [size, slot, halo] of [["small", 20, 28], ["medium", 24, 32], ["large", 32, 40]] as const) {
       await root.getByLabel("Size").selectOption(size);
       const geometry = await cell(root, "Focus").first().locator("[data-selection]").evaluate(option => {
-        const layer = getComputedStyle(option, "::before");
+        const layer = getComputedStyle(option.querySelector("label")!, "::before");
         const control = option.querySelector("input + span")!.getBoundingClientRect();
         const label = option.querySelector("label > span:last-child")!.getBoundingClientRect();
         return [control.width, parseFloat(layer.width), label.left - control.right, layer.boxShadow];
@@ -137,7 +137,7 @@ test("opacity sliders tune only their own phase and preserve the Figma reference
     await expect(slider(root, label)).toHaveAttribute("aria-valuetext", label === "Hover" ? "8%" : "10%");
 });
 
-test("no clipping in either pilot at mobile and tablet widths", async ({ page }) => {
+test("no clipping in either choice preview at mobile and tablet widths", async ({ page }) => {
   for (const kind of ["radio", "checkbox"]) {
     const root = await openStory(page, kind + "--state-layers", "mybiz");
     await root.getByLabel("Size").selectOption("large");

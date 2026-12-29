@@ -1,4 +1,4 @@
-// url=https://www.figma.com/design/byPBTSedTYOO0AYwmIlncH/Cosmos?node-id=427-62
+// url=https://www.figma.com/design/byPBTSedTYOO0AYwmIlncH/Cosmos?node-id=3250-290
 // source=https://github.com/ivineel11/mmt-cosmos-design-tokens/blob/main/storybook/src/components/Checkbox/Checkbox.tsx
 // component=Checkbox
 import figma from "figma";

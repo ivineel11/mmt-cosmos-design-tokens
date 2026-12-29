@@ -12,12 +12,5 @@
 export default {
   rules: {},
 
-  ignores: [
-    {
-      rule: "docs/unknown-token",
-      file: "components/radio.md",
-      subject: "borderWidth.3",
-      reason: "Historical note: the primitive was added for the Material focus ring and removed with it; the spec records that on purpose.",
-    },
-  ],
+  ignores: [],
 };

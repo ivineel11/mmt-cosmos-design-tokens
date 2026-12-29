@@ -250,6 +250,7 @@ data class CosmosBrand(
     val checkboxBorderUnselectedHover: Color,
     val checkboxBorderUnselectedPressed: Color,
     val checkboxBorderSelectedDefault: Color,
+    val checkboxStateLayerSelected: Color,
   )
 
   @Immutable
@@ -882,6 +883,9 @@ data class CosmosBrand(
   /** Outline of the checkbox box — checked, at rest. */
   val checkboxBorderSelectedDefault: Color get() = checkbox.checkboxBorderSelectedDefault
 
+  /** Halo for a selected checkbox or mixed checkbox. Use state-layer-error for invalid choices. */
+  val checkboxStateLayerSelected: Color get() = checkbox.checkboxStateLayerSelected
+
   /** Outline of the radio circle — unselected, on hover. */
   val radioBorderUnselectedHover: Color get() = radio.radioBorderUnselectedHover
 
@@ -912,7 +916,7 @@ data class CosmosBrand(
   /** Fill of the radio circle in both selected and unselected states — while pressed. */
   val radioBgPressed: Color get() = radio.radioBgPressed
 
-  /** Colour of the focus state layer while the radio is selected. */
+  /** Halo for a selected radio. Use state-layer-error for invalid choices. */
   val radioStateLayerSelected: Color get() = radio.radioStateLayerSelected
 
   /** Outline of the active field, the one that has focus and receives typing, in the Active and Typing states. Drawn at border-width-active. A field in the error state keeps border-error-active instead. */
@@ -1299,6 +1303,7 @@ data class CosmosBrand(
         checkboxBorderUnselectedHover = Color(0xFF0088FF),
         checkboxBorderUnselectedPressed = Color(0xFF0868C5),
         checkboxBorderSelectedDefault = Color(0xFF0088FF),
+        checkboxStateLayerSelected = Color(0xFF0088FF),
       ),
       radio = RadioTokens(
         radioBorderUnselectedHover = Color(0xFF0088FF),
@@ -1592,6 +1597,7 @@ data class CosmosBrand(
         checkboxBorderUnselectedHover = Color(0xFFFF4929),
         checkboxBorderUnselectedPressed = Color(0xFFEF1107),
         checkboxBorderSelectedDefault = Color(0xFFFF4929),
+        checkboxStateLayerSelected = Color(0xFFFF4929),
       ),
       radio = RadioTokens(
         radioBorderUnselectedHover = Color(0xFFFF4929),
@@ -1885,6 +1891,7 @@ data class CosmosBrand(
         checkboxBorderUnselectedHover = Color(0xFFF45900),
         checkboxBorderUnselectedPressed = Color(0xFFA1340B),
         checkboxBorderSelectedDefault = Color(0xFFF45900),
+        checkboxStateLayerSelected = Color(0xFFF45900),
       ),
       radio = RadioTokens(
         radioBorderUnselectedHover = Color(0xFFF45900),

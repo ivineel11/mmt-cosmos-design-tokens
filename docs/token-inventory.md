@@ -6,9 +6,9 @@ See [mappings](token-mappings.md) for aliases. Edit the role descriptions and co
 
 <!-- generated:totals -->
 
-[Primitives](#primitive-tokens-321) · [Semantic roles](#semantic-tokens-423) · [Components](#component-tokens-1139) · [Retired tokens](#retired-tokens)
+[Primitives](#primitive-tokens-321) · [Semantic roles](#semantic-tokens-423) · [Components](#component-tokens-1155) · [Retired tokens](#retired-tokens)
 
-**Totals:** 321 primitive tokens · 423 semantic tokens (294 colors + 1 typeface + 4 weight + 36 typography + 10 radius + 3 stroke + 8 icon + 14 space + 30 opacity + 7 shadow + 8 duration + 5 easing + 3 spring) · 1139 component tokens (301 `button/*` + 65 `checkbox/*` + 57 `radio/*` + 61 `input/*` + 86 `chip/*` + 117 `snackbar/*` + 42 `badge/*` + 45 `tab/*` + 67 `list/*` + 55 `switch/*` + 50 `segmented-control/*` + 73 `menu/*` + 47 `slider/*` + 73 `tooltip/*`) · **1991 values on web** · **2075 on iOS and Android** · **0 gradients**
+**Totals:** 321 primitive tokens · 423 semantic tokens (294 colors + 1 typeface + 4 weight + 36 typography + 10 radius + 3 stroke + 8 icon + 14 space + 30 opacity + 7 shadow + 8 duration + 5 easing + 3 spring) · 1155 component tokens (301 `button/*` + 75 `checkbox/*` + 63 `radio/*` + 61 `input/*` + 86 `chip/*` + 117 `snackbar/*` + 42 `badge/*` + 45 `tab/*` + 67 `list/*` + 55 `switch/*` + 50 `segmented-control/*` + 73 `menu/*` + 47 `slider/*` + 73 `tooltip/*`) · **2007 values on web** · **2091 on iOS and Android** · **0 gradients**
 
 <!-- /generated:totals -->
 
@@ -661,15 +661,15 @@ Composite `{ duration, bounce }` springs, for motion that follows a gesture or c
 | `spring.smooth` | Sheets, panels and cards settling after a drag, with no overshoot |
 | `spring.bouncy` | Rare moments only: a drag-to-dismiss release, a success confirmation |
 
-## Component tokens (1139)
+## Component tokens (1155)
 
 Component tokens name the part, variant and state a component uses. New tokens reference semantic roles. Some [fixed dimensions](design-decisions.md#7-semantic-spacing-via-space) still point directly to spacing primitives. A token group can cover several Figma sets and React components. For example, `input` serves Input and PhoneInput, and `chip` serves both Chip layouts. The table counts exported tokens. [Private Figma bindings](figma.md#private-optical-insets) stay in the design file.
 
 | Group | Tokens | Figma component set | Spec |
 |-------|--------|---------------------|------|
 | `button/*` | 301 | Button (`58:202`, 240 variants: Hierarchy x State x Size x Intent x Surface, with the Inverse surface for dark sections) | [`components/button.md`](../components/button.md) |
-| `checkbox/*` | 65 | Checkbox (`427:62`, 90 variants) and the Material comparison (`3250:290`, 90 variants) | [`components/checkbox.md`](../components/checkbox.md) |
-| `radio/*` | 57 | Radio (`442:415`, 60 variants) and the Material comparison (`3255:206`, 60 variants) | [`components/radio.md`](../components/radio.md) |
+| `checkbox/*` | 75 | Checkbox Material (`3250:290`, 90 variants) | [`components/checkbox.md`](../components/checkbox.md) |
+| `radio/*` | 63 | Radio Material (`3255:206`, 60 variants) | [`components/radio.md`](../components/radio.md) |
 | `chip/*` | 86 | Chip (`559:2943`, 60 variants) and Chip / Vertical (`592:327`, 60 variants) | [`components/chip.md`](../components/chip.md), [`components/chip-vertical.md`](../components/chip-vertical.md) |
 | `snackbar/*` | 117 | Snackbar (`637:3233`, 20 variants) and Snackbar / Control (`636:3088`, 48 variants) | [`components/snackbar.md`](../components/snackbar.md) |
 | `badge/*` | 42 | Badge (`683:2823`, 60 variants) | [`components/badge.md`](../components/badge.md) |
@@ -691,7 +691,7 @@ Naming follows `{group}/{property}-{variant}-{intent}-{state}`, with `intent` om
 | `button/label-secondary-inverse-hover` | `{color.text-brand-inverse-hover}` | `#B5EAFF` |
 | `checkbox/bg-selected-default` | `{color.control-brand}` | `#0088FF` |
 | `checkbox/border-unselected-default` | `{color.border-strong}` | `#737373` |
-| `checkbox/control-size-md` | `{space.lg}` | `20px` |
+| `checkbox/control-size-md` | `{icon.md}` | `24px` |
 | `radio/dot-selected-default` | `{color.text-brand}` | `#0088FF` |
 | `radio/radius` | `{radius.full}` | `999px` |
 | `snackbar/icon-inverse-success` | `{color.icon-success-inverse}` | `#05DF72` |

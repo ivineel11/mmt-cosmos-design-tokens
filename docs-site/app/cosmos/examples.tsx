@@ -453,7 +453,6 @@ export const examples: Record<string, PlaygroundExample> = {
       "Give each choice its own label. Use a radio group when exactly one choice is allowed.",
     interaction:
       "Click the label or press Space to toggle. Keep any error message near the choice and describe the correction.",
-    experimental: "The large checkbox corner radius is experimental.",
     render: (v, set) => (
       <Checkbox
         size={v.Size}
@@ -688,7 +687,6 @@ export const examples: Record<string, PlaygroundExample> = {
       "Use one visible question for the group. Keep labels comparable and apply validation to the group as a whole.",
     interaction:
       "Tab into the group, then use arrow keys to change the selection. Choosing one option clears the previous choice.",
-    experimental: "The large radio dot size is experimental.",
     render: (v, set) => (
       <fieldset className="cg-choices">
         <legend>Fare type</legend>

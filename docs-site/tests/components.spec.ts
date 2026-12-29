@@ -111,7 +111,7 @@ test("Changing the product brand leaves the website theme independent", async ({
     ["Goibibo", "#F45900", [244, 89, 0], /^Rubik/],
   ] as const) {
     await choose(page, "Checkbox brand", name);
-    await expect.poll(() => fillRgba(box)).toEqual([...rgb, 255]);
+    await expect.poll(() => fillRgba(box, "::after")).toEqual([...rgb, 255]);
     await expect(label).toHaveCSS("font-family", font);
     await expect(page.locator("summary")).toContainText(hex);
     await expect(picker).toHaveCSS("font-family", guideFont);
@@ -122,7 +122,7 @@ test("Changing the product brand leaves the website theme independent", async ({
   await expect(shell).toHaveCSS("background-color", "rgb(10, 10, 10)");
   await expect(picker).toHaveCSS("background-color", "rgb(23, 23, 23)");
   await expect(demo).toHaveCSS("background-color", "rgb(255, 255, 255)");
-  await expect.poll(() => fillRgba(box)).toEqual([244, 89, 0, 255]);
+  await expect.poll(() => fillRgba(box, "::after")).toEqual([244, 89, 0, 255]);
   await expect(
     page.evaluate(async () => {
       const faces = await document.fonts.load("400 14px Rubik", "₹500");

@@ -40,7 +40,7 @@ The component is five Figma sets:
 
 ### Composition
 
-- **Checkbox** (referenced: set `427:62`) and **Radio** (referenced: set `442:415`) are nested in List / Leading without their label or description, because the row title is the label. Comfortable uses Size Medium and Compact uses Size Small. Both are exposed, so Selection can be changed from the row.
+- **Checkbox** (referenced: set `3250:290`) and **Radio** (referenced: set `3255:206`) are nested in List / Leading without their label or description, because the row title is the label. Comfortable uses Size Medium and Compact uses Size Small. Both are exposed, so Selection can be changed from the row.
 - **Badge** (referenced: set `683:2823`) is nested in List / Trailing as Text, Subtle, Brand. Comfortable uses Size Medium and Compact uses Size Small. Disabled rows hide it, the same rule as Tab: a disabled row cannot be acted on, so its count or label has nothing to lead to. It is exposed, so its Label, Intent and Emphasis can be changed from the row.
 - **Button** (referenced: set `58:202`) is nested in List / Trailing as Secondary. Comfortable uses Size Medium (40 tall) and Compact uses Size Small (32 tall). Disabled rows switch it to State Disabled. It is exposed, so its Label can be changed from the row.
 - **Switch** (referenced: set `731:172`) is nested in List / Trailing with Selection On and no icon. Comfortable uses Size Medium (48 × 28) and Compact uses Size Small (36 × 20). Disabled rows switch it to State Disabled. It is exposed, so Selection and Icon can be changed from the row.
@@ -140,7 +140,7 @@ Every variant ships placeholder copy only. Realistic copy lives in the `List exa
 - **Dividers** start where the text starts and run to the right edge of the row. Leave the divider off the last row of a plain list and of each grouped card. Groups are separated by `list/grouped-gap`, never by a divider.
 - **Canvas.** A plain list has no background and belongs on the white `canvas` page. On the grey `canvas-secondary` page, use the grouped variant so the rows sit on white; hover and pressed fills do not show on grey.
 - **Grouped corners.** The card clips its rows, so the first and last rows take the card radius for their hover and pressed fills.
-- **Density.** Do not mix densities in one list. Compact rows and their 16 px checkboxes are too small to touch, so Compact is for pointer-first web layouts only. The web component promotes Compact to Comfortable on coarse pointers.
+- **Density.** Do not mix densities in one list. Compact rows and their 20 px checkbox frames are too small to touch, so Compact is for pointer-first web layouts only. The web component promotes Compact to Comfortable on coarse pointers.
 - **Disabled rows** keep their place and dim their title, text, icons and controls. Leading images stay unchanged, as on Chip. A trailing Badge is hidden, and a trailing Button or Switch switches to its disabled state. A disabled Switch keeps its value.
 - **Long lists** virtualise in code (`LazyColumn`, `List`, windowed rendering on web). The tokens do not change.
 
@@ -213,7 +213,7 @@ The divider sits inside Main, so it starts at the text column whatever the leadi
 | Leading circle | 40 | 32 | `list/leading-container-size-comfortable`, `list/leading-container-size-compact` |
 | Icon in the circle | 24 | 20 | `list/leading-container-icon-size-comfortable`, `list/leading-container-icon-size-compact` |
 | Avatar and thumbnail | 40 | 32 | `list/leading-image-size-comfortable`, `list/leading-image-size-compact` |
-| Checkbox and Radio | Medium, 20 | Small, 16 | the Checkbox and Radio tokens |
+| Checkbox and Radio | Medium, 24 | Small, 20 | the Checkbox and Radio tokens |
 | Trailing Badge | Medium, 24 tall | Small, 16 tall | the Badge tokens |
 | Trailing Button | Medium, 40 tall | Small, 32 tall | the Button tokens |
 | Trailing Switch | Medium, 48 × 28 | Small, 36 × 20 | the Switch tokens |
@@ -328,7 +328,7 @@ The subtle brand text badge uses the existing small-label exception. It measures
 
 **Keyboard (web).** Tab reaches interactive rows in order. Enter follows links. Enter or Space activates buttons. Single-select lists are one tab stop, with arrow keys moving the selection. The focus ring shows on `:focus-visible`.
 
-**Touch target.** A Comfortable row is at least 48 tall and full width, so the whole row meets the 48 × 48 floor even though the Checkbox or Radio inside is 20 and the Switch is 28 tall. Compact rows are 40 tall and are not for touch.
+**Touch target.** A Comfortable row is at least 48 tall and full width, so the whole row meets the 48 × 48 floor even though the Checkbox or Radio frame inside is 24 and the Switch is 28 tall. Compact rows are 40 tall and are not for touch.
 
 ---
 
@@ -345,7 +345,6 @@ The subtle brand text badge uses the existing small-label exception. It measures
 ## Known gaps
 
 - **`list/focus-ring-inset` is not bound in Figma.** As on Chip, Snackbar and Tab, the ring position is geometry. The ring binds its width, radius and colour.
-- **Nested Checkbox and Radio sizes are experimental** (issue #39). List rows reuse them as they are.
 - **Nested control overrides reset on Density and Disabled.** Figma keeps an override on a nested instance only while the instance that holds it stays on the same variant. The Checkbox and Radio sit inside List / Leading, and the Badge, Button and Switch inside List / Trailing. A row Density or Disabled change swaps Leading and Trailing to another variant, so changes to the control inside are lost. The Type set on Leading or Trailing survives, because it sits directly on the row. Moving the controls directly into List / Item would fix this. That was considered on 2026-09-30 and not adopted.
 - **The More rows slot does not enforce density.** Figma lists preferred instances by component set, and a set allows every variant, so a Comfortable row in a Compact list is not flagged. Check the density of inserted rows.
 - **Slot rows have no List-level controls.** Figma does not allow exposed instances or property toggles inside a slot. Rows added through More rows are edited by selecting them.

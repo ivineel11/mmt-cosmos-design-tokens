@@ -2193,20 +2193,20 @@
   --checkbox-description-disabled: #A1A1A1;
   /** Colour of the helper text when the checkbox is in the error state — validation messages render here. The label itself does not change colour in the error state. */
   --checkbox-description-error: #C10007;
-  /** Colour of the keyboard focus ring. Apply on :focus-visible so the ring does not appear on pointer interaction. */
+  /** Keyboard focus outline for a valid checkbox. Use focus-ring-error for invalid choices. */
   --checkbox-focus-ring: #0088FF;
-  /** Colour of the keyboard focus ring when the checkbox is in the error state. */
+  /** Keyboard focus outline for an invalid checkbox. Use focus-ring for valid choices. */
   --checkbox-focus-ring-error: #C10007;
-  /** Thickness of the keyboard focus ring. */
+  /** Width of the inset keyboard focus outline. Use the state layer size for its outer diameter. */
   --checkbox-focus-ring-width: 2px;
   /** Gap between the box and its focus ring. */
   --checkbox-focus-ring-offset: 2px;
-  /** Width and height of the checkbox box at small size. The box is square, so this is both dimensions; the tappable area is set separately by min-touch-target. */
-  --checkbox-control-size-sm: 16px;
-  /** Width and height of the checkbox box at medium size. */
-  --checkbox-control-size-md: 20px;
-  /** Width and height of the checkbox box at large size. */
-  --checkbox-control-size-lg: 24px;
+  /** Width and height of the small Material checkbox frame. Use min-touch-target for the interactive area. */
+  --checkbox-control-size-sm: 20px;
+  /** Width and height of the medium Material checkbox frame. Use min-touch-target for the interactive area. */
+  --checkbox-control-size-md: 24px;
+  /** Width and height of the large Material checkbox frame. Use min-touch-target for the interactive area. */
+  --checkbox-control-size-lg: 32px;
   /** Corner radius of the checkbox box at small size. */
   --checkbox-radius-sm: 2px;
   /** Corner radius of the checkbox box at medium size. */
@@ -2219,12 +2219,32 @@
   --checkbox-gap-sm: 8px;
   /** Horizontal gap between the box and its label at medium size; currently the same value as gap-sm. */
   --checkbox-gap-md: 8px;
-  /** Horizontal gap between the box and its label at large size. */
-  --checkbox-gap-lg: 12px;
+  /** Horizontal gap from the large checkbox frame to the text. Use gap-text between the label and description. */
+  --checkbox-gap-lg: 8px;
   /** Vertical gap between the label and the helper text beneath it. */
   --checkbox-gap-text: 4px;
   /** Minimum tappable area around the checkbox, independent of the visible box size. The hit area must reach this even at small size — do not scale it with control-size-*. */
   --checkbox-min-touch-target: 48px;
+  /** Diameter of the small checkbox halo and outer focus ring. Use control-size-sm for the glyph frame. */
+  --checkbox-state-layer-size-sm: 28px;
+  /** Diameter of the medium checkbox halo and outer focus ring. Use control-size-md for the glyph frame. */
+  --checkbox-state-layer-size-md: 32px;
+  /** Diameter of the large checkbox halo and outer focus ring. Use control-size-lg for the glyph frame. */
+  --checkbox-state-layer-size-lg: 40px;
+  /** Halo for an empty checkbox. Use state-layer-selected for a selection and state-layer-error for invalid choices. */
+  --checkbox-state-layer-unselected: #737373;
+  /** Halo for a selected checkbox or mixed checkbox. Use state-layer-error for invalid choices. */
+  --checkbox-state-layer-selected: #0088FF;
+  /** Halo for an invalid checkbox in either selection state. Use the selection colour for valid choices and omit the halo when disabled. */
+  --checkbox-state-layer-error: #C10007;
+  /** Overlay on the selected brand glyph at the current layer opacity. Keep neutral, invalid and disabled glyphs at their resting colours. */
+  --checkbox-state-layer-glyph: #0A0A0A;
+  /** Pointer hover on an enabled checkbox. Use the pressed opacity during activation. */
+  --checkbox-state-layer-opacity-hover: 0.08;
+  /** Active press on an enabled checkbox. Replace the hover or focus opacity while held. */
+  --checkbox-state-layer-opacity-pressed: 0.1;
+  /** Visible keyboard focus on an enabled checkbox. Pair with the focus ring and use the pressed opacity during activation. */
+  --checkbox-state-layer-opacity-focus: 0.1;
   /** Outline of the radio circle — unselected, at rest. */
   --radio-border-unselected-default: #737373;
   /** Outline of the radio circle — unselected, on hover. */
@@ -2291,20 +2311,20 @@
   --radio-description-disabled: #A1A1A1;
   /** Colour of the helper text when the radio is in the error state — validation messages render here. The label itself does not change colour in the error state. */
   --radio-description-error: #C10007;
-  /** Diameter of the radio circle at small size. The tappable area is set separately by min-touch-target. */
-  --radio-control-size-sm: 16px;
-  /** Diameter of the radio circle at medium size. */
-  --radio-control-size-md: 20px;
-  /** Diameter of the radio circle at large size. */
-  --radio-control-size-lg: 24px;
+  /** Width and height of the small Material radio frame. Use min-touch-target for the interactive area. */
+  --radio-control-size-sm: 20px;
+  /** Width and height of the medium Material radio frame. Use min-touch-target for the interactive area. */
+  --radio-control-size-md: 24px;
+  /** Width and height of the large Material radio frame. Use min-touch-target for the interactive area. */
+  --radio-control-size-lg: 32px;
   /** Corner radius of the radio circle — always fully round. A single token, since the circle keeps its shape across every size. */
   --radio-radius: 999px;
   /** Horizontal gap between the circle and its label at small size. */
   --radio-gap-sm: 8px;
   /** Horizontal gap between the circle and its label at medium size; currently the same value as gap-sm. */
   --radio-gap-md: 8px;
-  /** Horizontal gap between the circle and its label at large size. */
-  --radio-gap-lg: 12px;
+  /** Horizontal gap from the large radio frame to the text. Use gap-text between the label and description. */
+  --radio-gap-lg: 8px;
   /** Vertical gap between the label and the helper text beneath it. */
   --radio-gap-text: 4px;
   /** Minimum tappable area around the radio, independent of the visible circle size. The hit area must reach this even at small size — do not scale it with control-size-*. */
@@ -2325,20 +2345,32 @@
   --radio-bg-error-pressed: #FFE2E2;
   /** Fill of the radio circle in both selected and unselected states, in the error state — when disabled. */
   --radio-bg-error-disabled: #E5E5E5;
-  /** Colour of the focus state layer while the radio is unselected. The state layer takes the colour of the content it belongs to, so it follows the ring rather than the interior. */
+  /** Halo for an empty radio. Use state-layer-selected for a selection and state-layer-error for invalid choices. */
   --radio-state-layer-unselected: #737373;
-  /** Colour of the focus state layer while the radio is selected. */
+  /** Halo for a selected radio. Use state-layer-error for invalid choices. */
   --radio-state-layer-selected: #0088FF;
-  /** Colour of the focus state layer in the error state, selected or not. */
+  /** Halo for an invalid radio in either selection state. Use the selection colour for valid choices and omit the halo when disabled. */
   --radio-state-layer-error: #C10007;
-  /** Diameter of the focus state layer at small size — twice the control diameter, so it overhangs the circle evenly. */
-  --radio-state-layer-size-sm: 32px;
-  /** Diameter of the focus state layer at medium size — twice the control diameter, so it overhangs the circle evenly. */
-  --radio-state-layer-size-md: 40px;
-  /** Diameter of the focus state layer at large size — twice the control diameter, so it overhangs the circle evenly. */
-  --radio-state-layer-size-lg: 48px;
-  /** Use for the focus halo on a Radio. On the web, pair it with a separate focus ring. Use opacity.state-layer-pressed while pressing the control. */
+  /** Diameter of the small radio halo and outer focus ring. Use control-size-sm for the glyph frame. */
+  --radio-state-layer-size-sm: 28px;
+  /** Diameter of the medium radio halo and outer focus ring. Use control-size-md for the glyph frame. */
+  --radio-state-layer-size-md: 32px;
+  /** Diameter of the large radio halo and outer focus ring. Use control-size-lg for the glyph frame. */
+  --radio-state-layer-size-lg: 40px;
+  /** Visible keyboard focus on an enabled radio. Pair with the focus ring and use the pressed opacity during activation. */
   --radio-state-layer-opacity-focus: 0.1;
+  /** Overlay on the selected brand glyph at the current layer opacity. Keep neutral, invalid and disabled glyphs at their resting colours. */
+  --radio-state-layer-glyph: #0A0A0A;
+  /** Pointer hover on an enabled radio. Use the pressed opacity during activation. */
+  --radio-state-layer-opacity-hover: 0.08;
+  /** Active press on an enabled radio. Replace the hover or focus opacity while held. */
+  --radio-state-layer-opacity-pressed: 0.1;
+  /** Keyboard focus outline for a valid radio. Use focus-ring-error for invalid choices. */
+  --radio-focus-ring: #0088FF;
+  /** Keyboard focus outline for an invalid radio. Use focus-ring for valid choices. */
+  --radio-focus-ring-error: #C10007;
+  /** Width of the inset keyboard focus outline. Use the state layer size for its outer diameter. */
+  --radio-focus-ring-width: 2px;
   /** Field label in the default intent, both resting inside an empty field and sitting above the value. Stays the same in every enabled state; the outline and fill show the state. */
   --input-label-default: #525252;
   /** Field label of a disabled field, in both intents. Disabled wins over the error state. */
@@ -3774,7 +3806,7 @@
 }
 
 /**
- * MakeMyTrip: the 244 tokens that change with the brand. Set data-brand="mmt"
+ * MakeMyTrip: the 245 tokens that change with the brand. Set data-brand="mmt"
  * on any element to switch it and everything inside it.
  */
 [data-brand="mmt"] {
@@ -3947,6 +3979,7 @@
   --checkbox-border-unselected-hover: #0088FF;
   --checkbox-border-unselected-pressed: #0868C5;
   --checkbox-border-selected-default: #0088FF;
+  --checkbox-state-layer-selected: #0088FF;
   --radio-border-unselected-hover: #0088FF;
   --radio-border-unselected-pressed: #0868C5;
   --radio-border-selected-default: #0088FF;
@@ -4025,7 +4058,7 @@
 }
 
 /**
- * myBiz: the 244 tokens that change with the brand. Set data-brand="mybiz"
+ * myBiz: the 245 tokens that change with the brand. Set data-brand="mybiz"
  * on any element to switch it and everything inside it.
  */
 [data-brand="mybiz"] {
@@ -4198,6 +4231,7 @@
   --checkbox-border-unselected-hover: #FF4929;
   --checkbox-border-unselected-pressed: #EF1107;
   --checkbox-border-selected-default: #FF4929;
+  --checkbox-state-layer-selected: #FF4929;
   --radio-border-unselected-hover: #FF4929;
   --radio-border-unselected-pressed: #EF1107;
   --radio-border-selected-default: #FF4929;
@@ -4276,7 +4310,7 @@
 }
 
 /**
- * Goibibo: the 244 tokens that change with the brand. Set data-brand="goibibo"
+ * Goibibo: the 245 tokens that change with the brand. Set data-brand="goibibo"
  * on any element to switch it and everything inside it.
  */
 [data-brand="goibibo"] {
@@ -4449,6 +4483,7 @@
   --checkbox-border-unselected-hover: #F45900;
   --checkbox-border-unselected-pressed: #A1340B;
   --checkbox-border-selected-default: #F45900;
+  --checkbox-state-layer-selected: #F45900;
   --radio-border-unselected-hover: #F45900;
   --radio-border-unselected-pressed: #A1340B;
   --radio-border-selected-default: #F45900;
