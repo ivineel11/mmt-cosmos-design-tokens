@@ -218,7 +218,8 @@ test("The palette fans asymmetrically, resets and exposes real token data", asyn
     "#48BBFF",
   );
   await panel.getByRole("link", { name: "View token" }).click();
-  await expect(page.locator("h1")).toHaveText("color.azure.400");
+  await expect(page.locator("main h1")).toHaveText("Token Explorer");
+  await expect(page.locator("article h2")).toHaveText("color.azure.400");
 });
 
 test("The palette follows movement within a shade and across the wide end card", async ({

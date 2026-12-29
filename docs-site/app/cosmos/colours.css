@@ -99,7 +99,7 @@
 }
 :is(.cg-role-options, .cg-tier-tabs)
   button:is([aria-pressed="true"], [aria-selected="true"]) {
-  @apply text-site-primary font-semibold border-current;
+  @apply text-site-primary font-semibold;
 }
 .cg-role-tools {
   @apply justify-between flex-wrap my-site-xl;
@@ -324,6 +324,32 @@
 }
 .cg-subgroup-rows .cg-role-more {
   @apply my-site-md;
+}
+.cg-fold[inert] {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Filtered results also need an open track before their first collapse.
+     Only an explicit toggle should start a transition. */
+  .cg-fold {
+    display: grid;
+    grid-template-rows: 1fr;
+    > .cg-subgroup-rows {
+      min-height: 0;
+      overflow: clip;
+    }
+  }
+  .cg-surface:not([data-input="keyboard"]) .cg-fold[data-manual="true"] {
+    display: grid;
+    transition: grid-template-rows var(--duration-md) var(--cg-out);
+    &[inert] {
+      grid-template-rows: 0fr;
+      transition-duration: var(--duration-sm);
+    }
+    @starting-style {
+      grid-template-rows: 0fr;
+    }
+  }
 }
 .cg-token-subgroup > h3 button,
 .cg-subgroup-rows > button {

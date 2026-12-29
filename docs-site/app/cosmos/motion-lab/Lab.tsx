@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useInputMethod } from "@/lib/useInputMethod";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   ArrowUpRight,
@@ -117,7 +118,11 @@ export default function Lab() {
 function Workspace({ restore }: { restore: boolean }) {
   const [state, set] = useState(() => initial(restore));
   const { pilot, index, brand, work, saved, reduced } = state;
-  const [notice, notify] = useState("");
+  const surface = useInputMethod<HTMLElement>();
+  const [notice, setNotice] = useState<{ message: string; visible: boolean }>();
+  function notify(message: string) {
+    setNotice({ message, visible: true });
+  }
   const [storageError, setStorageError] = useState(false);
   const [revision, bump] = useState(0);
   const [dialog, show] = useState<"save" | "remove" | "library" | null>(null);
@@ -175,8 +180,8 @@ function Workspace({ restore }: { restore: boolean }) {
     }
   }, [state, restore]);
   useEffect(() => {
-    if (!notice) return;
-    const id = setTimeout(() => notify(""), 3200);
+    if (!notice?.visible) return;
+    const id = setTimeout(() => setNotice({ ...notice, visible: false }), 3200);
     return () => clearTimeout(id);
   }, [notice]);
   useEffect(() => {
@@ -223,7 +228,12 @@ function Workspace({ restore }: { restore: boolean }) {
   const duplicate = saved.some((p) => p.name === name.trim());
   const version = current.versions[index];
   return (
-    <main className="ml" aria-label="Cosmos Motion Lab">
+    <main
+      className="ml"
+      ref={surface}
+      data-reduced={system || reduced}
+      aria-label="Cosmos Motion Lab"
+    >
       <header className="ml-top flex items-center py-0 px-(--pad) gap-[4px] border-b border-b-(--line)">
         <Link
           prefetch={false}
@@ -399,7 +409,7 @@ function Workspace({ restore }: { restore: boolean }) {
         className="ml-notice fixed bottom-[24px] left-1/2 z-1100 max-w-[90vw] w-max pointer-events-none"
         role="status"
       >
-        {notice && <span>{notice}</span>}
+        {notice && <span aria-hidden={!notice.visible}>{notice.message}</span>}
       </div>
       {dialog && (
         <dialog

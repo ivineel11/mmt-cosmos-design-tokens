@@ -198,6 +198,11 @@ test("The first round is still available separately", async ({ page }) => {
   await expect(
     controls.getByRole("button", { name: /Shared geometry/ }),
   ).toHaveAttribute("aria-pressed", "true");
+  // The server renders the picker before the interactive study has mounted.
+  await expect(page.locator(".tp-art canvas")).toHaveAttribute(
+    "width",
+    /^[1-9]\d*$/,
+  );
   await controls.getByRole("button", { name: "Next direction" }).click();
   await expect(page).toHaveURL(/round=1&variant=F$/);
 });
@@ -255,6 +260,8 @@ test("The reel draws the first path, expands automatically and plays the next va
   await expect(caption.first()).toHaveCSS("opacity", "1");
   await expect(caption.last()).toHaveCSS("opacity", "0");
   await page.getByRole("button", { name: "Pause reel" }).click();
+  await expect(scene).toHaveCSS("animation-play-state", "paused");
+  await page.locator('.tp-choice[aria-pressed="true"]').click();
   await expect(scene).toHaveCSS("animation-play-state", "paused");
   await page.getByRole("button", { name: "Play reel", exact: true }).click();
   await expect(caption.last()).toHaveCSS("opacity", "1");

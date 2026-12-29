@@ -37,24 +37,23 @@
 }
 .cg-frame[data-cover="true"] .cg-menu {
   @apply grid place-items-center bg-site-accent text-site-canvas size-10 rounded-none;
-  transition: transform 150ms var(--cg-press);
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .cg-frame[data-cover="true"] .cg-menu:hover {
     transform: scale(1.02);
   }
 }
-.cg-frame[data-cover="true"] .cg-menu:active {
-  transform: scale(0.97);
-}
-.cg-frame[data-cover="true"] aside {
-  @apply fixed flex flex-col w-[min(100%,23rem)] invisible pointer-events-none z-5 bg-site-canvas shadow-site-menu p-site-lg;
+.cg-frame[data-drawer] aside {
+  @apply fixed flex flex-col w-[min(100%,23rem)] invisible pointer-events-none z-5 bg-site-canvas shadow-site-menu;
   inset: var(--cg-header) 0 0 auto;
 }
-.cg-frame[data-cover="true"] aside.visible-menu {
+.cg-frame[data-cover="true"] aside {
+  @apply p-site-lg;
+}
+.cg-frame[data-drawer] aside.visible-menu {
   @apply visible pointer-events-auto;
 }
-.cg-frame[data-cover="true"] aside nav {
+.cg-frame[data-drawer] aside nav {
   @apply overflow-auto scroll-pbs-0 scroll-pbe-12;
 }
 .cg-topics > div,
@@ -152,12 +151,6 @@
     transition-delay: 0.09s;
     transition-duration: 0.16s;
   }
-}
-.cg-cell .cg-art {
-  transition: transform 0.15s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-}
-.cg-cell:active .cg-art {
-  transform: scale(0.97);
 }
 .cg-cell:focus-visible {
   outline-offset: -5px !important;
@@ -343,7 +336,7 @@
   .cg-frame[data-cover="true"] .cg-menu {
     @apply size-8.5;
   }
-  .cg-frame[data-cover="true"] aside {
+  .cg-frame[data-drawer] aside {
     @apply w-full;
   }
   .cg-panels {
@@ -476,27 +469,24 @@
       --side: 4%;
     }
   }
-  .cg-frame[data-cover="true"] aside {
+  .cg-frame[data-drawer] aside:not(.visible-menu) {
     transform: translateX(100%);
   }
-  .cg-frame[data-cover="true"] aside.visible-menu {
-    transform: none;
-  }
-  .cg-surface:not([data-input="keyboard"]) .cg-frame[data-cover="true"] aside {
+  .cg-surface:not([data-input="keyboard"]) .cg-frame[data-drawer] aside {
     transition:
-      transform 180ms var(--cg-out),
-      visibility 0s 180ms;
+      transform var(--duration-lg) var(--cg-out),
+      visibility 0s var(--duration-lg);
   }
   .cg-surface:not([data-input="keyboard"])
-    .cg-frame[data-cover="true"]
+    .cg-frame[data-drawer]
     aside.visible-menu {
-    transition: transform 270ms var(--cg-out);
+    transition: transform var(--duration-xl) var(--easing-sheet);
   }
   .cg-surface:not([data-input="keyboard"]) .cg-scrim {
     display: block;
     transition:
-      opacity 180ms ease,
-      display 180ms allow-discrete;
+      opacity var(--duration-md) var(--easing-state),
+      display var(--duration-md) allow-discrete;
   }
   .cg-surface:not([data-input="keyboard"]) .cg-scrim[hidden] {
     display: none;
@@ -508,17 +498,26 @@
       opacity: 0;
     }
   }
+  .cg-surface:not([data-input="keyboard"]) .cg-cell .cg-art {
+    transition: transform var(--duration-xs) var(--cg-press);
+  }
+  .cg-surface:not([data-input="keyboard"]) .cg-cell:active .cg-art {
+    transform: scale(0.97);
+  }
+  .cg-surface[data-input="keyboard"] .cg-cell * {
+    transition: none;
+  }
   .cg-surface:not([data-input="keyboard"])
     main:not([data-continued], :has(.cg-intro))
     > .cg-title
     h1 {
-    animation: showDetail 200ms var(--cg-out);
-  }
-}
-@keyframes showDetail {
-  from {
-    opacity: 0.2;
-    transform: translateY(0.5rem);
+    transition:
+      transform var(--duration-md) var(--cg-out),
+      opacity var(--duration-sm) var(--easing-state);
+    @starting-style {
+      opacity: 0.2;
+      transform: translateY(0.5rem);
+    }
   }
 }
 @keyframes pageColour {
@@ -558,7 +557,6 @@
   .cg-surface :is(.cg-deck *, .cg-art > *, .cg-cell *, .cg-menu) {
     transition: none !important;
   }
-  .cg-frame[data-cover="true"] .cg-menu:active,
   .cg-deck button[data-raised="false"] .cg-tile {
     transform: none !important;
   }

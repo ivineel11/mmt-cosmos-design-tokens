@@ -1,10 +1,12 @@
 "use client";
 import { CommandDialog } from "@/components/ui/command";
+import { useInputMethod } from "@/lib/useInputMethod";
+import { useCopyNotice } from "@/lib/useCopyFeedback";
 import {
   NavigationMenu,
   NavigationMenuLink,
 } from "@/components/ui/navigation-menu";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowRight,
@@ -102,15 +104,13 @@ function Hero({ id, night, still }: { id: number } & SceneProps) {
 
 function Lab({ brands }: { brands: Brand[] }) {
   const [chosen, choose] = useState(0);
-  const [copied, copy] = useState("");
-  const [error, setError] = useState("");
+  const { notice, copy, clear } = useCopyNotice(1600);
   const brand = brands[chosen];
-  useEffect(() => {
-    if (copied) {
-      const timer = setTimeout(() => copy(""), 1600);
-      return () => clearTimeout(timer);
-    }
-  }, [copied]);
+  const manual = useRef<HTMLInputElement>(null);
+  useLayoutEffect(() => {
+    if (manual.current && document.activeElement === document.body)
+      manual.current.select();
+  }, [notice]);
   return (
     <section id="tokens" className="lab">
       <div>
@@ -130,8 +130,7 @@ function Lab({ brands }: { brands: Brand[] }) {
               aria-pressed={i === chosen}
               onClick={() => {
                 choose(i);
-                copy("");
-                setError("");
+                clear();
               }}
             >
               {b.name}
@@ -144,36 +143,21 @@ function Lab({ brands }: { brands: Brand[] }) {
           className="paint h-[clamp(12rem,20vw,24rem)] rounded-[1.5rem] grid place-items-center"
           style={{ backgroundColor: brand.value }}
         >
-          <button
-            title="Copy colour"
-            onClick={async () => {
-              try {
-                await navigator.clipboard.writeText(brand.value);
-                copy(brand.value);
-                setError("");
-              } catch {
-                setError("Select the colour value to copy it manually.");
-              }
-            }}
-          >
-            {copied === brand.value ? (
-              <>
-                <Check />
-                Copied
-              </>
-            ) : (
-              <>
-                <Copy />
-                {brand.value}
-              </>
-            )}
-          </button>
+          {notice === brand.value ? (
+            <input
+              aria-label="Copy colour manually"
+              readOnly
+              ref={manual}
+              value={brand.value}
+              onFocus={(event) => event.target.select()}
+            />
+          ) : (
+            <button title="Copy colour" onClick={() => copy(brand.value)}>
+              {notice ? <Check /> : <Copy />}
+              {notice || brand.value}
+            </button>
+          )}
         </div>
-        {error && (
-          <p>
-            {error} {brand.value}
-          </p>
-        )}
         {brand.chain.map((path, i) => (
           <div
             className="chain-row flex justify-between gap-[0.4rem] border-b border-b-(--rule) py-site-md px-0 items-center"
@@ -241,16 +225,26 @@ export default function Home({
   brands: Brand[];
   count: number;
 }) {
+  const surface = useInputMethod();
   const [night, theme] = useState(false);
   const [still, pause] = useState(true);
+  const [arrive, setArrive] = useState(true);
   const [query, search] = useState("");
   const [menu, toggle] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
   const [searchOpen, setSearchOpen] = useState(false);
+  useLayoutEffect(() => {
+    if (menu && surface.current?.dataset.input === "keyboard")
+      surface.current.querySelector<HTMLAnchorElement>("nav a")?.focus();
+  }, [menu, surface]);
   useEffect(() => {
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     function load() {
       theme(localStorage.cxNight === "true");
-      pause(reduced.matches || localStorage.cxPause === "true");
+      const paused = reduced.matches || localStorage.cxPause === "true";
+      // Once dismissed, the entrance must not restart on Play.
+      if (paused) setArrive(false);
+      pause(paused);
     }
     function message(e: MessageEvent) {
       if (
@@ -261,11 +255,19 @@ export default function Home({
         changeTheme();
     }
     function key(e: KeyboardEvent) {
+      if (document.querySelector("dialog:modal")) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
+        if (trigger.current?.getAttribute("aria-expanded") === "true") {
+          trigger.current.focus({ preventScroll: true });
+          toggle(false);
+        }
         setSearchOpen(true);
       }
-      if (e.key === "Escape") toggle(false);
+      if (e.key === "Escape" && trigger.current?.getAttribute("aria-expanded") === "true") {
+        toggle(false);
+        trigger.current.focus({ preventScroll: true });
+      }
     }
     load();
     reduced.addEventListener("change", load);
@@ -289,6 +291,8 @@ export default function Home({
   );
   return (
     <div
+      ref={surface}
+      data-arrive={(!still && arrive) || undefined}
       className={
         "site concept-" +
         id +
@@ -312,7 +316,7 @@ export default function Home({
           <strong>Cosmos</strong>
           <span>by MakeMyTrip</span>
         </a>
-        <NavigationMenu className={menu ? "opened" : ""}>
+        <NavigationMenu id="concept-links" className={menu ? "opened" : ""}>
           {sections.map((label, i) => (
             <NavigationMenuLink
               key={label}
@@ -343,6 +347,7 @@ export default function Home({
             title={still ? "Play motion" : "Pause motion"}
             onClick={() => {
               localStorage.cxPause = String(!still);
+              setArrive(false);
               pause(!still);
             }}
           >
@@ -350,6 +355,8 @@ export default function Home({
           </button>
           <button
             className="menu-btn"
+            ref={trigger}
+            aria-controls="concept-links"
             title="Navigation"
             aria-expanded={menu}
             onClick={() => toggle(!menu)}

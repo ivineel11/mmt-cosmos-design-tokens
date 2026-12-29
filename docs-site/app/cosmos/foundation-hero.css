@@ -110,3 +110,36 @@
     @apply hidden;
   }
 }
+
+/* Reserve the same measure before the Tokens illustration is available. */
+.cg-tokens-hero:is([data-network], :has(.tp-network)) p {
+  max-width: min(34ch, 36%);
+}
+@media (width <= 62rem) {
+  .cg-tokens-hero:is([data-network], :has(.tp-network)) p {
+    max-width: 43%;
+  }
+}
+@media (46rem < width < 64rem) {
+  .cg-tokens-hero:is([data-network], :has(.tp-network)) {
+    min-height: 21rem;
+  }
+}
+@media (width <= 46rem) {
+  .cg-tokens-hero:is([data-network], :has(.tp-network)) {
+    padding-block-start: 1.75rem;
+  }
+  .cg-tokens-hero:is([data-network], :has(.tp-network)) p {
+    max-width: 30rem;
+    margin-block-start: 1rem;
+    text-wrap: pretty;
+  }
+}
+@media (width < 23rem) {
+  .cg-tokens-hero:is([data-network], :has(.tp-network)) {
+    padding-block-start: 1.125rem;
+  }
+  .cg-tokens-hero:is([data-network], :has(.tp-network)) p {
+    margin-top: 0.6rem;
+  }
+}

@@ -162,6 +162,18 @@ function Reel({
   const { index, sequence, cue, draw, automatic, playing } = frame;
   const previous = useRef<HTMLDivElement>(null);
   const current = useCueMotion(scenes[index].id, cue, sequence);
+  // Pause the current specimen on the same frame as its progress bar.
+  // This also holds in-flight CSS transitions such as the weight marker.
+  useLayoutEffect(() => {
+    if (active) return;
+    const paused = current.current!.getAnimations({ subtree: true })
+      .filter((animation) => animation.playState === "running");
+    for (const animation of paused) animation.pause();
+    return () => {
+      for (const animation of paused)
+        if (animation.playState === "paused") animation.play();
+    };
+  }, [active, current, sequence]);
   const canvas = useRef<HTMLCanvasElement>(null);
   const dissolve = useRef<ReturnType<typeof dissolveIcons>>(undefined);
   const drawing = draw && active;

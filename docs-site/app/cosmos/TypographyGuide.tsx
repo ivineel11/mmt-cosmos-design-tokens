@@ -17,6 +17,7 @@ import { scrollToSection } from "./coverHelpers";
 import { CopyValue } from "./Specimens";
 import { TokenGroup, useTokenToolbar } from "./TokenGroup";
 import { TokenPanel } from "./TokenPanel";
+import { TabLine } from "./TabLine";
 // Shared foundation rows, panels, and controls.
 import "./colours.css";
 import "./typography.css";
@@ -218,6 +219,7 @@ function TypeScale({
             {r.title}
           </button>
         ))}
+        <TabLine value={role.id} />
       </div>
       <div className="cg-role-tools">
         <input
@@ -707,6 +709,7 @@ export function TypographyGuide({
                     {label}
                   </button>
                 ))}
+                <TabLine value={platform} />
               </div>
               <div className="cg-detail-code flex items-center gap-site-sm mbs-site-xs pt-1.5 pr-1.5 pb-1.5 pl-site-sm bg-site-surface rounded-site-md justify-between">
                 <code>{token.copy[platform]}</code>

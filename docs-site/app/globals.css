@@ -30,6 +30,9 @@
 html {
   scroll-behavior: smooth;
 }
+html:has(.docs-reference[data-input="keyboard"]) {
+  scroll-behavior: auto;
+}
 
 body {
   @apply bg-site-canvas text-site-primary font-site;
@@ -60,11 +63,10 @@ body {
   html {
     scroll-behavior: auto;
   }
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+  /* Only the original reference needs a blanket fallback. The guide,
+     live examples and concepts each supply their own reduced states. */
+  .docs-reference * {
+    transition: none !important;
   }
 }
 
@@ -95,21 +97,45 @@ body {
 .docs-section-link[data-muted] {
   @apply text-(--color-text-disabled);
 }
+/* Keep the animation name stable during a switch to keyboard or reduced
+   motion. Radix ignores cancellation if the name disappears mid-exit. */
+:is([data-slot="select-content"], [data-slot="dropdown-menu-content"])[data-state="closed"] {
+  opacity: 0;
+  pointer-events: none !important;
+  animation: docs-menu-close 0s;
+}
 @media (prefers-reduced-motion: no-preference) {
-  [data-slot="dropdown-menu-trigger"] > svg {
-    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  .docs-reference:not([data-input="keyboard"]) [data-slot="dropdown-menu-trigger"] > svg {
+    transition: transform var(--duration-sm) var(--easing-standard);
   }
   [data-slot="dropdown-menu-trigger"][data-state="open"] > svg {
     transform: rotate(180deg);
   }
-  [data-slot="dropdown-menu-content"] {
-    transform-origin: var(--radix-dropdown-menu-content-transform-origin);
+  /* The legacy mobile menu portals to body. Guide pickers stay within
+     their theme boundary. Both use the actual side chosen by Popper. */
+  :is(.cg-surface, .cg-comparison):not([data-input="keyboard"]) [data-slot="select-content"],
+  body:has(.docs-reference:not([data-input="keyboard"])) [data-slot="dropdown-menu-content"] {
+    --from: -0.25rem;
+    transform-origin: var(--radix-select-content-transform-origin, var(--radix-dropdown-menu-content-transform-origin));
     transition:
-      opacity 120ms ease-out,
-      transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+      opacity var(--duration-sm) var(--easing-state),
+      transform var(--duration-md) var(--easing-standard);
+    &[data-side="top"] {
+      --from: 0.25rem;
+    }
+    &[data-state="closed"] {
+      transform: translateY(var(--from)) scale(0.98);
+      transition-duration: var(--duration-xs);
+      animation-duration: var(--duration-xs);
+    }
     @starting-style {
       opacity: 0;
-      transform: scale(0.975);
+      transform: translateY(var(--from)) scale(0.98);
     }
   }
+}
+/* Radix Presence waits for animationend. The transitions above own the
+   visible motion so a close during entry starts at the current frame. */
+@keyframes docs-menu-close {
+  to { visibility: hidden; }
 }

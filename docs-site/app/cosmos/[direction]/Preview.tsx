@@ -2,6 +2,7 @@
 import { GuideSelect } from "../GuideSelect";
 import { SelectItem } from "@/components/ui/select";
 import { useEffect, useRef, useState } from "react";
+import { useInputMethod } from "@/lib/useInputMethod";
 import { ArrowUpRight } from "lucide-react";
 import Guide from "../Guide";
 import { Cover } from "../Cover";
@@ -30,6 +31,7 @@ const choices = [
 ];
 
 function Comparison() {
+  const controls = useInputMethod();
   const home = useRef<HTMLAnchorElement>(null);
   const [page, setPage] = useState("Introduction");
   const [index, setIndex] = useState(0);
@@ -53,6 +55,7 @@ function Comparison() {
       <div
         className="cg-comparison fixed inset-x-0 z-2 bottom-0 flex items-center gap-[clamp(0.75rem,2vw,2.5rem)] pt-[0.6rem] px-[3vw] pb-[calc(0.6rem_+_env(safe-area-inset-bottom))] bg-(--color-neutral-0) border-t border-t-(--color-neutral-200) text-(--color-neutral-950) font-site text-site-base font-[530] leading-[1.2]"
         role="region"
+        ref={controls}
         aria-label="Compare covers"
       >
         <div

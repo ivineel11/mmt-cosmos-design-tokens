@@ -4,6 +4,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type CSSProperties,
   type PointerEvent,
   type ReactNode,
 } from "react";
@@ -352,6 +353,7 @@ export function GraphCanvas({
         aria-label="Token graph"
         aria-describedby="tg-instructions"
         data-dragging={dragging}
+        data-animate={animated}
         style={{
           backgroundSize: grid + "px " + grid + "px",
           backgroundPosition: x + "px " + y + "px",
@@ -520,10 +522,15 @@ export function GraphCanvas({
             ))}
             <rect
               className="tg-window"
-              x={-x / zoom}
-              y={-y / zoom}
-              width={w / zoom}
-              height={h / zoom}
+              width={w}
+              height={h}
+              style={
+                {
+                  "--tg-zoom": zoom,
+                  transform: `translate(${-x}px, ${-y}px)`,
+                } as CSSProperties
+              }
+              data-animate={animated}
               vectorEffect="non-scaling-stroke"
             />
           </g>

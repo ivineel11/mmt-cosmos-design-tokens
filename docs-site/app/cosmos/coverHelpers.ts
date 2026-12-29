@@ -19,11 +19,14 @@ export function ink(hex: string) {
 
 export function scrollToSection(id: string) {
   const el = document.getElementById(id);
-  el?.focus({ preventScroll: true });
-  el?.scrollIntoView({
-    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      ? "instant"
-      : "smooth",
+  if (!el) return;
+  // A keyboard jump should reveal its focus ring in the same frame.
+  const instant =
+    el.closest('[data-input="keyboard"]') ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  el.focus({ preventScroll: true });
+  el.scrollIntoView({
+    behavior: instant ? "instant" : "smooth",
     block: "start",
   });
 }

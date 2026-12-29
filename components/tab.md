@@ -102,7 +102,7 @@ Every variant ships placeholder copy only. Realistic copy lives in the `Tab exam
 
 ### Motion
 
-The indicator slides from the old tab to the new one and resizes to the new width over `tab/indicator-duration` (`duration.md`) with `tab/indicator-easing` (`easing.move`), which eases in and out because the indicator is already on screen. With reduced motion, it moves without animation. Panels change without a transition.
+The indicator slides from the old tab to the new one and resizes to the new width over `tab/indicator-duration` (`duration.md`) with `tab/indicator-easing` (`easing.move`), which eases in and out because the indicator is already on screen. With reduced motion, it moves without animation. On the web, keyboard activation and reduced motion both place the indicator and scroll the selected tab into view immediately. Panels change without a transition.
 
 ---
 

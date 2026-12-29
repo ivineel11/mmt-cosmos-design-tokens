@@ -252,7 +252,17 @@
   transform: scale(0.72);
   color: color-mix(in srgb, var(--cg-faint) 45%, transparent);
 }
+/* Invert the current zoom, including between frames. Interpolating the two
+   reciprocal endpoints instead would drift during a large Fit transition. */
+@property --tg-zoom {
+  syntax: "<number>";
+  initial-value: 1;
+  inherits: false;
+}
 .tg-window {
+  --tg-zoom: 1;
+  transform-origin: 0 0;
+  scale: calc(1 / var(--tg-zoom));
   stroke: var(--cg-accent);
   fill: color-mix(in srgb, var(--cg-accent) 8%, transparent);
 }
@@ -315,25 +325,24 @@
     transform: scale(0.57);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  /* The global short transition can still defer a pan by one frame. */
-  .tg-stage,
-  .tg-world,
-  .tg-node,
-  .tg-card {
-    transition-property: none;
-  }
-}
 @media (prefers-reduced-motion: no-preference) {
-  .cg-surface:not([data-input="keyboard"]) .tg-world[data-animate="true"] {
-    transition: transform var(--duration-md) var(--cg-out);
+  .cg-surface:not([data-input="keyboard"]) .tg-frame {
+    --camera: var(--duration-md) var(--cg-out);
+    .tg-world[data-animate="true"] {
+      transition: transform var(--camera);
+    }
+    .tg-window[data-animate="true"] {
+      transition: transform var(--camera), --tg-zoom var(--camera);
+    }
+    .tg-stage[data-animate="true"] {
+      transition: background-position var(--camera), background-size var(--camera);
+    }
   }
   .cg-surface:not([data-input="keyboard"]) .tg-arrow {
     transition: transform var(--duration-sm) var(--cg-out);
   }
   .tg-controls button,
   .tg-browse button,
-  .ex-views button,
   .tg-more {
     transition:
       transform var(--duration-sm) var(--cg-press),
@@ -343,7 +352,6 @@
     :is(
       .tg-controls button,
       .tg-browse button,
-      .ex-views button,
       .tg-more
     ):active {
     transform: scale(0.97);
@@ -374,8 +382,7 @@
       opacity: 0;
     }
   }
-  .cg-surface:not([data-input="keyboard"]) .tg-browse,
-  .cg-surface:not([data-input="keyboard"]) .ex[data-graph="true"] .ex-details {
+  .cg-surface:not([data-input="keyboard"]) .tg-browse {
     transition:
       opacity var(--duration-sm) ease,
       transform var(--duration-md) var(--cg-out);

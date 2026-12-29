@@ -1,5 +1,6 @@
 "use client";
 import { CommandDialog } from "@/components/ui/command";
+import { useInputMethod } from "@/lib/useInputMethod";
 import {
   NavigationMenu,
   NavigationMenuLink,
@@ -33,12 +34,25 @@ import { matches } from "./matchToken";
 import { Cover, FoundationHero, introductions, tokenHeading } from "./Cover";
 import { Intro } from "./Introduction";
 import { SymbolMark } from "./Specimens";
+import { TabLine } from "./TabLine";
+import {
+  DirectoryHeading,
+  ExplorerHeading,
+  LoadingChapter,
+} from "./LoadingChapter";
 
-const ColourChapter = lazy(() => import("./ColourChapter"));
-const TypographyChapter = lazy(() => import("./TypographyGuide"));
-const TokensGuide = lazy(() => import("./TokensGuide"));
-const TokenExplorer = lazy(() => import("./TokenExplorer"));
-const ComponentIndex = lazy(() => import("./ComponentIndex"));
+const chaptersByName = {
+  Colours: () => import("./ColourChapter"),
+  Typography: () => import("./TypographyGuide"),
+  Tokens: () => import("./TokensGuide"),
+  TokenExplorer: () => import("./TokenExplorer"),
+  Components: () => import("./ComponentIndex"),
+};
+const ColourChapter = lazy(chaptersByName.Colours);
+const TypographyChapter = lazy(chaptersByName.Typography);
+const TokensGuide = lazy(chaptersByName.Tokens);
+const TokenExplorer = lazy(chaptersByName.TokenExplorer);
+const ComponentIndex = lazy(chaptersByName.Components);
 const TokenResults = lazy(() => import("./TokenResults"));
 const Playground = lazy(() =>
   import("./Playground").then(({ Playground }) => ({ default: Playground })),
@@ -116,6 +130,13 @@ function subscribeToHash(notify: () => void) {
   };
 }
 
+const narrowGuide = "(max-width: 48rem)";
+function watchGuideWidth(notify: () => void) {
+  const query = matchMedia(narrowGuide);
+  query.addEventListener("change", notify);
+  return () => query.removeEventListener("change", notify);
+}
+
 function readMode() {
   try {
     const mode = localStorage.getItem("cosmos-guide-mode");
@@ -134,9 +155,32 @@ function focusHeading(article: HTMLElement | null) {
   }
 }
 
-function ChapterIntro({ topic }: { topic: keyof typeof introductions }) {
+type Chapter = keyof typeof chaptersByName;
+type PreviewChapter =
+  Chapter | "Components?view=list" | "TokenExplorer?view=graph";
+
+function preloadChapter(key: Chapter) {
+  // A failed speculative fetch should leave navigation to the normal lazy boundary.
+  void chaptersByName[key]().catch(() => {});
+}
+
+function ChapterIntro({
+  topic,
+  network,
+}: {
+  topic: PreviewChapter;
+  network: boolean;
+}) {
+  if (topic === "Components" || topic === "Components?view=list")
+    return <DirectoryHeading preview />;
+  if (topic === "TokenExplorer?view=graph")
+    return <ExplorerHeading preview graph />;
+  if (topic === "TokenExplorer") return <ExplorerHeading preview />;
   return (
-    <div className={`cg-foundation-hero cg-${topic.toLowerCase()}-hero`}>
+    <div
+      className={`cg-foundation-hero cg-${topic.toLowerCase()}-hero`}
+      data-network={(topic === "Tokens" && network) || undefined}
+    >
       <div role="heading" aria-level={1}>
         {topic === "Tokens" ? tokenHeading : topic}
       </div>
@@ -160,19 +204,22 @@ export default function Guide({
   tokensCover?: ReactNode;
   tokensOverview?: boolean;
 }) {
+  const surface = useInputMethod();
   const hasTokensHero = tokensOverview || !!tokensCover;
   const hasOverview = hasTokensHero && startPage === "Introduction";
   const { groups, pages, title, explorer } = hasOverview
     ? mainNavigation
     : previewNavigation;
   const chapters = useMemo(() => {
-    const topics: (keyof typeof introductions)[] = [];
+    const topics: PreviewChapter[] = [];
     if (!lab && startPage === "Introduction") {
       topics.push("Colours", "Typography");
       if (hasTokensHero) topics.push("Tokens");
+      topics.push("Components", "Components?view=list");
+      if (hasOverview) topics.push("TokenExplorer", "TokenExplorer?view=graph");
     }
     return topics;
-  }, [lab, startPage, hasTokensHero]);
+  }, [lab, startPage, hasTokensHero, hasOverview]);
   const [colourBrand, setColourBrand] = useState<BrandData>();
   const [platform, setPlatform] = useState<Platform>("css");
   const platformProps = { platform, onPlatform: setPlatform };
@@ -181,6 +228,8 @@ export default function Guide({
     () => location.hash.slice(1),
     () => undefined,
   );
+  // Leave native links usable during startup. Controls that need React
+  // should only advertise an action once their handlers are attached.
   const ready = fragment !== undefined;
   const previewChapters = ready ? [] : chapters;
   const initialMode = useMemo(() => (ready ? readMode() : "system"), [ready]);
@@ -191,6 +240,7 @@ export default function Guide({
   // Keep the list mounted while the inspector follows token references.
   const articleKey = exploring ? explorer : slug === "Components" ? slug : hash;
   const [indexLink, setIndexLink] = useState("#Components");
+  const visitedDirectory = useRef(false);
   const [mode, setMode] = useState<string>();
   const [menu, open] = useState(false);
   const [query, search] = useState("");
@@ -199,12 +249,14 @@ export default function Guide({
   const main = useRef<HTMLElement>(null);
   const navigation = useRef<HTMLElement>(null);
   const previousHash = useRef<string | undefined>(undefined);
+  const pendingArticle = useRef<string | undefined>(undefined);
   // The static preview, loading state and article share an entrance. Only
   // the first visible heading should fade in, even on a cold connection.
   const [previewHash, setPreviewHash] = useState<string>();
   const attachPreview = useCallback(
     (preview: HTMLElement | null) => {
       if (!preview) return;
+      pendingArticle.current = articleKey;
       if (
         previousHash.current === undefined &&
         chapters.some((topic) => topic === hash)
@@ -212,21 +264,30 @@ export default function Guide({
         preview.dataset.continued = "";
       setPreviewHash(hash);
     },
-    [hash, chapters, setPreviewHash],
+    [hash, chapters, articleKey],
   );
   const attachArticle = useCallback(
     (article: HTMLElement | null) => {
       main.current = article;
       if (!article || fragment === undefined) return;
+      // A visitor can follow the back link before a playground finishes
+      // loading. Its preview is then the page they are returning from.
+      const previous =
+        pendingArticle.current && pendingArticle.current !== articleKey
+          ? pendingArticle.current
+          : previousHash.current;
+      pendingArticle.current = undefined;
       if (
-        previousHash.current !== undefined &&
-        previousHash.current !== articleKey
-      ) {
-        const previous = previousHash.current.split("?")[0];
+        previousHash.current === undefined &&
+        chapters.some((topic) => topic === hash)
+      )
+        article.dataset.continued = "";
+      if (previous !== undefined && previous !== articleKey) {
+        const from = previous.split("?")[0];
         const target =
-          articleKey === "Components" && Object.hasOwn(directory, previous)
+          articleKey === "Components" && Object.hasOwn(directory, from)
             ? article.querySelector<HTMLAnchorElement>(
-                `.cg-list a[href="#${previous}"]`,
+                `.cg-list a[href="#${from}"]`,
               )
             : null;
         if (target) {
@@ -238,7 +299,7 @@ export default function Guide({
       }
       previousHash.current = articleKey;
     },
-    [articleKey, fragment],
+    [articleKey, fragment, chapters, hash],
   );
   const menuTrigger = useRef<HTMLButtonElement>(null);
   const current = pages.includes(slug)
@@ -255,14 +316,20 @@ export default function Guide({
   const componentPage = current === "Components" || !!directory[current];
   const cover =
     intro || colours || typography || tokens || exploring || componentPage;
+  const narrow = useSyncExternalStore(
+    watchGuideWidth,
+    () => matchMedia(narrowGuide).matches,
+    () => false,
+  );
+  const drawer = cover || narrow;
+  // Restore the article as soon as a resize replaces the open menu with a rail.
+  if (!drawer && menu) open(false);
   const lead =
     directory[current]?.lead ??
     foundations[current]?.[0] ??
     (brand
       ? "See how " + brand + " maps shared brand roles to its own palette."
-      : current === "Components"
-        ? "Choose a component to try its variants, see when to use it and inspect its tokens."
-        : "Inspect a token to see its role, references and platform values.");
+      : "Inspect a token to see its role, references and platform values.");
   const dismissMenu = useCallback(() => {
     open(false);
     menuTrigger.current?.focus({ preventScroll: true });
@@ -270,6 +337,8 @@ export default function Guide({
   const show = useCallback(() => {
     if (menuTrigger.current?.getAttribute("aria-expanded") === "true")
       dismissMenu();
+    // A shortcut bypasses the light dismissal a pointer gets for free.
+    document.querySelector<HTMLElement>(".cg-role-detail:popover-open")?.hidePopover();
     setSearchOpen(true);
     // Chapter links work immediately, even if the token index fails to load.
     import("./catalog").then(
@@ -288,7 +357,8 @@ export default function Guide({
     function shortcut(e: KeyboardEvent) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        show();
+        // Native sheets make the inline command dialog inert.
+        if (!document.querySelector("dialog:modal")) show();
       }
       if (
         e.key === "Escape" &&
@@ -330,17 +400,17 @@ export default function Guide({
   }, [pageTitle, ready]);
 
   useLayoutEffect(() => {
-    if (cover && !menu) return;
+    if (drawer && !menu) return;
     const link =
       navigation.current?.querySelector<HTMLElement>("a[aria-current]");
     if (menu) link?.focus({ preventScroll: true });
     if (link && link.offsetHeight) {
       // When the drawer needs to scroll, start at the current group heading.
       // Long groups can still scroll further to reveal the focused link.
-      const drawer = cover && link.closest("nav");
-      if (drawer) {
+      const panel = drawer && link.closest("nav");
+      if (panel) {
         const item = link.getBoundingClientRect();
-        const bounds = drawer.getBoundingClientRect();
+        const bounds = panel.getBoundingClientRect();
         if (item.top < bounds.top || item.bottom > bounds.bottom)
           link
             .closest("section")
@@ -349,15 +419,7 @@ export default function Guide({
       }
       link.scrollIntoView({ block: "nearest", behavior: "instant" });
     }
-    if (cover || !menu) return;
-    // Switching to the permanent sidebar must re-enable the article.
-    const narrow = matchMedia("(max-width: 48rem)");
-    const resize = () => {
-      if (!narrow.matches) open(false);
-    };
-    narrow.addEventListener("change", resize);
-    return () => narrow.removeEventListener("change", resize);
-  }, [current, menu, cover]);
+  }, [current, menu, drawer]);
 
   const term = query.trim().toLowerCase();
   const hits = pages
@@ -396,6 +458,41 @@ export default function Guide({
       </p>
     </>
   );
+  const pageHeading =
+    current === "Components" ? (
+      <DirectoryHeading />
+    ) : (
+      <div className={titleClass}>
+        {directory[current] && (
+          <a
+            className="cg-back mb-site-xs inline-flex min-h-11 items-center gap-site-2xs text-site-secondary"
+            href={indexLink}
+          >
+            <ChevronLeft size={16} aria-hidden /> All components
+          </a>
+        )}
+        {heading}
+        {directory[current] && (
+          <div className="cg-jump" role="group" aria-label="On this page">
+            {["Playground", "Variants", "Usage", "Tokens"].map((label) => (
+              <button
+                key={label}
+                onClick={() => {
+                  const section = document.getElementById("cg-" + label);
+                  section?.focus({ preventScroll: true });
+                  section?.scrollIntoView({
+                    block: "start",
+                    behavior: "instant",
+                  });
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    );
   const article = (
     <main
       ref={attachArticle}
@@ -404,7 +501,7 @@ export default function Guide({
     >
       {previewChapters.map((topic) => (
         <div key={topic} className="cg-start" data-topic={topic}>
-          <ChapterIntro topic={topic} />
+          <ChapterIntro topic={topic} network={tokensOverview} />
         </div>
       ))}
       {(intro || colours) && (
@@ -413,38 +510,7 @@ export default function Guide({
       {intro && <Intro />}
       {typography && (typographyCover ?? <FoundationHero topic="Typography" />)}
       {tokens && tokensCover}
-      {(!cover || componentPage) && (
-        <div className={titleClass}>
-          {directory[current] && (
-            <a
-              className="cg-back mb-site-xs inline-flex min-h-11 items-center gap-site-2xs text-site-secondary"
-              href={indexLink}
-            >
-              <ChevronLeft size={16} aria-hidden /> All components
-            </a>
-          )}
-          {heading}
-          {directory[current] && (
-            <div className="cg-jump" role="group" aria-label="On this page">
-              {["Playground", "Variants", "Usage", "Tokens"].map((label) => (
-                <button
-                  key={label}
-                  onClick={() => {
-                    const section = document.getElementById("cg-" + label);
-                    section?.focus({ preventScroll: true });
-                    section?.scrollIntoView({
-                      block: "start",
-                      behavior: "instant",
-                    });
-                  }}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
+      {(!cover || componentPage) && pageHeading}
       {colours ? (
         <ColourChapter
           brand={colourBrand}
@@ -461,6 +527,7 @@ export default function Guide({
         <ComponentIndex
           components={components}
           config={config}
+          visitedRef={visitedDirectory}
           onVisit={setIndexLink}
         />
       ) : (
@@ -513,6 +580,7 @@ export default function Guide({
             key={name}
             className="flex size-8 items-center justify-center aria-pressed:bg-site-surface aria-pressed:text-site-primary aria-pressed:shadow-site-key"
             title={labels(name) + " theme"}
+            disabled={!ready}
             aria-pressed={(mode ?? initialMode) === name}
             onClick={() => {
               setMode(name);
@@ -533,18 +601,13 @@ export default function Guide({
     <div
       className="cg-surface min-h-dvh bg-site-canvas text-site-primary"
       data-mode={mode ?? initialMode}
-      onKeyDownCapture={(event) => {
-        if (!event.currentTarget.dataset.input)
-          event.currentTarget.dataset.input = "keyboard";
-      }}
-      onPointerDownCapture={(event) => {
-        delete event.currentTarget.dataset.input;
-      }}
+      ref={surface}
     >
       <div
         className="cg-frame mx-auto min-h-dvh max-w-(--cg-width)"
         data-cover={cover}
         data-components={componentPage ? current : undefined}
+        data-drawer={drawer || undefined}
         data-explorer={exploring || undefined}
       >
         {/* Let :target select the requested introduction before hydration.
@@ -555,6 +618,7 @@ export default function Guide({
         <button
           className="cg-skip fixed top-site-xs left-site-xs z-6 py-site-sm px-site-md bg-site-canvas text-site-primary rounded-site-md"
           hidden={menu}
+          disabled={!ready}
           onClick={() => {
             window.scrollTo({ top: 0, behavior: "instant" });
             focusHeading(main.current);
@@ -577,9 +641,17 @@ export default function Guide({
                 className="cg-topics flex gap-[clamp(1.25rem,2.3vw,3rem)] mr-site-xl text-site-lg font-medium"
                 aria-label="Guides"
               >
-                {["Colours", "Typography", "Tokens", "Components"].map((k) => (
+                {(
+                  ["Colours", "Typography", "Tokens", "Components"] as const
+                ).map((k) => (
                   <NavigationMenuLink
                     key={k}
+                    onPointerEnter={() => {
+                      if (hasOverview) preloadChapter(k);
+                    }}
+                    onFocus={() => {
+                      if (hasOverview) preloadChapter(k);
+                    }}
                     className="flex min-h-11 items-center hover:text-site-accent aria-[current=page]:text-site-accent"
                     href={"#" + k}
                     aria-current={
@@ -593,11 +665,13 @@ export default function Guide({
                     {k}
                   </NavigationMenuLink>
                 ))}
+                <TabLine value={current} />
               </NavigationMenu>
             )}
             <button
               className="cg-search flex h-9 w-55 items-center gap-site-xs rounded-site-field border border-site-control-border bg-site-control px-site-xs text-site-secondary shadow-site-field hover:border-site-control-hover focus-visible:shadow-site-focus site-mobile:grid site-mobile:size-8 site-mobile:place-items-center site-mobile:justify-center site-mobile:rounded-[50%] site-mobile:p-0"
               aria-labelledby="guide-search-label guide-search-shortcut"
+              disabled={!ready}
               onClick={show}
             >
               <Search size={16} />
@@ -619,6 +693,7 @@ export default function Guide({
               className="cg-menu hidden items-center justify-center site-mobile:grid site-mobile:size-8 site-mobile:place-items-center site-mobile:rounded-[50%]"
               ref={menuTrigger}
               title="Browse documentation"
+              disabled={!ready}
               aria-controls="cg-navigation"
               aria-label={menu ? "Close navigation" : "Browse documentation"}
               aria-expanded={menu}
@@ -629,7 +704,7 @@ export default function Guide({
           </div>
         </header>
         <div className="cg-shell grid min-h-[calc(100dvh-var(--cg-header))] grid-cols-[var(--cg-sidebar)_minmax(0,1fr)] site-mobile:block">
-          {(cover || menu) && (
+          {drawer && (
             <div
               className="cg-scrim fixed inset-x-0 top-site-header bottom-0 z-2 bg-site-primary/24"
               hidden={!menu}
@@ -638,9 +713,10 @@ export default function Guide({
             />
           )}
           <aside
+            key={drawer ? "drawer" : "rail"}
             id="cg-navigation"
             ref={navigation}
-            inert={cover && !menu}
+            inert={drawer && !menu}
             className={menu ? "visible-menu" : ""}
           >
             {theme}
@@ -688,16 +764,27 @@ export default function Guide({
                 <main ref={attachPreview} aria-busy="true" inert={menu}>
                   {colours || typography || tokens ? (
                     <ChapterIntro
+                      network={tokensOverview}
                       topic={
                         tokens ? "Tokens" : colours ? "Colours" : "Typography"
                       }
                     />
+                  ) : exploring ? (
+                    <ExplorerHeading
+                      graph={
+                        new URLSearchParams(config).get("view") === "graph"
+                      }
+                    />
                   ) : (
-                    <div className={titleClass}>{heading}</div>
+                    pageHeading
                   )}
-                  <p className="cg-loading" role="status">
-                    Loading {title(current)}…
-                  </p>
+                  <LoadingChapter
+                    title={title(current)}
+                    grid={
+                      current === "Components" &&
+                      new URLSearchParams(config).get("view") !== "list"
+                    }
+                  />
                 </main>
               }
             >

@@ -102,6 +102,7 @@ Each example is shown in all three thumb styles and both shapes, so they can be 
 - **Tap.** Tapping a segment selects it, and the thumb slides to it. Tapping the selected segment does nothing, but the thumb still shows its pressed look while the finger is down.
 - **Reading direction.** In an RTL row the first option starts on the right. Measure taps and drag distances from that edge. Left and Right follow the visible positions, while Down and Up move forward and backward in item order. Arrows wrap and skip disabled options.
 - **Slide.** Pressing the thumb and dragging moves it with the finger, clamped to the track. On release it snaps to the nearest enabled segment, and that segment becomes selected.
+  - On the web, grabbing the thumb while it settles holds it under the pointer. A drag continues from that position. A tap still selects the segment under the pointer.
   - A drag that starts on an unselected segment moves the pressed fill with the finger and selects the segment under the finger on release.
   - `onChange` fires once, on release, and only if the value changed. It never fires for each segment the thumb passes.
   - While dragging, a label switches to its selected colour once the thumb centre crosses into its segment, and back when it leaves. On the Brand thumb this keeps the white label from ever sitting on the grey track.
@@ -115,7 +116,7 @@ Each example is shown in all three thumb styles and both shapes, so they can be 
 
 ### Motion
 
-- **Slide:** the thumb moves to a tapped segment with `segmented-control/thumb-spring` (`spring.snappy`: 300 ms, bounce 0.1, so no visible overshoot). SwiftUI uses the token as an `Animation`, Compose as `CosmosTokens.segmentedControlThumbSpring.spec()`, and the web as a `translate` transition. After a drag, the same spring settles it into the snapped segment.
+- **Slide:** the thumb moves to a tapped segment with `segmented-control/thumb-spring` (`spring.snappy`: 300 ms, bounce 0.1, so no visible overshoot). SwiftUI uses the token as an `Animation`, Compose as `CosmosTokens.segmentedControlThumbSpring.spec()`, and the web as a `translate` transition. After a drag, the same spring settles it into the snapped segment. On the web, arrow keys move the thumb immediately with the selected segment.
 - **Press:** while held, the thumb scales to 0.95 about its centre over `segmented-control/press-duration` (`duration.xs`) with `press-easing` (`easing.standard`), and it returns on release. The pressed thumb colour changes over the same pair. On the web the slide and the press are the separate `translate` and `scale` properties, so the press is not slowed by the spring.
 - **Reduce Motion:** the thumb jumps to its new segment without sliding or scaling. The colour changes stay.
 

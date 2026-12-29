@@ -1,5 +1,5 @@
 import { useId, useLayoutEffect, useRef } from "react";
-import { drawCurve, nearest, nodes, type Point } from "./latoCurve";
+import { drawCurve, nearest, nodes, visiblePull, type Point } from "./latoCurve";
 
 function mountEditor(
   canvas: HTMLCanvasElement,
@@ -129,9 +129,22 @@ function mountEditor(
     if (motion.matches || !event.isPrimary || event.button !== 0 || drag)
       return;
     const from = point(event);
-    node = nearest(from).index;
+    const next = nearest(from);
+    const anchor = nodes[node][0];
+    const held = visiblePull(node, pull, width);
+    const distance = Math.hypot(from.x - anchor.x - held.x, from.y - anchor.y - held.y);
+    if (next.index === node || distance < next.dist) {
+      // Invert the soft drag limits so a second grab starts at the
+      // displayed curve, including during a tap pulse or spring back.
+      const origin = (n: number, limit: number) =>
+        limit * Math.atanh(Math.max(-0.9999, Math.min(0.9999, n / limit)));
+      from.x -= origin(held.x, 119);
+      from.y -= origin(held.y, 90);
+    } else {
+      node = next.index;
+      pull.x = pull.y = 0;
+    }
     drag = { id: event.pointerId, from };
-    pull.x = pull.y = 0;
     button.setPointerCapture(event.pointerId);
     tapped = -Infinity;
     hover = null;

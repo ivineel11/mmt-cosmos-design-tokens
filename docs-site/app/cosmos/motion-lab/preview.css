@@ -122,12 +122,18 @@
 .ml-sort .ml-ghost {
   position: absolute;
   top: calc(100% + var(--menu-offset));
-  left: 50%;
-  translate: -50% 0;
-  transform-origin: top center;
+  left: 0;
   transition: none;
   pointer-events: none;
   z-index: 2;
+}
+/* In a narrow comparison lane centre the panel to clear its neighbours.
+   Keep the live Menu's corner origin and the reserved space below each trigger. */
+@container (width < 18rem) {
+  .ml-sort .ml-ghost {
+    left: 50%;
+    translate: -50% 0;
+  }
 }
 [data-cosmos-menu][data-motion-lab] {
   --ml-duration: 0ms;

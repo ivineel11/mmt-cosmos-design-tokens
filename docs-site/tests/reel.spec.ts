@@ -93,19 +93,24 @@ test("Colour strips and range changes animate without tweening layout", async ({
     ["Range Slider", '.reel-wire [role="slider"]'],
   ]) {
     await page.getByRole("button", { name: "Show " + name }).click();
-    await page.waitForFunction(
+    const cue = await page.waitForFunction(
       (selector) => {
         const targets = Array.from(document.querySelectorAll(selector));
-        return targets.some((el) =>
-          el.getAnimations().some((animation) => {
+        const running = targets.flatMap((el) => el.getAnimations())
+          .find((animation) => {
             const effect = animation.effect as KeyframeEffect;
             return effect.getKeyframes().some((frame) => frame.transform);
-          }),
-        );
+          });
+        if (!running) return;
+        document.querySelector<HTMLButtonElement>('[aria-label="Pause reel"]')!.click();
+        return running;
       },
       selector,
       { timeout: 4000 },
     );
+    await expect.poll(() => cue.evaluate((a) => a!.playState)).toBe("paused");
+    await page.getByRole("button", { name: "Play reel", exact: true }).click();
+    await cue.evaluate((a) => a!.finished.then(() => true));
     await expect(page.locator(selector).first()).not.toHaveCSS(
       "transition-property",
       /left|width|flex-grow/,

@@ -45,6 +45,26 @@ test("compare two editable versions, tune DialKit, and move a preset to a fresh 
   }
 });
 
+test("repeated saves keep a full confirmation interval", async ({ page }) => {
+  await open(page);
+  const save = page.getByRole("button", { name: "Save preset" });
+  const dialog = page.getByRole("dialog");
+  const notice = page.getByText("Preset saved");
+  await page.clock.install();
+  await save.click();
+  await expect(dialog).toHaveCSS("transition-property", "opacity, transform");
+  await dialog.getByRole("button", { name: "Save preset" }).click();
+  await expect(notice).toBeVisible();
+  await page.clock.fastForward(2200);
+  await save.press("Enter");
+  await expect(dialog).toHaveCSS("transition-duration", "0s");
+  await page.getByLabel("Preset name").press("Enter");
+  await page.clock.fastForward(1300);
+  await expect(notice).toBeVisible();
+  await page.clock.fastForward(2100);
+  await expect(notice).toBeHidden();
+});
+
 test("scrubbing and slow replay leave the actual controls responsive", async ({ page }) => {
   await open(page);
   await page.getByRole("button", { name: "Switch", exact: true }).click();
@@ -56,8 +76,11 @@ test("scrubbing and slow replay leave the actual controls responsive", async ({ 
   await timeline.fill("95");
   await expect(page.locator(".ml-example").first()).toHaveAttribute("data-replay", "true");
   const toggle = page.getByRole("switch").last();
+  await toggle.press("Tab");
+  await expect(timeline).toHaveValue("95");
   await toggle.click();
   await expect(toggle).not.toBeChecked();
+  await expect(page.getByRole("switch").first()).toBeChecked();
   await toggle.click();
   await expect(toggle).toBeChecked();
   await expect(timeline).toHaveValue("0");
@@ -67,6 +90,11 @@ test("scrubbing and slow replay leave the actual controls responsive", async ({ 
   await expect(page.getByRole("radio", { name: "Round trip" }).last()).toBeChecked();
   await page.getByRole("button", { name: "Menu", exact: true }).click();
   const trigger = page.getByRole("button", { name: "Sort by" }).last();
+  await timeline.fill("270");
+  const replay = page.locator(".ml-ghost").last();
+  await expect(replay).toHaveAttribute("inert", "");
+  await expect(replay).toHaveCSS("transform-origin", "0px 0px");
+  await expect(page.getByRole("menu")).toHaveCount(0);
   await trigger.click();
   await expect(page.locator("[data-cosmos-menu][data-motion-lab]")).toBeVisible();
   await page.keyboard.press("Escape");

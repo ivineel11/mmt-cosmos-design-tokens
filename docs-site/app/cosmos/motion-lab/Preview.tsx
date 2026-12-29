@@ -121,14 +121,12 @@ export function Preview({ pilot, version, reduced, frame, active, wide, stop }: 
   const instant = reduced || keyboard || replay;
   const visibleSwitch = replay ? active : checked;
   const visibleSegment = replay ? (frame >= 0.5 ? "round" : "one") : choice;
+  // Interrupting one lane stops every lane. Retain each one's displayed
+  // selection, even when their curves crossed the midpoint at different times.
+  if (pilot === "switch" && checked !== visibleSwitch) setChecked(visibleSwitch);
+  if (pilot === "segmented" && choice !== visibleSegment) setChoice(visibleSegment);
   function takeOver(keys: boolean) {
-    // A tap after a replay must start from what the traveller can see,
-    // even when the live control had a different value before playback.
-    if (replay) {
-      setChecked(visibleSwitch);
-      setChoice(visibleSegment);
-      stop();
-    }
+    if (replay) stop();
     setKeyboard(keys);
     setDragRelease(false);
   }
@@ -154,7 +152,13 @@ export function Preview({ pilot, version, reduced, frame, active, wide, stop }: 
         if (pilot === "segmented")
           setDragRelease(!!event.currentTarget.querySelector('[data-dragging="true"]'));
       }}
-      onKeyDownCapture={() => takeOver(true)}
+      onKeyDownCapture={(event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        if (
+          event.key === " " || event.key === "Enter" ||
+          ((pilot === "segmented" || pilot === "menu") && event.key.startsWith("Arrow"))
+        ) takeOver(true);
+      }}
     >
       {pilot === "button" && (
         <Button

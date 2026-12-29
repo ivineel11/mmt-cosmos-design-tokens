@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { MobileNav } from "@/components/MobileNav";
+import { useInputMethod } from "@/lib/useInputMethod";
 import { PlatformSwitcher } from "@/components/PlatformSwitcher";
 import { Section, SubHeading } from "@/components/Section";
 import { Sidebar } from "@/components/Sidebar";
@@ -15,6 +16,7 @@ import { filterData, populatedSections } from "@/lib/filter";
 import type { Platform, TokenData } from "@/lib/types";
 
 export function DocsApp({ data }: { data: TokenData }) {
+  const surface = useInputMethod();
   const [query, setQuery] = useState("");
   const [platform, setPlatform] = useState<Platform>("css");
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -24,7 +26,7 @@ export function DocsApp({ data }: { data: TokenData }) {
   const { primitives, semantic } = filtered;
 
   return (
-    <div className="flex">
+    <div className="docs-reference flex" ref={surface}>
       <Sidebar
         open={sidebarOpen}
         onToggle={() => setSidebarOpen((value) => !value)}

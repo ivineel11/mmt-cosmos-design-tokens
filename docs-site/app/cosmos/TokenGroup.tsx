@@ -1,6 +1,8 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
+import { useShowMore } from "./useShowMore";
 import type { FlatToken } from "@/lib/types";
+import { usePresence } from "../../../storybook/src/components/presence";
 
 export function useTokenToolbar(filter: string, active = 0) {
   const reference = useRef<HTMLDivElement>(null);
@@ -43,6 +45,9 @@ export function TokenGroup({
   } | null>(null);
   if (view && view.filter !== filter) setView(null);
   const { open, limit } = view ?? { open: !!filter, limit: 35 };
+  const showMore = useShowMore(() => setView({ filter, open, limit: limit + 50 }));
+  const fold = useRef<HTMLDivElement>(null);
+  const { mounted, exiting } = usePresence(open, () => fold.current);
   return (
     <div className="cg-token-subgroup">
       <h3>
@@ -67,17 +72,24 @@ export function TokenGroup({
           <ChevronDown size={16} aria-hidden />
         </button>
       </h3>
-      {open && (
-        <div className="cg-subgroup-rows ps-[clamp(0.5rem,2cqi,2rem)]">
-          {tokens.slice(0, limit).map(renderToken)}
-          {limit < tokens.length && (
-            <button
-              className="cg-role-more"
-              onClick={() => setView({ filter, open, limit: limit + 50 })}
-            >
-              Show more ({tokens.length - limit} left)
-            </button>
-          )}
+      {mounted && (open || view) && (
+        <div
+          ref={fold}
+          className="cg-fold"
+          data-manual={!!view}
+          inert={exiting}
+        >
+          <div className="cg-subgroup-rows ps-[clamp(0.5rem,2cqi,2rem)]">
+            {tokens.slice(0, limit).map(renderToken)}
+            {limit < tokens.length && (
+              <button
+                className="cg-role-more"
+                onClick={showMore}
+              >
+                Show more ({tokens.length - limit} left)
+              </button>
+            )}
+          </div>
         </div>
       )}
     </div>

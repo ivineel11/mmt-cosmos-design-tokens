@@ -6,19 +6,23 @@
 .cg-frame[data-components] {
   --inset: max(var(--cg-space), (100% - 72rem) / 2);
 }
-.cg-frame[data-components="Components"] {
+.cg-frame[data-components="Components"],
+.cg-start[data-topic^="Components"] {
   --inset: max(var(--cg-space), (100% - 82rem) / 2);
 }
-.cg-frame[data-components] :is(.cg-title, .cg-data, footer, .ci) {
+.cg-frame[data-components] :is(.cg-title, .cg-data, footer, .ci),
+.cg-start[data-topic^="Components"] .cg-title {
   @apply px-(--inset);
 }
 .cg-frame[data-components] .cg-title {
   @apply pbs-8 pbe-site-xl border-0;
 }
-.cg-frame[data-components="Components"] .cg-title {
+.cg-frame[data-components="Components"] .cg-title,
+.cg-start[data-topic^="Components"] .cg-title {
   @apply pbs-[clamp(2rem,4vw,4rem)] pbe-8;
 }
-.cg-frame[data-components] .cg-title p {
+.cg-frame[data-components] .cg-title p,
+.cg-start[data-topic^="Components"] .cg-title p {
   @apply max-w-[65ch] text-site-xl mbs-3.5 text-pretty;
 }
 .cg-back:hover,
@@ -46,11 +50,74 @@
 .ci-search input::-webkit-search-cancel-button {
   @apply hidden;
 }
+.ci-results {
+  --ci-art-width: 100%;
+  --ci-travel: var(--duration-xl);
+  --ci-delay: 0ms;
+}
+.ci-results[data-wave] {
+  --ci-travel: var(--duration-lg);
+}
+.ci-results[data-moving] {
+  overflow-x: clip;
+  overflow-clip-margin: 0.5rem;
+}
+.cg-list {
+  --ci-caption-gap: 0.875rem;
+  --ci-half: calc(var(--ci-travel) / 2);
+}
 .cg-list[data-grid="true"] strong {
-  @apply block mt-3.5;
+  margin-top: var(--ci-caption-gap);
+}
+.cg-list[data-grid="true"] li {
+  border-top-color: transparent;
+}
+/* Pin the glass to the moving name while the text-only row takes shape. */
+.cg-list[data-grid="false"] .ci-art {
+  position: absolute;
+  bottom: calc(100% + var(--ci-caption-gap));
+  left: 0;
+  pointer-events: none;
+  scale: 0.05;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cg-surface .ci-results[data-moving] .ci-art {
+    transform-origin: left calc(100% + var(--ci-caption-gap));
+    /* Give adjacent names space to separate before the glass unfolds. */
+    --ci-reveal-delay: calc(var(--duration-sm) / 2);
+    transition:
+      scale calc(var(--duration-xl) - var(--ci-reveal-delay)) var(--easing-state)
+        var(--ci-reveal-delay),
+      opacity var(--duration-sm) var(--easing-state) var(--ci-reveal-delay);
+    @starting-style {
+      scale: 0.05;
+      opacity: 0;
+    }
+  }
+  .cg-surface .ci-results[data-moving] .cg-list[data-grid="false"] .ci-art {
+    transition-duration: var(--ci-half);
+    transition-delay: var(--ci-delay);
+  }
+  .ci-results[data-moving] .cg-list[data-grid="false"] li {
+    --ci-details: calc(var(--ci-delay) + var(--ci-half));
+    transition: border-top-color var(--ci-half) var(--easing-state) var(--ci-details);
+  }
+  .ci-results[data-moving] .cg-list[data-grid="false"] :is(small, li > svg) {
+    transition: opacity var(--ci-half) var(--easing-state) var(--ci-details);
+    @starting-style {
+      opacity: 0;
+    }
+  }
+}
+.ci-results[data-moving] .cg-list[data-grid="true"] small {
+  @apply pointer-events-none top-full h-auto;
+  clip-path: none;
+  transform: translateY(calc(-50% - 0.75rem));
+  transition: opacity var(--duration-xs) var(--cg-out);
 }
 .cg-list[data-grid="true"] small {
-  @apply absolute size-px overflow-hidden;
+  @apply absolute size-px overflow-hidden opacity-0;
   clip-path: inset(50%);
 }
 .ci-art {
@@ -73,7 +140,7 @@
     var(--color-indigo-950)
   );
   display: block;
-  width: 100%;
+  width: var(--ci-art-width);
   aspect-ratio: 16 / 9;
   border-radius: 5.5% / 9.78%;
   overflow: clip;
@@ -174,16 +241,19 @@
   @apply grid items-baseline grid-cols-[minmax(0,1fr)_minmax(0,3fr)] gap-site-xl py-site-md border-bs border-bs-site-border text-site-lg leading-[1.5];
 }
 @container (max-width: 66rem) {
-  .cg-list[data-grid="true"] {
+  :is(.cg-list[data-grid="true"], .ci-placeholders) {
     @apply grid-cols-3;
   }
 }
 @container (max-width: 46rem) {
-  .cg-list[data-grid="true"] {
+  :is(.cg-list[data-grid="true"], .ci-placeholders) {
     @apply grid-cols-2 gap-y-9 gap-x-site-lg;
   }
   .cg-list[data-grid="false"] li {
     @apply grid-cols-[minmax(0,1fr)_auto] gap-y-1.5 gap-x-site-md;
+  }
+  .ci-results[data-moving] .cg-list[data-grid="true"] small {
+    transform: translateY(0.375rem);
   }
   .cg-list li > svg {
     @apply col-2 row-[1_/_span_2];
@@ -196,11 +266,14 @@
   }
 }
 @container (max-width: 32rem) {
-  .cg-list[data-grid="true"] {
+  :is(.cg-list[data-grid="true"], .ci-placeholders) {
     @apply grid-cols-1 gap-11;
   }
+  .cg-list {
+    --ci-caption-gap: var(--spacing-site-md);
+  }
   .cg-list[data-grid="true"] strong {
-    @apply text-site-xl mbs-site-md mbe-0;
+    @apply text-site-xl mbe-0;
   }
   .ci-views button {
     @apply px-site-sm min-h-11;
@@ -328,14 +401,8 @@
   .cg-surface:not([data-input="keyboard"]) .ci-art {
     transition: transform 220ms var(--cg-out);
   }
-  .cg-list a:active .ci-art {
+  .cg-surface:not([data-input="keyboard"]) .cg-list a:active .ci-art {
     transform: scale(0.98);
-  }
-  .cg-surface:not([data-input="keyboard"]) :is(.ci-views, .cg-bar) button {
-    transition: transform 140ms var(--cg-out);
-  }
-  :is(.ci-views, .cg-bar) button:active {
-    transform: scale(0.97);
   }
 }
 

@@ -27,6 +27,38 @@ async function checkBubble(thumb: Locator, caret = true) {
   else expect(offsets.caret).toBeNull();
 }
 
+test("grabbing a settling thumb retains its position in either direction", async ({ page }) => {
+  const root = await openStory(page, "segmented-control--availability", "mmt");
+  const group = root.getByRole("radiogroup");
+  const thumb = group.locator(":scope > span");
+  for (const dir of ["ltr", "rtl"]) {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await group.evaluate((el, dir) => el.setAttribute("dir", dir), dir);
+    await thumb.boundingBox();
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await group.getByRole("radio", { name: "Flights" }).click();
+    const start = await thumb.evaluate((el) => {
+      const slide = el.getAnimations().find((a) =>
+        a instanceof CSSTransition && a.transitionProperty === "translate",
+      )!;
+      slide.pause();
+      slide.currentTime = 30;
+      const box = el.getBoundingClientRect();
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    });
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+    const dx = dir === "ltr" ? -9 : 9;
+    await page.mouse.move(start.x + dx, start.y);
+    await expect(group).toHaveAttribute("data-dragging", "true");
+    const held = (await thumb.boundingBox())!;
+    expect(held.x + held.width / 2).toBeCloseTo(start.x + dx, 0);
+    await page.mouse.up();
+    await expect(group.getByRole("radio", { name: "Hotels" })).toBeChecked();
+    await thumb.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished.then(() => true))));
+  }
+});
+
 for (const brand of Object.keys(brands)) {
   test(`${brand} · the segmented thumb follows taps, drags and arrows in both directions`, async ({ page }) => {
     const root = await openStory(page, "segmented-control--availability", brand, "thumbStyle:tinted");

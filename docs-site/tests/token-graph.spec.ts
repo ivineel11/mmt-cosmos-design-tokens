@@ -415,6 +415,17 @@ test("keyboard navigation returns from details and zooms without a pointer", asy
 
 test.describe("touch controls", () => {
   test.use({ hasTouch: true });
+  test("a brand switch leaves unchanged spacing connections painted", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await search(page).fill("space.md");
+    await page.getByRole("option").first().tap();
+    const wires = canvas(page).locator(".tg-wires");
+    await expect(button(page, "space.md")).toHaveAttribute("aria-pressed", "true");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.getByRole("combobox", { name: "Brand" }).tap();
+    await page.getByRole("option", { name: "Goibibo" }).tap();
+    expect(await wires.evaluate((svg) => svg.getAnimations().length)).toBe(0);
+  });
   test("tap a suggestion, inspect and return to the same graph", async ({
     page,
   }) => {
@@ -425,8 +436,11 @@ test.describe("touch controls", () => {
       "aria-pressed",
       "true",
     );
+    await page.emulateMedia({ reducedMotion: "no-preference" });
     await button(page, "space.md").tap();
     await expect(page.getByRole("dialog")).toBeVisible();
+    const wires = canvas(page).locator(".tg-wires").first();
+    expect(await wires.evaluate((el) => el.getAnimations().length)).toBe(0);
     await button(page, "Close token details").tap();
     await expect(button(page, "space.md")).toBeInViewport();
   });
@@ -642,23 +656,39 @@ test("a drag takes over a button zoom at the displayed scale", async ({
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const world = canvas(page).locator(".tg-world");
   await button(page, "Zoom in").click();
-  const mid = await world.evaluate((el) => {
-    const tween = el
-      .getAnimations()
-      .find(
-        (a) =>
-          a instanceof CSSTransition && a.transitionProperty === "transform",
-      )!;
-    tween.pause();
-    tween.currentTime = 35;
-    return new DOMMatrixReadOnly(getComputedStyle(el).transform).a;
+  const { mid, inverse, x, gridX } = await world.evaluate((el) => {
+    const stage = el.closest(".tg-stage")!;
+    const minimap = document.querySelector(".tg-window")!;
+    for (const part of [el, stage, minimap]) {
+      if (!part.getAnimations().length)
+        throw new Error(
+          "Missing camera transition on " + part.getAttribute("class"),
+        );
+      for (const tween of part.getAnimations()) {
+        tween.pause();
+        tween.currentTime = 35;
+      }
+    }
+    const matrix = new DOMMatrixReadOnly(getComputedStyle(el).transform);
+    return {
+      mid: matrix.a,
+      inverse: Number(getComputedStyle(minimap).scale),
+      x: matrix.e,
+      gridX: parseFloat(getComputedStyle(stage).backgroundPositionX),
+    };
   });
+  expect(mid * inverse).toBeCloseTo(1, 4);
+  expect(gridX).toBeCloseTo(x, 1);
   const rect = await canvas(page).boundingBox();
   await page.mouse.move(rect!.x + 45, rect!.y + 35);
   await page.mouse.down();
   await page.mouse.move(rect!.x + 70, rect!.y + 50);
   await page.mouse.up();
   await expect(world).toHaveAttribute("data-animate", "false");
+  await expect(page.locator(".tg-window")).toHaveAttribute(
+    "data-animate",
+    "false",
+  );
   const held = await world.evaluate(
     (el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).a,
   );

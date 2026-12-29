@@ -25,6 +25,30 @@
       color var(--cg-speed);
   }
 }
+:where(.cg-topics, .cg-role-options, .cg-tier-tabs, .ex-tiers) {
+  position: relative;
+}
+.cg-tab-line {
+  @apply absolute pointer-events-none left-0 w-px h-0.5 bg-site-primary;
+  transform-origin: left center;
+}
+.cg-tab-line:not([style]) {
+  visibility: hidden;
+}
+:is(.cg-topics, .ex-tiers) .cg-tab-line {
+  @apply bg-site-accent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cg-surface:not([data-input="keyboard"]) .cg-tab-line[data-travel] {
+    transition: transform var(--duration-md) var(--easing-move);
+  }
+}
+@media (forced-colors: active) {
+  .cg-surface .cg-tab-line {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+}
 .cg-frame aside,
 .cg-frame main {
   @apply border-x border-x-site-border;
@@ -88,6 +112,27 @@
 .cg-data details[open] summary svg {
   transform: rotate(180deg);
 }
+@supports (interpolate-size: allow-keywords) {
+  @media (prefers-reduced-motion: no-preference) {
+    .cg-surface:not([data-input="keyboard"])
+      :is(.cg-data details, .cg-name-implementation, .ex-consumers)::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      block-size: 0;
+      opacity: 0;
+      transition:
+        block-size var(--duration-sm) var(--cg-out),
+        opacity var(--duration-xs) var(--easing-state),
+        content-visibility var(--duration-sm) allow-discrete;
+    }
+    .cg-surface:not([data-input="keyboard"])
+      :is(.cg-data details, .cg-name-implementation, .ex-consumers)[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+      transition-duration: var(--duration-md), var(--duration-sm), var(--duration-md);
+    }
+  }
+}
 .cg-data article {
   @apply p-site-md bg-site-surface wrap-anywhere;
 }
@@ -102,6 +147,99 @@
 .cg-copy {
   @apply wrap-anywhere;
 }
+.cg-manual-copy form {
+  padding: 1.25rem;
+}
+.cg-manual-copy textarea {
+  display: block;
+  width: 100%;
+  margin-block: 1rem;
+  border: var(--cg-hair) solid var(--cg-line);
+  padding: 0.625rem;
+  @apply font-site-mono text-site-lg leading-6;
+  background: var(--cg-page);
+}
+.cg-manual-copy button {
+  display: block;
+  margin-inline-start: auto;
+  padding: 0.625rem 1rem;
+  background: var(--cg-ink);
+  color: var(--cg-page);
+  border-radius: var(--cg-radius);
+}
+.cg-copy-label {
+  display: grid;
+  place-items: center;
+}
+.cg-copy-label span {
+  grid-area: 1 / 1;
+}
+[data-copied] .cg-copy-label span:first-child {
+  visibility: hidden;
+}
+/* Share the first grid cell with the selection. Both tracks follow the wider
+   label, including when the Explorer drops the icons on small screens. */
+.cg-view-switch {
+  --view-gap: 0.125rem;
+  @apply isolate grid grid-cols-2 gap-(--view-gap) p-[0.1875rem] border border-site-border bg-site-surface;
+}
+.cg-view-switch::before,
+.cg-view-switch > button:first-child {
+  grid-area: 1 / 1;
+}
+.cg-view-switch::before {
+  content: "";
+  @apply -z-1 pointer-events-none rounded-[inherit] border border-site-border bg-site-canvas;
+  box-shadow: 0 1px 3px var(--cg-fine);
+}
+.cg-view-switch:has(> button:last-child[aria-pressed="true"])::before {
+  transform: translateX(calc(100% + var(--view-gap)));
+}
+@media (forced-colors: active) {
+  .cg-view-switch::before {
+    border-color: Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cg-surface:not([data-input="keyboard"]) .cg-view-switch::before {
+    transition: transform var(--duration-md) var(--easing-move);
+  }
+  .cg-surface:not([data-input="keyboard"])
+    :is(.cg-data details, .cg-name-implementation) summary svg {
+    transition: transform var(--duration-sm) var(--cg-out);
+  }
+  /* A press belongs to the control. The check follows a successful write. */
+  .cg-surface:not([data-input="keyboard"])
+    :is(
+      .cg-menu,
+      .cg-copy,
+      .cg-bar button,
+      .bi-tools > button,
+      .cg-view-switch button,
+      .cg-sample-nav button,
+      .ex-close,
+      .cg-detail-head button,
+      .cg-pause-network
+    ) {
+    transition:
+      transform var(--duration-xs) var(--cg-press),
+      background-color var(--cg-speed),
+      color var(--cg-speed);
+    &:active {
+      transform: scale(0.97);
+    }
+  }
+  .cg-surface:not([data-input="keyboard"]) [data-copied] > svg {
+    transition:
+      opacity var(--duration-xs) var(--easing-state),
+      transform var(--duration-sm) var(--cg-out);
+    @starting-style {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+  }
+}
 @media (max-width: 48rem) {
   .cg-tools .cg-mode,
   .cg-frame aside {
@@ -113,12 +251,11 @@
   .cg-frame aside .cg-mode {
     @apply flex mt-site-md;
   }
-  .cg-frame aside.visible-menu {
-    @apply flex flex-col fixed z-2 bg-site-canvas pbs-0 pbe-site-md;
-    inset: var(--cg-header) 0 0;
+  .cg-frame[data-cover="false"] aside {
+    @apply pbs-0 pbe-site-md;
   }
-  .cg-frame aside.visible-menu nav {
-    @apply overflow-auto mt-site-md;
+  .cg-frame[data-cover="false"] aside nav {
+    @apply mt-site-md;
   }
   .cg-frame main {
     @apply border-x-0;
@@ -219,6 +356,10 @@
 .cg-notice {
   width: min(100%, 24rem);
   min-width: 0;
+}
+.cg-notice > [inert] {
+  opacity: 0;
+  transition: opacity var(--snackbar-exit-duration) var(--snackbar-easing);
 }
 .cg-wide [role="tabpanel"] {
   text-align: center;
@@ -345,6 +486,53 @@
 .cg-loading {
   @apply py-8 px-site-gutter text-site-secondary;
 }
+/* A warm chapter never flashes a placeholder. A cold one leaves the
+   heading in place and shows the footprint of the pending content. */
+@media (prefers-reduced-motion: no-preference) {
+  .cg-surface:not([data-input="keyboard"]) .cg-pending {
+    transition: opacity var(--duration-xs) var(--easing-state) var(--duration-sm);
+    @starting-style {
+      opacity: 0;
+    }
+  }
+}
+main[aria-busy] .cg-jump {
+  visibility: hidden;
+}
+.cg-start > .ex-heading,
+main[aria-busy] > .ex-heading {
+  @apply px-site-rail pt-[clamp(1rem,3vh,2.4rem)] pb-site-lg;
+}
+@media (max-width: 42rem) {
+  .cg-start > .ex-heading,
+  main[aria-busy] > .ex-heading {
+    @apply px-site-md pt-site-lg pb-site-md;
+  }
+}
+@media (max-height: 51rem) {
+  .cg-start > .ex-heading,
+  main[aria-busy] > .ex-heading {
+    @apply py-site-md;
+  }
+  .ex-heading[data-graph="true"] p {
+    @apply hidden;
+  }
+  .ex-heading :is(h1, [role="heading"]) {
+    @apply text-[2.25rem];
+  }
+}
+@media (max-width: 46rem) {
+  .ex-heading p {
+    @apply hidden;
+  }
+  .ex-heading :is(h1, [role="heading"]) {
+    @apply text-[clamp(1.275rem,5.6vw,2rem)];
+  }
+  .cg-start > .ex-heading,
+  main[aria-busy] > .ex-heading {
+    @apply box-content flex items-center min-h-12;
+  }
+}
 html:has(.cg-frame .visible-menu) {
   @apply overflow-clip;
 }
@@ -355,6 +543,10 @@ html:has(.cg-frame .visible-menu) {
 }
 #Colours:target ~ .cg-shell .cg-start[data-topic="Colours"],
 #Typography:target ~ .cg-shell .cg-start[data-topic="Typography"],
+[id="Components?view=list"]:target ~ .cg-shell .cg-start[data-topic="Components?view=list"],
+[id="TokenExplorer?view=graph"]:target ~ .cg-shell .cg-start[data-topic="TokenExplorer?view=graph"],
+#Components:target ~ .cg-shell .cg-start[data-topic="Components"],
+#TokenExplorer:target ~ .cg-shell .cg-start[data-topic="TokenExplorer"],
 #Tokens:target ~ .cg-shell .cg-start[data-topic="Tokens"] {
   @apply block;
 }

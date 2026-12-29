@@ -36,6 +36,14 @@ export function nearest(p: Point) {
   return { dist, index };
 }
 
+export function visiblePull(index: number, pull: Point, width: number): Point {
+  const anchor = nodes[index][0];
+  return {
+    x: clamp(pull.x, -width / 2 - anchor.x + 18, width / 2 - anchor.x - 18),
+    y: clamp(pull.y, -143 - anchor.y, 143 - anchor.y),
+  };
+}
+
 type Drawing = {
   width: number;
   scale: number;
@@ -65,8 +73,7 @@ export function drawCurve(c: CanvasRenderingContext2D, drawing: Drawing) {
     pull,
   } = drawing;
   const anchor = nodes[pick][0];
-  const dx = clamp(pull.x, -w / 2 - anchor.x + 18, w / 2 - anchor.x - 18);
-  const dy = clamp(pull.y, -143 - anchor.y, 143 - anchor.y);
+  const { x: dx, y: dy } = visiblePull(pick, pull, w);
   const intro = Math.cos(2.8 * Math.PI * t) * (1 - t) ** 3;
   function warp(p: Point) {
     const influence = Math.exp(

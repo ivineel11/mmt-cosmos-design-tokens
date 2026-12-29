@@ -198,8 +198,11 @@ test("Choose travel options using the keyboard and interact with the preview", a
   await demo.getByRole("button", { name: "Non-stop" }).press("Enter");
   await expect(photo).toBeVisible();
   await choose(page, "Mode", "Removable");
-  await demo.getByLabel("Remove Non-stop").click();
-  await demo.getByText("Restore filter").click();
+  await demo.getByLabel("Remove Non-stop").press("Enter");
+  const restore = demo.getByRole("button", { name: "Restore filter" });
+  await expect(restore).toBeFocused();
+  await restore.press("Enter");
+  await expect(demo.getByRole("button", { name: "Non-stop", exact: true })).toBeFocused();
   await expect(demo.getByLabel("Remove Non-stop")).toBeVisible();
   await show(page, "chip-vertical");
   const category = demo.getByRole("button", { name: /Flights/ });

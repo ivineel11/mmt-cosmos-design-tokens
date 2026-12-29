@@ -23,6 +23,9 @@
   scrollbar-width: none;
 }
 .list::-webkit-scrollbar { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .list:not(:has(.tab:focus-visible)) { scroll-behavior: smooth; }
+}
 
 /* auto: tabs share spare width but never shrink below their hug width, else the row scrolls. */
 .list[data-layout="auto"] .tab { flex: 1 0 auto; }
@@ -122,6 +125,7 @@
   transition: transform var(--tab-indicator-duration) var(--tab-indicator-easing), width var(--tab-indicator-duration) var(--tab-indicator-easing);
 }
 .indicator[data-disabled="true"] { background: var(--tab-indicator-disabled); }
+.list:has(.tab:focus-visible) .indicator { transition: none; }
 @media (prefers-reduced-motion: reduce) { .indicator { transition: none; } }
 
 /* Move the label within its line. Lato stays 0.5 px up. Rubik sits 0.5 px

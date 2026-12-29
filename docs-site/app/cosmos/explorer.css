@@ -66,11 +66,6 @@
 .ex-tiers button:hover {
   @apply text-site-accent;
 }
-.ex-tiers button[aria-pressed="true"]::after {
-  content: "";
-  @apply absolute h-[2px] bg-current;
-  inset: auto 0 -1px;
-}
 .ex-tiers button span,
 .ex-categories button span {
   @apply text-site-sm tabular-nums font-[460];
@@ -277,6 +272,43 @@
 .ex-sheet .ex-details {
   @apply h-full px-site-lg border-0;
 }
+/* Move the sheet once. Following a reference replaces only the article.
+   The desktop graph positions its own inspector alongside the camera. */
+@media (prefers-reduced-motion: no-preference) {
+  .cg-surface:not([data-input="keyboard"]) .ex-sheet {
+    transform: translateX(100%);
+    transition:
+      transform var(--duration-lg) var(--easing-standard),
+      display var(--duration-lg) allow-discrete,
+      overlay var(--duration-lg) allow-discrete;
+  }
+  .cg-surface:not([data-input="keyboard"]) .ex-sheet[open] {
+    transform: none;
+    transition: transform var(--duration-xl) var(--easing-sheet);
+    @starting-style {
+      transform: translateX(100%);
+    }
+  }
+  .cg-surface:not([data-input="keyboard"]) .ex-sheet::backdrop {
+    opacity: 0;
+    /* The first transitionend releases the sheet, including backdrop events. */
+    transition:
+      opacity var(--duration-lg) var(--easing-state),
+      display var(--duration-lg) allow-discrete,
+      overlay var(--duration-lg) allow-discrete;
+  }
+  .cg-surface:not([data-input="keyboard"]) .ex-sheet[open]::backdrop {
+    opacity: 1;
+    transition: opacity var(--duration-md) var(--easing-state);
+    @starting-style {
+      opacity: 0;
+    }
+  }
+}
+.ex-sheet:not([open]),
+.ex-sheet:not([open])::backdrop {
+  pointer-events: none;
+}
 .ex :is(a, button):focus-visible {
   @apply -outline-offset-2;
 }
@@ -365,9 +397,6 @@
   .ex-top {
     @apply pbs-site-lg pbe-site-md;
   }
-  .ex-top p {
-    @apply text-site-lg mt-site-2xs;
-  }
   .ex-tools {
     @apply grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-site-xs;
   }
@@ -403,10 +432,6 @@
   }
 }
 
-.ex-views {
-  border: var(--rule);
-  @apply p-[0.2rem] gap-[0.16rem];
-}
 .ex-views button {
   @apply flex items-center text-site-secondary text-[0.95rem] justify-center min-h-[2.4rem] gap-site-xs px-site-md border border-transparent;
 }
@@ -414,11 +439,7 @@
   @apply text-site-primary;
 }
 .ex-views button[aria-pressed="true"] {
-  @apply bg-site-canvas text-site-accent border-site-border;
-  box-shadow: 0 0.0625rem 0.2rem var(--cg-fine);
-}
-.ex[data-graph="true"] .ex-top {
-  @apply pbs-[clamp(1rem,3vh,2.4rem)] pbe-site-lg;
+  @apply text-site-accent;
 }
 .ex[data-graph="true"] .ex-tierline {
   @apply mt-site-2xs;
@@ -482,14 +503,8 @@
   }
 }
 @media (max-height: 51rem) {
-  .ex[data-graph="true"] .ex-top {
+  .ex-top {
     @apply py-site-md;
-  }
-  .ex[data-graph="true"] .ex-top p {
-    @apply hidden;
-  }
-  .ex[data-graph="true"] .ex-top h1 {
-    @apply text-[2.25rem];
   }
 }
 @media (max-width: 46rem) {
@@ -506,18 +521,11 @@
   .ex-legend svg {
     @apply w-6.5;
   }
-  .ex-top p {
-    @apply hidden;
-  }
   .ex-views button {
     @apply px-2.5 gap-[0.3rem] text-site-md min-h-10;
   }
-  .ex-top h1,
-  .ex[data-graph="true"] .ex-top h1 {
-    @apply text-[clamp(1.275rem,5.6vw,2rem)];
-  }
   .ex-top {
-    @apply gap-[0.35rem];
+    @apply items-center gap-[0.35rem];
   }
   .ex[data-graph="true"] .ex-tiers {
     @apply gap-site-lg justify-start;

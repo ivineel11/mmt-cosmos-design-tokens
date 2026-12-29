@@ -9,6 +9,7 @@ import {
   Accessibility,
 } from "lucide-react";
 import { useState } from "react";
+import { useCopyFeedback } from "@/lib/useCopyFeedback";
 import {
   curves,
   defaults,
@@ -38,18 +39,17 @@ export function Inspector({
   const { component: id, versions } = comparison;
   const v = versions[index];
   const [name, setName] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
   const update = (patch: Partial<Treatment>) => change({ ...v, ...patch });
   const curveName =
     Object.keys(curves).find((k) =>
       curves[k].every((n, i) => n === v.ease[i]),
     ) ?? "Custom";
   const curveText = v.ease.map((x) => Number(x.toFixed(3))).join(", ");
+  const { copied, confirm } = useCopyFeedback(curveText);
   const copy = async () => {
     try {
       await navigator.clipboard.writeText("cubic-bezier(" + curveText + ")");
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1400);
+      confirm();
     } catch {
       window.prompt("Copy easing curve", "cubic-bezier(" + curveText + ")");
     }

@@ -1,5 +1,6 @@
 import { memo, useState, type ReactNode } from "react";
 import { TokenGroup, useTokenToolbar } from "./TokenGroup";
+import { TabLine } from "./TabLine";
 import type { BrandData, FlatToken, Platform } from "@/lib/types";
 import { palettes, expressive } from "@/data/cosmos/colourGroups.json";
 import { ColourTokenRow, colourTokens } from "./ColourGuide";
@@ -149,6 +150,7 @@ export function ColourTokens({
               </span>
             </button>
           ))}
+          <TabLine value={active} />
         </div>
         {controls}
       </div>

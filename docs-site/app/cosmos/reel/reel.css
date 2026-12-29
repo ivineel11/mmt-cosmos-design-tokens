@@ -108,9 +108,6 @@
   transform-origin: left;
   animation: reel-progress linear both;
 }
-.cosmos-reel[data-playing="false"] button[aria-current] span {
-  @apply bg-site-accent;
-}
 @keyframes reel-progress {
   from {
     transform: scaleX(0);
@@ -750,6 +747,9 @@ body:has(.cg-surface[data-mode="dark"] .cosmos-reel) :is(.t-tig, .t-gen) {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .reel-timeline button[aria-current] span {
+    background: var(--cg-accent);
+  }
   .cosmos-reel *,
   .reel-ramp > div::before,
   .reel-timeline button:not([aria-current])::before {
