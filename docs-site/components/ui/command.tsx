@@ -168,7 +168,9 @@ export function CommandDialog({
                               event.altKey
                             )
                               return;
-                            navigating.current = true;
+                            // The current URL won't trigger a new heading focus.
+                            navigating.current =
+                              event.currentTarget.href !== window.location.href;
                             onOpenChange(false);
                           }}
                         >

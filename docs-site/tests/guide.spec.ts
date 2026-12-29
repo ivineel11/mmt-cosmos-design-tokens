@@ -298,6 +298,21 @@ test("Search waits for composition and follows the first result on ordinary Ente
   }
   await input.press("Enter");
   await expect(page.locator("main h1")).toHaveText("Typography");
+  await expect(page.locator("main h1")).toBeFocused();
+});
+
+test("Selecting the current page in search restores focus to the opener", async ({
+  page,
+}) => {
+  await page.goto("/cosmos#button");
+  await expect(page.locator("main h1")).toHaveText("Button");
+  const launch = page.getByRole("button", { name: "Search Cosmos" });
+  await launch.press("Enter");
+  const input = page.getByRole("dialog").getByRole("combobox");
+  await input.fill("Button");
+  await input.press("Enter");
+  await expect(page).toHaveURL("/cosmos#button");
+  await expect(launch).toBeFocused();
 });
 
 test("Dark documentation styles preserve the product's helper and error colours", async ({
