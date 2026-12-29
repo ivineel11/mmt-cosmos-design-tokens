@@ -91,7 +91,7 @@
       "itemSpacing": "checkbox/gap-md"
     },
     "childBindings": {
-      "3250:3": { "width": "icon/md", "height": "icon/md" },
+      "3250:3": { "width": "checkbox/control-size-md", "height": "checkbox/control-size-md" },
       "3250:7": { "paddingTop": "space/3xs", "itemSpacing": "checkbox/gap-text" }
     },
     "references": {
@@ -560,7 +560,7 @@
       "itemSpacing": "radio/gap-md"
     },
     "childBindings": {
-      "3255:3": { "width": "icon/md", "height": "icon/md" },
+      "3255:3": { "width": "radio/control-size-md", "height": "radio/control-size-md" },
       "3255:7": { "paddingTop": "space/3xs", "itemSpacing": "radio/gap-text" }
     },
     "references": {

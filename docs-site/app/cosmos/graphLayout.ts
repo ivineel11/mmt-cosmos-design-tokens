@@ -161,7 +161,8 @@ function layout(
     const width = focus ? focusWidth : overviewWidth;
     function dimensions(entry: Entry) {
       if (entry.component) return { h: 54, gap: 10 };
-      if (compact) return { h: entry.id.length > 31 ? 76 : 56, gap: 8 };
+      // Match the height of component links and reserve a second line for long names.
+      if (compact) return { h: entry.id.length > 31 ? 74 : 54, gap: 6 };
       if (focus) return { h: 102, gap: 18 };
       if (denseGroups && !entry.depth) return { h: 28, gap: 6 };
       return {

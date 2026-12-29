@@ -223,24 +223,44 @@ test("trace a brand change through the graph, expand a branch and follow a share
   );
   await expect(button(page, "color.azure.700")).toBeInViewport();
   await expect(button(page, "checkbox.bg-selected-default")).toBeAttached();
+  await expect(button(page, "checkbox.state-layer-selected")).toBeAttached();
+  await expect(button(page, "slider.track-active")).toBeAttached();
+  await expect(button(page, "button.bg-primary-default")).toBeAttached();
   await expect(
-    button(page, "Show 5 more uses of color.control-brand"),
+    page.getByRole("button", {
+      name: /^Show \d+ more uses of color\.control-brand$/,
+    }),
   ).toHaveCount(0);
-  await expect(button(page, "slider.track-active")).toBeInViewport({
-    ratio: 1,
-  });
-  await expect(button(page, "button.bg-primary-default")).toBeInViewport({
-    ratio: 1,
-  });
-  await expect(canvas(page).locator(".tg-node")).toHaveCount(11);
+  // The selected role, its source and ten component aliases.
+  await expect(canvas(page).locator(".tg-node")).toHaveCount(12);
+  // At fractional zoom, IntersectionObserver can report 0.9999997 for a
+  // fully visible card. Check all four edges against the actual graph viewport.
+  await expect
+    .poll(() =>
+      canvas(page).evaluate((stage) => {
+        const view = stage.getBoundingClientRect();
+        return Array.from(stage.querySelectorAll(".tg-token"))
+          .filter((token) => {
+            const box = token.getBoundingClientRect();
+            return (
+              box.top < view.top ||
+              box.bottom > view.bottom ||
+              box.left < view.left ||
+              box.right > view.right
+            );
+          })
+          .map((token) => token.getAttribute("aria-label"));
+      }),
+    )
+    .toEqual([]);
   await button(page, "Show 7 more connections of color.azure.700").click();
-  await expect(canvas(page).locator(".tg-node")).toHaveCount(18);
+  await expect(canvas(page).locator(".tg-node")).toHaveCount(19);
   await button(page, "Show 12 more connections of color.text-brand").click();
-  await expect(canvas(page).locator(".tg-node")).toHaveCount(30);
+  await expect(canvas(page).locator(".tg-node")).toHaveCount(31);
   await expect(button(page, "button.label-secondary-default")).toBeInViewport();
   await button(page, "Collapse connections of color.text-brand").click();
   await button(page, "Collapse connections of color.azure.700").click();
-  await expect(canvas(page).locator(".tg-node")).toHaveCount(11);
+  await expect(canvas(page).locator(".tg-node")).toHaveCount(12);
   await page.getByRole("combobox", { name: "Brand" }).click();
   await page.getByRole("option", { name: "Goibibo" }).click();
   await expect(button(page, "color.thunderbird.600")).toContainText("#F45900");
