@@ -49,7 +49,18 @@ export function GuideSelect({
           align="end"
           sideOffset={6}
           collisionPadding={10}
-          onCloseAutoFocus={onCloseAutoFocus}
+          onCloseAutoFocus={(event) => {
+            onCloseAutoFocus?.(event);
+            // Radix restores focus asynchronously. Respect a move to another control.
+            const active = document.activeElement;
+            if (
+              active &&
+              active !== document.body &&
+              !container?.contains(active)
+            ) {
+              event.preventDefault();
+            }
+          }}
         >
           {children}
         </SelectContent>
