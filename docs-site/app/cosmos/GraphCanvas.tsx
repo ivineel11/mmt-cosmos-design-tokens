@@ -343,7 +343,7 @@ export function GraphCanvas({
   const mapScale = Math.min(120 / scene.width, 70 / scene.height);
   const grid = 22 * clamp(zoom, 0.64, 1.6);
   return (
-    <div className="tg-frame">
+    <div className="tg-frame relative min-h-0 flex-1">
       <div
         className="tg-stage"
         ref={stage}
@@ -425,7 +425,11 @@ export function GraphCanvas({
           </div>
         )}
       </div>
-      <div className="tg-controls" role="group" aria-label="Graph controls">
+      <div
+        className="tg-controls start-3.5 flex items-center p-[0.16rem]"
+        role="group"
+        aria-label="Graph controls"
+      >
         <button
           type="button"
           title="Zoom out (−)"

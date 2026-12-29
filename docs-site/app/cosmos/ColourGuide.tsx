@@ -1,3 +1,4 @@
+import { SearchField } from "@/components/ui/input";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 import { TokenPanel } from "./TokenPanel";
@@ -23,7 +24,8 @@ const sections = [
 ];
 const guidance: Record<string, string> = {
   text: "Check each text colour against its background. WCAG AA requires 4.5:1 for normal text and 3:1 for large text.",
-  canvas: "Choose a canvas for the page. Pair canvas with surface and canvas-secondary with surface-secondary.",
+  canvas:
+    "Choose a canvas for the page. Pair canvas with surface and canvas-secondary with surface-secondary.",
   surface:
     "Use a surface behind content in a card, sheet or banner. A button inside the card takes a control token.",
   control:
@@ -76,9 +78,9 @@ export function ColourTokenRow({
         {inspected && (
           <>
             {pair && (
-              <div className="cg-detail-contrast">
+              <div className="cg-detail-contrast flex items-center gap-site-sm mbs-site-lg">
                 <span
-                  className="cg-pair"
+                  className="cg-contrast-sample"
                   aria-hidden="true"
                   style={{
                     color: pair.text.value,
@@ -103,8 +105,11 @@ export function ColourTokenRow({
               ? [token, resolve(pair.background.path, brand)]
               : [token]
             ).map((item, index) => (
-              <div className="cg-role-copy" key={item.path}>
-                <div className="cg-colour-value">
+              <div
+                className="cg-role-copy mbs-site-lg pbs-site-md border-bs border-bs-site-border"
+                key={item.path}
+              >
+                <div className="cg-colour-value flex items-center gap-site-sm">
                   <i style={{ background: String(item.value) }} />
                   <span>
                     {pair ? (index === 0 ? "Text" : "Background") : label}
@@ -122,7 +127,7 @@ export function ColourTokenRow({
                   ) : (
                     <code>{item.reference}</code>
                   ))}
-                <div className="cg-detail-code">
+                <div className="cg-detail-code flex items-center gap-site-sm mbs-site-xs pt-1.5 pr-1.5 pb-1.5 pl-site-sm bg-site-surface rounded-site-md justify-between">
                   <code>{item.copy[platform ?? "css"]}</code>
                   <CopyValue value={item.copy[platform ?? "css"]} />
                 </div>
@@ -166,8 +171,7 @@ function RoleList({ group, brand }: { group: ColorGroup; brand: BrandData }) {
       <div className="cg-role-tools">
         <p>{guidance[group.id] ?? group.description}</p>
         {group.tokens.length > previewSize && (
-          <input
-            type="search"
+          <SearchField
             aria-label="Filter colour roles"
             placeholder={"Filter " + group.title.toLowerCase() + " tokens"}
             value={filter}
@@ -176,7 +180,10 @@ function RoleList({ group, brand }: { group: ColorGroup; brand: BrandData }) {
         )}
       </div>
       {rows.length > 0 ? (
-        <div className="cg-role-columns" aria-hidden="true">
+        <div
+          className="cg-role-columns grid grid-cols-(--columns) items-center gap-site-md py-3.5 px-site-xs border-be border-be-site-border w-full text-start font-[510] text-site-secondary"
+          aria-hidden="true"
+        >
           <span>Token</span>
           <span>{text ? "Background" : "Primitive"}</span>
           <span>{text ? "Contrast" : "Value"}</span>
@@ -190,7 +197,9 @@ function RoleList({ group, brand }: { group: ColorGroup; brand: BrandData }) {
         .map(({ token, pair, heading }, index) => (
           <div className="cg-role-entry" key={token.path}>
             {expanded && rows[index - 1]?.heading !== heading && (
-              <h3 className="cg-role-heading">{heading}</h3>
+              <h3 className="cg-role-heading pt-site-xl px-site-xs pb-0.5 text-site-secondary text-site-md font-semibold leading-[1.4] scroll-mbs-site-header">
+                {heading}
+              </h3>
             )}
             <ColourTokenRow
               token={token}
@@ -198,10 +207,10 @@ function RoleList({ group, brand }: { group: ColorGroup; brand: BrandData }) {
               brand={brand}
               label={group.title}
             >
-              <span className="cg-colour-value">
+              <span className="cg-colour-value flex items-center gap-site-sm">
                 {pair ? (
                   <span
-                    className="cg-pair"
+                    className="cg-contrast-sample"
                     aria-hidden="true"
                     style={{
                       color: pair.text.value,
@@ -218,7 +227,7 @@ function RoleList({ group, brand }: { group: ColorGroup; brand: BrandData }) {
               <code>
                 {pair ? (
                   <>
-                    <span className="cg-pair-on">on </span>
+                    <span className="cg-pair-on hidden">on </span>
                     {pair.background.path}
                   </>
                 ) : (
@@ -273,10 +282,10 @@ export function ColourGuide({
   const role = resolve(component.reference!, brand);
   const primitive = resolve(role.reference!, brand);
   return (
-    <div className="cg-foundation-guide">
+    <div className="cg-foundation-guide px-site-gutter @container wrap-anywhere">
       <SectionLinks sections={sections} />
       <section className="cg-roles" aria-labelledby="cg-roles">
-        <div className="cg-palette-head">
+        <div className="cg-palette-head flex items-center justify-between gap-site-md flex-wrap mb-3.5">
           <h2 ref={roleTitle} id="cg-roles" tabIndex={-1}>
             Roles and contrast
           </h2>
@@ -309,7 +318,7 @@ export function ColourGuide({
         <RoleList key={group.id} group={group} brand={brand} />
       </section>
       <section aria-labelledby="cg-brand-example">
-        <div className="cg-palette-head">
+        <div className="cg-palette-head flex items-center justify-between gap-site-md flex-wrap mb-3.5">
           <div>
             <h2 id="cg-brand-example" tabIndex={-1}>
               Brand example
@@ -321,8 +330,12 @@ export function ColourGuide({
           </div>
           <BrandPicker label="Example brand" brand={brand} onBrand={onBrand} />
         </div>
-        <div className="cg-colour-example">
-          <div className="cg-colour-sample" data-brand={brand.id} inert>
+        <div className="cg-colour-example grid grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)] gap-[4cqi] mbs-8">
+          <div
+            className="cg-colour-sample grid place-items-center bg-site-surface min-h-40 rounded-site-md"
+            data-brand={brand.id}
+            inert
+          >
             <Button size="large" label="Search flights" />
           </div>
           <dl aria-live="polite">
@@ -342,7 +355,7 @@ export function ColourGuide({
               <dt>Primitive</dt>
               <dd>
                 <code>{primitive.path}</code>
-                <div className="cg-colour-value">
+                <div className="cg-colour-value flex items-center gap-site-sm">
                   <i style={{ background: String(primitive.value) }} />
                   <code>{String(primitive.value)}</code>
                   <CopyValue

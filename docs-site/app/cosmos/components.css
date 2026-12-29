@@ -1,0 +1,413 @@
+@reference "tailwindcss";
+@reference "../site-theme.css";
+
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Cosmos · scope: app · v2.0.0 */
+/* The gallery identifies each control by silhouette. The inspector shows the shipped component. */
+.cg-frame[data-components] {
+  --inset: max(var(--cg-space), (100% - 72rem) / 2);
+}
+.cg-frame[data-components="Components"] {
+  --inset: max(var(--cg-space), (100% - 82rem) / 2);
+}
+.cg-frame[data-components] :is(.cg-title, .cg-data, footer, .ci) {
+  @apply px-(--inset);
+}
+.cg-frame[data-components] .cg-title {
+  @apply pbs-8 pbe-site-xl border-0;
+}
+.cg-frame[data-components="Components"] .cg-title {
+  @apply pbs-[clamp(2rem,4vw,4rem)] pbe-8;
+}
+.cg-frame[data-components] .cg-title p {
+  @apply max-w-[65ch] text-site-xl mbs-3.5 text-pretty;
+}
+.cg-back:hover,
+.ci-empty button:hover {
+  @apply text-site-accent underline underline-offset-[0.25em];
+}
+.cg-frame[data-components] .cg-data {
+  @apply pbs-site-xl pbe-site-section border-bs-0;
+}
+.cg-frame[data-components] .cg-jump {
+  @apply mt-site-sm;
+}
+.cg-frame[data-components] .cg-jump button {
+  @apply min-h-11 text-site-primary;
+}
+.ci-search:focus-within > svg {
+  @apply text-site-control-accent;
+}
+.ci-search input {
+  @apply w-full min-w-0 min-h-12 ps-11.5 pe-12 text-site-lg text-site-primary;
+}
+.ci-search input::placeholder {
+  @apply text-site-secondary;
+}
+.ci-search input::-webkit-search-cancel-button {
+  @apply hidden;
+}
+.cg-list[data-grid="true"] strong {
+  @apply block mt-3.5;
+}
+.cg-list[data-grid="true"] small {
+  @apply absolute size-px overflow-hidden;
+  clip-path: inset(50%);
+}
+.ci-art {
+  /* Solid fill when the inline gradient reference is unavailable. */
+  --ci-tint: var(--color-azure-400);
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 5.5% / 9.78%;
+  overflow: clip;
+  --ci-sky: light-dark(var(--color-azure-100), var(--color-azure-700));
+  --ci-mid: light-dark(var(--color-blue-100), var(--color-blue-600));
+  --ci-end: light-dark(var(--color-indigo-200), var(--color-indigo-700));
+  --ci-glass-start: light-dark(var(--color-azure-800), var(--color-azure-400));
+  --ci-glass-end: light-dark(var(--color-indigo-600), var(--color-indigo-400));
+  color: light-dark(var(--color-blue-800), var(--color-azure-100));
+  background: linear-gradient(
+    118deg,
+    var(--ci-sky),
+    var(--ci-mid) 47%,
+    var(--ci-end)
+  );
+  box-shadow: inset 0 0 0 var(--cg-hair)
+    color-mix(in srgb, currentColor 9%, transparent);
+}
+.ci-subject {
+  filter: drop-shadow(
+    0 4px 12px color-mix(in srgb, var(--color-indigo-950) 14%, transparent)
+  );
+}
+.ci-subject text {
+  fill: var(--color-neutral-0);
+  font-family: var(--font-guide), system-ui;
+}
+.ci-subject .ci-glass {
+  fill: var(--ci-tint);
+  stroke: currentColor;
+  stroke-opacity: 0.38;
+  stroke-width: 2;
+}
+.ci-subject .ci-ink {
+  fill: light-dark(var(--color-blue-950), var(--color-indigo-950));
+  fill-opacity: 0.78;
+}
+.ci-art:not([data-art="tooltip"]) .ci-subject:has(.ci-ink) {
+  color: var(--color-azure-100);
+}
+.ci-subject:has(.ci-chip) text,
+.ci-art[data-art="segmented-control"] text:last-child {
+  fill: light-dark(var(--color-blue-950), var(--color-neutral-0));
+}
+.ci-art[data-art="slider"] circle {
+  stroke: light-dark(var(--color-blue-600), transparent);
+  stroke-width: 2;
+}
+.ci-subject .ci-chip {
+  fill: currentColor;
+  fill-opacity: 0.09;
+  stroke: currentColor;
+  stroke-opacity: 0.76;
+  stroke-width: 3;
+}
+.bi-usage > div {
+  @apply grid items-baseline grid-cols-[minmax(0,1fr)_minmax(0,3fr)] gap-site-xl py-site-md border-bs border-bs-site-border text-site-lg leading-[1.5];
+}
+@container (max-width: 66rem) {
+  .cg-list[data-grid="true"] {
+    @apply grid-cols-3;
+  }
+}
+@container (max-width: 46rem) {
+  .cg-list[data-grid="true"] {
+    @apply grid-cols-2 gap-y-9 gap-x-site-lg;
+  }
+  .cg-list[data-grid="false"] li {
+    @apply grid-cols-[minmax(0,1fr)_auto] gap-y-1.5 gap-x-site-md;
+  }
+  .cg-list li > svg {
+    @apply col-2 row-[1_/_span_2];
+  }
+  .ci-tools {
+    @apply flex-wrap gap-y-site-md gap-x-site-xs mb-site-lg;
+  }
+  .ci-search {
+    @apply w-full;
+  }
+}
+@container (max-width: 32rem) {
+  .cg-list[data-grid="true"] {
+    @apply grid-cols-1 gap-11;
+  }
+  .cg-list[data-grid="true"] strong {
+    @apply text-site-xl mbs-site-md mbe-0;
+  }
+  .ci-views button {
+    @apply px-site-sm min-h-11;
+  }
+}
+@container (max-width: 20rem) {
+  .ci-views button {
+    @apply px-site-xs gap-site-2xs text-site-md;
+  }
+  .ci-tools [role="status"] {
+    @apply text-site-sm;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .cg-list a:hover strong,
+  .ci-tools button:hover {
+    @apply text-site-accent;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cg-surface:not([data-input="keyboard"]) .ci-art {
+    transition: transform 220ms var(--cg-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .cg-list a:hover .ci-art {
+      transform: translateY(-3px);
+    }
+  }
+  .cg-list a:active .ci-art {
+    transform: scale(0.98);
+  }
+  .cg-surface:not([data-input="keyboard"]) :is(.ci-views, .cg-bar) button {
+    transition: transform 140ms var(--cg-out);
+  }
+  :is(.ci-views, .cg-bar) button:active {
+    transform: scale(0.97);
+  }
+}
+
+/* The inspector sits outside the product surface and keeps the docs theme. */
+[data-components="button"] .cg-bench {
+  @apply grid-cols-[minmax(0,1fr)_20rem] bg-site-canvas;
+}
+.bi-tools > button,
+.bi-figma {
+  @apply flex items-center gap-site-xs;
+}
+.bi-tools > button,
+.bi-tools .cg-guide-select [data-slot="select-trigger"] {
+  @apply whitespace-nowrap h-10 min-h-10 min-w-0 gap-site-xs px-2.5 rounded-site-field text-site-base font-medium;
+}
+.bi-tools > button:hover,
+.bi-tools > button[aria-expanded="true"] {
+  @apply bg-site-surface text-site-accent;
+}
+.bi-canvas:has([data-inverse="true"]) {
+  @apply scheme-dark;
+}
+.bi-spec {
+  inset: auto 0 0.5rem;
+  color: light-dark(var(--color-neutral-600), var(--color-neutral-300));
+}
+.bi-spec a:hover {
+  @apply underline underline-offset-[0.25em];
+}
+.bi-stage .cg-demo {
+  padding: 1.5rem;
+  border-radius: 0 0 0 0.625rem;
+  overflow-x: auto;
+  justify-items: safe center;
+  background-color: var(--color-neutral-50);
+}
+.bi-stage .cg-demo[data-inverse="true"] {
+  background-color: var(--color-neutral-900);
+}
+.bi-stage .cg-stack {
+  width: max-content;
+  max-width: none;
+  position: relative;
+}
+.bi-stage .cg-stack [role="status"] {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  width: max-content;
+}
+/* Match the native interaction rules on the shared Button without adding
+   fake state props to the component or the generated snippet. */
+.bi-stage [data-state="hover"] button:enabled:not(:active) {
+  --_state-opacity: var(--opacity-state-layer-hover);
+}
+.bi-stage [data-state="pressed"] button:enabled {
+  --_state-opacity: var(--button-state-layer-opacity-pressed);
+}
+.bi-stage [data-state="focus"] button:enabled {
+  outline: var(--button-focus-ring-width) solid var(--button-focus-ring);
+  outline-offset: var(--button-focus-ring-offset);
+}
+.bi-stage [data-state="focus"] button[data-intent="destructive"] {
+  outline-color: var(--button-focus-ring-destructive);
+}
+.bi-stage [data-state="focus"] button[data-surface="inverse"] {
+  outline-color: var(--button-focus-ring-inverse);
+}
+.bi-stage
+  [data-state="focus"]
+  button[data-surface="inverse"][data-intent="destructive"] {
+  @apply outline-(--button-focus-ring-inverse-destructive);
+}
+#bi-code {
+  @apply py-site-md px-site-lg border-t border-t-site-border;
+}
+#bi-code pre {
+  @apply my-2.5 whitespace-pre-wrap wrap-anywhere;
+}
+#bi-code p {
+  @apply text-site-md leading-[1.5];
+}
+[data-components="button"] .cg-fields {
+  @apply bg-site-canvas rounded-[inherit] gap-2.5 content-start text-site-base;
+}
+.cg-fields h3 {
+  @apply text-site-lg font-[590] mb-site-2xs;
+}
+[data-components="button"] .cg-fields > :is(label, .cg-choice) {
+  @apply grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-site-sm;
+}
+[data-components="button"]
+  .cg-fields
+  :is(input[type="text"], [data-slot="select-trigger"]) {
+  @apply min-h-10 min-w-0 w-full py-1.5 px-[0.6875rem] gap-site-2xs text-site-md;
+}
+.bi-icon [data-slot="select-value"] {
+  @apply min-w-0 overflow-hidden;
+}
+.bi-toggles label {
+  @apply min-h-9 cursor-pointer;
+}
+.bi-toggles input::before {
+  content: "";
+  @apply absolute rounded-[50%] size-3.5 bg-site-canvas;
+  inset: 0.1875rem auto auto 0.1875rem;
+}
+.bi-toggles input:checked {
+  @apply bg-site-accent;
+}
+.bi-toggles input:checked::before {
+  transform: translateX(0.875rem);
+}
+@media (forced-colors: active) {
+  .bi-toggles input {
+    @apply appearance-auto;
+  }
+  .bi-toggles input::before {
+    content: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cg-surface:not([data-input="keyboard"]) .bi-toggles input::before {
+    transition: transform 160ms var(--cg-out);
+  }
+  .cg-surface:not([data-input="keyboard"]) #bi-code:not([hidden]) {
+    transition:
+      opacity 140ms ease,
+      transform 180ms var(--cg-out);
+    @starting-style {
+      opacity: 0;
+      transform: translateY(-0.25rem);
+    }
+  }
+}
+[data-components="button"] .cg-variants {
+  @apply grid grid-cols-4 gap-site-lg border-0 mt-site-lg;
+}
+[data-components="button"] .cg-variant-copy {
+  @apply grid grid-cols-1 gap-site-2xs py-3.5 px-0 bg-site-canvas border-0;
+}
+
+.cg-variant:has(.cg-variant-copy button[aria-pressed="true"]) .bi-sample,
+.cg-variant:has(.cg-variant-copy button:focus-visible) .bi-sample {
+  @apply border-site-accent;
+  box-shadow: inset 0 0 0 var(--cg-hair) var(--cg-accent);
+}
+.cg-notes .bi-figma {
+  @apply inline-flex text-site-accent min-h-11;
+}
+@container (max-width: 46rem) {
+  [data-components="button"] .cg-bench {
+    @apply grid-cols-1;
+  }
+  [data-components="button"] .cg-fields {
+    @apply border-l-0 border-t border-t-site-border grid-cols-1;
+  }
+  [data-components="button"] .cg-variants {
+    @apply grid-cols-2 gap-site-md;
+  }
+  .bi-stage .cg-demo {
+    min-height: 12rem;
+    padding-bottom: 3rem;
+    padding-inline: 0.75rem;
+  }
+  .bi-stage .cg-demo,
+  [data-components="button"] .cg-fields {
+    border-radius: 0 0 0.625rem 0.625rem;
+  }
+  .bi-usage > div {
+    @apply grid-cols-1 gap-1.5;
+  }
+}
+@container (max-width: 32rem) {
+  [data-components="button"] .cg-fields {
+    @apply p-site-md text-site-md;
+  }
+  [data-components="button"]
+    .cg-fields
+    :is(input[type="text"], [data-slot="select-trigger"]),
+  .bi-toggles label {
+    @apply min-h-11 text-site-lg;
+  }
+  .bi-tools {
+    @apply p-2.5 gap-site-2xs;
+  }
+  .bi-tools > button,
+  .bi-tools [data-slot="select-trigger"] {
+    @apply min-h-11 gap-1.5 px-site-xs text-site-md;
+  }
+  [data-components="button"] .cg-variants {
+    @apply grid-cols-1;
+  }
+  [data-components="button"] .cg-variant {
+    @apply grid grid-cols-[minmax(9rem,0.85fr)_minmax(0,1fr)] gap-site-md;
+  }
+  [data-components="button"] .cg-variant-copy {
+    @apply p-0 text-site-md leading-[1.45] content-center;
+  }
+}
+@media (min-height: 42rem) {
+  @container (max-width: 46rem) {
+    .bi-stage:has(#bi-code[hidden]) {
+      @apply sticky top-(--cg-header) z-1 bg-site-canvas border-b border-b-site-border;
+    }
+    .cg-bench:has(#bi-code[hidden]) .cg-fields :is(input, button, select) {
+      @apply scroll-mbs-[calc(var(--cg-header)_+_17rem)];
+    }
+  }
+}
+@container (max-width:21rem) {
+  .cg-data .cg-bar h2 {
+    @apply text-site-xl;
+  }
+  .cg-bar button {
+    @apply min-h-11 whitespace-nowrap;
+  }
+  .bi-tools > button svg {
+    @apply hidden;
+  }
+  [data-components="button"] .cg-variant {
+    @apply grid-cols-1 gap-2.5;
+  }
+  .bi-tools > button,
+  .bi-tools [data-slot="select-trigger"] {
+    @apply px-site-2xs text-site-sm;
+  }
+  [data-components="button"] .cg-fields > :is(label, .cg-choice),
+  .bi-icon {
+    @apply grid-cols-[5.25rem_minmax(0,1fr)] gap-site-xs;
+  }
+}

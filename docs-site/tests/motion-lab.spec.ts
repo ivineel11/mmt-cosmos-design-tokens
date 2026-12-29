@@ -1,0 +1,98 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const route = "/cosmos/motion-lab";
+async function open(page: Page) {
+  await page.goto(route);
+  await expect(page.getByRole("slider", { name: "Press depth" })).toBeVisible();
+}
+test("compare two editable versions, tune DialKit, and move a preset to a fresh browser", async ({
+  page,
+  browser,
+}) => {
+  await open(page);
+  await expect(page.getByRole("button", { name: "Show flights" })).toHaveCount(2);
+  await page.getByLabel("Brand", { exact: true }).selectOption("goibibo");
+  await page.getByText("Add version").click();
+  await page.getByLabel("Version name").fill("Faster");
+  await page.getByLabel("Version name").press("Enter");
+  const slider = page.getByRole("slider", { name: "Press depth" });
+  await slider.press("ArrowRight");
+  await expect(slider).toHaveAttribute("aria-valuenow", "2.6");
+  await page.getByLabel("Easing", { exact: true }).selectOption("Quick settle");
+  await page.getByRole("button", { name: "Save preset" }).click();
+  await page.getByLabel("Preset name").fill("Flight search");
+  await page.getByRole("dialog").getByText("Save preset").last().click();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Show flights" })).toHaveCount(3);
+  await expect(page.getByTitle("Flight search", { exact: true })).toBeVisible();
+  const download = page.waitForEvent("download");
+  await page.getByLabel("Export JSON").click();
+  const file = await (await download).path();
+  const other = await browser.newPage();
+  try {
+    await other.goto(page.url());
+    await expect(other.getByRole("slider", { name: "Press depth" })).toBeVisible();
+    await other.locator('input[type="file"]').setInputFiles(file);
+    await expect(other.getByLabel("Version name")).toHaveValue("Faster");
+    await expect(other.getByLabel("Brand", { exact: true })).toHaveValue("goibibo");
+    await expect(other.getByRole("slider", { name: "Press depth" })).toHaveAttribute(
+      "aria-valuenow",
+      "2.6",
+    );
+    await expect(other.getByRole("button", { name: "Show flights" })).toHaveCount(3);
+  } finally {
+    await other.close();
+  }
+});
+
+test("scrubbing and slow replay leave the actual controls responsive", async ({ page }) => {
+  await open(page);
+  await page.getByRole("button", { name: "Switch", exact: true }).click();
+  await page.getByLabel("Replay scenario").selectOption("early");
+  await page.getByLabel("Playback speed").selectOption("0.1");
+  await page.getByLabel("Play comparison").click();
+  await page.getByLabel("Pause").click();
+  const timeline = page.getByRole("slider", { name: "Timeline" });
+  await timeline.fill("95");
+  await expect(page.locator(".ml-example").first()).toHaveAttribute("data-replay", "true");
+  const toggle = page.getByRole("switch").last();
+  await toggle.click();
+  await expect(toggle).not.toBeChecked();
+  await toggle.click();
+  await expect(toggle).toBeChecked();
+  await expect(timeline).toHaveValue("0");
+  await page.getByRole("button", { name: "Segmented control", exact: true }).click();
+  await page.getByLabel("Replay scenario").selectOption("drag");
+  await page.getByRole("radio", { name: "One way" }).last().press("ArrowRight");
+  await expect(page.getByRole("radio", { name: "Round trip" }).last()).toBeChecked();
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  const trigger = page.getByRole("button", { name: "Sort by" }).last();
+  await trigger.click();
+  await expect(page.locator("[data-cosmos-menu][data-motion-lab]")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await expect(page.getByRole("menu")).toHaveCount(0);
+});
+
+test("a reduced-motion phone keeps the reference, versions and inspector accessible", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page);
+  await expect(page.getByLabel("Reduced motion")).toBeChecked();
+  for (const name of ["Button", "Switch", "Segmented control", "Menu"]) {
+    await page.getByRole("button", { name, exact: true }).click();
+    await page.getByText("Add version").click();
+    await expect(page.locator(".ml-lane")).toHaveCount(3);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    await expect(
+      page
+        .locator(".ml-example")
+        .last()
+        .evaluate((el) => getComputedStyle(el).getPropertyValue("--ml-in")),
+    ).resolves.toBe("0ms");
+  }
+  await page.goto("/cosmos");
+  await expect(page.locator(".ml-inspector,.dialkit-root")).toHaveCount(0);
+});

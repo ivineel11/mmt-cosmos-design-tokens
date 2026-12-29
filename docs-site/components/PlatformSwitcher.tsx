@@ -13,8 +13,7 @@ export function PlatformSwitcher({
     <div
       role="group"
       aria-label="Copy format"
-      className="inline-flex rounded-lg border p-0.5"
-      style={{ borderColor: "var(--color-border)", background: "var(--color-surface)" }}
+      className="site-segments inline-flex border border-site-border bg-site-surface p-0.5"
     >
       {PLATFORMS.map((option) => {
         const selected = option.id === platform;
@@ -24,14 +23,7 @@ export function PlatformSwitcher({
             type="button"
             onClick={() => onChange(option.id)}
             aria-pressed={selected}
-            className="rounded-md px-3 py-1 text-xs font-bold transition-colors"
-            style={{
-              background: selected ? "var(--color-surface-secondary)" : "transparent",
-              color: selected ? "var(--color-text-primary)" : "var(--color-text-tertiary)",
-              boxShadow: selected
-                ? "0 1px 2px color-mix(in srgb, var(--color-surface-inverse) calc(var(--opacity-8) * 100%), transparent)"
-                : "none",
-            }}
+            className="px-site-sm py-site-2xs text-xs font-bold text-site-tertiary transition-colors aria-pressed:bg-site-canvas aria-pressed:text-site-primary aria-pressed:shadow-site-field"
           >
             {option.label}
           </button>

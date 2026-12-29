@@ -1,4 +1,6 @@
 "use client";
+import { GuideSelect } from "../GuideSelect";
+import { SelectItem } from "@/components/ui/select";
 
 import {
   useCallback,
@@ -71,7 +73,7 @@ export function HeroComparison({
         event.metaKey ||
         event.ctrlKey ||
         (event.target as HTMLElement).closest(
-          "input,textarea,select,[contenteditable],dialog,[role=listbox]",
+          "input,textarea,select,[contenteditable],dialog,[role=dialog],[role=listbox],[role=combobox]",
         ) ||
         document.querySelector(".visible-menu,dialog[open],[role=listbox]")
       )
@@ -100,7 +102,7 @@ export function HeroComparison({
           : current.draw && (
               <button
                 type="button"
-                className="tp-art"
+                className="tp-art absolute w-[49%] h-full text-site-primary select-none touch-pinch-zoom border-0 bg-transparent"
                 data-variant={current.key}
                 data-study={current.name}
                 aria-label={
@@ -121,7 +123,11 @@ export function HeroComparison({
         data-count={ideas.length}
       >
         {!current.reel && (
-          <div className="tp-instruction" aria-live="polite" aria-atomic>
+          <div
+            className="tp-instruction flex items-center justify-center bg-site-canvas border border-site-border rounded-[2rem] gap-[0.55rem] py-[0.48rem] px-site-md text-site-md text-center"
+            aria-live="polite"
+            aria-atomic
+          >
             <span className="sr-only">{current.name}. </span>
             {!reduced && <Hand size={16} aria-hidden />}
             {reduced
@@ -130,7 +136,7 @@ export function HeroComparison({
           </div>
         )}
         {options}
-        <div className="tp-controls">
+        <div className="tp-controls flex items-center justify-center border rounded-[2rem] gap-[0.14rem] bg-(--color-neutral-950) text-(--color-neutral-0) border-(--color-neutral-800) p-[0.32rem] max-w-full">
           <button
             type="button"
             title="Previous direction (←)"
@@ -150,17 +156,17 @@ export function HeroComparison({
               <span>{key}</span> {name}
             </button>
           ))}
-          <select
-            aria-label="Choose a direction"
-            value={index}
-            onChange={(e) => choose(Number(e.target.value))}
+          <GuideSelect
+            label="Choose a direction"
+            value={String(index)}
+            onValueChange={(value) => choose(Number(value))}
           >
             {ideas.map(({ key, name }, i) => (
-              <option key={key} value={i}>
+              <SelectItem key={key} value={String(i)}>
                 {key} · {name}
-              </option>
+              </SelectItem>
             ))}
-          </select>
+          </GuideSelect>
           <button
             type="button"
             title="Next direction (→)"

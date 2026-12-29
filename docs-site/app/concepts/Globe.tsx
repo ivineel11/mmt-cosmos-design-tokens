@@ -281,13 +281,13 @@ export default function Globe({ night, still }: SceneProps) {
     };
   }, [route, night, still]);
   return (
-    <div className="globe">
+    <div className="globe absolute right-[1vw] top-[48%] w-[min(52vw,58rem)]">
       <canvas
         ref={ref}
         role="img"
         aria-label={"Globe showing a flight from Delhi to " + routes[route][0]}
       />
-      <div className="route">
+      <div className="route absolute bottom-[0.1rem] left-1/2 flex items-center gap-[1.3rem] text-[0.87rem] font-[560]">
         <button title="Previous flight" onClick={() => set((route + 3) % 4)}>
           <ChevronLeft />
         </button>

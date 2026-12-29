@@ -1,3 +1,4 @@
+import { buttonFields, buttonProps } from "./buttonSettings";
 import type { ComponentName } from "./directory";
 import { useState, type ReactNode } from "react";
 import photo from "../../../storybook/src/components/Chip/sample-photo.jpg";
@@ -18,12 +19,14 @@ import { Switch } from "../../../storybook/src/components/Switch/Switch";
 import { Tabs } from "../../../storybook/src/components/Tabs/Tabs";
 import { Tooltip } from "../../../storybook/src/components/Tooltip/Tooltip";
 
-type Field = readonly string[] | boolean;
+type Field = readonly string[] | boolean | string;
 export type Settings = Record<string, string | boolean>;
-type Values<F> = {
+export type Values<F> = {
   -readonly [K in keyof F]: F[K] extends readonly string[]
     ? F[K][number]
-    : boolean;
+    : F[K] extends string
+      ? string
+      : boolean;
 };
 export type Example = {
   fields: Record<string, Field>;
@@ -80,9 +83,9 @@ function ActionButton(props: React.ComponentProps<typeof Button>) {
       <Button {...props} onClick={() => !props.isLoading && set(true)} />
       {done && (
         <span role="status">
-          {props.intent === "destructive"
-            ? "Booking cancelled"
-            : "12 flights found"}
+          {props.label === "Search flights"
+            ? "12 flights found"
+            : "Action triggered"}
         </span>
       )}
     </div>
@@ -364,15 +367,7 @@ export const examples: Record<string, PlaygroundExample> = {
     ),
   }),
   button: example({
-    fields: {
-      Hierarchy: ["primary", "secondary", "tertiary", "text"],
-      Size: sizes,
-      Intent: ["default", "destructive"],
-      Icon: ["none", "leading", "trailing"],
-      Inverse: false,
-      Loading: false,
-      Disabled: false,
-    },
+    fields: buttonFields,
     variant: "Hierarchy",
     variants: {
       primary:
@@ -385,27 +380,8 @@ export const examples: Record<string, PlaygroundExample> = {
     usage:
       "Start with a verb and name the result. Use destructive intent only for actions that remove data or cancel a reservation.",
     interaction:
-      "Enter or Space activates the button. Use loading while a request is pending to prevent repeat submissions.",
-    render: (v) => (
-      <ActionButton
-        key={v.Intent}
-        label={v.Intent === "default" ? "Search flights" : "Cancel booking"}
-        hierarchy={v.Hierarchy}
-        intent={v.Intent}
-        size={v.Size}
-        surface={v.Inverse ? "inverse" : "default"}
-        leadingIcon={
-          v.Icon === "leading"
-            ? v.Intent === "default"
-              ? "search"
-              : "delete"
-            : undefined
-        }
-        trailingIcon={v.Icon === "trailing" ? "arrow-right" : undefined}
-        isLoading={v.Loading}
-        isDisabled={v.Disabled}
-      />
-    ),
+      "Enter or Space activates a focused button. Loading adds a spinner and announces a busy state. Guard the action against repeat submissions while the request is pending.",
+    render: (v) => <ActionButton key={JSON.stringify(v)} {...buttonProps(v)} />,
   }),
   checkbox: example({
     fields: { State: ["unchecked", "checked", "mixed"], ...selection },
@@ -687,7 +663,7 @@ export const examples: Record<string, PlaygroundExample> = {
   "segmented-control": example({
     fields: {
       Thumb: ["neutral", "brand", "tinted"],
-      Shape: ["rounded", "pill"],
+      Shape: ["pill", "rounded"],
       Size: compact,
       Icons: true,
       "Disable map": false,

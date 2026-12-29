@@ -112,7 +112,8 @@ test.describe("Compact comparison", () => {
     for (const name of ["Home", "Colours"]) {
       await bar.getByRole("link", { name, exact: true }).tap();
       for (const label of ["Altitude", "Departures", "Travel tags"]) {
-        await picker.selectOption({ label });
+        await picker.tap();
+        await page.getByRole("option", { name: label, exact: true }).tap();
         await expect(
           page.getByRole("heading", { level: 1 }),
         ).toHaveAccessibleName(name === "Home" ? "Cosmos" : "Colours");

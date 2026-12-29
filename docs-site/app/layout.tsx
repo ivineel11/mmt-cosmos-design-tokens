@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "../public/fonts/lato.css";
+import "./rubik.css";
 import "./globals.css";
 
 export const metadata: Metadata = {

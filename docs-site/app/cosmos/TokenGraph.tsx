@@ -173,12 +173,12 @@ export default function TokenGraph({
 
   return (
     <div
-      className="tg"
+      className="tg min-w-0 min-h-0 isolate flex flex-col"
       data-vertical={scene.vertical}
       data-mode={root ? "focus" : current ? "group" : "overview"}
     >
       {current && (
-        <div className="tg-browse">
+        <div className="tg-browse flex items-center flex-wrap justify-center gap-2.5 bg-site-canvas text-site-md py-site-2xs px-site-xs">
           <button onClick={() => toggle("")} aria-label="Collapse all groups">
             <ChevronsDownUp size={17} />
             <span>Collapse all</span>
@@ -293,11 +293,15 @@ export default function TokenGraph({
               }}
               onBlur={() => setHot("")}
             >
-              {inputs.has(id) && <i className="tg-plug tg-left" />}
-              {outputs.has(id) && <i className="tg-plug tg-right" />}
+              {inputs.has(id) && (
+                <i className="tg-plug tg-left pointer-events-none absolute top-1/2 z-1 size-[0.52rem] rounded-[50%] bg-(--tone) left-0" />
+              )}
+              {outputs.has(id) && (
+                <i className="tg-plug tg-right pointer-events-none absolute top-1/2 z-1 size-[0.52rem] rounded-[50%] bg-(--tone) left-full" />
+              )}
               {component && (
                 <a
-                  className="tg-card tg-implementation"
+                  className="tg-card tg-implementation size-full flex items-center text-start rounded-[0.625rem] font-[540] px-site-md gap-site-sm text-[0.95rem] no-underline"
                   href={web ? "#" + component : undefined}
                   title={
                     web
@@ -315,7 +319,7 @@ export default function TokenGraph({
               )}
               {family && (
                 <button
-                  className="tg-card tg-group"
+                  className="tg-card tg-group size-full flex items-center text-start gap-3.5 rounded-[0.625rem] px-4.5 text-[1.06rem] font-[540]"
                   aria-expanded={open}
                   aria-label={
                     tiers[family.tier] +
@@ -340,7 +344,7 @@ export default function TokenGraph({
               {row && (
                 <>
                   <button
-                    className="tg-card tg-token"
+                    className="tg-card tg-token size-full flex items-center text-start gap-3.5 rounded-[0.625rem] text-[1.06rem] font-[540] px-site-md"
                     aria-pressed={active}
                     aria-label={id}
                     title={row.usage}
@@ -350,12 +354,14 @@ export default function TokenGraph({
                     <span>
                       {root && <small>{tiers[row.item.set]}</small>}
                       <code>{id}</code>
-                      <span className="tg-value">{displayValue(row.item)}</span>
+                      <span className="tg-value font-site-mono text-[0.775rem] font-[420] leading-[1.2] text-site-secondary overflow-hidden text-ellipsis whitespace-nowrap">
+                        {displayValue(row.item)}
+                      </span>
                     </span>
                   </button>
                   {root && !active && (hidden > 0 || open) && (
                     <button
-                      className="tg-more"
+                      className="tg-more flex items-center justify-center gap-site-2xs absolute text-site-accent bg-(--cg-on) border border-transparent text-[0.815rem] font-[520] min-h-[1.6rem] px-[0.45rem] rounded-site-md"
                       aria-expanded={open}
                       aria-label={
                         open

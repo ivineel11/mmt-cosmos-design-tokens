@@ -1,6 +1,6 @@
 import { memo, useMemo } from "react";
 import { ChevronDown } from "lucide-react";
-import type { FlatToken } from "@/lib/types";
+import type { BrandData, FlatToken } from "@/lib/types";
 import { all } from "./catalog";
 import { directory } from "./directory";
 import { brands } from "./FoundationControls";
@@ -12,9 +12,15 @@ export default memo(function TokenResults({
   topic,
   focused,
   prefixes,
+  componentBrand,
   platform,
   onPlatform,
-}: PlatformProps & { topic: string; focused: string; prefixes?: string }) {
+}: PlatformProps & {
+  topic: string;
+  focused: string;
+  prefixes?: string;
+  componentBrand?: BrandData;
+}) {
   const brand = brands.find((b) => b.name === topic);
   const example = directory[topic];
   const family = example?.family ?? topic;
@@ -56,7 +62,7 @@ export default memo(function TokenResults({
   );
   const { content, controls, limit, more } = useTokenFilter(
     tokens,
-    brand,
+    componentBrand ?? brand,
     { platform, onPlatform },
     focused ? { path: focused, topic } : undefined,
   );
@@ -102,10 +108,21 @@ export default memo(function TokenResults({
           )}
           {t.reference && (
             <p>
-              References <a href={"#token/" + t.reference}>{t.reference}</a>
+              References{" "}
+              <a
+                href={
+                  "#token/" +
+                  t.reference +
+                  (componentBrand && componentBrand !== brands[0]
+                    ? "?brand=" + componentBrand.id
+                    : "")
+                }
+              >
+                {t.reference}
+              </a>
             </p>
           )}
-          <div className="cg-row">
+          <div className="cg-row flex items-center justify-between gap-site-md">
             <code>{t.copy[platform]}</code>
             <CopyValue value={t.copy[platform]} />
           </div>

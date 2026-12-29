@@ -30,12 +30,12 @@ export default function Review() {
   }, []);
   const src = "/concepts/" + concepts[index].slug;
   return (
-    <main className="review">
-      <div className="review-bar">
+    <main className="review flex flex-col items-center h-dvh bg-(--color-neutral-800) text-(--white)">
+      <div className="review-bar bg-(--color-neutral-950) flex items-center justify-between w-full py-[0.45rem] px-site-lg gap-site-md text-[0.82rem]">
         <b>
           Cosmos <span>/ Review</span>
         </b>
-        <div className="switcher">
+        <div className="switcher flex items-center justify-center gap-[0.2rem]">
           {concepts.map((c, i) => (
             <button
               key={c.slug}
@@ -48,7 +48,7 @@ export default function Review() {
             </button>
           ))}
         </div>
-        <div className="tools">
+        <div className="tools flex items-center justify-center">
           {[Monitor, Tablet, Smartphone].map((Icon, i) => (
             <button
               key={i}

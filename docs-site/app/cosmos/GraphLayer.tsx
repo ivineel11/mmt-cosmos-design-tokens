@@ -497,7 +497,7 @@ export class GraphLayer extends Component<Props, object, Snapshot | null> {
 
   render() {
     return (
-      <div className="tg-reveal" ref={this.layer}>
+      <div className="tg-reveal size-full" ref={this.layer}>
         <div className="tg-exits" aria-hidden="true" inert ref={this.exits} />
         {this.props.children}
       </div>

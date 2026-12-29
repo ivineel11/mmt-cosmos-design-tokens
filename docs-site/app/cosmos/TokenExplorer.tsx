@@ -1,3 +1,5 @@
+import { Command } from "@/components/ui/command";
+import { SearchInput } from "@/components/ui/input";
 import {
   useLayoutEffect,
   Suspense,
@@ -26,7 +28,6 @@ import {
   Type,
   X,
 } from "lucide-react";
-import { RubikFont } from "@/components/RubikFont";
 import { SelectItem } from "@/components/ui/select";
 import { BrandPicker, brands } from "./FoundationControls";
 import { GuideSelect } from "./GuideSelect";
@@ -106,7 +107,6 @@ export default function TokenExplorer({
   const [previous, setPrevious] = useState("");
   if (focused && selected && previous !== focused) setPrevious(focused);
   const [suggest, setSuggest] = useState(false);
-  const [highlight, setHighlight] = useState(0);
   const [query, setQuery] = useState("");
   const searching = !!query.trim();
   const [tier, setTier] = useState<Tier>(selected?.item.set ?? "semantic");
@@ -164,12 +164,6 @@ export default function TokenExplorer({
     if (graph) showGraph(focused);
     else location.hash = "TokenExplorer";
   }
-  function selectResult(index: number) {
-    const row = results[index];
-    if (!row) return;
-    search.current?.blur();
-    selectNode(row.item.path);
-  }
   function overview() {
     setQuery("");
     showGraph();
@@ -189,7 +183,6 @@ export default function TokenExplorer({
     setScope("all");
     if (graph) {
       setFilter("");
-      setHighlight(0);
       setSuggest(true);
       if (!text.trim()) showGraph();
     } else chooseCategory("");
@@ -229,7 +222,7 @@ export default function TokenExplorer({
         e.key === "Escape" &&
         !e.defaultPrevented &&
         !document.querySelector(
-          "dialog[open], [data-state=open][role=combobox], .visible-menu",
+          "dialog[open], [role=dialog][data-state=open], [data-state=open][role=combobox], .visible-menu",
         )
       ) {
         if (graph) {
@@ -245,7 +238,11 @@ export default function TokenExplorer({
   }, [focused, graph, inspect, wide, groupId, graphParams]);
 
   const side = (
-    <div className="ex-categories" role="group" aria-label="Categories">
+    <div
+      className="ex-categories overflow-y-auto overscroll-contain min-w-0 pb-8 pe-(--gap)"
+      role="group"
+      aria-label="Categories"
+    >
       <h2>Categories</h2>
       <button aria-pressed={!filter} onClick={() => chooseCategory("")}>
         <Grid2X2 />
@@ -265,7 +262,7 @@ export default function TokenExplorer({
               <span>{count}</span>
             </button>
             {expanded && children.length > 1 && (
-              <div className="ex-sub">
+              <div className="ex-sub ms-[1.1rem] ps-[0.45rem] mb-[0.4rem]">
                 {children.map(([sub, n]) => (
                   <button
                     key={sub}
@@ -286,23 +283,28 @@ export default function TokenExplorer({
 
   return (
     <div
-      className="ex"
+      className="ex flex flex-col px-(--gutter) h-[calc(100dvh_-_var(--cg-header))] min-h-120"
       data-graph={graph}
       data-wide={graph && wide}
       data-open={!!inspect}
       data-search={graph || active === "all"}
     >
-      {(brand.id === "goibibo" || filter === "Typography") && <RubikFont />}
-      <div className="ex-top">
+      <div className="ex-top flex items-center justify-between gap-site-md pbs-[clamp(1.5rem,4.4vh,3.75rem)] pbe-[1.6rem]">
         <div>
-          <h1>Token Explorer</h1>
-          <p>
+          <h1 className="text-[clamp(2.125rem,3.5vw,3.5rem)] font-[650] leading-[1.1]">
+            Token Explorer
+          </h1>
+          <p className="text-site-secondary text-site-xl leading-[1.45] mbs-2.5">
             {graph
               ? "Explore how tokens connect across the system."
               : "Find the right token for your design."}
           </p>
         </div>
-        <div className="ex-views" role="group" aria-label="Explorer view">
+        <div
+          className="ex-views site-segments flex items-center bg-site-surface"
+          role="group"
+          aria-label="Explorer view"
+        >
           <button
             aria-pressed={!graph}
             onClick={() => {
@@ -332,90 +334,87 @@ export default function TokenExplorer({
           </button>
         </div>
       </div>
-      <div className="ex-tools">
-        <div className="ex-search">
+      <div className="ex-tools flex items-center gap-3.5">
+        <div className="ex-search" data-slot="search-field">
           <Search size={19} />
-          <input
-            ref={search}
-            type="search"
-            aria-label="Filter tokens"
-            placeholder="Search by name, purpose or value"
-            value={query}
-            role={graph ? "combobox" : undefined}
-            aria-autocomplete={graph ? "list" : undefined}
-            aria-expanded={graph ? picker : undefined}
-            aria-controls={picker ? "ex-choices" : undefined}
-            aria-activedescendant={
-              picker && results[highlight]
-                ? "ex-choice-" + highlight
-                : undefined
-            }
-            onFocus={() => {
-              if (graph) setSuggest(true);
-            }}
-            onBlur={() => setSuggest(false)}
-            onKeyDown={(e) => {
-              if (!graph || e.nativeEvent.isComposing) return;
-              if (e.key === "Escape" && picker) {
-                e.preventDefault();
-                setSuggest(false);
-              }
-              if (!searching) return;
-              if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-                e.preventDefault();
-                setSuggest(true);
-                const i = Math.max(
-                  0,
-                  Math.min(
-                    highlight + (e.key === "ArrowDown" ? 1 : -1),
-                    results.length - 1,
-                    49,
-                  ),
-                );
-                setHighlight(i);
-                document
-                  .getElementById("ex-choice-" + i)
-                  ?.scrollIntoView({ block: "nearest" });
-              }
-              if (e.key === "Enter") {
-                e.preventDefault();
-                selectResult(highlight);
-              }
-            }}
-            onChange={(e) => changeQuery(e.target.value)}
-          />
-          {picker && (
-            <div
-              className="ex-suggestions"
-              id="ex-choices"
-              role="listbox"
-              aria-label="Matching tokens"
+          {graph ? (
+            <Command
+              label="Filter tokens"
+              data-slot="command"
+              className="ex-command"
+              shouldFilter={false}
+              vimBindings={false}
             >
-              {!results.length && (
-                <p>No matches. Try “error text” or “card shadow”.</p>
-              )}
-              {results.slice(0, 50).map(({ item }, i) => (
-                <button
-                  key={item.path}
-                  id={"ex-choice-" + i}
-                  role="option"
-                  aria-selected={i === highlight}
-                  onMouseDown={(e) => e.preventDefault()}
-                  tabIndex={-1}
-                  onClick={() => selectResult(i)}
-                >
-                  <Preview item={item} />
-                  <code>{item.path}</code>
-                  <small>{tiers[item.set]}</small>
-                </button>
-              ))}
-              {results.length > 50 && (
-                <p>
-                  Showing the first 50 of {results.length} matches. Type more to
-                  narrow the list.
-                </p>
-              )}
-            </div>
+              <Command.Input
+                asChild
+                value={query}
+                onValueChange={changeQuery}
+                onFocus={() => setSuggest(true)}
+                onBlur={() => setSuggest(false)}
+                onKeyDown={(event) => {
+                  if (event.nativeEvent.isComposing) return;
+                  if (event.key === "Escape" && picker) {
+                    event.preventDefault();
+                    setSuggest(false);
+                  }
+                  if (event.key === "ArrowDown" || event.key === "ArrowUp")
+                    setSuggest(true);
+                }}
+              >
+                <SearchInput
+                  data-slot="search-value"
+                  ref={search}
+                  aria-expanded={picker}
+                  placeholder="Search by name, purpose or value"
+                />
+              </Command.Input>
+              <Command.List
+                className="ex-suggestions"
+                data-slot="search-results"
+                label="Matching tokens"
+                hidden={!picker}
+              >
+                {picker && !results.length && (
+                  <p>No matches. Try “error text” or “card shadow”.</p>
+                )}
+                {picker &&
+                  results.slice(0, 50).map(({ item }) => (
+                    <Command.Item
+                      asChild
+                      key={item.path}
+                      value={item.path}
+                      onSelect={(path) => {
+                        search.current?.blur();
+                        selectNode(path);
+                      }}
+                    >
+                      <button
+                        onMouseDown={(event) => event.preventDefault()}
+                        tabIndex={-1}
+                      >
+                        <Preview item={item} />
+                        <code>{item.path}</code>
+                        <small>{tiers[item.set]}</small>
+                      </button>
+                    </Command.Item>
+                  ))}
+                {picker && results.length > 50 && (
+                  <p>
+                    Showing the first 50 of {results.length} matches. Type more
+                    to narrow the list.
+                  </p>
+                )}
+              </Command.List>
+            </Command>
+          ) : (
+            <SearchInput
+              data-slot="search-value"
+              ref={search}
+              aria-label="Filter tokens"
+              placeholder="Search by name, purpose or value"
+              value={query}
+              onChange={(event) => changeQuery(event.target.value)}
+            />
           )}
           {query && (
             <button
@@ -442,9 +441,13 @@ export default function TokenExplorer({
           ))}
         </GuideSelect>
       </div>
-      <div className="ex-tierline">
+      <div className="ex-tierline flex items-center justify-between mbs-site-md">
         {graph ? (
-          <div className="ex-tiers" role="group" aria-label="Graph mode">
+          <div
+            className="ex-tiers flex items-center gap-[clamp(1rem,2.2vw,2.75rem)]"
+            role="group"
+            aria-label="Graph mode"
+          >
             <button aria-pressed={!selected} onClick={overview}>
               Overview
             </button>
@@ -472,7 +475,11 @@ export default function TokenExplorer({
             )}
           </div>
         ) : (
-          <div role="group" className="ex-tiers" aria-label="Token tier">
+          <div
+            role="group"
+            className="ex-tiers flex items-center gap-[clamp(1rem,2.2vw,2.75rem)]"
+            aria-label="Token tier"
+          >
             {searching && (
               <button
                 aria-pressed={active === "all"}
@@ -499,7 +506,7 @@ export default function TokenExplorer({
         )}
         {graph && (
           <div
-            className="ex-legend"
+            className="ex-legend flex items-center gap-[clamp(1rem,2vw,2rem)] text-site-md text-site-secondary"
             role="group"
             aria-label="Connection legend"
           >
@@ -522,12 +529,19 @@ export default function TokenExplorer({
             </span>
           </div>
         )}
-        {graph && <span className="ex-hint">Drag to pan · Scroll to zoom</span>}
+        {graph && (
+          <span className="ex-hint text-site-secondary text-site-md">
+            Drag to pan · Scroll to zoom
+          </span>
+        )}
         <a href="#Tokens">
           Design Tokens guide <ArrowUpRight size={15} />
         </a>
       </div>
-      <div className="ex-layout" ref={layout}>
+      <div
+        className="ex-layout flex-1 min-h-0 grid grid-cols-[var(--sidebar)_minmax(0,1fr)]"
+        ref={layout}
+      >
         {graph ? (
           <Suspense
             fallback={
@@ -551,36 +565,42 @@ export default function TokenExplorer({
           <>
             {active !== "all" && side}
             <div
-              className="ex-list"
+              className="ex-list overflow-y-auto overscroll-contain min-w-0 pb-8 @container/results ps-(--gap) scroll-pbs-16"
               ref={list}
               role="region"
               aria-label="Token results"
             >
               {active !== "all" && (
-                <div className="ex-compact">
-                  <select
-                    aria-label="Category"
-                    value={filter}
-                    onChange={(e) => chooseCategory(e.target.value)}
+                <div className="ex-compact hidden">
+                  <GuideSelect
+                    label="Category"
+                    value={filter || "all"}
+                    onValueChange={(value) =>
+                      chooseCategory(value === "all" ? "" : value)
+                    }
                   >
-                    <option value="">All categories ({subset.length})</option>
-                    {groups.map(({ name, count, groups: children }) => (
-                      <optgroup key={name} label={name}>
-                        <option value={name}>
-                          {name} ({count})
-                        </option>
-                        {children.length > 1 &&
-                          children.map(([sub, n]) => (
-                            <option key={sub} value={name + "/" + sub}>
+                    <SelectItem value="all">
+                      All categories ({subset.length})
+                    </SelectItem>
+                    {groups.flatMap(({ name, count, groups: children }) => [
+                      <SelectItem key={name} value={name}>
+                        {name} ({count})
+                      </SelectItem>,
+                      ...(children.length > 1
+                        ? children.map(([sub, n]) => (
+                            <SelectItem
+                              key={name + "/" + sub}
+                              value={name + "/" + sub}
+                            >
                               {name} / {sub} ({n})
-                            </option>
-                          ))}
-                      </optgroup>
-                    ))}
-                  </select>
+                            </SelectItem>
+                          ))
+                        : []),
+                    ])}
+                  </GuideSelect>
                 </div>
               )}
-              <div className="ex-columns">
+              <div className="ex-columns text-site-md font-[540] text-site-secondary min-h-[3.6rem] bg-site-canvas sticky top-0 z-1 grid grid-cols-(--columns) items-center gap-site-md ps-[0.65rem] pe-site-2xs">
                 <span role="status">
                   {searching
                     ? filtered.length +
@@ -598,19 +618,19 @@ export default function TokenExplorer({
                 <span>Copy</span>
               </div>
               {focused && !selected && (
-                <p className="ex-empty">
+                <p className="ex-empty py-12 px-site-md text-center leading-[1.55]">
                   Token not found. <a href="#TokenExplorer">View all tokens</a>
                 </p>
               )}
               {!filtered.length && (
-                <div className="ex-empty">
-                  <h2>
+                <div className="ex-empty py-12 px-site-md text-center leading-[1.55]">
+                  <h2 className="text-[1.3rem] font-[570]">
                     No matches
                     {active !== "all"
                       ? " in " + tiers[active].toLowerCase() + " tokens"
                       : ""}
                   </h2>
-                  <p>
+                  <p className="text-site-secondary my-site-xs mx-0">
                     Try a name, value or use such as “error text” or “gap
                     between fields”.
                   </p>
@@ -630,33 +650,37 @@ export default function TokenExplorer({
               {filtered.slice(0, limit).map(({ item, usage, category }) => (
                 <div
                   key={item.path}
-                  className="ex-row"
+                  className="ex-row grid grid-cols-(--columns) items-center gap-site-md ps-[0.65rem] pe-site-2xs"
                   data-selected={focused === item.path}
                 >
                   <a
                     href={"#token/" + item.path}
                     aria-current={focused === item.path ? "true" : undefined}
                   >
-                    <span className="ex-id">
+                    <span className="ex-id flex items-center gap-[0.95rem] min-w-0">
                       <Preview item={item} />
                       <span>
                         {active === "all" && (
-                          <small>
+                          <small className="block text-site-secondary text-site-xs">
                             {tiers[item.set]} · {category}
                           </small>
                         )}
                         <code>{item.path}</code>
                       </span>
                     </span>
-                    <span className="ex-usage">{usage}</span>
-                    <code className="ex-value">{displayValue(item)}</code>
+                    <span className="ex-usage text-site-secondary text-[0.9rem] leading-[1.4] overflow-hidden wrap-anywhere">
+                      {usage}
+                    </span>
+                    <code className="ex-value text-site-secondary">
+                      {displayValue(item)}
+                    </code>
                   </a>
                   <CopyValue value={copyText(item, format)} />
                 </div>
               ))}
               {limit < filtered.length && (
                 <button
-                  className="ex-more"
+                  className="ex-more flex items-center justify-center h-13 text-site-accent w-full gap-site-xs"
                   onClick={() => setLimit(limit + 60)}
                 >
                   Show more ({filtered.length - limit} left)

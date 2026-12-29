@@ -1,25 +1,16 @@
+@reference "tailwindcss";
+@reference "../../site-theme.css";
+
 .dp-cover {
-  background: var(--color-neutral-950);
-  color: var(--color-neutral-50);
-  container-type: inline-size;
-  padding: clamp(3.5rem, 6.5vw, 7rem) var(--cg-rail) clamp(2rem, 4vw, 4.5rem);
   --sign: var(--color-yellow-300);
   --tile: var(--color-neutral-800);
   --case: var(--color-neutral-950);
 }
-.dp-board {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 0.72cqi;
-}
 .dp-board[data-colours="true"] {
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  @apply grid-cols-7;
 }
 .dp-board > :is(a, button) {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1.5cqi;
+  @apply min-w-0 flex flex-col gap-[1.5cqi];
 }
 .dp-cover :is(a, button):focus-visible {
   outline-color: var(--sign) !important;
@@ -53,13 +44,11 @@
   place-items: center;
 }
 .dp-top {
-  top: 0;
   border-radius: 0.055em 0.055em 0 0;
 }
 .dp-top::after {
   content: "";
-  position: absolute;
-  inset: 0;
+  @apply absolute inset-0;
   background: linear-gradient(
     to bottom,
     color-mix(in srgb, var(--color-neutral-0) 5%, transparent),
@@ -68,14 +57,12 @@
   );
 }
 .dp-base {
-  bottom: 0;
   border-radius: 0 0 0.055em 0.055em;
 }
 .dp-base > span {
   transform: translateY(-50%);
 }
 .dp-leaf {
-  position: absolute;
   inset: 0 0 50%;
   transform-origin: 50% 100%;
   transform-style: preserve-3d;
@@ -88,64 +75,33 @@
 .dp-leaf .dp-base {
   transform: rotateX(180deg);
 }
-.dp-back {
-  color: var(--case);
-  background: var(--sign);
-}
 .dp-back svg {
-  width: 0.62em;
-  height: 0.62em;
+  @apply size-[0.62em];
 }
 .dp-back code {
-  display: grid;
-  place-items: center;
-  grid-template-rows: 1fr 1fr;
-  width: 100%;
-  height: 100%;
+  @apply grid place-items-center grid-rows-[1fr_1fr] size-full;
   font: 570 1.98cqi/1 var(--font-geist-mono);
 }
 .dp-back code strong {
   font: 560 4.45cqi/1 var(--font-guide);
 }
 .dp-spindle {
-  position: absolute;
-  top: 50%;
   transform: translateY(-50%);
-  inset-inline: 0;
-  height: max(var(--cg-hair), 0.16cqi);
-  background: var(--case);
 }
 .dp-spindle::before,
 .dp-spindle::after {
   content: "";
-  position: absolute;
-  width: 0.054em;
-  height: 0.105em;
-  top: 50%;
+  @apply absolute w-[0.054em] h-[0.105em] top-1/2 bg-(--case) rounded-[0.009em];
   transform: translateY(-50%);
-  background: var(--case);
-  border-radius: 0.009em;
 }
 .dp-spindle::before {
-  left: 0;
+  @apply left-0;
 }
 .dp-spindle::after {
-  right: 0;
-}
-.dp-label {
-  align-self: stretch;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5em;
-  font-size: clamp(0.875rem, 1.38cqi, 1.5rem);
-  font-weight: 510;
-  line-height: 1.35;
+  @apply right-0;
 }
 .dp-label svg {
-  width: 1em;
-  height: 1em;
-  color: var(--sign);
+  @apply size-[1em] text-(--sign);
 }
 .dp-board > :focus-visible .dp-leaf {
   transform: rotateX(-180deg);
@@ -155,61 +111,45 @@
     transform: rotateX(-180deg);
   }
 }
-.dp-bottom {
-  margin-top: 6.6cqi;
-  border-top: var(--cg-hair) solid var(--color-neutral-700);
-  padding-top: 2.4cqi;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  align-items: center;
-  justify-content: space-between;
-}
 .dp-bottom p {
-  font-size: clamp(1.25rem, 2.25cqi, 2.5rem);
-  font-weight: 450;
-  line-height: 1.24;
-  text-wrap: balance;
+  @apply text-[clamp(1.25rem,2.25cqi,2.5rem)] font-[450] leading-[1.24] text-balance;
 }
 .dp-bottom .cg-explore {
-  color: var(--sign);
+  @apply text-(--sign);
 }
 @container (max-width:56rem) {
   .dp-label {
-    font-size: 1.8cqi;
+    @apply text-[1.8cqi];
   }
   .dp-label svg {
-    display: none;
+    @apply hidden;
   }
 }
 @container (max-width:36rem) {
   .dp-board {
-    gap: 1.2cqi;
+    @apply gap-[1.2cqi];
   }
   .dp-board > :is(a, button) {
-    gap: 1rem;
+    @apply gap-site-md;
   }
   .dp-frame {
     aspect-ratio: 0.63;
   }
   .dp-label {
-    font-size: 0.8rem;
+    @apply text-[0.8rem] self-center items-center;
     writing-mode: vertical-rl;
-    align-self: center;
-    align-items: center;
   }
   .dp-label svg {
-    display: block;
+    @apply block;
   }
   .dp-bottom {
-    margin-top: 2rem;
-    padding-top: 2rem;
+    @apply mt-8 pt-8;
   }
   .dp-bottom p {
-    max-width: 22ch;
+    @apply max-w-[22ch];
   }
   .dp-back code {
-    font-size: clamp(0.6rem, 2.7cqi, 1rem);
+    @apply text-[clamp(0.6rem,2.7cqi,1rem)];
   }
 }
 @media (prefers-reduced-motion: reduce) {

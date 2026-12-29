@@ -39,10 +39,7 @@ export function DocsApp({ data }: { data: TokenData }) {
         <div className="mx-auto px-6 pb-32 lg:px-10" style={{ maxWidth: "var(--page-max)" }}>
           <header id="top" className="pt-12">
             <h1 className="text-[36px] leading-[40px] font-extrabold">Design Tokens</h1>
-            <p
-              className="mt-3 max-w-[792px] text-base leading-6"
-              style={{ color: "var(--color-text-secondary)" }}
-            >
+            <p className="mt-3 max-w-[792px] text-base leading-6 text-site-secondary">
               The complete Cosmos token reference — color, typography, spacing, radius, and sizing.
               Primitives are raw values; semantic tokens reference them and are what product code
               should consume. Click any token to copy it.
@@ -53,9 +50,7 @@ export function DocsApp({ data }: { data: TokenData }) {
                 {data.meta.stats.map((stat) => (
                   <div key={stat.label}>
                     <dd className="text-2xl font-black tracking-tight">{stat.value}</dd>
-                    <dt className="text-xs" style={{ color: "var(--color-text-tertiary)" }}>
-                      {stat.label}
-                    </dt>
+                    <dt className="text-xs text-site-tertiary">{stat.label}</dt>
                   </div>
                 ))}
               </dl>
@@ -64,7 +59,7 @@ export function DocsApp({ data }: { data: TokenData }) {
           </header>
 
           {populated.size === 0 && (
-            <p className="pt-16 text-sm" style={{ color: "var(--color-text-secondary)" }}>
+            <p className="pt-16 text-sm text-site-secondary">
               No tokens match <span className="mono">{query}</span>.
             </p>
           )}
@@ -270,10 +265,7 @@ export function DocsApp({ data }: { data: TokenData }) {
             </Section>
           )}
 
-          <footer
-            className="mt-24 border-t pt-6 text-xs"
-            style={{ borderColor: "var(--color-border)", color: "var(--color-text-tertiary)" }}
-          >
+          <footer className="mt-24 border-t border-site-border pt-site-xl text-xs text-site-tertiary">
             Generated from <span className="mono">{data.meta.source}</span> · Style Dictionary
             outputs for web, iOS, and Android live in <span className="mono">dist/</span>.
           </footer>

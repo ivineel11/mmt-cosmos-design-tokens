@@ -222,14 +222,17 @@ function Ramp({ name, steps }: { name: string; steps: FlatToken[] }) {
         onClose={() => pin(null)}
       >
         {token && (
-          <div className="cg-role-copy">
-            <div className="cg-colour-value">
+          <div className="cg-role-copy mbs-site-lg pbs-site-md border-bs border-bs-site-border">
+            <div className="cg-colour-value flex items-center gap-site-sm">
               <i style={{ background: String(token.value) }} />
               <span>Primitive</span>
               <code>{String(token.value)}</code>
               <CopyValue key={token.path} value={String(token.value)} />
             </div>
-            <a className="cg-view-token" href={"#token/" + token.path}>
+            <a
+              className="cg-view-token inline-flex items-center gap-1.5 text-site-accent font-[540] py-site-xs px-0"
+              href={"#token/" + token.path}
+            >
               View token <ArrowUpRight size={16} aria-hidden />
             </a>
           </div>
@@ -249,8 +252,8 @@ export const Palettes = memo(function Palettes({
   const destination = useRef("");
   return (
     <>
-      <div className="cg-palettes">
-        <div className="cg-palette-head">
+      <div className="cg-palettes py-[clamp(2.5rem,4vw,5rem)] px-site-gutter @container">
+        <div className="cg-palette-head flex items-center justify-between gap-site-md flex-wrap mb-3.5">
           <div>
             <h2 id="cg-palettes" tabIndex={-1}>
               Palettes

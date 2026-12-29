@@ -1,8 +1,17 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import { NAV } from "@/lib/nav";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "./ui/dropdown-menu";
+import { SearchField } from "./ui/input";
 
-/** Below the sidebar breakpoint, search and section jumping move to the top. */
 export function MobileNav({
   query,
   onQueryChange,
@@ -10,56 +19,44 @@ export function MobileNav({
   query: string;
   onQueryChange: (value: string) => void;
 }) {
+  function link(item: { id: string; label: string }) {
+    return (
+      <DropdownMenuItem key={item.id} asChild>
+        <a href={"#" + item.id}>{item.label}</a>
+      </DropdownMenuItem>
+    );
+  }
   return (
-    <div
-      className="sticky top-0 z-20 flex gap-2 border-b px-4 py-3 backdrop-blur lg:hidden"
-      style={{
-        borderColor: "var(--color-border)",
-        background: "color-mix(in srgb, var(--color-canvas) 88%, transparent)",
-      }}
-    >
-      <input
-        type="search"
+    <div className="sticky top-0 z-20 flex gap-site-xs border-b border-site-border bg-site-canvas/88 px-site-md py-site-sm backdrop-blur lg:hidden">
+      <SearchField
         value={query}
         onChange={(event) => onQueryChange(event.target.value)}
         placeholder="Search tokens…"
         aria-label="Search tokens"
-        className="min-w-0 flex-1 rounded-lg border px-3 py-2 text-sm outline-none"
-        style={{
-          borderColor: "var(--color-border)",
-          background: "var(--color-surface-secondary)",
-        }}
+        className="flex-1"
       />
-      <select
-        aria-label="Jump to section"
-        defaultValue=""
-        onChange={(event) => {
-          const id = event.target.value;
-          if (id) document.getElementById(id)?.scrollIntoView({ block: "start" });
-        }}
-        className="rounded-lg border px-2 py-2 text-sm"
-        style={{
-          borderColor: "var(--color-border)",
-          background: "var(--color-surface-secondary)",
-        }}
-      >
-        <option value="">Jump to…</option>
-        {NAV.map((group) =>
-          group.items ? (
-            <optgroup key={group.label} label={group.label}>
-              {group.items.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.label}
-                </option>
-              ))}
-            </optgroup>
-          ) : (
-            <option key={group.id} value={group.id}>
-              {group.label}
-            </option>
-          ),
-        )}
-      </select>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          aria-label="Jump to section"
+          className="flex h-11 items-center gap-2 px-3 text-sm font-semibold"
+        >
+          Jump to <ChevronDown size={16} aria-hidden />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          {NAV.map((group) =>
+            group.items ? (
+              <DropdownMenuGroup key={group.label}>
+                <DropdownMenuLabel className="px-3 pt-4 pb-2 text-xs font-bold text-site-secondary">
+                  {group.label}
+                </DropdownMenuLabel>
+                {group.items.map(link)}
+              </DropdownMenuGroup>
+            ) : (
+              link({ id: group.id!, label: group.label })
+            ),
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
     </div>
   );
 }

@@ -9,7 +9,9 @@ export const metadata = {
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <div className={`cx ${GeistSans.variable} ${GeistMono.variable}`}>
+    <div
+      className={`cx tracking-[-0.018em] text-(--black) ${GeistSans.variable} ${GeistMono.variable}`}
+    >
       {children}
     </div>
   );

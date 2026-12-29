@@ -52,18 +52,23 @@ export function TokenGroup({
         >
           <span>{title}</span>
           {strip && (
-            <span className="cg-token-strip" aria-hidden>
+            <span
+              className="cg-token-strip flex w-28 min-w-0 h-4 rounded-site-sm overflow-hidden border border-site-fine"
+              aria-hidden
+            >
               {tokens.map((t) => (
                 <i key={t.path} style={{ background: String(t.value) }} />
               ))}
             </span>
           )}
-          <span className="cg-token-count">{tokens.length}</span>
+          <span className="cg-token-count text-site-secondary font-site-mono text-site-sm font-normal leading-[1.5] tabular-nums">
+            {tokens.length}
+          </span>
           <ChevronDown size={16} aria-hidden />
         </button>
       </h3>
       {open && (
-        <div className="cg-subgroup-rows">
+        <div className="cg-subgroup-rows ps-[clamp(0.5rem,2cqi,2rem)]">
           {tokens.slice(0, limit).map(renderToken)}
           {limit < tokens.length && (
             <button

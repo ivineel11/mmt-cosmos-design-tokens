@@ -32,8 +32,8 @@ export function Intro() {
   return (
     <div className="cg-intro">
       <div className="cg-story">
-        <div className="cg-statement">
-          <h2>
+        <div className="cg-statement text-(--color-azure-200) bg-(--color-azure-950) py-[clamp(5rem,10vw,11rem)] px-[calc(4vw_+_var(--cg-rail))]">
+          <h2 className="text-[clamp(2.375rem,5.7vw,6.5rem)] leading-[1.12] font-[620] max-w-[24ch] text-balance">
             {[
               "From",
               "the",
@@ -101,25 +101,32 @@ export function Intro() {
           </h2>
         </div>
       </div>
-      <div className="cg-panels" id="cg-index" tabIndex={-1}>
+      <div
+        className="cg-panels grid grid-cols-2 gap-2.5 p-2.5 scroll-mt-site-header overflow-clip"
+        id="cg-index"
+        tabIndex={-1}
+      >
         {chapters.map(([key, description, background, ink]) => (
           <a
             key={key}
             href={"#" + key}
-            className="cg-cell"
+            className="cg-cell p-[clamp(1.6rem,3.5vw,4rem)] grid gap-8 overflow-hidden"
             style={{
               backgroundColor: background,
               color: ink,
             }}
           >
-            <h2>
+            <h2 className="font-[580] text-[clamp(2rem,3.45vw,4rem)] leading-[1.05] flex justify-between items-center gap-[0.4rem]">
               {key}
               <ArrowUpRight />
             </h2>
-            <div className="cg-art" aria-hidden="true">
+            <div
+              className="cg-art h-[clamp(10rem,18vw,18rem)] grid grid-rows-[100%] place-items-center"
+              aria-hidden="true"
+            >
               <ChapterArt chapter={key} />
             </div>
-            <p>{description}</p>
+            <p className="text-[clamp(1rem,1.3vw,1.5rem)]">{description}</p>
           </a>
         ))}
       </div>

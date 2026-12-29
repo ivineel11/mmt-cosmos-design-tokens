@@ -1,7 +1,6 @@
-.altitude {
-  color: var(--color-neutral-0);
-  container-type: inline-size;
-}
+@reference "tailwindcss";
+@reference "../../site-theme.css";
+
 .altitude-scene {
   position: relative;
   isolation: isolate;
@@ -30,64 +29,34 @@
   opacity: 1;
 }
 .altitude-title {
-  position: absolute;
   inset: 0 0 47%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1.2cqi;
-  padding-top: 1.4cqi;
-  text-align: center;
 }
 .altitude-title h1 {
-  font-weight: 565;
-  font-size: 15cqi;
-  line-height: 0.97;
+  @apply font-[565] text-[15cqi] leading-[0.97];
 }
 .altitude-title p {
-  font-size: clamp(1.125rem, 1.65cqi, 1.875rem);
-  font-weight: 480;
-  line-height: 1.26;
-  padding-inline: 1.25rem;
-  text-wrap: balance;
+  @apply text-[clamp(1.125rem,1.65cqi,1.875rem)] font-[480] leading-[1.26] px-site-lg text-balance;
 }
 .altitude-tools {
-  position: absolute;
+  @apply absolute flex justify-between items-center pt-24 px-site-rail pb-[clamp(1.75rem,3cqi,3.5rem)];
   inset: auto 0 0;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 6rem var(--cg-rail) clamp(1.75rem, 3cqi, 3.5rem);
   background: linear-gradient(
     transparent,
     color-mix(in srgb, var(--color-neutral-950) 72%, transparent)
   );
 }
 .altitude-tools .cg-explore {
-  color: inherit;
+  @apply text-inherit;
 }
 .altitude-switch {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.25rem;
-  border-radius: 3rem;
+  @apply flex items-center gap-site-2xs p-site-2xs rounded-[3rem];
   background: color-mix(in srgb, var(--color-neutral-950) 72%, transparent);
 }
 .altitude-switch button {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-  padding-inline: 0.9rem;
-  min-height: 2.5rem;
-  font-weight: 540;
-  line-height: 1;
-  border-radius: 2rem;
+  @apply flex gap-site-xs items-center px-[0.9rem] min-h-10 font-[540] leading-none rounded-[2rem];
 }
 .altitude-switch button[aria-pressed="true"] {
-  background: var(--color-neutral-0);
-  color: var(--color-neutral-950);
+  @apply bg-(--color-neutral-0) text-(--color-neutral-950);
 }
 .altitude-switch button:hover:not([aria-pressed="true"]) {
   background: color-mix(in srgb, currentColor 18%, transparent);
@@ -95,34 +64,22 @@
 .altitude-tools button:focus-visible {
   outline: 2px solid var(--color-neutral-0) !important;
 }
-.altitude-stops {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-}
 .altitude-stops button {
-  display: grid;
-  position: relative;
-  gap: 0.25rem;
-  text-align: left;
-  padding: 1.5rem 1.8cqi;
-  line-height: 1.35;
-  font-size: clamp(0.875rem, 1.2cqi, 1.375rem);
-  font-weight: 530;
+  @apply grid relative gap-site-2xs text-left py-site-xl px-[1.8cqi] leading-[1.35] text-[clamp(0.875rem,1.2cqi,1.375rem)] font-[530];
 }
 .altitude-stops code {
   font: 450 0.85em var(--font-geist-mono);
 }
 .altitude-stops svg {
-  position: absolute;
+  @apply absolute opacity-0;
   inset: auto 1.1em 1.35em auto;
-  opacity: 0;
   transform: translateY(-0.35rem);
   transition:
     opacity 0.18s ease,
     transform 0.2s var(--cg-ease);
 }
 .altitude-stops button:is(:hover, :focus-visible) svg {
-  opacity: 1;
+  @apply opacity-100;
   transform: none;
 }
 .altitude-stops button:focus-visible {
@@ -131,16 +88,16 @@
 }
 @container (max-width: 60rem) {
   .altitude-title {
-    gap: 1.3rem;
+    @apply gap-[1.3rem];
   }
   .altitude-title h1 {
-    font-size: 19cqi;
+    @apply text-[19cqi];
   }
   .altitude-stops {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    @apply grid-cols-3;
   }
   .altitude-stops button {
-    padding: 1.1rem 3cqi;
+    @apply py-[1.1rem] px-[3cqi];
   }
 }
 @container (max-width: 40rem) {
@@ -152,27 +109,23 @@
     background-position: 83% center;
   }
   .altitude-title h1 {
-    font-size: 22cqi;
+    @apply text-[22cqi];
   }
   .altitude-title p {
-    max-width: 23rem;
+    @apply max-w-92;
   }
   .altitude-switch button {
-    width: 2.6rem;
-    justify-content: center;
-    padding: 0;
+    @apply w-[2.6rem] justify-center p-0;
   }
   .altitude-switch span,
   .altitude-stops svg {
-    display: none;
+    @apply hidden;
   }
   .altitude-stops button {
-    padding: 0.875rem 0.65rem;
-    font-size: 0.85rem;
+    @apply py-3.5 px-[0.65rem] text-[0.85rem];
   }
   .altitude-stops span {
-    max-width: 100%;
-    overflow-wrap: anywhere;
+    @apply max-w-full wrap-anywhere;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

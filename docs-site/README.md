@@ -11,6 +11,17 @@ npm run build    # static export in out/
 
 `npm run build:tokens` in the repo root must have been run at least once so that `../dist/web/tokens.css` exists.
 
+## Motion Lab
+
+Open [Cosmos Motion Lab](http://localhost:3000/cosmos/motion-lab) after starting the docs site. The lab uses the shared Button, Switch, Segmented Control and Menu. The experimental styles and DialKit inspector are local to this route.
+
+1. Try the instant reference and Version A. Choose **Add version** to duplicate A, then select a version above its preview to edit its name, timing or curve. Switch brands to compare the same settings.
+2. Play a cycle, pause and scrub the graph. Early and late reversals use 30% and 70% of the longest entry time so every version receives the same input together. Playback speed only affects replay. The Menu replay uses a noninteractive copy of the panel to keep focus on the timeline.
+3. Try **Drag & release** on Segmented control. Only the landing can bounce. Reduced motion keeps the thumb under the pointer and settles instantly. The device setting takes priority.
+4. **Save preset** keeps a named comparison in this browser. **Export** downloads the current comparison as versioned JSON. **Import** opens it as a draft on another device. Neither action edits shared tokens.
+
+Run `npm run test:unit` and `npm run test:concepts -- motion-lab.spec.ts` from this directory.
+
 ## Cosmos guide
 
 The [Cosmos homepage](http://localhost:3000/cosmos) opens with the Immersive reel. Select Colours in the header or use Explore Cosmos and choose the Colours card to open the [Colours guide](http://localhost:3000/cosmos#Colours).
@@ -69,11 +80,25 @@ All seven directions share the guide and support reduced motion. [Compare the ty
 
 The Colour tokens reference groups primitives by palette, semantic colours by role and component colours by component name. Select a token to open its details in a floating panel on the right. You can follow its reference or copy the code for your selected platform. The tier tabs stay pinned with search and the platform picker while scrolling. Switching tabs keeps both settings and shows the match count for each tier. Expressive colours have their own semantic subgroup. Phone input includes the country-specific input colours. Search opens matching subgroups, and long subgroups have their own Show more button.
 
+## Website theme and product previews
+
+[The website theme](app/site-theme.css) maps Cosmos primitives to the documentation palette and defines the guide’s typography, spacing and motion. It loads after the generated product CSS in [globals.css](app/globals.css). Tailwind’s `@theme inline` lets utilities read the local theme, including a light or dark selection inside a page.
+
+Use Tailwind utilities in the markup for website layout, type, colours and interaction states. For example, `bg-site-canvas`, `text-site-primary`, `border-site-border` and `gap-site-md` follow the local website theme. The standalone sizes such as `text-site-sm` inherit line height and weight. Use `text-site-body` for the complete body style. The `site-mobile:` and `site-small:` variants include the existing 48rem and 23rem breakpoints.
+
+Use `@apply` for styles shared across Radix slots, nested elements or exact container queries. Separately imported route stylesheets reference Tailwind and [site-theme.css](app/site-theme.css) with `@reference` so they can use the same utilities without emitting the theme again. Keep custom CSS for artwork, graph geometry, animation timelines, accessibility fallbacks and product specimens. Keep the reduced-motion rules alongside the effects they control.
+
+Each playground sets `data-brand` on the product preview. Use the shared Storybook component there. Its generated tokens control the product typeface, weights, colours, dimensions and interaction states. Keep the inspector, navigation and code examples in the website theme. Brand changes also update the token table and references. **Copy link** includes the selected brand and changed settings. **Reset** restores MakeMyTrip and the original settings.
+
 ## Component guide
 
 Open [All components](http://localhost:3000/cosmos#Components) for the live examples. The guide uses [Timeless Sans](https://timeless.co/type) for documentation, Geist Mono for token identifiers and Lato for MakeMyTrip product examples. The dev and production builds embed Timeless Sans in a generated stylesheet. They use the local `public/fonts/TimelessSansVF.woff2` when present or fetch the matching 1.094 webfont from the publisher and verify its SHA-256 checksum. Keep the font and generated stylesheet out of Git. The guide renders in the system sans until the stylesheet loads, including when the request fails. The [colour guide](http://localhost:3000/cosmos#Colours) supports pointer previews, touch selection and keyboard navigation across ramps. The phone picker uses the [flag-icons artwork](public/flag-icons-license.txt).
 
-To add a playground, put its title and lead in `app/cosmos/directory.ts` and register the shared component under the same key in `app/cosmos/examples.tsx`. The key supplies the URL fragment and token prefix. Set `family` in the directory when the component shares another prefix. Each select defaults to its first option. Supply a note for every choice of the designated variant control. The copy action serializes only declared control values and omits text entered into the product example.
+The site controls live in `components/ui/`. Use the shadcn Navigation Menu for the header and drawer, Dropdown Menu for section jumps, GuideSelect for single choices, SearchInput for inline filters and Command for search results. Keep the playground demos on the shared product components. Menus inherit the selected theme and respect reduced motion.
+
+The grid and list share an alphabetical index. The URL keeps the search term and view. To add a playground, put its title and lead in `app/cosmos/directory.ts`, register the shared component under the same key in `app/cosmos/examples.tsx` and add its illustration in `app/cosmos/ComponentArt.tsx` on the shared 384 × 216 canvas. The key supplies the URL fragment and token prefix. Set `family` in the directory when the component shares another prefix. Each select defaults to its first option. Supply a note for every choice of the designated variant control.
+
+The [Button playground](http://localhost:3000/cosmos#button) uses `buttonSettings.ts` to map the controls to both the shared component and its React snippet. Keep simulated browser states out of the snippet. Copy link saves the brand and changed properties, including the custom Button label. Text entered inside a live example such as Input stays private.
 
 The live previews use the product colours. The contrast review found text pairs below 4.5:1 in Button, Menu, Segmented control and Tooltip (3.52:1) and Chip (3.30:1). Review these pairs with the component and brand owners before changing the shared tokens. Keep documentation text styles out of the examples so they show the shipped colours.
 
@@ -163,7 +188,7 @@ Lato has two sets of vertical metrics. Android WebView selects the one with a hi
 
 After replacing a Lato source, run `uv run --with 'fonttools[woff]==4.65.0' docs-site/scripts/build-reel-font.py` from the repository root. Review the reel, the Bold ribbon and the letter’s control points in [latoCurve.ts](app/cosmos/latoCurve.ts) alongside the screenshots.
 
-Only the root reference and the Goibibo typography specimen request Rubik 400/600/700 through `components/RubikFont.tsx`. The specimen falls back to the system sans when Google Fonts is offline.
+[Rubik](app/rubik.css) uses the variable font files pinned in Storybook under the [SIL Open Font License](public/fonts/rubik-OFL.txt). The browser requests each subset on demand. Keep the family name `Rubik` from the product tokens and the Fontsource Unicode ranges when updating the files. The rupee sign uses Latin Extended.
 
 ## Shared with Storybook
 

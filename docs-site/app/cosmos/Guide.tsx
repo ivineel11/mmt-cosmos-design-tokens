@@ -1,4 +1,9 @@
 "use client";
+import { CommandDialog } from "@/components/ui/command";
+import {
+  NavigationMenu,
+  NavigationMenuLink,
+} from "@/components/ui/navigation-menu";
 import {
   lazy,
   useSyncExternalStore,
@@ -17,12 +22,13 @@ import {
   Moon,
   Menu,
   Search,
+  ChevronLeft,
   ChevronRight,
   X,
 } from "lucide-react";
 import type { BrandData, FlatToken, Platform } from "@/lib/types";
 import coverData from "@/data/cosmos/cover.json";
-import { directory } from "./directory";
+import { directory, type ComponentName } from "./directory";
 import { matches } from "./matchToken";
 import { Cover, FoundationHero, introductions, tokenHeading } from "./Cover";
 import { Intro } from "./Introduction";
@@ -32,12 +38,13 @@ const ColourChapter = lazy(() => import("./ColourChapter"));
 const TypographyChapter = lazy(() => import("./TypographyGuide"));
 const TokensGuide = lazy(() => import("./TokensGuide"));
 const TokenExplorer = lazy(() => import("./TokenExplorer"));
+const ComponentIndex = lazy(() => import("./ComponentIndex"));
 const TokenResults = lazy(() => import("./TokenResults"));
 const Playground = lazy(() =>
   import("./Playground").then(({ Playground }) => ({ default: Playground })),
 );
 
-const components = Object.keys(directory).sort((a, b) =>
+const components = (Object.keys(directory) as ComponentName[]).sort((a, b) =>
   directory[a].title.localeCompare(directory[b].title),
 );
 const foundations: Record<string, [ReactNode, string]> = {
@@ -102,7 +109,11 @@ const previewNavigation = guideNavigation(false);
 
 function subscribeToHash(notify: () => void) {
   window.addEventListener("hashchange", notify);
-  return () => window.removeEventListener("hashchange", notify);
+  window.addEventListener("cosmos:filter", notify);
+  return () => {
+    window.removeEventListener("hashchange", notify);
+    window.removeEventListener("cosmos:filter", notify);
+  };
 }
 
 function readMode() {
@@ -140,14 +151,16 @@ export default function Guide({
   startPage = "Introduction",
   typographyCover,
   tokensCover,
+  tokensOverview = false,
 }: {
   lab?: boolean;
   Hero?: typeof Cover;
   startPage?: "Introduction" | "Typography" | "Tokens";
   typographyCover?: ReactNode;
   tokensCover?: ReactNode;
+  tokensOverview?: boolean;
 }) {
-  const hasTokensHero = !!tokensCover;
+  const hasTokensHero = tokensOverview || !!tokensCover;
   const hasOverview = hasTokensHero && startPage === "Introduction";
   const { groups, pages, title, explorer } = hasOverview
     ? mainNavigation
@@ -176,12 +189,13 @@ export default function Guide({
   const focused = slug.startsWith("token/") ? slug.slice(6) : "";
   const exploring = hasOverview && (slug === explorer || !!focused);
   // Keep the list mounted while the inspector follows token references.
-  const articleKey = exploring ? explorer : hash;
+  const articleKey = exploring ? explorer : slug === "Components" ? slug : hash;
+  const [indexLink, setIndexLink] = useState("#Components");
   const [mode, setMode] = useState<string>();
   const [menu, open] = useState(false);
   const [query, search] = useState("");
   const [catalog, setCatalog] = useState<FlatToken[] | null>();
-  const pendingSearch = useRef<string | null>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
   const main = useRef<HTMLElement>(null);
   const navigation = useRef<HTMLElement>(null);
   const previousHash = useRef<string | undefined>(undefined);
@@ -207,15 +221,26 @@ export default function Guide({
       if (
         previousHash.current !== undefined &&
         previousHash.current !== articleKey
-      )
-        focusHeading(article);
+      ) {
+        const previous = previousHash.current.split("?")[0];
+        const target =
+          articleKey === "Components" && Object.hasOwn(directory, previous)
+            ? article.querySelector<HTMLAnchorElement>(
+                `.cg-list a[href="#${previous}"]`,
+              )
+            : null;
+        if (target) {
+          target.focus({ preventScroll: true });
+          requestAnimationFrame(() =>
+            target.scrollIntoView({ block: "nearest", behavior: "instant" }),
+          );
+        } else focusHeading(article);
+      }
       previousHash.current = articleKey;
     },
     [articleKey, fragment],
   );
-  const dialog = useRef<HTMLDialogElement>(null);
   const menuTrigger = useRef<HTMLButtonElement>(null);
-  const field = useRef<HTMLInputElement>(null);
   const current = pages.includes(slug)
     ? slug
     : focused
@@ -227,14 +252,16 @@ export default function Guide({
   const colours = current === "Colours";
   const typography = current === "Typography";
   const tokens = current === "Tokens" && !focused && hasTokensHero;
-  const cover = intro || colours || typography || tokens || exploring;
+  const componentPage = current === "Components" || !!directory[current];
+  const cover =
+    intro || colours || typography || tokens || exploring || componentPage;
   const lead =
     directory[current]?.lead ??
     foundations[current]?.[0] ??
     (brand
       ? "See how " + brand + " maps shared brand roles to its own palette."
       : current === "Components"
-        ? "Try each component, compare variants and inspect the tokens behind them."
+        ? "Choose a component to try its variants, see when to use it and inspect its tokens."
         : "Inspect a token to see its role, references and platform values.");
   const dismissMenu = useCallback(() => {
     open(false);
@@ -243,8 +270,7 @@ export default function Guide({
   const show = useCallback(() => {
     if (menuTrigger.current?.getAttribute("aria-expanded") === "true")
       dismissMenu();
-    dialog.current?.showModal();
-    field.current?.focus();
+    setSearchOpen(true);
     // Chapter links work immediately, even if the token index fails to load.
     import("./catalog").then(
       ({ all }) => setCatalog(all),
@@ -256,7 +282,8 @@ export default function Guide({
     function update() {
       setPreviewHash(undefined);
       open(false);
-      dialog.current?.close();
+      setSearchOpen(false);
+      search("");
     }
     function shortcut(e: KeyboardEvent) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -281,19 +308,47 @@ export default function Guide({
   useLayoutEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [articleKey]);
-  useLayoutEffect(() => {
-    document.title = intro
-      ? "Cosmos · MakeMyTrip"
-      : (focused || title(current)) + " · Cosmos";
-  }, [hash, current, focused, intro, title]);
+
+  const pageTitle = intro
+    ? "Cosmos · MakeMyTrip"
+    : (focused || title(current)) + " · Cosmos";
+  useEffect(() => {
+    if (!ready) return;
+    // Next can restore its route metadata after a lazy chapter has mounted.
+    // The hash router owns the title only while the guide is on screen.
+    function syncTitle() {
+      if (document.title !== pageTitle) document.title = pageTitle;
+    }
+    syncTitle();
+    const observer = new MutationObserver(syncTitle);
+    observer.observe(document.head, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
+    return () => observer.disconnect();
+  }, [pageTitle, ready]);
 
   useLayoutEffect(() => {
     if (cover && !menu) return;
     const link =
       navigation.current?.querySelector<HTMLElement>("a[aria-current]");
     if (menu) link?.focus({ preventScroll: true });
-    if (link && link.offsetHeight)
+    if (link && link.offsetHeight) {
+      // When the drawer needs to scroll, start at the current group heading.
+      // Long groups can still scroll further to reveal the focused link.
+      const drawer = cover && link.closest("nav");
+      if (drawer) {
+        const item = link.getBoundingClientRect();
+        const bounds = drawer.getBoundingClientRect();
+        if (item.top < bounds.top || item.bottom > bounds.bottom)
+          link
+            .closest("section")
+            ?.querySelector("h2")
+            ?.scrollIntoView({ block: "start", behavior: "instant" });
+      }
       link.scrollIntoView({ block: "nearest", behavior: "instant" });
+    }
     if (cover || !menu) return;
     // Switching to the permanent sidebar must re-enable the article.
     const narrow = matchMedia("(max-width: 48rem)");
@@ -304,22 +359,43 @@ export default function Guide({
     return () => narrow.removeEventListener("change", resize);
   }, [current, menu, cover]);
 
+  const term = query.trim().toLowerCase();
   const hits = pages
-    .filter((k) => title(k).toLowerCase().includes(query.trim().toLowerCase()))
+    .filter((k) => title(k).toLowerCase().includes(term))
     .map((k) => [k, title(k)]);
-  if (query.trim() && catalog)
+  if (term && catalog && hits.length < 18) {
+    // Prefer token names to incidental mentions in descriptions or aliases.
+    const byName: string[] = [];
+    const related: string[] = [];
+    const remaining = 18 - hits.length;
+    for (const t of catalog) {
+      if (byName.length >= remaining) break;
+      const path = t.path.toLowerCase();
+      if (path.startsWith(term)) byName.push(t.path);
+      else if (path.includes(term)) related.push(t.path);
+    }
+    for (const path of [...byName, ...related].slice(0, remaining))
+      hits.push(["token/" + path, path]);
     for (const t of catalog) {
       if (hits.length >= 18) break;
-      if (matches(t, query)) hits.push(["token/" + t.path, t.path]);
+      if (!t.path.toLowerCase().includes(term) && matches(t, term))
+        hits.push(["token/" + t.path, t.path]);
     }
+  }
 
-  const firstHit = useRef<HTMLAnchorElement>(null);
-  useEffect(() => {
-    if (catalog === undefined || pendingSearch.current !== query) return;
-    pendingSearch.current = null;
-    if (dialog.current?.open) firstHit.current?.click();
-  }, [catalog, query]);
-
+  // The loading state and resolved chapter share the same typography.
+  const titleClass =
+    "cg-title border-b border-b-site-border px-12 pt-10 pb-8 site-mobile:p-site-xl";
+  const heading = (
+    <>
+      <h1 className="text-[clamp(2.5rem,4vw,4rem)] leading-[1.04] font-[660] site-mobile:text-[2.25rem] site-small:text-[2rem]">
+        {focused || title(current)}
+      </h1>
+      <p className="mt-4.5 max-w-[42ch] text-site-2xl leading-[1.36] text-site-secondary site-mobile:text-site-xl">
+        {lead}
+      </p>
+    </>
+  );
   const article = (
     <main
       ref={attachArticle}
@@ -337,10 +413,17 @@ export default function Guide({
       {intro && <Intro />}
       {typography && (typographyCover ?? <FoundationHero topic="Typography" />)}
       {tokens && tokensCover}
-      {!cover && (
-        <div className="cg-title">
-          <h1>{focused || title(current)}</h1>
-          <p>{lead}</p>
+      {(!cover || componentPage) && (
+        <div className={titleClass}>
+          {directory[current] && (
+            <a
+              className="cg-back mb-site-xs inline-flex min-h-11 items-center gap-site-2xs text-site-secondary"
+              href={indexLink}
+            >
+              <ChevronLeft size={16} aria-hidden /> All components
+            </a>
+          )}
+          {heading}
           {directory[current] && (
             <div className="cg-jump" role="group" aria-label="On this page">
               {["Playground", "Variants", "Usage", "Tokens"].map((label) => (
@@ -375,39 +458,39 @@ export default function Guide({
       ) : exploring ? (
         <TokenExplorer focused={focused} config={config} {...platformProps} />
       ) : current === "Components" ? (
-        <div className="cg-list">
-          {components.map((k) => (
-            <a href={"#" + k} key={k}>
-              <span>
-                <strong>{labels(k)}</strong>
-                <small>{directory[k].lead}</small>
-              </span>
-              <ChevronRight size={16} />
-            </a>
-          ))}
-        </div>
+        <ComponentIndex
+          components={components}
+          config={config}
+          onVisit={setIndexLink}
+        />
       ) : (
         !intro && (
-          <div className="cg-data">
-            {directory[current] && (
-              <Playground topic={current} config={config} />
+          <div className="cg-data @container border-b border-b-site-border px-12 py-8 site-mobile:p-site-xl">
+            {directory[current] ? (
+              <Playground topic={current} config={config} {...platformProps} />
+            ) : (
+              <TokenResults
+                topic={current}
+                focused={focused}
+                prefixes={foundations[current]?.[1]}
+                {...platformProps}
+              />
             )}
-            <TokenResults
-              topic={current}
-              focused={focused}
-              prefixes={foundations[current]?.[1]}
-              {...platformProps}
-            />
           </div>
         )
       )}
       {!exploring && (
-        <footer>
+        <footer className="flex items-center justify-between px-12 py-9 text-site-secondary site-mobile:gap-site-md site-mobile:px-site-xl site-mobile:py-8">
           <span>Cosmos by MakeMyTrip</span>
           {next && (
-            <a href={"#" + next}>
+            <a
+              className="flex items-center gap-[0.6rem] text-right text-site-lg font-medium text-site-primary hover:underline"
+              href={"#" + next}
+            >
               <span>
-                <small>Next</small>
+                <small className="block text-site-md font-normal text-site-secondary">
+                  Next
+                </small>
                 {title(next)}
               </span>
               <ChevronRight size={20} />
@@ -418,12 +501,17 @@ export default function Guide({
     </main>
   );
   const theme = (
-    <div className="cg-mode" role="group" aria-label="Appearance">
+    <div
+      className="cg-mode site-segments flex w-24.5 items-center border border-site-fine text-site-secondary"
+      role="group"
+      aria-label="Appearance"
+    >
       {[Monitor, Sun, Moon].map((Icon, i) => {
         const name = ["system", "light", "dark"][i];
         return (
           <button
             key={name}
+            className="flex size-8 items-center justify-center aria-pressed:bg-site-surface aria-pressed:text-site-primary aria-pressed:shadow-site-key"
             title={labels(name) + " theme"}
             aria-pressed={(mode ?? initialMode) === name}
             onClick={() => {
@@ -443,7 +531,7 @@ export default function Guide({
   );
   return (
     <div
-      className="cg-surface"
+      className="cg-surface min-h-dvh bg-site-canvas text-site-primary"
       data-mode={mode ?? initialMode}
       onKeyDownCapture={(event) => {
         if (!event.currentTarget.dataset.input)
@@ -454,8 +542,9 @@ export default function Guide({
       }}
     >
       <div
-        className="cg-frame"
+        className="cg-frame mx-auto min-h-dvh max-w-(--cg-width)"
         data-cover={cover}
+        data-components={componentPage ? current : undefined}
         data-explorer={exploring || undefined}
       >
         {/* Let :target select the requested introduction before hydration.
@@ -464,7 +553,7 @@ export default function Guide({
           <span key={topic} className="cg-fragment" id={topic} hidden />
         ))}
         <button
-          className="cg-skip"
+          className="cg-skip fixed top-site-xs left-site-xs z-6 py-site-sm px-site-md bg-site-canvas text-site-primary rounded-site-md"
           hidden={menu}
           onClick={() => {
             window.scrollTo({ top: 0, behavior: "instant" });
@@ -473,41 +562,61 @@ export default function Guide({
         >
           Skip to content
         </button>
-        <header>
-          <a href="#Introduction" onClick={() => open(false)}>
+        <header className="sticky top-0 z-3 grid h-site-header grid-cols-[var(--cg-sidebar)_minmax(0,1fr)] border-b border-b-site-border bg-site-canvas site-mobile:grid-cols-[minmax(0,1fr)_auto]">
+          <a
+            className="flex items-center gap-[0.35rem] border-x border-site-border px-site-md font-site text-[1.0625rem] leading-6 font-[680] tracking-normal whitespace-nowrap site-mobile:text-site-lg site-small:px-[0.6rem] site-small:text-site-base [&_svg]:mr-site-2xs [&_svg]:text-site-accent"
+            href="#Introduction"
+            onClick={() => open(false)}
+          >
             <SymbolMark />
             Cosmos
           </a>
-          <div className="cg-tools">
+          <div className="cg-tools flex items-center justify-between border-r border-r-site-border px-site-md site-mobile:gap-site-sm site-mobile:px-3.5 site-small:gap-site-2xs site-small:px-site-xs">
             {cover && (
-              <div className="cg-topics">
+              <NavigationMenu
+                className="cg-topics flex gap-[clamp(1.25rem,2.3vw,3rem)] mr-site-xl text-site-lg font-[510]"
+                aria-label="Guides"
+              >
                 {["Colours", "Typography", "Tokens", "Components"].map((k) => (
-                  <a
+                  <NavigationMenuLink
                     key={k}
+                    className="flex min-h-11 items-center hover:text-site-accent aria-[current=page]:text-site-accent"
                     href={"#" + k}
                     aria-current={
-                      k === current || (exploring && k === "Tokens")
+                      k === current ||
+                      (exploring && k === "Tokens") ||
+                      (componentPage && k === "Components")
                         ? "page"
                         : undefined
                     }
                   >
                     {k}
-                  </a>
+                  </NavigationMenuLink>
                 ))}
-              </div>
+              </NavigationMenu>
             )}
             <button
-              className="cg-search"
+              className="cg-search flex h-9 w-55 items-center gap-site-xs rounded-site-field border border-site-control-border bg-site-control px-site-xs text-site-secondary shadow-site-field hover:border-site-control-hover focus-visible:shadow-site-focus site-mobile:grid site-mobile:size-8 site-mobile:place-items-center site-mobile:justify-center site-mobile:rounded-[50%] site-mobile:p-0"
               aria-labelledby="guide-search-label guide-search-shortcut"
               onClick={show}
             >
               <Search size={16} />
-              <span id="guide-search-label">Search Cosmos</span>
-              <kbd id="guide-search-shortcut">⌘ K</kbd>
+              <span
+                className="mr-auto site-mobile:hidden"
+                id="guide-search-label"
+              >
+                Search Cosmos
+              </span>
+              <kbd
+                className="site-mobile:hidden shadow-site-key font-site text-site-xs font-normal leading-4 bg-site-surface rounded-site-sm py-[0.07rem] px-[0.3rem]"
+                id="guide-search-shortcut"
+              >
+                ⌘ K
+              </kbd>
             </button>
             {theme}
             <button
-              className="cg-menu"
+              className="cg-menu hidden items-center justify-center site-mobile:grid site-mobile:size-8 site-mobile:place-items-center site-mobile:rounded-[50%]"
               ref={menuTrigger}
               title="Browse documentation"
               aria-controls="cg-navigation"
@@ -519,10 +628,10 @@ export default function Guide({
             </button>
           </div>
         </header>
-        <div className="cg-shell">
+        <div className="cg-shell grid min-h-[calc(100dvh-var(--cg-header))] grid-cols-[var(--cg-sidebar)_minmax(0,1fr)] site-mobile:block">
           {(cover || menu) && (
             <div
-              className="cg-scrim"
+              className="cg-scrim fixed inset-x-0 top-site-header bottom-0 z-2 bg-site-primary/24"
               hidden={!menu}
               aria-hidden="true"
               onClick={dismissMenu}
@@ -534,13 +643,20 @@ export default function Guide({
             inert={cover && !menu}
             className={menu ? "visible-menu" : ""}
           >
-            <nav aria-label="Documentation">
+            {theme}
+            <NavigationMenu aria-label="Documentation" orientation="vertical">
               {groups.map((g) => (
-                <section key={g.title}>
-                  <h2>{g.title}</h2>
+                <section
+                  key={g.title}
+                  className="not-first:mt-site-md not-first:border-t not-first:border-t-site-border not-first:pt-site-md"
+                >
+                  <h2 className="min-h-10 rounded-site-md px-site-sm py-2.5 text-site-sm font-[650] text-site-secondary">
+                    {g.title}
+                  </h2>
                   {g.keys.map((k) => (
-                    <a
+                    <NavigationMenuLink
                       key={k}
+                      className="mt-0.5 flex min-h-10 items-center gap-3.5 rounded-site-md px-site-sm py-2.5 text-site-primary hover:bg-site-picked"
                       onClick={() => {
                         open(false);
                         if (menu && k === hash)
@@ -550,19 +666,18 @@ export default function Guide({
                       aria-current={current === k ? "page" : undefined}
                     >
                       {g.title === "Brands" && (
-                        <span className="cg-brand">
+                        <span className="cg-brand grid place-items-center size-4 font-site text-[0.76rem] font-semibold leading-none bg-site-primary text-site-surface rounded-[50%]">
                           {k === "MakeMyTrip" ? "m" : k === "myBiz" ? "b" : "g"}
                         </span>
                       )}
                       {k === "Tokens" && hasOverview
                         ? "Tokens overview"
                         : title(k)}
-                    </a>
+                    </NavigationMenuLink>
                   ))}
                 </section>
               ))}
-            </nav>
-            {theme}
+            </NavigationMenu>
           </aside>
           {intro ? (
             article
@@ -578,10 +693,7 @@ export default function Guide({
                       }
                     />
                   ) : (
-                    <div className="cg-title">
-                      <h1>{focused || title(current)}</h1>
-                      <p>{lead}</p>
-                    </div>
+                    <div className={titleClass}>{heading}</div>
                   )}
                   <p className="cg-loading" role="status">
                     Loading {title(current)}…
@@ -594,65 +706,28 @@ export default function Guide({
           )}
         </div>
       </div>
-      <dialog
-        ref={dialog}
-        onClose={() => {
-          pendingSearch.current = null;
-          search("");
+      <CommandDialog
+        open={searchOpen}
+        onOpenChange={(next) => {
+          setSearchOpen(next);
+          if (!next) search("");
         }}
-        aria-label="Search documentation"
-      >
-        <div className="cg-row">
-          <Search size={18} />
-          <input
-            type="search"
-            ref={field}
-            value={query}
-            placeholder="Find a page, token or colour value"
-            aria-label="Search documentation"
-            onChange={(e) => {
-              pendingSearch.current = null;
-              search(e.target.value);
-            }}
-            onKeyDown={(e) => {
-              if (
-                e.key !== "Enter" ||
-                e.nativeEvent.isComposing ||
-                e.nativeEvent.keyCode === 229
-              )
-                return;
-              e.preventDefault();
-              if (firstHit.current) firstHit.current.click();
-              else if (catalog === undefined) pendingSearch.current = query;
-            }}
-          />
-          <button title="Close search" onClick={() => dialog.current?.close()}>
-            <X size={18} />
-          </button>
-        </div>
-        <div className="cg-hits">
-          {hits.map(([k, name], i) => (
-            <a
-              key={k}
-              ref={i === 0 ? firstHit : null}
-              href={"#" + k}
-              onClick={() => dialog.current?.close()}
-            >
-              {name}
-              <ChevronRight size={15} />
-            </a>
-          ))}
-          {query.trim() && catalog === undefined ? (
-            <p role="status">Searching tokens…</p>
-          ) : catalog === null ? (
-            <p role="status">
-              Token search is unavailable. Reopen search to retry.
-            </p>
-          ) : (
-            !hits.length && <p role="status">No matching pages or tokens.</p>
-          )}
-        </div>
-      </dialog>
+        title="Search documentation"
+        placeholder="Find a page, token or colour value"
+        query={query}
+        onQueryChange={search}
+        results={hits.map(([key, label]) => ({
+          href: "#" + key,
+          label,
+          token: key.startsWith("token/"),
+        }))}
+        loading={!!query.trim() && catalog === undefined}
+        error={
+          catalog === null
+            ? "Token search is unavailable. Reopen search to retry."
+            : undefined
+        }
+      />
     </div>
   );
 }

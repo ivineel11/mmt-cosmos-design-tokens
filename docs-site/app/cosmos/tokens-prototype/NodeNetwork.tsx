@@ -77,7 +77,7 @@ export function NodeNetwork({ layout, variant, material, paused }: Props) {
   const name = ring ? layout : layout + " " + material + "s";
   return (
     <div
-      className="tp-art tp-network"
+      className="tp-art tp-network absolute w-[49%] h-full text-site-primary select-none touch-pinch-zoom border-0 bg-transparent"
       ref={host}
       data-layout={layout}
       data-variant={variant}
