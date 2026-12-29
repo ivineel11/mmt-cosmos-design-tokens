@@ -33,7 +33,7 @@ export function Intro() {
     <div className="cg-intro">
       <div className="cg-story">
         <div className="cg-statement text-(--color-azure-200) bg-(--color-azure-950) py-[clamp(5rem,10vw,11rem)] px-[calc(4vw_+_var(--cg-rail))]">
-          <h2 className="text-[clamp(2.375rem,5.7vw,6.5rem)] leading-[1.12] font-[620] max-w-[24ch] text-balance">
+          <h2 className="text-[clamp(2.375rem,5.7vw,6.5rem)] leading-[1.12] font-semibold max-w-[24ch] text-balance">
             {[
               "From",
               "the",
@@ -116,7 +116,7 @@ export function Intro() {
               color: ink,
             }}
           >
-            <h2 className="font-[580] text-[clamp(2rem,3.45vw,4rem)] leading-[1.05] flex justify-between items-center gap-[0.4rem]">
+            <h2 className="font-semibold text-[clamp(2rem,3.45vw,4rem)] leading-[1.05] flex justify-between items-center gap-[0.4rem]">
               {key}
               <ArrowUpRight />
             </h2>

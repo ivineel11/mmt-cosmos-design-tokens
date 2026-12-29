@@ -126,7 +126,7 @@
   font-weight: 660;
 }
 .cg-measure code {
-  font-family: var(--font-geist-mono);
+  font-family: var(--font-mono);
 }
 .cg-measure:hover code,
 .cg-sample-nav a:hover,

@@ -1,6 +1,11 @@
 @reference "tailwindcss";
 @reference "../site-theme.css";
 
+:where(.cosmos-guide) :where(code, pre, samp) {
+  @apply font-site-mono;
+  font-variant-ligatures: none;
+}
+
 .cg-surface :is(button, select, summary):not(:disabled) {
   @apply cursor-pointer;
 }

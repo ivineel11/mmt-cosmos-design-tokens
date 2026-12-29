@@ -90,9 +90,15 @@ Use `@apply` for styles shared across Radix slots, nested elements or exact cont
 
 Each playground sets `data-brand` on the product preview. Use the shared Storybook component there. Its generated tokens control the product typeface, weights, colours, dimensions and interaction states. Keep the inspector, navigation and code examples in the website theme. Brand changes also update the token table and references. **Copy link** includes the selected brand and changed settings. **Reset** restores MakeMyTrip and the original settings.
 
+### Website typefaces
+
+On Apple devices the guide requests SF Pro and SF Mono through the local system font stacks in [site-theme.css](app/site-theme.css). Keep Apple font files out of the build. Other devices use Inter for documentation and Geist Mono for token names and code. The browser loads fonts on demand. Inter includes variable weight and optical sizing. See the [Inter](public/fonts/inter-OFL.txt) and [Geist](public/fonts/geist-OFL.txt) licences.
+
+Compare the [device default](http://localhost:3000/cosmos#Typography), [Inter](http://localhost:3000/cosmos/inter#Typography) and [Geist Sans](http://localhost:3000/cosmos/geist#Typography) on the same device. Both preview routes use Geist Mono throughout the guide and preserve the selected pair as you navigate. The product specimens and opening Lato animation keep their own fonts.
+
 ## Component guide
 
-Open [All components](http://localhost:3000/cosmos#Components) for the live examples. The guide uses [Timeless Sans](https://timeless.co/type) for documentation, Geist Mono for token identifiers and Lato for MakeMyTrip product examples. The dev and production builds embed Timeless Sans in a generated stylesheet. They use the local `public/fonts/TimelessSansVF.woff2` when present or fetch the matching 1.094 webfont from the publisher and verify its SHA-256 checksum. Keep the font and generated stylesheet out of Git. The guide renders in the system sans until the stylesheet loads, including when the request fails. The [colour guide](http://localhost:3000/cosmos#Colours) supports pointer previews, touch selection and keyboard navigation across ramps. The phone picker uses the [flag-icons artwork](public/flag-icons-license.txt).
+Open [All components](http://localhost:3000/cosmos#Components) for the live examples. The [colour guide](http://localhost:3000/cosmos#Colours) supports pointer previews, touch selection and keyboard navigation across ramps. The phone picker uses the [flag-icons artwork](public/flag-icons-license.txt).
 
 The site controls live in `components/ui/`. Use the shadcn Navigation Menu for the header and drawer, Dropdown Menu for section jumps, GuideSelect for single choices, SearchInput for inline filters and Command for search results. Keep the playground demos on the shared product components. Menus inherit the selected theme and respect reduced motion.
 
@@ -133,7 +139,7 @@ CI=true npm run test:concepts -- --workers=2 --grep-invert 'accessibility.spec.t
 - **Unit** — Read the expected and received values in the job log. Check the source tokens and selected brand before changing an expectation. The generated files in `data/` are overwritten on the next run.
 - **Browser** — CI retries a failed functional test or Axe scan once. Open the trace from `test-results/` or the downloaded GitHub artifact with `npx playwright show-trace path/to/trace.zip`. For a local interactive run, append `--debug` to a focused Playwright command.
 - **Accessibility** — The output lists the Axe rule ID, affected selectors and a suggested fix. Check the rendered element, correct the issue and rerun the audit. Automated scans cover the initial page states. Test keyboard navigation, focus order and screen reader announcements manually for changed interactions.
-- **Visual** — Compare the expected, actual and diff images. The tests wait for Timeless Sans, request reduced motion and disable animations during capture. A difference affecting more than 0.1% of pixels fails the comparison. If a font check times out, check the [font setup](#component-guide) and the server log before replacing screenshots.
+- **Visual** — Compare the expected, actual and diff images. The tests wait for fonts to settle, request reduced motion and disable animations during capture. A difference affecting more than 0.1% of pixels fails the comparison. Run `npm run test:concepts -- typefaces.spec.ts` to verify the [rendered typefaces](#website-typefaces) before replacing screenshots.
 
 ### Update screenshots after an intentional change
 

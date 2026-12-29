@@ -9,6 +9,8 @@ const directions = [
   "tags",
   "typography",
   "compare",
+  "inter",
+  "geist",
 ] as const;
 export const dynamicParams = false;
 

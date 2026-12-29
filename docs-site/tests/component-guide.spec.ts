@@ -67,7 +67,7 @@ test("Grid and list share the same sorted directory, filter and return link", as
   await expect(field).toHaveValue("button");
 });
 
-test("The view switchers keep the track and both options pill shaped", async ({
+test("View switchers have pill-shaped options and emphasise the selected view", async ({
   page,
 }) => {
   for (const [topic, label] of [
@@ -86,6 +86,14 @@ test("The view switchers keep the track and both options pill shaped", async ({
     for (const option of await group.getByRole("button").all()) {
       await expect(option).toHaveCSS("border-radius", radius);
     }
+    await expect(group.getByRole("button", { pressed: true })).toHaveCSS(
+      "font-weight",
+      "600",
+    );
+    await expect(group.getByRole("button", { pressed: false })).toHaveCSS(
+      "font-weight",
+      "500",
+    );
   }
 });
 

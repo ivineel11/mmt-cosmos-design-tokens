@@ -289,7 +289,7 @@ export default function Tags({ colours, tokens }: HeroProps) {
                   x="103"
                   y="269"
                   textAnchor="middle"
-                  fontFamily="var(--font-geist-mono)"
+                  fontFamily="var(--font-mono)"
                   fontWeight="510"
                   fontSize="17"
                 >

@@ -1,4 +1,3 @@
-import { GeistSans } from "geist/font/sans";
 import Lab from "./Lab";
 
 export const metadata = {
@@ -7,9 +6,5 @@ export const metadata = {
 };
 
 export default function MotionLabPage() {
-  return (
-    <div className={GeistSans.variable}>
-      <Lab />
-    </div>
-  );
+  return <Lab />;
 }

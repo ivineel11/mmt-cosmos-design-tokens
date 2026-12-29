@@ -13,13 +13,6 @@ for (const [device, viewport] of Object.entries({
           await expect(
             page.locator('main:not([aria-busy="true"]) h1'),
           ).toHaveText(topic === "Home" ? "Cosmos" : topic);
-          await page.waitForFunction(() =>
-            Array.from(document.fonts).some(
-              (font) =>
-                font.family.includes("Timeless Sans") &&
-                font.status === "loaded",
-            ),
-          );
           await expect(page.locator(".cg-surface")).toHaveCSS(
             "color-scheme",
             /light dark|dark light/,

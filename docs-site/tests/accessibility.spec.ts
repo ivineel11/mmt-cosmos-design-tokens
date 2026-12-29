@@ -16,13 +16,9 @@ for (const [topic, heading] of Object.entries({
     await expect(page.locator('main:not([aria-busy="true"]) h1')).toHaveText(
       heading,
     );
-    await page.waitForFunction(
-      () =>
-        document.fonts.check('16px "Timeless Sans"') &&
-        Array.from(document.fonts).some((font) =>
-          font.family.includes("Timeless Sans"),
-        ),
-    );
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+    });
     const { violations } = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
       .analyze();

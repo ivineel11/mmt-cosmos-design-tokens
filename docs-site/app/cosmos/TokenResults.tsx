@@ -110,6 +110,7 @@ export default memo(function TokenResults({
             <p>
               References{" "}
               <a
+                className="font-site-mono text-site-sm"
                 href={
                   "#token/" +
                   t.reference +

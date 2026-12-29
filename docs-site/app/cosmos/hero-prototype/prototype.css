@@ -32,9 +32,7 @@
 }
 .tp-switch {
   @apply fixed z-2 bottom-[calc(env(safe-area-inset-bottom)_+_1.25rem)] inset-x-0 mx-auto w-max max-w-[calc(100%_-_1rem)] grid justify-items-center gap-[0.55rem] text-site-primary;
-  font:
-    490 0.9375rem/1.24 var(--font-guide),
-    sans-serif;
+  font: 490 0.9375rem/1.24 var(--font-guide);
 }
 .tp-instruction,
 .tp-controls {
@@ -58,9 +56,7 @@
   @apply py-0 px-site-md whitespace-nowrap;
 }
 .tp-choice span {
-  font:
-    500 0.75rem var(--font-geist-mono),
-    monospace;
+  font: 500 0.75rem var(--font-mono);
   @apply text-(--color-violet-300);
 }
 .tp-choice[aria-pressed="true"] span {

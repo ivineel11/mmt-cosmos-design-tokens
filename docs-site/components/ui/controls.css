@@ -16,6 +16,9 @@
 .site-segments > button {
   @apply rounded-site-pill;
 }
+.site-segments > button[aria-pressed] {
+  @apply font-medium aria-pressed:font-semibold;
+}
 [data-slot="search-root"] {
   @apply flex items-center relative min-w-0 max-w-full;
 }

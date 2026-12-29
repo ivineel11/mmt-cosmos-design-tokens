@@ -83,7 +83,7 @@
 }
 .ci-subject text {
   fill: var(--color-neutral-0);
-  font-family: var(--font-guide), system-ui;
+  font-family: var(--font-guide);
 }
 .ci-subject .ci-glass {
   fill: var(--ci-tint);

@@ -6,7 +6,7 @@ export const reelOutlines = { family: "Cosmos Reel", unitsPerEm: 2000, glyphs };
 type Point = [number, number];
 type Mark = [x: number, y: number, time: number, resume?: number];
 
-// Positions are percentages of each Timeless Sans contour. Time is a
+// Positions are percentages of each Lato contour. Time is a
 // percentage of the letter's beat. Paired marks keep the two sides of a
 // broad pen together even when one edge travels much farther than the other.
 const marks: Record<string, Mark[]> = {

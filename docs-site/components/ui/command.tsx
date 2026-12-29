@@ -179,7 +179,13 @@ export function CommandDialog({
                           ) : (
                             <FileText size={16} aria-hidden />
                           )}
-                          <span className="flex-1">{label}</span>
+                          <span
+                            className={
+                              token ? "flex-1 font-site-mono text-site-md" : "flex-1"
+                            }
+                          >
+                            {label}
+                          </span>
                           <CornerDownLeft
                             size={16}
                             aria-hidden
