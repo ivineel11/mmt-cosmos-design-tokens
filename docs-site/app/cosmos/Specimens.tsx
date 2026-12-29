@@ -45,6 +45,7 @@ function ManualCopy({ value, close }: { value: string; close: () => void }) {
       ref={dialog}
       className="cg-manual-copy"
       aria-label="Copy manually"
+      onCancel={(event) => event.stopPropagation()}
       onClose={close}
     >
       <form method="dialog">

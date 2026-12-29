@@ -200,6 +200,19 @@ test("A blocked clipboard offers selected text without stretching the token row"
   expect(await height()).toEqual(before);
   await page.keyboard.press("Escape");
   await expect(copy).toBeFocused();
+
+  const link = row.getByRole("link");
+  await link.click();
+  const sheet = page.getByRole("dialog", { name: "color.text-primary" });
+  const detailCopy = sheet.getByRole("button", { name: "Copy link to token" });
+  await detailCopy.click();
+  await expect(manual).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(manual).toHaveCount(0);
+  await expect(detailCopy).toBeFocused();
+  await expect(page).toHaveURL(/#token\/color\.text-primary$/);
+  await page.keyboard.press("Escape");
+  await expect(link).toBeFocused();
 });
 
 test("Only the visible reference sidebar toggle can receive keyboard focus", async ({
