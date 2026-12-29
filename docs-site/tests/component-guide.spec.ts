@@ -27,12 +27,22 @@ test("Grid and list share the same sorted directory, filter and return link", as
     await link.scrollIntoViewIfNeeded();
     const art = link.locator(".ci-art");
     await expect(art).toHaveAttribute("aria-hidden", "true");
-    await expect(art).toHaveAttribute("viewBox", "0 0 384 216");
-    expect(
-      await art
-        .locator(".ci-subject")
-        .evaluate((el) => el.getBoundingClientRect().width),
-    ).toBeGreaterThan(60);
+    const subject = art.locator("img");
+    await expect(subject).toHaveAttribute(
+      "src",
+      `/cosmos/components/${id}.webp`,
+    );
+    const { ratio, width } = await subject.evaluate(
+      async (image: HTMLImageElement) => {
+        await image.decode();
+        return {
+          ratio: image.naturalWidth / image.naturalHeight,
+          width: image.width,
+        };
+      },
+    );
+    expect(ratio).toBe(16 / 9);
+    expect(width).toBeGreaterThan(60);
   }
   await field.fill("does not exist");
   await expect(list.locator("li")).toHaveCount(0);
@@ -65,6 +75,98 @@ test("Grid and list share the same sorted directory, filter and return link", as
   await field.pressSequentially("button");
   await expect(field).toBeFocused();
   await expect(field).toHaveValue("button");
+});
+
+test("Component illustrations keep their gradients when the site theme changes", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/cosmos#Components");
+  const art = page.locator(".ci-art");
+  await expect(art).toHaveCount(entries.length);
+  const backdrops = () =>
+    art.evaluateAll((cards) =>
+      cards.map((card) => {
+        const { backgroundColor, backgroundImage } = getComputedStyle(card);
+        return { backgroundColor, backgroundImage };
+      }),
+    );
+  const light = await backdrops();
+  for (const card of light) expect(card.backgroundImage).toContain("gradient(");
+  await page.getByRole("button", { name: "Dark theme" }).click();
+  await expect(page.locator(".cg-surface")).toHaveCSS("color-scheme", "dark");
+  expect(await backdrops()).toEqual(light);
+});
+
+test("The gradient and glass follow the pointer as the shadow moves away", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/cosmos#Components");
+  const art = page.locator('[data-component="button"] .ci-art');
+  const light = art.locator(".ci-light");
+  const glass = art.locator(".ci-glass");
+  const reflection = art.locator(".ci-reflection");
+  const bounds = await art.boundingBox();
+  if (!bounds) throw new Error("Button artwork is missing");
+
+  const direction = () =>
+    art.evaluate((node) => {
+      const light = node.querySelector(".ci-light")!;
+      const gradient = new DOMMatrix(getComputedStyle(light).transform);
+      const surface = node.querySelector(".ci-glass")!;
+      const face = new DOMMatrix(getComputedStyle(surface).transform);
+      const reflection = node.querySelector(".ci-reflection")!;
+      const shine = new DOMMatrix(
+        getComputedStyle(reflection, "::before").transform,
+      );
+      const cast = getComputedStyle(node, "::after");
+      const shadow = new DOMMatrix(cast.transform);
+      return {
+        gradient: [gradient.m41, gradient.m42].map(Math.sign),
+        tilt: [face.m31, face.m32].map(Math.sign),
+        reflection: [shine.m41, shine.m42].map(Math.sign),
+        shadow:
+          Number(cast.opacity) > 0
+            ? [shadow.m41, shadow.m42].map(Math.sign)
+            : null,
+      };
+    });
+
+  for (const [x, y] of [
+    [-1, -1],
+    [1, -1],
+    [1, 1],
+  ]) {
+    await page.mouse.move(
+      bounds.x + bounds.width * (0.5 + x * 0.4),
+      bounds.y + bounds.height * (0.5 + y * 0.4),
+    );
+    await expect.poll(direction).toEqual({
+      gradient: [x, y],
+      tilt: [x, y],
+      reflection: [x, y],
+      shadow: [-x, -y],
+    });
+    await expect(light).not.toHaveCSS("opacity", "0");
+    await expect(reflection).not.toHaveCSS("opacity", "0");
+    expect(await art.boundingBox()).toEqual(bounds);
+  }
+  await page.mouse.move(bounds.x - 8, bounds.y);
+  await expect(light).toHaveCSS("opacity", "0");
+  await expect(light).toHaveCSS("transform", "none");
+  await expect(glass).toHaveCSS("transform", "none");
+  await expect(reflection).toHaveCSS("opacity", "0");
+  await expect.poll(direction).toMatchObject({ shadow: null });
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.mouse.move(bounds.x + 30, bounds.y + 30);
+  await expect(light).toBeHidden();
+  await expect(glass).toHaveCSS("transform", "none");
+  await expect(reflection).toBeHidden();
+  expect(
+    await art.evaluate((node) => getComputedStyle(node, "::after").content),
+  ).toBe("none");
 });
 
 test("View switchers have pill-shaped options and emphasise the selected view", async ({

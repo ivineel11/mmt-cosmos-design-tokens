@@ -54,64 +54,121 @@
   clip-path: inset(50%);
 }
 .ci-art {
-  /* Solid fill when the inline gradient reference is unavailable. */
-  --ci-tint: var(--color-azure-400);
+  --ci-image: none;
+  --ci-x: 0;
+  --ci-y: 0;
+  --ci-light: color-mix(
+    in srgb,
+    var(--color-blue-400) 54%,
+    var(--color-blue-950)
+  );
+  --ci-base: color-mix(
+    in srgb,
+    var(--color-blue-950) 52%,
+    var(--color-neutral-950)
+  );
+  --ci-edge: color-mix(
+    in srgb,
+    var(--color-indigo-400) 20%,
+    var(--color-indigo-950)
+  );
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
   border-radius: 5.5% / 9.78%;
   overflow: clip;
-  --ci-sky: light-dark(var(--color-azure-100), var(--color-azure-700));
-  --ci-mid: light-dark(var(--color-blue-100), var(--color-blue-600));
-  --ci-end: light-dark(var(--color-indigo-200), var(--color-indigo-700));
-  --ci-glass-start: light-dark(var(--color-azure-800), var(--color-azure-400));
-  --ci-glass-end: light-dark(var(--color-indigo-600), var(--color-indigo-400));
-  color: light-dark(var(--color-blue-800), var(--color-azure-100));
-  background: linear-gradient(
-    118deg,
-    var(--ci-sky),
-    var(--ci-mid) 47%,
-    var(--ci-end)
+  pointer-events: none;
+  /* The translucent faces pick up the gradient through the artwork's alpha channel. */
+  background:
+    radial-gradient(
+      ellipse 120% 150% at 0% -20%,
+      var(--ci-light),
+      transparent 80%
+    ),
+    radial-gradient(
+      ellipse 100% 135% at 85% 108%,
+      var(--ci-edge),
+      transparent 80%
+    ),
+    var(--ci-base);
+}
+.ci-glass {
+  position: relative;
+  display: block;
+  pointer-events: none;
+}
+.ci-glass img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ci-glass img,
+.ci-art::before,
+.ci-art::after {
+  /* Feather the image edges so the shadow has no visible seam as it tilts. */
+  mask-image:
+    linear-gradient(
+      transparent 1%,
+      var(--color-neutral-0) 6% 94%,
+      transparent 99%
+    ),
+    linear-gradient(
+      to right,
+      transparent 5%,
+      var(--color-neutral-0) 8% 94%,
+      transparent 99%
+    );
+  mask-composite: intersect;
+}
+.ci-light,
+.ci-reflection {
+  display: none;
+}
+.ci-art[data-backdrop="violet"] {
+  --ci-light: color-mix(
+    in srgb,
+    var(--color-violet-400) 58%,
+    var(--color-indigo-950)
   );
-  box-shadow: inset 0 0 0 var(--cg-hair)
-    color-mix(in srgb, currentColor 9%, transparent);
-}
-.ci-subject {
-  filter: drop-shadow(
-    0 4px 12px color-mix(in srgb, var(--color-indigo-950) 14%, transparent)
+  --ci-base: color-mix(
+    in srgb,
+    var(--color-indigo-950) 65%,
+    var(--color-neutral-950)
+  );
+  --ci-edge: color-mix(
+    in srgb,
+    var(--color-indigo-400) 20%,
+    var(--color-blue-950)
   );
 }
-.ci-subject text {
-  fill: var(--color-neutral-0);
-  font-family: var(--font-guide);
+.ci-art[data-backdrop="rose"] {
+  --ci-light: color-mix(
+    in srgb,
+    var(--color-red-300) 53%,
+    var(--color-violet-950)
+  );
+  --ci-base: color-mix(
+    in srgb,
+    var(--color-indigo-950) 65%,
+    var(--color-neutral-950)
+  );
+  --ci-edge: color-mix(
+    in srgb,
+    var(--color-purple-400) 30%,
+    var(--color-indigo-950)
+  );
 }
-.ci-subject .ci-glass {
-  fill: var(--ci-tint);
-  stroke: currentColor;
-  stroke-opacity: 0.38;
-  stroke-width: 2;
-}
-.ci-subject .ci-ink {
-  fill: light-dark(var(--color-blue-950), var(--color-indigo-950));
-  fill-opacity: 0.78;
-}
-.ci-art:not([data-art="tooltip"]) .ci-subject:has(.ci-ink) {
-  color: var(--color-azure-100);
-}
-.ci-subject:has(.ci-chip) text,
-.ci-art[data-art="segmented-control"] text:last-child {
-  fill: light-dark(var(--color-blue-950), var(--color-neutral-0));
-}
-.ci-art[data-art="slider"] circle {
-  stroke: light-dark(var(--color-blue-600), transparent);
-  stroke-width: 2;
-}
-.ci-subject .ci-chip {
-  fill: currentColor;
-  fill-opacity: 0.09;
-  stroke: currentColor;
-  stroke-opacity: 0.76;
-  stroke-width: 3;
+.ci-art[data-backdrop="teal"] {
+  --ci-light: color-mix(
+    in srgb,
+    var(--color-azure-500) 44%,
+    var(--color-green-900)
+  );
+  --ci-edge: color-mix(
+    in srgb,
+    var(--color-indigo-300) 12%,
+    var(--color-blue-900)
+  );
 }
 .bi-usage > div {
   @apply grid items-baseline grid-cols-[minmax(0,1fr)_minmax(0,3fr)] gap-site-xl py-site-md border-bs border-bs-site-border text-site-lg leading-[1.5];
@@ -163,14 +220,113 @@
     @apply text-site-accent;
   }
 }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  /* The stretched link still covers the whole row in list view. */
+  .cg-list[data-grid="true"] a::after {
+    pointer-events: none;
+  }
+  .ci-art {
+    position: relative;
+    isolation: isolate;
+    pointer-events: auto;
+  }
+  .ci-light,
+  .ci-art::before,
+  .ci-art::after {
+    position: absolute;
+    pointer-events: none;
+    transition:
+      opacity 160ms ease,
+      transform 260ms var(--cg-out);
+  }
+  .ci-art[data-tilt] .ci-light,
+  .ci-art[data-tilt]::after {
+    transition-duration: 160ms, 120ms;
+  }
+  /* A broad gradient carries the card's own light under the shadow and glass. */
+  .ci-light {
+    display: block;
+    inset: -25%;
+    z-index: -2;
+    opacity: 0;
+    background: radial-gradient(
+      ellipse closest-side,
+      var(--ci-light),
+      transparent
+    );
+    mix-blend-mode: screen;
+  }
+  .ci-art[data-tilt] .ci-light {
+    opacity: 0.18;
+    transform: translate(calc(var(--ci-x) * 20%), calc(var(--ci-y) * 18%));
+  }
+  /* Split the dark shadow and bright glass from the same transparent image. */
+  .ci-art::before,
+  .ci-art::after {
+    content: "";
+    inset: 0;
+    z-index: -1;
+    background: var(--ci-image) center / 100% 100% no-repeat;
+    mix-blend-mode: darken;
+  }
+  /* Crossfade the contact shadow into a soft silhouette opposite the light. */
+  .ci-art::after {
+    opacity: 0;
+    filter: brightness(0.08) blur(5px);
+  }
+  .ci-art[data-tilt]::before {
+    opacity: 0;
+  }
+  .ci-art[data-tilt]::after {
+    opacity: 0.82;
+    transform: translate(
+      calc(0.5% - var(--ci-x) * 2%),
+      calc(2% - var(--ci-y) * 3%)
+    );
+  }
+  .ci-glass {
+    mix-blend-mode: lighten;
+    transition: transform 260ms var(--cg-out);
+  }
+  .ci-art[data-tilt] .ci-glass {
+    transform: perspective(440px) translateY(-1.25%)
+      rotateX(calc(var(--ci-y) * -7deg)) rotateY(calc(var(--ci-x) * 8deg))
+      translateZ(12px);
+    transition-duration: 120ms;
+  }
+  .ci-reflection {
+    position: absolute;
+    inset: 0;
+    display: block;
+    /* Use the bright glass as a mask, leaving the dark cast shadow unlit. */
+    mask-image: var(--ci-image);
+    mask-mode: luminance;
+    mask-size: 100% 100%;
+    opacity: 0;
+    transition: opacity 160ms ease;
+  }
+  .ci-reflection::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 6% 54%, var(--color-neutral-0), transparent),
+      radial-gradient(
+        ellipse 22% 58%,
+        color-mix(in srgb, var(--color-azure-100) 68%, transparent),
+        transparent
+      );
+    transform: translate(calc(var(--ci-x) * 28%), calc(var(--ci-y) * 24%))
+      rotate(23deg);
+    transition: transform 120ms var(--cg-out);
+  }
+  .ci-art[data-tilt] .ci-reflection {
+    opacity: 0.76;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   .cg-surface:not([data-input="keyboard"]) .ci-art {
     transition: transform 220ms var(--cg-out);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .cg-list a:hover .ci-art {
-      transform: translateY(-3px);
-    }
   }
   .cg-list a:active .ci-art {
     transform: scale(0.98);
