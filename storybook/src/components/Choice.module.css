@@ -1,0 +1,258 @@
+/* Material Symbols Rounded, weight 300. The full frame anchors the halo,
+   input and first line. The visible ink is inset within the SVG. */
+.field {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--_gap);
+  min-width: 0;
+  max-width: 100%;
+  font-family: var(--typeface-default), system-ui, sans-serif;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.checkbox {
+  --_target: var(--checkbox-min-touch-target);
+  --_gap-text: var(--checkbox-gap-text);
+  --_label: var(--checkbox-label-default);
+  --_description: var(--checkbox-description-default);
+  --_ring-color: var(--checkbox-focus-ring);
+  --_ring-width: var(--checkbox-focus-ring-width);
+  --_hover: var(--checkbox-state-layer-opacity-hover);
+  --_press: var(--checkbox-state-layer-opacity-pressed);
+  --_focus: var(--checkbox-state-layer-opacity-focus);
+  --_halo: var(--checkbox-state-layer-unselected);
+  --_plate: var(--checkbox-bg-unselected-default);
+  --_glyph: var(--checkbox-border-unselected-default);
+}
+.radio {
+  --_target: var(--radio-min-touch-target);
+  --_gap-text: var(--radio-gap-text);
+  --_label: var(--radio-label-default);
+  --_description: var(--radio-description-default);
+  --_ring-color: var(--radio-focus-ring);
+  --_ring-width: var(--radio-focus-ring-width);
+  --_hover: var(--radio-state-layer-opacity-hover);
+  --_press: var(--radio-state-layer-opacity-pressed);
+  --_focus: var(--radio-state-layer-opacity-focus);
+  --_halo: var(--radio-state-layer-unselected);
+  --_plate: var(--radio-bg-default);
+  --_glyph: var(--radio-border-unselected-default);
+}
+.checkbox[data-size="small"] {
+  --_control: var(--checkbox-control-size-sm);
+  --_layer: var(--checkbox-state-layer-size-sm);
+  --_gap: var(--checkbox-gap-sm);
+}
+.checkbox[data-size="medium"] {
+  --_control: var(--checkbox-control-size-md);
+  --_layer: var(--checkbox-state-layer-size-md);
+  --_gap: var(--checkbox-gap-md);
+}
+.checkbox[data-size="large"] {
+  --_control: var(--checkbox-control-size-lg);
+  --_layer: var(--checkbox-state-layer-size-lg);
+  --_gap: var(--checkbox-gap-lg);
+}
+.radio[data-size="small"] {
+  --_control: var(--radio-control-size-sm);
+  --_layer: var(--radio-state-layer-size-sm);
+  --_gap: var(--radio-gap-sm);
+}
+.radio[data-size="medium"] {
+  --_control: var(--radio-control-size-md);
+  --_layer: var(--radio-state-layer-size-md);
+  --_gap: var(--radio-gap-md);
+}
+.radio[data-size="large"] {
+  --_control: var(--radio-control-size-lg);
+  --_layer: var(--radio-state-layer-size-lg);
+  --_gap: var(--radio-gap-lg);
+}
+
+/* A List supplies its own interaction percentage for the entire row. */
+.field {
+  --_opacity: var(--opacity-0);
+  --_amount: var(--_choice-layer, calc(var(--_opacity) * 100%));
+}
+@media (hover: hover) {
+  .field[data-disabled="false"]:hover { --_opacity: var(--_hover); }
+}
+.field:has(.input:focus-visible) { --_opacity: var(--_focus); }
+.field[data-disabled="false"]:active { --_opacity: var(--_press); }
+.field::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset-block-start: calc((var(--_control) - var(--_layer)) / 2);
+  inset-inline-start: calc((var(--_control) - var(--_layer)) / 2);
+  width: var(--_layer);
+  height: var(--_layer);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--_halo) var(--_amount), var(--_choice-surface, transparent));
+}
+.field:where(:has(.input:focus-visible))::before {
+  box-shadow: inset 0 0 0 var(--_ring-width) var(--_choice-ring, var(--_ring-color));
+}
+
+/* Keep the hit target centred on the icon in either writing direction. */
+.input {
+  position: absolute;
+  inset-block-start: calc((var(--_control) - var(--_target)) / 2);
+  inset-inline-start: calc((var(--_control) - var(--_target)) / 2);
+  width: var(--_target);
+  height: var(--_target);
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+  z-index: 1;
+}
+
+.checkbox:has(:where(.input:is(:checked, :indeterminate))) {
+  --_halo: var(--checkbox-state-layer-selected);
+  --_plate: var(--checkbox-icon-selected-default);
+  --_glyph: color-mix(in srgb, var(--checkbox-state-layer-glyph) var(--_amount), var(--checkbox-bg-selected-default));
+}
+.radio:has(:where(.input:checked)) {
+  --_halo: var(--radio-state-layer-selected);
+  --_glyph: color-mix(in srgb, var(--radio-state-layer-glyph) var(--_amount), var(--radio-border-selected-default));
+  --_dot: color-mix(in srgb, var(--radio-state-layer-glyph) var(--_amount), var(--radio-dot-selected-default));
+}
+.checkbox[data-invalid="true"] {
+  --_halo: var(--checkbox-state-layer-error);
+  --_ring-color: var(--checkbox-focus-ring-error);
+  --_description: var(--checkbox-description-error);
+  --_plate: var(--checkbox-bg-unselected-error-default);
+  --_glyph: var(--checkbox-border-unselected-error-default);
+}
+.checkbox[data-invalid="true"]:has(.input:is(:checked, :indeterminate)) {
+  --_plate: var(--checkbox-icon-selected-error-default);
+  --_glyph: var(--checkbox-bg-selected-error-default);
+}
+.radio[data-invalid="true"] {
+  --_halo: var(--radio-state-layer-error);
+  --_ring-color: var(--radio-focus-ring-error);
+  --_description: var(--radio-description-error);
+  --_plate: var(--radio-bg-error-default);
+  --_glyph: var(--radio-border-unselected-error-default);
+}
+.radio[data-invalid="true"]:has(.input:checked) {
+  --_glyph: var(--radio-border-selected-error-default);
+  --_dot: var(--radio-dot-selected-error-default);
+}
+.field[data-disabled="true"] { cursor: not-allowed; }
+.checkbox[data-disabled="true"] {
+  --_label: var(--checkbox-label-disabled);
+  --_description: var(--checkbox-description-disabled);
+  --_plate: var(--checkbox-bg-unselected-disabled);
+  --_glyph: var(--checkbox-border-unselected-disabled);
+}
+.checkbox[data-disabled="true"]:has(.input:is(:checked, :indeterminate)) {
+  --_plate: var(--checkbox-icon-selected-disabled);
+  --_glyph: var(--checkbox-bg-selected-disabled);
+}
+.radio[data-disabled="true"] {
+  --_label: var(--radio-label-disabled);
+  --_description: var(--radio-description-disabled);
+  --_plate: var(--radio-bg-disabled);
+  --_glyph: var(--radio-border-unselected-disabled);
+}
+.radio[data-disabled="true"]:has(.input:checked) {
+  --_glyph: var(--radio-border-selected-disabled);
+  --_dot: var(--radio-dot-selected-disabled);
+}
+
+.control {
+  position: relative;
+  flex: none;
+  width: var(--_control);
+  height: var(--_control);
+}
+/* Scale the opaque backplates with their original 24-unit masks. */
+.control::before {
+  content: "";
+  position: absolute;
+  inset: calc(100% * 4.25 / 24);
+  border-radius: calc(100% * 1.05 / 15.5);
+  background: var(--_plate);
+}
+.radio .control::before {
+  inset: calc(100% * 3.25 / 24);
+  border-radius: var(--radio-radius);
+}
+.control::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  mask: var(--_symbol) center / contain no-repeat;
+  background-color: var(--_glyph);
+}
+.checkbox .control { --_symbol: url("./material-glyphs/unchecked.svg"); }
+.checkbox .input:checked + .control { --_symbol: url("./material-glyphs/checked.svg"); }
+.checkbox .input:indeterminate + .control { --_symbol: url("./material-glyphs/indeterminate.svg"); }
+.radio .control { --_symbol: url("./material-glyphs/unselected.svg"); }
+.radio .input:checked + .control { --_symbol: url("./material-glyphs/selected.svg"); }
+/* Separate paints inside the transparent gap. The mask defines both contours. */
+.radio .input:checked + .control::after {
+  background-image: radial-gradient(circle closest-side, var(--_dot) 50%, transparent 50%);
+}
+
+.text {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  gap: var(--_gap-text);
+  padding-block-start: calc((var(--_control) - var(--_line)) / 2);
+}
+.label, .description { position: relative; }
+.label {
+  color: var(--_label);
+  font-size: var(--_size);
+  font-weight: var(--_weight);
+  line-height: var(--_line);
+  top: var(--_shift);
+}
+.description {
+  color: var(--_description);
+  font-size: var(--_desc-size);
+  font-weight: var(--_desc-weight);
+  line-height: var(--_desc-line);
+  top: var(--_desc-shift);
+}
+.field[data-size="small"] {
+  --_size: var(--label-small-regular-font-size);
+  --_weight: var(--label-small-regular-font-weight);
+  --_line: var(--label-small-regular-line-height);
+  --_shift: var(--cosmos-label-top-12, calc(var(--space-3xs) / 4));
+}
+.field[data-size="medium"] {
+  --_size: var(--label-medium-regular-font-size);
+  --_weight: var(--label-medium-regular-font-weight);
+  --_line: var(--label-medium-regular-line-height);
+  --_shift: var(--cosmos-label-top-14, calc(var(--space-3xs) / -4));
+}
+.field:is([data-size="small"], [data-size="medium"]) {
+  --_desc-size: var(--body-small-regular-font-size);
+  --_desc-weight: var(--body-small-regular-font-weight);
+  --_desc-line: var(--body-small-regular-line-height);
+  --_desc-shift: var(--cosmos-label-top-12, calc(var(--space-3xs) / 4));
+}
+.field[data-size="large"] {
+  --_size: var(--label-large-regular-font-size);
+  --_weight: var(--label-large-regular-font-weight);
+  --_line: var(--label-large-regular-line-height);
+  --_shift: var(--cosmos-label-top-16, var(--space-none));
+  --_desc-size: var(--body-medium-regular-font-size);
+  --_desc-weight: var(--body-medium-regular-font-weight);
+  --_desc-line: var(--body-medium-regular-line-height);
+  --_desc-shift: var(--cosmos-label-top-14, calc(var(--space-3xs) / -4));
+}
+
+@media (forced-colors: active) {
+  .control { forced-color-adjust: none; --_plate: Canvas; --_glyph: CanvasText; --_dot: CanvasText; }
+  .input:disabled + .control { --_glyph: GrayText; --_dot: GrayText; }
+  .field:has(.input:focus-visible)::before { outline: var(--_ring-width) solid Highlight; }
+}

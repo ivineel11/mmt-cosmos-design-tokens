@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useId } from "react";
 import { MaterialStateLayers } from "../../previews/state-layers/MaterialStateLayers";
 import { Matrix } from "../storybook-helpers";
-import { Radio } from "./Radio";
+import { Radio, type RadioProps } from "./Radio";
 
 const meta = {
   title: "Components/Radio",
@@ -17,41 +17,30 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {};
 
 export const StateLayers: Story = {
-  name: "Under test: Material state layers",
+  name: "Material state layers",
   parameters: { layout: "fullscreen", controls: { disable: true } },
   render: () => <MaterialStateLayers initial="Radio button" />,
 };
 
-function Cell({ size, column, invalid }: { size: "small" | "medium" | "large"; column: string; invalid?: boolean }) {
+function Cell({ column, ...props }: Pick<RadioProps, "size" | "invalid" | "description"> & { column: string }) {
   // Each cell is its own group, so selected and unselected can sit side by side.
   const name = useId();
-  return <Radio name={name} label="Label" size={size} invalid={invalid} defaultChecked={column.startsWith("selected")} disabled={column.endsWith("disabled")} />;
+  return <Radio name={name} label="Label" {...props} defaultChecked={column.startsWith("selected")} disabled={column.endsWith("disabled")} />;
 }
 
 /** Selection by size, enabled and disabled. Tab to a radio to see the focus state layer. */
 export const Selection: Story = {
+  args: { description: "" },
   render: (args) => (
     <Matrix
       rows={["large", "medium", "small"] as const}
       columns={["unselected", "selected", "unselected disabled", "selected disabled"] as const}
-      cell={(size, column) => <Cell size={size} column={column} invalid={args.invalid} />}
+      cell={(size, column) => <Cell size={size} column={column} invalid={args.invalid} description={args.description || undefined} />}
     />
   ),
 };
 
-export const Invalid: Story = { ...Selection, args: { invalid: true } };
-
-/** Dot size per control size comes from radio/dot-size-sm, -md and -lg. Under test: see issue #39. */
-export const UnderTestDot: Story = {
-  name: "Under test: dot size",
-  render: () => (
-    <div style={{ display: "flex", gap: "var(--space-xl)" }}>
-      {(["small", "medium", "large"] as const).map((size) => (
-        <Radio key={size} name={`dot-${size}`} size={size} label={size} defaultChecked />
-      ))}
-    </div>
-  ),
-};
+export const Invalid: Story = { ...Selection, args: { invalid: true, description: "Description text" } };
 
 /** The spec examples: a fare group and an invalid seat group. */
 export const Examples: Story = {

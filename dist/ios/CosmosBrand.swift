@@ -525,6 +525,9 @@ public struct CosmosBrand: Identifiable, Sendable {
     /// Outline of the checkbox box — checked, at rest.
     public let checkboxBorderSelectedDefault: Color
 
+    /// Halo for a selected checkbox or mixed checkbox. Use state-layer-error for invalid choices.
+    public let checkboxStateLayerSelected: Color
+
     /// Outline of the radio circle — unselected, on hover.
     public let radioBorderUnselectedHover: Color
 
@@ -555,7 +558,7 @@ public struct CosmosBrand: Identifiable, Sendable {
     /// Fill of the radio circle in both selected and unselected states — while pressed.
     public let radioBgPressed: Color
 
-    /// Colour of the focus state layer while the radio is selected.
+    /// Halo for a selected radio. Use state-layer-error for invalid choices.
     public let radioStateLayerSelected: Color
 
     /// Outline of the active field, the one that has focus and receives typing, in the Active and Typing states. Drawn at border-width-active. A field in the error state keeps border-error-active instead.
@@ -922,6 +925,7 @@ public struct CosmosBrand: Identifiable, Sendable {
         checkboxBorderUnselectedHover: Color(red: 0, green: 0.533333, blue: 1),
         checkboxBorderUnselectedPressed: Color(red: 0.031373, green: 0.407843, blue: 0.772549),
         checkboxBorderSelectedDefault: Color(red: 0, green: 0.533333, blue: 1),
+        checkboxStateLayerSelected: Color(red: 0, green: 0.533333, blue: 1),
         radioBorderUnselectedHover: Color(red: 0, green: 0.533333, blue: 1),
         radioBorderUnselectedPressed: Color(red: 0.031373, green: 0.407843, blue: 0.772549),
         radioBorderSelectedDefault: Color(red: 0, green: 0.533333, blue: 1),
@@ -1171,6 +1175,7 @@ public struct CosmosBrand: Identifiable, Sendable {
         checkboxBorderUnselectedHover: Color(red: 1, green: 0.286275, blue: 0.160784),
         checkboxBorderUnselectedPressed: Color(red: 0.937255, green: 0.066667, blue: 0.027451),
         checkboxBorderSelectedDefault: Color(red: 1, green: 0.286275, blue: 0.160784),
+        checkboxStateLayerSelected: Color(red: 1, green: 0.286275, blue: 0.160784),
         radioBorderUnselectedHover: Color(red: 1, green: 0.286275, blue: 0.160784),
         radioBorderUnselectedPressed: Color(red: 0.937255, green: 0.066667, blue: 0.027451),
         radioBorderSelectedDefault: Color(red: 1, green: 0.286275, blue: 0.160784),
@@ -1420,6 +1425,7 @@ public struct CosmosBrand: Identifiable, Sendable {
         checkboxBorderUnselectedHover: Color(red: 0.956863, green: 0.34902, blue: 0),
         checkboxBorderUnselectedPressed: Color(red: 0.631373, green: 0.203922, blue: 0.043137),
         checkboxBorderSelectedDefault: Color(red: 0.956863, green: 0.34902, blue: 0),
+        checkboxStateLayerSelected: Color(red: 0.956863, green: 0.34902, blue: 0),
         radioBorderUnselectedHover: Color(red: 0.956863, green: 0.34902, blue: 0),
         radioBorderUnselectedPressed: Color(red: 0.631373, green: 0.203922, blue: 0.043137),
         radioBorderSelectedDefault: Color(red: 0.956863, green: 0.34902, blue: 0),

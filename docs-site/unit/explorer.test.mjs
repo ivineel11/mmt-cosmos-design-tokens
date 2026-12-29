@@ -8,7 +8,11 @@ const base = catalogue(brands.find((b) => b.name === "MakeMyTrip"));
 const fill = "color.control-brand";
 
 test("state layer usage includes shared controls and excludes Storybook comparisons", () => {
-  expect(componentUsage["checkbox.bg-selected-default"]).toContain("list");
+  expect(componentUsage["checkbox.bg-selected-default"]).toEqual(["checkbox", "list"]);
+  expect(componentUsage["radio.border-selected-default"]).toEqual(["list", "radio"]);
+  expect(componentUsage["radio.description-default"]).toEqual(["radio"]);
+  expect(componentUsage["radio.state-layer-opacity-hover"]).toEqual(["radio"]);
+  expect(componentUsage["checkbox.control-size-lg"]).toEqual(["checkbox"]);
   expect(componentUsage["opacity.state-layer-hover"]).toContain("chip");
   expect(Object.values(componentUsage).flat()).not.toContainEqual(
     expect.stringMatching(/-state-layers$/),

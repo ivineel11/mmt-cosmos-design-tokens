@@ -61,10 +61,13 @@
 /* These samples can pin any phase, including the inactive one. The actual
    List still supplies the Material mask, control size, halo and hit area. */
 .row[data-option] label[data-interactive] {
-  --plate: inherit;
-  --glyph: inherit;
   background: var(--parent-fill);
   transition: none;
+}
+.row[data-option] label[data-interactive] input + span {
+  --_plate: var(--plate);
+  --_glyph: var(--glyph);
+  --_dot: var(--glyph);
 }
 .row[data-ring="parent"] label[data-interactive] {
   box-shadow: inset 0 0 0 var(--stroke-focus) var(--nested-ring);

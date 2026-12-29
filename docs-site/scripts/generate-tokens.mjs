@@ -484,6 +484,28 @@ for (const token of data.all) {
 }
 const componentDir = join(repoRoot, "storybook", "src", "components");
 const componentUsage = new Map();
+function recordUsage(file, consumers) {
+  const code = readFileSync(file, "utf8")
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/^\s*\/\/.*$/gm, "");
+  // JS also passes literal variable names to getPropertyValue and its helpers.
+  for (const [, name] of code.matchAll(/(?:var\(\s*|["'])(--[\w-]+)(?=[\s,)"'])/g)) {
+    const path = cssTokens.get(name);
+    if (!path) continue;
+    if (!componentUsage.has(path)) componentUsage.set(path, new Set());
+    for (const component of consumers(path)) componentUsage.get(path).add(component);
+  }
+}
+
+// Choice is private. Attribute its tokens to the public controls, including
+// the bare small and medium indicators used in List selection rows.
+recordUsage(join(componentDir, "Choice.module.css"), path => {
+  const [kind, key] = path.split(".");
+  if (kind !== "checkbox" && kind !== "radio") return ["checkbox", "radio"];
+  // List supplies its own text, focus colour, hit area and state opacities.
+  const inList = !/^(label|description|gap|focus-ring$|min-touch-target|state-layer-opacity)|error|-lg$/.test(key);
+  return inList ? [kind, "list"] : [kind];
+});
 for (const folder of readdirSync(componentDir, { withFileTypes: true })) {
   if (!folder.isDirectory()) continue;
   const dir = join(componentDir, folder.name);
@@ -492,16 +514,7 @@ for (const folder of readdirSync(componentDir, { withFileTypes: true })) {
     const match = /^([A-Z][\w]*)(?:\.module\.css|\.tsx)$/.exec(file);
     if (!match || match[1].endsWith("StateLayers")) continue;
     const component = match[1] === "Tabs" ? "tab" : kebab(match[1]);
-    const code = readFileSync(join(dir, file), "utf8")
-      .replace(/\/\*[\s\S]*?\*\//g, "")
-      .replace(/^\s*\/\/.*$/gm, "");
-    // JS also passes literal variable names to getPropertyValue and its helpers.
-    for (const [, name] of code.matchAll(/(?:var\(\s*|["'])(--[\w-]+)(?=[\s,)"'])/g)) {
-      const path = cssTokens.get(name);
-      if (!path) continue;
-      if (!componentUsage.has(path)) componentUsage.set(path, new Set());
-      componentUsage.get(path).add(component);
-    }
+    recordUsage(join(dir, file), () => [component]);
   }
 }
 writeGuide("componentUsage", Object.fromEntries(

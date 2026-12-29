@@ -14,7 +14,7 @@ Use this guide to choose roles and review changes. Jump to [colour roles](#3-sem
 
 **Why:** Primitives can be updated globally (e.g. re-tint the brand palette) without touching component code. Semantic tokens give engineers stable, meaningful API names that survive palette changes. Shared component keys connect Figma bindings to code. Multiple component sets can use one group. Private optical insets stay in Figma, and [fixed dimensions](#7-semantic-spacing-via-space) can reference a primitive when the layout scale has no matching step.
 
-A component tier is only worth the key count when a component has enough variant × state combinations to make the mapping non-obvious. Button (301 tokens), Checkbox (65 tokens), Radio (57 tokens) and Chip (86 tokens, shared by the horizontal and vertical sets) qualify; a one-off layout does not — use semantic tokens there.
+A component tier is only worth the key count when a component has enough variant × state combinations to make the mapping non-obvious. Button (301 tokens), Checkbox (75 tokens), Radio (63 tokens) and Chip (86 tokens, shared by the horizontal and vertical sets) qualify; a one-off layout does not — use semantic tokens there.
 
 ## 2. Tokens Studio as the authoring format
 
@@ -48,11 +48,11 @@ A name reads **role → intent → emphasis → inverse → state**, and a part 
 
 ### States
 
-**A component colour never borrows another state.** A pressed checkbox may be the same colour as a hovered button today, but it takes `control-brand-subtle`, not `control-brand-subtlest-hover`. Otherwise, retuning the hover would quietly change the press. When a component needs a colour that only exists as another state, use a resting role with that colour, or add one. The lint rule `tokens/borrowed-state` checks this.
+**A component colour never borrows another state.** A solid pressed checkbox token may be the same colour as a hovered button today, but it takes `control-brand-subtle`, not `control-brand-subtlest-hover`. Otherwise, retuning the hover would quietly change the press. When a component needs a colour that only exists as another state, use a resting role with that colour, or add one. The lint rule `tokens/borrowed-state` checks this.
 
 | Need | Use |
 |---|---|
-| Press of a brand control that starts white or transparent (Checkbox, Radio, Text Button, Slider halo) | `control-brand-subtle` |
+| Press of a brand control that starts white or transparent (solid Checkbox and Radio tokens, Text Button, Slider halo) | `control-brand-subtle` |
 | The same for a destructive control | `control-danger-subtle` |
 | A row that is open or focused, not hovered | `control-secondary` |
 | Hover of a control inside an already tinted control (the remove button on a selected Chip) | `control-brand-subtle-hover` |
@@ -163,7 +163,7 @@ Opacity is deliberately **not** t-shirt sized. There is no perceptual scale to s
 
 ## 7. Semantic spacing via `space.*`
 
-Primitives keep the numeric scale (`spacing.0` … `spacing.64`, plus negatives). Product layout should prefer the semantic **`space.*`** aliases (`space.none` … `space.7xl`), which reference those primitives. The semantic root is `space` (not `spacing`) so flat outputs stay collision-free (`--space-md` vs `--spacing-16`). Negative spacing stays primitive-only for optical tweaks. The same clipped-root logic separates `opacityScale.*` from `opacity.*`, where it is forced rather than chosen — see [Opacity tokens](#11-opacity-tokens). Leftover mid-steps (`10`, `44`, `52`, `56`, `60`, `86`, `200`, `240`, `320`) remain primitive-only when no semantic step fits — `10` exists for `radio/dot-size-md`, which needs a 50% dot on a 20px control and has no `space.*` step to alias, `86` exists for `button/min-width`, the one shared minimum that lets a stretched button keep its width when its size changes, `200` and `320` exist for `menu/min-width` and `menu/max-width`, the width range a menu panel hugs its rows within, and `240` exists for `tooltip/max-width`, where a Plain tooltip wraps; `320` also caps a Rich tooltip (`tooltip/rich-max-width`).
+Primitives keep the numeric scale (`spacing.0` … `spacing.64`, plus negatives). Product layout should prefer the semantic **`space.*`** aliases (`space.none` … `space.7xl`), which reference those primitives. The semantic root is `space` (not `spacing`) so flat outputs stay collision-free (`--space-md` vs `--spacing-16`). Negative spacing stays primitive-only for optical tweaks. The same clipped-root logic separates `opacityScale.*` from `opacity.*`, where it is forced rather than chosen — see [Opacity tokens](#11-opacity-tokens). Leftover mid-steps (`10`, `44`, `52`, `56`, `60`, `86`, `200`, `240`, `320`) remain primitive-only when no semantic step fits — `10` remains for the legacy `radio/dot-size-md` export. Material Radio takes its dot from the SVG, `86` exists for `button/min-width`, the one shared minimum that lets a stretched button keep its width when its size changes, `200` and `320` exist for `menu/min-width` and `menu/max-width`, the width range a menu panel hugs its rows within, and `240` exists for `tooltip/max-width`, where a Plain tooltip wraps; `320` also caps a Rich tooltip (`tooltip/rich-max-width`).
 
 ## 8. Gradient tokens (currently unused)
 
@@ -199,7 +199,7 @@ Where a family spans both tiers, the primitive root carries the longer technical
 
 ## 11. Opacity tokens
 
-For scrims and interaction layers, apply opacity **to a colour token**. The only 8-digit hexes are in the `color.alpha.*` palette: `transparent`, and the five shadow colours, which need their alpha inside the colour because a shadow layer takes a single colour (see Shadow tokens below). There is no `rgba()` anywhere. A scrim is `color.surface-inverse` rendered at `opacity.scrim`; the Radio focus halo in Figma uses `radio/state-layer-opacity-focus`. Web Radio uses a focus ring. Keeping the two separable is what lets a state layer take its control's own content colour.
+For scrims and interaction layers, apply opacity **to a colour token**. The only 8-digit hexes are in the `color.alpha.*` palette: `transparent`, and the five shadow colours, which need their alpha inside the colour because a shadow layer takes a single colour (see Shadow tokens below). There is no `rgba()` anywhere. A scrim is `color.surface-inverse` rendered at `opacity.scrim`; Radio uses `radio/state-layer-opacity-focus` for its halo and `radio/focus-ring` for the opaque keyboard outline in Figma and on the web. Keeping the two separable is what lets a state layer take its control's own content colour.
 
 **Primitives are keyed by percent and valued as decimals.** `opacityScale.32` = `0.32`. The key is the number Figma's opacity binding holds; the value is the number CSS, SwiftUI and Compose want. This is a deliberate exception to the "name is the value" rule that governs the other primitive scales, and it is what makes the Figma file and `tokens.json` verifiable against each other at a glance.
 
@@ -340,7 +340,7 @@ Rubik is wider than Lato and has a taller x-height, so the same size reads large
 
 **Watch the danger red.** `pomegranate` is a red ramp, and myBiz keeps the shared `red` danger roles. So myBiz separates primary from destructive by lightness, not hue. The primary fill sits on `pomegranate.400` (`#FF4929`) and the destructive fill on `red.700` (`#C10007`). The interaction states come closer: the myBiz Primary pressed fill (`pomegranate.600`, `#EF1107`) looks almost the same as the destructive hover fill (`red.600`, `#E7000B`). Keep destructive actions in their own confirmation step. Goibibo (`#F45900`) is clearly orange.
 
-**In code, every platform switches at runtime.** The build resolves every brand and compares it with the default. The 244 tokens that differ in any brand get a runtime switch: the 33 semantic and 147 component colours, `typeface.default`, `weight.bold`, `weight.heavy`, `weight.button-label`, and the family and weight of the text styles that read them (36 families and 24 weights). Every other token stays a plain constant. See [runtime brand examples](platform-usage.md#brands).
+**In code, every platform switches at runtime.** The build resolves every brand and compares it with the default. The 245 tokens that differ in any brand get a runtime switch: the 33 semantic and 148 component colours, `typeface.default`, `weight.bold`, `weight.heavy`, `weight.button-label`, and the family and weight of the text styles that read them (36 families and 24 weights). Every other token stays a plain constant. See [runtime brand examples](platform-usage.md#brands).
 
 **Adding a brand.**
 1. Add `brands/{id}` between `semantic` and `component` in the file and in `tokenSetOrder`. Each override is a `value` aliasing a primitive and a `type`, with no description.
@@ -357,7 +357,7 @@ The azure ramp was lightened on 2026-10-07 so that `color.azure.700` (`#0088FF`)
 - **What the exception covers.** Any text pairing where one side is an azure step needs 3:1 instead of 4.5:1. That covers brand roles (the Primary, Secondary, Tertiary and Text Buttons, selected Tab and Chip labels, brand Badges, the Segmented control brand thumb) and info roles (info Badges, `control-info`, the Snackbar info action). Info stays azure in myBiz and Goibibo, so it falls under the exception there too. Every other ramp keeps 4.5:1, apart from the myBiz and Goibibo brand roles below.
 - **Inline links are not covered.** Links sit in small running text, so `text-link` moved to `azure.800` (`#0868C5`, 5.53:1 on white), with hover on 900 and pressed on 950.
 - **Focus moved to 700.** `border-focus` reads at 3.52:1 on white and 3.22:1 on `canvas-secondary`. On `azure.600` it would have been 3.02:1 and about 2.8:1.
-- **Hover stays on 600.** `text-brand-hover`, `icon-brand-hover` and `border-brand-hover` stay on `azure.600` (`#0698FF`, 3.02:1 on white). The Radio hover dot on its `azure.50` tint reads at **2.84:1**, below the 3:1 graphics minimum. It is accepted by name.
+- **Hover stays on 600.** `text-brand-hover`, `icon-brand-hover` and `border-brand-hover` stay on `azure.600` (`#0698FF`, 3.02:1 on white). The legacy solid Radio hover dot on its `azure.50` tint reads at **2.84:1**, below the 3:1 graphics minimum. The exception remains for that export. [Material Radio](../components/radio.md#contrast) uses a tinted glyph over an opaque backplate.
 - **Graphics still need 3:1.** The exception is for text. Icons that fell below 3:1 on pressed fills were given darker pressed tokens instead: `chip/icon-selected-pressed` (also the remove glyph on its own hover and pressed circle) and `menu/check-pressed`.
 - **Slider track edge accepted.** The active track is 2.37:1 against the inactive track. No darker grey passes, and `neutral.100` (3.22:1) disappears on `canvas-secondary`. The thumb marks the value.
 - **The brand-role exception (myBiz and Goibibo).** On 2026-10-07 the myBiz primary moved to `pomegranate.400` (`#FF4929`) and the Goibibo primary to `thunderbird.600` (`#F45900`). White on them reads at **3.36:1** and **3.34:1**. The same 3:1 floor covers text pairings in these brands where either side resolves through a semantic `*-brand*` role: the brand Buttons, selected Tab and Chip labels, brand Badges and the tinted neutral Snackbar action. The lowest are 3.07:1 (`pomegranate.400` on its `pomegranate.50` tint) and 3.06:1 (`thunderbird.600` on `canvas-secondary`). It is scoped by role, not by ramp, so any status role that used `pomegranate` or `thunderbird` would keep 4.5:1.

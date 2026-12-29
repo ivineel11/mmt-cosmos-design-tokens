@@ -2,6 +2,31 @@ import { expect, test, type Locator } from "@playwright/test";
 import { brands } from "../../dist/web/brands";
 import { openStory } from "./openStory";
 
+test("Material choices keep native selection, keyboard focus and separate descriptions", async ({ page }) => {
+  const boxes = await openStory(page, "checkbox--examples", "mmt");
+  const all = boxes.getByRole("checkbox", { name: "Select all" });
+  await expect(all).toHaveJSProperty("indeterminate", true);
+  await all.press("Space");
+  await expect(all).toBeChecked();
+  await expect(all).toHaveJSProperty("indeterminate", false);
+  await expect(boxes.getByRole("checkbox", { name: "Breakfast included" })).toBeChecked();
+  const terms = boxes.getByRole("checkbox", { name: "I accept the terms", exact: true });
+  await expect(terms).toHaveAccessibleDescription("This field is required.");
+  await expect(terms).toHaveAttribute("aria-invalid", "true");
+
+  const radios = await openStory(page, "radio--examples", "mmt");
+  const economy = radios.getByRole("radio", { name: "Economy" });
+  const business = radios.getByRole("radio", { name: "Business", exact: true });
+  await expect(business).toHaveAccessibleDescription("Extra baggage included");
+  await economy.press("ArrowDown");
+  await expect(economy).not.toBeChecked();
+  await expect(business).toBeChecked();
+  await expect(business).toBeFocused();
+  expect(await business.evaluate(el => getComputedStyle(el.parentElement!, "::before").boxShadow)).toContain("inset");
+  await business.press("ArrowDown");
+  await expect(economy).toBeChecked();
+});
+
 async function checkBubble(thumb: Locator, caret = true) {
   const bubble = thumb.locator("+ [data-caret]");
   await expect(bubble).toBeVisible();

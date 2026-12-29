@@ -1,5 +1,3 @@
-// Storybook only. Keep the native inputs, grouping and text from Cosmos.
-// The five masks are the original glyph assets from the Material branch.
 import { useId, useState, type CSSProperties, type KeyboardEvent, type FocusEvent } from "react";
 import tokens from "../../../../dist/web/tokens";
 import { Checkbox } from "../../components/Checkbox/Checkbox";
@@ -8,7 +6,6 @@ import { Ratio, StateLayerBoard, type Row } from "./StateLayerBoard";
 import { PreviewSelect } from "./StateLayerPreview";
 import { materialPaint, type Intent, type Levels, type Phase, type Selection } from "./materialPaint";
 import board from "./StateLayerBoard.module.css";
-import glyph from "../../components/MaterialGlyph.module.css";
 import styles from "./MaterialStateLayers.module.css";
 
 const kinds = ["Checkbox", "Radio button"] as const;
@@ -76,7 +73,7 @@ function MaterialSample({ row, column, levels, size, copy, intent, selection, on
             onKeyUp: (e: KeyboardEvent<HTMLInputElement>) => { if (e.key === " ") setSpace(false); },
           };
           return (
-            <div key={label} className={`${styles.option} ${glyph.symbol}`} data-selection={item.value} data-ring={item.focused}
+            <div key={label} className={styles.option} data-selection={item.value} data-ring={item.focused}
               style={{ "--halo": item.halo, "--glyph": item.glyph, "--plate": item.backplate, "--ring": item.ring } as CSSProperties}
               onPointerEnter={e => {
                 if (!disabled && e.pointerType !== "touch") setPointer({ index, phase: e.buttons === 1 ? "Pressed" : "Hover" });
@@ -124,7 +121,7 @@ export function MaterialStateLayers({ initial }: { initial: Kind }) {
     <StateLayerBoard kind={kind} kinds={kinds} onKindChange={setKind} columns={columns}
       title={`Material ${kind} state layers`} hint={radio ? "Choose" : "Toggle"}
       comparison={{ baseline: "Figma defaults", layer: "Halo only",
-        help: "Choose one brand to compare the saved Figma settings, the halo alone and the pilot with a tinted glyph." }}
+        help: "Choose one brand to compare the saved Figma settings, the halo alone and the tinted glyph at your chosen opacities." }}
       sample={(row, column, levels) => (
         <MaterialSample key={kind + column + intent} {...{ row, column, levels, size, copy, intent, selection, onSelect }} />
       )}

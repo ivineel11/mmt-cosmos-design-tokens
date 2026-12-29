@@ -155,12 +155,11 @@ for (const brand of Object.keys(brands) as BrandId[]) {
       const input = root.locator("input");
       const mark = input.locator("+ span");
       await interact(input, async amount => {
-        expect(await mark.evaluate(el => Number(getComputedStyle(el, "::before").opacity))).toBe(amount);
         const ink = kind === "radio" ? b.radioBorderSelectedDefault : b.checkboxBgSelectedDefault;
         const deepened = composite(color["icon-primary"], amount, ink);
-        await paint(mark, deepened, "borderTopColor");
-        await paint(mark, kind === "radio" ? tokens.radio["bg-default"] : deepened);
-        if (kind === "radio") await paint(mark.locator("span"), deepened);
+        await paint(input.locator(".."), composite(ink, amount, color.canvas), "backgroundColor", color.canvas, "::before");
+        await paint(mark, deepened, "backgroundColor", undefined, "::after");
+        await paint(mark, color.canvas, "backgroundColor", undefined, "::before");
       });
     }
     for (const checked of [false, true]) {
@@ -336,10 +335,10 @@ test("List links layer over the container and disabled choices stay at rest", as
     const input = sample.locator("input:checked:disabled").first();
     await expect(input).toBeDisabled();
     const mark = input.locator("+ span");
-    const rest = await mark.evaluate(el => getComputedStyle(el).backgroundColor);
+    const rest = await mark.evaluate(el => getComputedStyle(el, "::after").backgroundColor);
     await interact(input, async () => {
-      await expect(mark).toHaveCSS("background-color", rest);
-      expect(await mark.evaluate(el => getComputedStyle(el, "::before").opacity)).toBe("0");
+      expect(await mark.evaluate(el => getComputedStyle(el, "::after").backgroundColor)).toBe(rest);
+      await paint(input.locator(".."), color.canvas, "backgroundColor", color.canvas, "::before");
     });
   }
 });

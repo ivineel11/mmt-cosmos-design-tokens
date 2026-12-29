@@ -49,10 +49,24 @@ test("JSX preserves literal entities and line breaks in Figma labels", () => {
 });
 
 test("bare choices omit hidden descriptions and keep a spoken name", () => {
-  for (const name of ["Checkbox", "CheckboxMaterial", "Radio", "RadioMaterial"]) {
+  for (const name of ["Checkbox", "Radio"]) {
     const { example } = render(name, { "Show Label": false, "Show Description": true });
     assert.doesNotMatch(example, /description=/);
     assert.match(example, /aria-label=/);
+  }
+});
+
+test("Material choices preserve mixed and selected states in standalone and nested examples", () => {
+  const mixed = render("Checkbox", { Selection: "Indeterminate", Intent: "Error" });
+  assert.match(mixed.example, /\bindeterminate\b/);
+  assert.match(mixed.example, /\binvalid\b/);
+  assert.doesNotMatch(mixed.example, /defaultChecked/);
+  assert.equal(mixed.metadata.props.selected, false);
+  for (const [name, Selection] of [["Checkbox", "Checked"], ["Radio", "Selected"]]) {
+    const { example, metadata } = render(name, { Selection, State: "Disabled" });
+    assert.match(example, /\bdefaultChecked\b/);
+    assert.match(example, /\bdisabled\b/);
+    assert.equal(metadata.props.selected, true);
   }
 });
 
