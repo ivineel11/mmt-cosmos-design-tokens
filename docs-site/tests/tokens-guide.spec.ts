@@ -1,6 +1,22 @@
 import { test, expect } from "@playwright/test";
 import { fillRgba } from "./fill-rgba";
 
+test("The flight example shows the token colour and links to its definition", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  await page.goto("/cosmos#Tokens");
+  const intro = page.getByRole("region", { name: "What are design tokens?" });
+  const value = intro.locator(".cg-ink-example i");
+  await expect(value).toBeVisible();
+  await expect(intro.getByText("Non-stop · 2h 10m")).toHaveCSS(
+    "color",
+    await value.evaluate((el) => getComputedStyle(el).backgroundColor),
+  );
+  await intro.getByRole("link", { name: "color.text-secondary" }).click();
+  await expect(page.locator("article h2")).toHaveText("color.text-secondary");
+});
+
 test("A brand changes both fills and keeps the checkbox focus ring", async ({
   page,
 }) => {
@@ -119,6 +135,10 @@ for (const width of [320, 768, 1440]) {
       await expect(name.locator("h2")).toBeFocused();
       await expect(name).toContainText("solid palette");
       await expect(name).toContainText("button.state-layer-opacity-pressed");
+      const formats = name.locator(".cg-name-formats");
+      await expect(formats).toBeHidden();
+      await name.getByText("Figma names and CSS variables").press("Enter");
+      await expect(formats).toBeVisible();
       await expect(name.locator(".cg-name-parts dt")).toHaveText([
         "Foundation",
         "Property",
@@ -149,6 +169,11 @@ for (const width of [320, 768, 1440]) {
         await expect(option).toBeVisible();
         await option.press("Enter");
         await expect(option).toHaveAttribute("aria-pressed", "true");
+        await expect(option).toHaveCSS("font-weight", "600");
+        await expect(formats.locator("code")).toHaveText([
+          semantic.replace(".", "/"),
+          `var(--${semantic.replace(".", "-")})`,
+        ]);
         await expect(name.locator(".cg-name-result code")).toHaveText([
           semantic,
           reference,
@@ -181,6 +206,20 @@ for (const width of [320, 768, 1440]) {
         await choice.click();
         await expect(code).toContainText(value);
         await expect(choice).toHaveAttribute("aria-pressed", "true");
+        const form = await page
+          .locator(".cg-token-workflows .cg-token-stage")
+          .boundingBox();
+        const snippet = await page.locator(".cg-snippet").boundingBox();
+        if (width === 1440) {
+          expect(snippet!.y).toBeCloseTo(form!.y, 0);
+          expect(snippet!.height).toBeCloseTo(form!.height, 0);
+        } else {
+          expect(snippet!.y).toBeGreaterThan(form!.y + form!.height);
+        }
+        await expect(choice).toHaveCSS("font-weight", "600");
+        await expect(
+          platform.getByRole("button", { pressed: false }).first(),
+        ).toHaveCSS("font-weight", "500");
         expect(
           await page.evaluate(() => document.documentElement.scrollWidth),
         ).toBeLessThanOrEqual(width);

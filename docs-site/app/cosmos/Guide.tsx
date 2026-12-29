@@ -388,7 +388,7 @@ export default function Guide({
     "cg-title border-b border-b-site-border px-12 pt-10 pb-8 site-mobile:p-site-xl";
   const heading = (
     <>
-      <h1 className="text-[clamp(2.5rem,4vw,4rem)] leading-[1.04] font-[660] site-mobile:text-[2.25rem] site-small:text-[2rem]">
+      <h1 className="text-[clamp(2.5rem,4vw,4rem)] leading-[1.08] font-bold site-mobile:text-[2.25rem] site-small:text-[2rem]">
         {focused || title(current)}
       </h1>
       <p className="mt-4.5 max-w-[42ch] text-site-2xl leading-[1.36] text-site-secondary site-mobile:text-site-xl">
@@ -564,7 +564,7 @@ export default function Guide({
         </button>
         <header className="sticky top-0 z-3 grid h-site-header grid-cols-[var(--cg-sidebar)_minmax(0,1fr)] border-b border-b-site-border bg-site-canvas site-mobile:grid-cols-[minmax(0,1fr)_auto]">
           <a
-            className="flex items-center gap-[0.35rem] border-x border-site-border px-site-md font-site text-[1.0625rem] leading-6 font-[680] tracking-normal whitespace-nowrap site-mobile:text-site-lg site-small:px-[0.6rem] site-small:text-site-base [&_svg]:mr-site-2xs [&_svg]:text-site-accent"
+            className="flex items-center gap-[0.35rem] border-x border-site-border px-site-md font-site text-[1.0625rem] leading-6 font-bold tracking-normal whitespace-nowrap site-mobile:text-site-lg site-small:px-[0.6rem] site-small:text-site-base [&_svg]:mr-site-2xs [&_svg]:text-site-accent"
             href="#Introduction"
             onClick={() => open(false)}
           >
@@ -574,7 +574,7 @@ export default function Guide({
           <div className="cg-tools flex items-center justify-between border-r border-r-site-border px-site-md site-mobile:gap-site-sm site-mobile:px-3.5 site-small:gap-site-2xs site-small:px-site-xs">
             {cover && (
               <NavigationMenu
-                className="cg-topics flex gap-[clamp(1.25rem,2.3vw,3rem)] mr-site-xl text-site-lg font-[510]"
+                className="cg-topics flex gap-[clamp(1.25rem,2.3vw,3rem)] mr-site-xl text-site-lg font-medium"
                 aria-label="Guides"
               >
                 {["Colours", "Typography", "Tokens", "Components"].map((k) => (
@@ -650,7 +650,7 @@ export default function Guide({
                   key={g.title}
                   className="not-first:mt-site-md not-first:border-t not-first:border-t-site-border not-first:pt-site-md"
                 >
-                  <h2 className="min-h-10 rounded-site-md px-site-sm py-2.5 text-site-sm font-[650] text-site-secondary">
+                  <h2 className="min-h-10 rounded-site-md px-site-sm py-2.5 text-site-sm font-semibold text-site-secondary">
                     {g.title}
                   </h2>
                   {g.keys.map((k) => (

@@ -10,7 +10,7 @@
 .cg-data h2,
 .cg-reference h2,
 .cg-palette-head h2 {
-  @apply font-[620] leading-[1.13];
+  @apply font-semibold leading-[1.15];
 }
 .cg-data h2 {
   @apply text-site-4xl;

@@ -63,9 +63,7 @@
 .reel-note,
 .reel-type-meta [role="group"],
 .reel-ramp span {
-  font:
-    450 0.825rem/1.4 var(--font-geist-mono),
-    monospace;
+  font: 450 0.825rem/1.4 var(--font-mono);
   @apply text-site-secondary;
 }
 .reel-timeline button {

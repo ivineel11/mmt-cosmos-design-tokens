@@ -684,7 +684,12 @@ export function TypographyGuide({
                 {token.reference && (
                   <p>
                     References{" "}
-                    <a href={"#token/" + token.reference}>{token.reference}</a>
+                    <a
+                      className="font-site-mono text-site-sm"
+                      href={"#token/" + token.reference}
+                    >
+                      {token.reference}
+                    </a>
                   </p>
                 )}
               </div>

@@ -33,10 +33,13 @@ function mountEditor(
       ink: getComputedStyle(button).color,
       accent: getComputedStyle(canvas.parentElement!).color,
       label: style.color,
+      mono: style.getPropertyValue("--font-mono").trim(),
       paper: getComputedStyle(surface).backgroundColor,
     };
   }
   let colours = palette();
+  // Canvas text needs a fresh paint when the webfont arrives, even at rest.
+  document.fonts.addEventListener("loadingdone", schedule, options);
   function refresh() {
     colours = palette();
     schedule();

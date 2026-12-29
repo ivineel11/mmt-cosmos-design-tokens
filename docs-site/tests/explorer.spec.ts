@@ -137,9 +137,13 @@ test("browse categories and type-specific previews in each tier", async ({
       page.locator('.ex-row [data-kind="' + kind + '"]').first(),
     ).toBeVisible();
   }
-  await page
-    .getByRole("button", { name: `Primitive ${primitiveCount}`, exact: true })
-    .click();
+  const primitive = page.getByRole("button", {
+    name: `Primitive ${primitiveCount}`,
+    exact: true,
+  });
+  await expect(primitive).toHaveCSS("font-weight", "500");
+  await primitive.click();
+  await expect(primitive).toHaveCSS("font-weight", "600");
   await categories.getByRole("button", { name: /Colours/ }).click();
   await categories.getByRole("button", { name: /Azure/ }).click();
   await expect(

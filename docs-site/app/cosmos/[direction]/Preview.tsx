@@ -109,8 +109,15 @@ function Comparison() {
 export default function Preview({
   direction,
 }: {
-  direction: keyof typeof heroes | "compare";
+  direction: keyof typeof heroes | "compare" | "inter" | "geist";
 }) {
+  if (direction === "inter" || direction === "geist") {
+    return (
+      <div data-typeface={direction} className="font-site">
+        <Guide Hero={ImmersiveReel} tokensOverview />
+      </div>
+    );
+  }
   return direction === "compare" ? (
     <Comparison />
   ) : (

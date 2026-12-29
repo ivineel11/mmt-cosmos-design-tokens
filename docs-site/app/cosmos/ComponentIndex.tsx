@@ -5,7 +5,7 @@ import { ChevronRight, LayoutGrid, List, Search, X } from "lucide-react";
 import { directory, type ComponentName } from "./directory";
 
 const viewButton =
-  "flex min-h-10 items-center justify-center gap-site-xs border border-transparent px-site-md font-[520] text-site-secondary aria-pressed:border-site-border aria-pressed:bg-site-canvas aria-pressed:text-site-accent aria-pressed:shadow-[0_1px_3px_var(--cg-fine)]";
+  "flex min-h-10 items-center justify-center gap-site-xs border border-transparent px-site-md text-site-secondary aria-pressed:border-site-border aria-pressed:bg-site-canvas aria-pressed:text-site-accent aria-pressed:shadow-[0_1px_3px_var(--cg-fine)]";
 
 export default function ComponentIndex({
   components,

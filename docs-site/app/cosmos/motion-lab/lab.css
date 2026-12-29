@@ -13,10 +13,10 @@
   --paper: var(--color-neutral-0);
   --accent: var(--color-indigo-600);
   --tint: color-mix(in srgb, var(--accent) 7%, var(--paper));
-  --mono: var(--font-geist-mono), monospace;
-  --ui: var(--font-geist-sans), system-ui, sans-serif;
+  --mono: var(--font-mono);
+  --ui: var(--font-guide);
   --pad: clamp(16px, 1.6vw, 28px);
-  @apply grid h-dvh min-h-[660px] tracking-[-0.014em] text-(--ink) scheme-light bg-(--paper);
+  @apply grid h-dvh min-h-[660px] tracking-normal text-(--ink) scheme-light bg-(--paper);
   grid-template:
     "top top top" 64px "left stage right" minmax(0, 1fr) / clamp(
       194px,

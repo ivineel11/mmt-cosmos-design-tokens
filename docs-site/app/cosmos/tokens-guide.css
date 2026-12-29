@@ -1,11 +1,24 @@
 @reference "tailwindcss";
 @reference "../site-theme.css";
 
-/* Hallmark · shape: app screen · theme: Cosmos · genre: modern-minimal · v2.0.0 */
-/* Keep the current section visible beside a single reading column. */
 .cg-tokens-guide {
   --tab-height: 2.875rem;
   --rule: var(--cg-hair) solid var(--cg-line);
+  --example-gap: clamp(2rem, 3.75cqi, 3rem);
+  --column-gap: clamp(2rem, 4cqi, 3.5rem);
+  --subsection-gap: clamp(2.75rem, 5.5cqi, 4.5rem);
+}
+.cg-tokens-content {
+  grid-area: 1 / 1;
+}
+.cg-tokens-guide section {
+  @apply py-[clamp(3.5rem,7.5cqi,6rem)];
+}
+.cg-tokens-guide section:first-child {
+  @apply pt-0;
+}
+.cg-tokens-guide .cg-tokens-content section:last-child {
+  @apply border-b-0;
 }
 .cg-tokens-guide section + section {
   border-block-start: var(--rule);
@@ -15,28 +28,31 @@
   @apply flex;
 }
 .cg-tokens-guide h2 {
-  @apply scroll-mt-[calc(var(--cg-header)_+_1.5rem)] text-[clamp(1.75rem,4.5cqi,3rem)] leading-[1.13] font-[620] text-balance;
+  @apply scroll-mt-[calc(var(--cg-header)_+_1.5rem)] text-[clamp(1.75rem,4.5cqi,3rem)] leading-[1.15] font-semibold text-balance;
 }
 .cg-tokens-guide h2:focus-visible {
   outline: 2px solid var(--cg-accent);
   @apply outline-offset-[0.25rem];
 }
 .cg-tokens-guide :is(h3, dt) {
-  @apply text-site-2xl font-[560] leading-[1.3];
+  @apply text-site-2xl font-semibold leading-[1.3] text-balance;
+}
+.cg-tokens-content
+  :is(section > h3, .cg-palette-head h3, .cg-token-instructions h3) {
+  @apply text-[clamp(1.375rem,2.4cqi,1.75rem)];
 }
 .cg-tokens-guide
-  :where(p, dd, .cg-token-benefits, .cg-token-instructions ol):not(
-    :where(.cg-token-stage *)
-  ) {
-  @apply max-w-[68ch] text-[1.0625rem] leading-[1.55] text-pretty text-site-secondary;
+  :where(p, dd, .cg-token-instructions ol):not(:where(.cg-token-stage *)) {
+  @apply max-w-[62ch] text-site-lg leading-[1.6] text-pretty text-site-secondary;
 }
 .cg-tokens-guide p:not(:where(.cg-token-stage *)) {
-  @apply mt-3.5;
+  @apply mt-site-sm;
 }
-.cg-tokens-guide
-  :where(p, dd, .cg-token-benefits, .cg-token-instructions ol)
-  code {
-  @apply inline-block max-inline-full text-[0.875em] text-site-primary;
+.cg-tokens-content section > h2 + p {
+  @apply mt-site-lg text-[clamp(1rem,1.7cqi,1.125rem)];
+}
+.cg-tokens-guide :where(p, dd, .cg-token-instructions ol) code {
+  @apply text-[0.875em] text-site-primary;
 }
 .cg-tokens-guide strong {
   @apply text-site-primary font-semibold;
@@ -46,60 +62,75 @@
   vertical-align: -0.0625em;
   outline: 1px solid var(--cg-line);
 }
-.cg-token-benefits,
-.cg-token-instructions ol {
-  list-style: disc;
-}
-.cg-token-instructions ol {
-  list-style: decimal;
-}
-.cg-token-benefits li + li,
-.cg-token-instructions li + li {
-  @apply mt-site-xs;
-}
-.cg-token-benefits + .cg-palette-head,
-.cg-token-comparison + h3 {
-  @apply mt-10;
-}
 .cg-tokens-guide a {
   @apply text-site-accent underline underline-offset-[0.2em];
 }
 .cg-tokens-guide a code {
   @apply text-inherit;
 }
-.cg-tokens-content {
-  grid-area: 1 / 1;
+.cg-token-definition,
+.cg-token-benefits,
+.cg-token-comparison,
+.cg-token-workflows,
+.cg-name-key,
+.cg-name-formats,
+.cg-token-pair {
+  @apply grid gap-x-(--column-gap) gap-y-8 mt-(--example-gap) grid-cols-2;
 }
-.cg-tokens-guide section {
-  @apply py-[clamp(3.25rem,6.5cqi,5.5rem)];
+.cg-token-benefits {
+  @apply grid-cols-3;
 }
-.cg-tokens-guide section:first-child {
-  @apply pt-0;
+.cg-token-benefits li {
+  @apply grid row-span-2 grid-rows-subgrid gap-y-0;
 }
-.cg-tokens-guide .cg-tokens-content section:last-child {
-  @apply border-b-0;
+/* Show the actual supporting text colour on a light surface in either theme. */
+.cg-token-definition {
+  --cg-face: var(--color-neutral-50);
+  --cg-faint: var(--color-text-secondary);
+  --cg-ink: var(--color-text-primary);
+  --cg-accent: var(--color-text-link);
+  --cg-line: var(--color-neutral-200);
+  @apply bg-site-surface rounded-site-md py-8 grid-cols-[1fr_1.1fr_0.75fr];
+}
+.cg-token-definition > div {
+  @apply ps-(--column-gap);
+}
+.cg-token-definition > div + div {
+  border-inline-start: var(--rule);
+}
+.cg-token-definition dt {
+  @apply text-site-base font-medium text-site-secondary;
+}
+.cg-token-definition dd {
+  @apply mt-site-md text-site-xl;
+}
+.cg-token-definition strong {
+  @apply flex items-center gap-site-xs;
+}
+.cg-token-definition dd span {
+  @apply text-site-lg;
+}
+.cg-token-benefits + .cg-palette-head,
+.cg-token-comparison + h3 {
+  @apply mt-(--subsection-gap);
 }
 .cg-tokens-guide .cg-palette-head {
-  @apply items-end flex-nowrap gap-site-xl;
-}
-.cg-tokens-guide .cg-palette-head p {
-  @apply mt-site-xs max-w-[55ch];
+  @apply gap-site-xl;
 }
 .cg-tokens-guide .cg-palette-head .cg-guide-select {
   @apply flex-none;
 }
-.cg-tokens-guide .cg-palette-head + .cg-token-pair {
-  @apply mt-site-lg;
+.cg-token-pair {
+  @apply items-center mt-8;
 }
 .cg-tokens-guide .cg-token-choices {
-  @apply mbs-site-lg;
+  @apply mt-7;
   border-block: var(--rule);
 }
-.cg-tokens-content .cg-token-choices > div {
-  @apply py-4.5;
-}
-.cg-tokens-content .cg-token-choices dd {
-  @apply max-w-none;
+.cg-token-choices dt,
+.cg-token-roles dt,
+.cg-name-key dt {
+  @apply text-site-xl;
 }
 .cg-tokens-links {
   grid-area: 1 / 2;
@@ -187,12 +218,6 @@
 .cg-tokens-guide .cg-tier-flow p {
   @apply text-site-lg mt-site-sm mx-auto mb-0 max-w-[33ch] text-balance;
 }
-.cg-tier-flow p code {
-  @apply m-0;
-}
-.cg-tokens-guide .cg-tier-flow + p {
-  @apply mt-8;
-}
 .cg-token-stage {
   display: grid;
   justify-items: center;
@@ -233,13 +258,10 @@
   @apply flex gap-site-sm items-center;
 }
 .cg-token-roles dd {
-  @apply flex-wrap justify-between mt-2.5 text-site-lg;
+  @apply flex-wrap justify-between max-w-none mt-2.5 text-site-lg;
 }
 .cg-token-roles i {
   @apply size-5 rounded-[50%];
-}
-.cg-tokens-guide .cg-token-pair + p {
-  @apply mt-site-xl;
 }
 .cg-name-parts div + div {
   @apply ml-[1em];
@@ -270,19 +292,52 @@
 .cg-name-result {
   border-bottom: var(--rule);
 }
+.cg-name-key {
+  @apply grid-cols-4 gap-x-8;
+}
+.cg-name-key dd {
+  @apply mt-site-sm;
+}
+.cg-name-implementation {
+  @apply mt-6;
+}
+.cg-name-implementation summary {
+  @apply min-h-11 inline-flex items-center gap-site-xs text-site-accent text-site-lg font-medium;
+}
+.cg-name-implementation summary:hover {
+  @apply underline underline-offset-[0.2em];
+}
+.cg-name-implementation summary::-webkit-details-marker {
+  display: none;
+}
+.cg-name-implementation[open] summary svg {
+  rotate: 180deg;
+}
+.cg-name-formats {
+  @apply mt-site-md mb-6 gap-y-site-md;
+}
+.cg-name-formats dt {
+  @apply text-site-lg mb-site-xs;
+}
 .cg-tokens-guide .cg-token-choices + p {
-  @apply mt-site-xl;
+  @apply mt-7;
 }
 .cg-token-choices > div {
-  @apply grid grid-cols-[23%_minmax(0,1fr)] gap-site-md items-baseline py-site-xl;
+  @apply grid grid-cols-[minmax(8rem,20%)_minmax(0,1fr)] gap-site-xl items-baseline py-site-xl;
+}
+.cg-token-choices dd {
+  @apply max-w-[72ch];
+}
+.cg-token-comparison {
+  @apply gap-y-10;
+}
+.cg-token-comparison h3 {
+  @apply mt-site-xl flex items-center gap-site-xs;
 }
 .cg-token-comparison .cg-token-stage {
-  min-height: 10rem;
+  min-height: 12rem;
   background: var(--color-neutral-0);
   border-color: var(--color-neutral-200);
-}
-.cg-token-comparison > div > p {
-  @apply mt-site-xs;
 }
 .cg-confirmation {
   display: inline-flex;
@@ -311,7 +366,7 @@
   --input-supporting-default: var(--color-text-caution);
 }
 .cg-error-tokens dd {
-  @apply grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-site-md items-center;
+  @apply grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-site-md items-center max-w-none;
 }
 .cg-error-tokens a {
   @apply justify-self-start;
@@ -345,18 +400,38 @@
   );
   border-inline: 1px solid var(--color-violet-700);
 }
-.cg-token-instructions h3:not(:first-child) {
-  @apply mt-site-xl;
+.cg-token-workflows {
+  @apply gap-y-12;
 }
-.cg-token-instructions .cg-role-options {
-  @apply mt-site-xs;
+/* Keep the two headings, instructions and live examples on shared baselines. */
+.cg-token-instructions {
+  @apply grid row-span-3 grid-rows-subgrid gap-y-site-xl min-w-0;
+}
+.cg-token-instructions ol {
+  @apply list-decimal ps-[1.3em] grid gap-y-site-sm content-start;
+}
+.cg-token-instructions li {
+  @apply ps-site-xs;
+}
+.cg-token-instructions li::marker {
+  @apply text-site-primary font-medium;
+}
+.cg-snippet {
+  @apply min-w-0 p-site-xl rounded-site-md;
 }
 .cg-snippet .cg-copy {
   @apply flex-none min-w-11 min-h-11 -m-site-xs;
 }
 @container (max-width: 52rem) {
-  .cg-token-pair {
+  .cg-token-pair,
+  .cg-token-workflows {
     @apply grid-cols-1;
+  }
+  .cg-token-instructions {
+    @apply row-span-1 grid-rows-none gap-y-site-lg;
+  }
+  .cg-name-key {
+    @apply grid-cols-2;
   }
   .cg-token-stage {
     min-height: 12rem;
@@ -375,15 +450,29 @@
   .cg-tokens-guide .cg-palette-head {
     @apply flex-col items-start gap-site-md;
   }
-  .cg-tokens-guide section {
-    @apply py-11;
-  }
-  .cg-tokens-guide section:first-child {
-    @apply pt-0;
-  }
+  .cg-token-benefits,
+  .cg-name-formats,
   .cg-tier-flow,
   .cg-token-comparison {
-    @apply grid-cols-1 gap-8;
+    @apply grid-cols-1;
+  }
+  .cg-tier-flow {
+    @apply gap-8;
+  }
+  .cg-token-definition {
+    @apply grid-cols-1 gap-5 p-site-xl;
+  }
+  .cg-token-definition > div {
+    @apply ps-0;
+  }
+  .cg-token-definition > div + div {
+    @apply border-s-0;
+  }
+  .cg-token-definition dd {
+    @apply mt-site-2xs;
+  }
+  .cg-token-benefits li {
+    @apply block row-auto;
   }
   .cg-tier-flow li {
     @apply text-left pl-40;
@@ -402,6 +491,14 @@
     @apply flex-col;
   }
 }
+@container (32rem < width <= 44rem) {
+  .cg-token-definition > div {
+    @apply grid grid-cols-[45%_1fr] gap-x-site-sm items-baseline;
+  }
+  .cg-token-definition dd {
+    @apply mt-0;
+  }
+}
 @container (max-width: 36rem) {
   .cg-error-tokens dd {
     @apply grid-cols-1 gap-1.5;
@@ -411,6 +508,15 @@
   }
 }
 @container (max-width: 32rem) {
+  .cg-name-key {
+    @apply grid-cols-1 gap-6;
+  }
+  .cg-name-key dd {
+    @apply mt-site-xs;
+  }
+  .cg-snippet {
+    @apply p-site-md;
+  }
   .cg-token-roles dd {
     @apply flex-col items-start gap-site-xs;
   }
@@ -445,12 +551,5 @@
   }
   .cg-tokens-guide .cg-role-options {
     @apply justify-between text-site-md gap-x-site-xs;
-  }
-  .cg-tokens-guide
-    :is(p, dd, .cg-token-benefits, .cg-token-instructions ol):not(
-      .cg-name-parts dd,
-      .cg-token-stage *
-    ) {
-    @apply text-site-lg;
   }
 }

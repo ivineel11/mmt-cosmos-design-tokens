@@ -90,16 +90,16 @@
 }
 .cg-role-options button,
 .cg-tier-tabs button {
-  @apply min-h-(--tab-height) text-site-secondary font-[520] border-be-[0.125rem] border-be-transparent;
+  @apply min-h-(--tab-height) text-site-secondary font-medium border-be-[0.125rem] border-be-transparent;
 }
 @media (hover: hover) and (pointer: fine) {
   :is(.cg-role-options, .cg-tier-tabs) button:hover {
     @apply text-site-primary;
   }
 }
-.cg-role-options button[aria-pressed="true"],
-.cg-tier-tabs button[aria-selected="true"] {
-  @apply text-site-primary border-current;
+:is(.cg-role-options, .cg-tier-tabs)
+  button:is([aria-pressed="true"], [aria-selected="true"]) {
+  @apply text-site-primary font-semibold border-current;
 }
 .cg-role-tools {
   @apply justify-between flex-wrap my-site-xl;

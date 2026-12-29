@@ -84,7 +84,7 @@ export function mount(
     );
     state.lato = css.getPropertyValue("--font-lato").trim() || "sans-serif";
     state.mono =
-      css.getPropertyValue("--font-geist-mono").trim() || "monospace";
+      css.getPropertyValue("--font-mono").trim() || "monospace";
     queue();
   }
   function queue() {

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "@fontsource-variable/inter/standard.css";
 import "../public/fonts/lato.css";
 import "./rubik.css";
 import "./globals.css";

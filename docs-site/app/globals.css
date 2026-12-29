@@ -3,12 +3,24 @@
 @import "./site-theme.css";
 @import "../components/ui/controls.css";
 
+/* Both variable faces use the licence in public/fonts/geist-OFL.txt. */
+@font-face {
+  font-family: "Geist Mono";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../node_modules/geist/dist/fonts/geist-mono/GeistMono-Variable.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Geist Sans";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../node_modules/geist/dist/fonts/geist-sans/Geist-Variable.woff2") format("woff2");
+}
+
 :root {
   --font-lato: var(--font-family-lato);
   --page-max: 1080px;
   --sidebar-width: 268px;
-  --font-mono:
-    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
   /* Radix overrides these fallbacks with measured values on the popup. */
   --radix-dropdown-menu-content-available-height: 100dvh;
   --radix-dropdown-menu-content-transform-origin: top right;
@@ -20,8 +32,7 @@ html {
 }
 
 body {
-  @apply bg-site-canvas text-site-primary;
-  font-family: var(--font-lato), system-ui, sans-serif;
+  @apply bg-site-canvas text-site-primary font-site;
   -webkit-font-smoothing: antialiased;
 }
 

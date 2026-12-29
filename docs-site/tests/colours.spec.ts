@@ -449,7 +449,13 @@ test("Expanded roles keep tabs and column labels together until the reference en
     expect(tabBox.y).toBeCloseTo(headerBox.y + headerBox.height, 0);
     expect(columnBox.y).toBeCloseTo(tabBox.y + tabBox.height, 0);
   }
-  await tabs.getByRole("button", { name: "Canvas" }).click();
+  const text = tabs.getByRole("button", { name: "Text", exact: true });
+  const canvas = tabs.getByRole("button", { name: "Canvas" });
+  await expect(text).toHaveCSS("font-weight", "600");
+  await expect(canvas).toHaveCSS("font-weight", "500");
+  await canvas.click();
+  await expect(text).toHaveCSS("font-weight", "500");
+  await expect(canvas).toHaveCSS("font-weight", "600");
   await expect(rows).toHaveCount(2);
   await expect(rows.first()).toBeInViewport();
   await tabs.getByRole("button", { name: "Control", exact: true }).click();
@@ -520,7 +526,9 @@ test("Colour tokens group palettes, roles and component names, with scoped searc
   await semantic.getByRole("button", { name: /Show more/ }).click();
   await expect(semantic.locator(".cg-token-row")).toHaveCount(46);
   const componentTab = tiers.getByRole("tab", { name: "Component" });
+  await expect(componentTab).toHaveCSS("font-weight", "500");
   await componentTab.click();
+  await expect(componentTab).toHaveCSS("font-weight", "600");
   await component.getByRole("button", { name: /^Button/ }).click();
   await expect(component.locator(".cg-token-row code").first()).toHaveText(
     "button.bg-primary-default",

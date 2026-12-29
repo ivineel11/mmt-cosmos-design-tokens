@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, Check, Pause, Play, X } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, Pause, Play, X } from "lucide-react";
 import { PLATFORMS, type BrandData, type FlatToken } from "@/lib/types";
 import { Badge } from "../../../storybook/src/components/Badge/Badge";
 import { Button } from "../../../storybook/src/components/Button/Button";
@@ -38,6 +38,48 @@ function resolveRole(role: FlatToken, brand: BrandData) {
   return brand.tokens["semantic:" + role.path] ?? role;
 }
 
+function Definition() {
+  return (
+    <section aria-labelledby="cg-what">
+      <h2 id="cg-what" tabIndex={-1}>
+        What are design tokens?
+      </h2>
+      <p>
+        A design token is a named value you can reuse in Figma and code. Tokens
+        define colours, spacing, text styles and motion.
+      </p>
+      <dl className="cg-token-definition">
+        <div>
+          <dt>Flight result</dt>
+          <dd>
+            <strong>
+              New Delhi <ArrowRight size={18} aria-label="to" /> Mumbai
+            </strong>
+            <span>Non-stop · 2h 10m</span>
+          </dd>
+        </div>
+        <div>
+          <dt>Token for supporting text</dt>
+          <dd>
+            <a href={"#token/" + secondary.path}>
+              <code>{secondary.path}</code>
+            </a>
+          </dd>
+        </div>
+        <div>
+          <dt>Colour value</dt>
+          <dd>
+            <code className="cg-ink-example">
+              <i style={{ background: String(secondary.value) }} />
+              {String(secondary.value)}
+            </code>
+          </dd>
+        </div>
+      </dl>
+    </section>
+  );
+}
+
 function Tiers({ brand }: { brand: BrandData }) {
   const primitive = token(resolveRole(fill, brand).reference!);
   const prefix = primitive.path.slice(0, primitive.path.lastIndexOf(".") + 1);
@@ -50,9 +92,9 @@ function Tiers({ brand }: { brand: BrandData }) {
         The three tiers
       </h2>
       <p>
-        A token can get its value from another token. This link is called a{" "}
-        <strong>reference</strong>. Here’s how three tokens work together to set
-        the colour of the “Search flights” button.
+        A <strong>reference</strong> lets one token use another token’s value.
+        Follow the fill of the primary <a href="#button">Button</a> from the
+        palette to the screen.
       </p>
       <ol className="cg-tier-flow grid gap-[clamp(1.5rem,3cqi,2.5rem)] mt-8 grid-cols-3">
         <li className="relative text-center">
@@ -73,12 +115,8 @@ function Tiers({ brand }: { brand: BrandData }) {
           <h3>Primitive</h3>
           <code className="inline-block mt-site-xs">{primitive.path}</code>
           <p>
-            A primitive stores a raw value. Here, the number identifies a shade
-            in the palette and its value is{" "}
-            <code className="inline-block mt-site-xs">
-              {String(primitive.value)}
-            </code>
-            .
+            Stores the raw value of this shade,{" "}
+            <code>{String(primitive.value)}</code>.
           </p>
         </li>
         <li className="relative text-center">
@@ -90,10 +128,7 @@ function Tiers({ brand }: { brand: BrandData }) {
           </div>
           <h3>Semantic</h3>
           <code className="inline-block mt-site-xs">{fill.path}</code>
-          <p>
-            A semantic token gives a value a purpose. {brand.name} uses this
-            shade as the brand fill for buttons and selected checkboxes.
-          </p>
+          <p>Defines the shade that {brand.name} uses for its brand fill.</p>
         </li>
         <li className="relative text-center">
           <div className="cg-tier-visual grid h-34 place-items-center" inert>
@@ -102,17 +137,10 @@ function Tiers({ brand }: { brand: BrandData }) {
           <h3>Component</h3>
           <code className="inline-block mt-site-xs">{button.path}</code>
           <p>
-            A component token applies a role to a specific part of a control.
-            Here, the primary button uses the brand fill for its background at
-            rest.
+            Applies the brand fill to the primary button’s default background.
           </p>
         </li>
       </ol>
-      <p>
-        When you add a primary <a href="#button">Button</a> to a screen, Cosmos
-        follows these references for you. You choose the button variant and the
-        brand determines its colour.
-      </p>
     </section>
   );
 }
@@ -144,34 +172,40 @@ function BrandExample({
       <h2 id="cg-why" tabIndex={-1}>
         Why use tokens?
       </h2>
-      <ul className="cg-token-benefits mt-3.5 pl-[1.3em]">
+      <ul className="cg-token-benefits">
         <li>
-          <strong>Keep screens consistent.</strong> A flight’s duration and a
-          hotel’s address are both supporting details. Using{" "}
-          <code>{secondary.path}</code> gives them the same emphasis.
+          <h3>Keep screens consistent</h3>
+          <p>
+            Give flight times and hotel addresses the same emphasis with{" "}
+            <code>{secondary.path}</code>.
+          </p>
         </li>
         <li>
-          <strong>Share a common language.</strong> When a designer specifies{" "}
-          <code>{gap.path}</code> for a gap, an engineer can use the same
-          spacing token without measuring the design.
+          <h3>Simplify handoff</h3>
+          <p>
+            Specify <code>{gap.path}</code> in Figma so an engineer can use the
+            same gap without measuring it.
+          </p>
         </li>
         <li>
-          <strong>Update a style in one place.</strong> Change the brand fill
-          once and every button and checkbox that references it picks up the new
-          colour.
+          <h3>Update a style once</h3>
+          <p>
+            Change the brand fill and every button and checkbox that uses it
+            picks up the new colour.
+          </p>
         </li>
       </ul>
-      <div className="cg-palette-head flex items-center justify-between gap-site-md flex-wrap mb-3.5">
+      <div className="cg-palette-head flex items-center justify-between">
         <div>
           <h3>How brand themes work</h3>
           <p>
-            Switch brands to compare the button and checkbox fill with the ring
-            that shows keyboard focus.
+            Switch brands to see the fill change while the keyboard focus ring
+            stays blue.
           </p>
         </div>
         <BrandPicker label="Example brand" brand={brand} onBrand={onBrand} />
       </div>
-      <div className="cg-token-pair grid gap-[clamp(1.5rem,3cqi,2.5rem)] mt-8 grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)] items-center">
+      <div className="cg-token-pair">
         <div className="cg-token-stage" inert>
           <div className="cg-flight-controls">
             <Checkbox label="Non-stop flights" defaultChecked />
@@ -183,11 +217,6 @@ function BrandExample({
           {role(ring, "Checkbox focus ring")}
         </dl>
       </div>
-      <p>
-        In MakeMyTrip, the fill and focus ring use the same blue. In Goibibo,
-        the fill turns orange and the ring stays blue. Giving each role its own
-        name lets a brand change one without changing the other.
-      </p>
     </section>
   );
 }
@@ -226,9 +255,8 @@ function TokenName({ brand }: { brand: BrandData }) {
         How to read token names
       </h2>
       <p>
-        Read a semantic token from left to right. For example,{" "}
-        <code>{hoverFill.path}</code> names the solid brand fill for hover.
-        Switch states to compare the solid palette.
+        Read a semantic token from left to right. Switch states to see how the
+        name and shade change in the solid palette.
       </p>
       <div className="cg-name-example mt-7">
         <div className="cg-role-options" role="group" aria-label="Button state">
@@ -273,50 +301,60 @@ function TokenName({ brand }: { brand: BrandData }) {
           <span className="text-site-secondary ms-auto">{description}</span>
         </div>
       </div>
-      <p>
-        The live <a href="#button">Button</a> on the web starts from the resting
-        fill and adds a layer. Hover uses <code>opacity.state-layer-hover</code>
-        . Press replaces it with <code>button.state-layer-opacity-pressed</code>
-        .
-      </p>
-      <dl className="cg-token-choices">
+      <dl className="cg-name-key">
         <div>
           <dt>Foundation</dt>
           <dd>
-            <code>color</code> tells you the token holds a colour. Other
-            foundations include <code>space</code> for distances and{" "}
-            <code>shadow</code> for elevation.
+            The kind of value, such as <code>color</code>, <code>space</code> or{" "}
+            <code>shadow</code>.
           </dd>
         </div>
         <div>
           <dt>Property</dt>
           <dd>
-            <code>control</code> colours the inside of a control. Look for{" "}
-            <code>text</code> to colour its label or <code>border</code> to
-            colour its outline.
+            The part you’re styling. Use <code>control</code> for the fill or{" "}
+            <code>text</code> for the label.
           </dd>
         </div>
         <div>
           <dt>Role</dt>
           <dd>
-            <code>brand</code> gives the control the brand colour. Other roles
-            describe what the colour communicates, such as <code>success</code>{" "}
-            for a confirmed booking.
+            What the colour communicates, such as <code>brand</code> or{" "}
+            <code>success</code>.
           </dd>
         </div>
         <div>
           <dt>State</dt>
           <dd>
-            <code>hover</code> and <code>pressed</code> describe an interaction.
-            The default fill uses the shorter name <code>{fill.path}</code>.
+            The interaction, such as <code>hover</code> or <code>pressed</code>.
+            Omit it for the default fill.
           </dd>
         </div>
       </dl>
-      <p>
-        The spelling depends on the tool. Look for{" "}
-        <code>color/control-brand-hover</code> in Figma and use{" "}
-        <code>{hoverFill.copy.css}</code> in CSS. Both refer to the same token.
-      </p>
+      <details className="cg-name-implementation">
+        <summary>
+          Figma names and CSS variables <ChevronDown size={18} aria-hidden />
+        </summary>
+        <dl className="cg-name-formats">
+          <div>
+            <dt>Figma</dt>
+            <dd>
+              <code>{role.path.replace(".", "/")}</code>
+            </dd>
+          </div>
+          <div>
+            <dt>CSS</dt>
+            <dd>
+              <code>{role.copy.css}</code>
+            </dd>
+          </div>
+        </dl>
+        <p>
+          The web <a href="#button">Button</a> layers colour over its default
+          fill. It uses <code>opacity.state-layer-hover</code> on hover and{" "}
+          <code>button.state-layer-opacity-pressed</code> on press.
+        </p>
+      </details>
     </section>
   );
 }
@@ -328,16 +366,11 @@ function ChoosingTokens() {
         Choosing the right token
       </h2>
       <p>
-        Use a Cosmos component when one fits. For a custom layout, choose
-        semantic tokens by purpose. Use component tokens when building the
-        component itself and primitives when defining the palette or scale.
+        Start with a Cosmos component. For custom layouts, choose semantic
+        tokens by purpose. Reserve component tokens for building components and
+        primitives for defining palettes and scales.
       </p>
-      <p>
-        For example, a booking confirmation can appear in a banner or a badge.
-        Both communicate success. The background determines which text colour
-        keeps the message legible.
-      </p>
-      <div className="cg-token-comparison grid gap-[clamp(1.5rem,3cqi,2.5rem)] mt-8 grid-cols-2">
+      <div className="cg-token-comparison">
         <div>
           <div className="cg-token-stage">
             <span className="cg-confirmation">
@@ -345,13 +378,11 @@ function ChoosingTokens() {
               Booking confirmed
             </span>
           </div>
-          <h3 className="mt-site-lg flex items-center gap-site-xs">
-            On a tinted surface
-          </h3>
+          <h3>On a tinted surface</h3>
           <p>
-            Use <code>color.text-success</code> for the message and{" "}
-            <code>color.icon-success</code> for the tick. Both appear green
-            against the pale <code>color.surface-success</code> background.
+            Pair <code>color.text-success</code> and{" "}
+            <code>color.icon-success</code> with the pale{" "}
+            <code>color.surface-success</code> background.
           </p>
         </div>
         <div>
@@ -363,14 +394,11 @@ function ChoosingTokens() {
               size="medium"
             />
           </div>
-          <h3 className="mt-site-lg flex items-center gap-site-xs">
-            On a solid fill
-          </h3>
+          <h3>On a solid fill</h3>
           <p>
-            Choose the strong success <a href="#badge">Badge</a>. It pairs{" "}
-            <code>color.control-success</code> with{" "}
-            <code>color.text-on-success</code> so the label appears white. The
-            green message text would disappear on this fill.
+            The strong success <a href="#badge">Badge</a> uses{" "}
+            <code>color.text-on-success</code> for a white label on{" "}
+            <code>color.control-success</code>.
           </p>
         </div>
       </div>
@@ -381,9 +409,8 @@ function ChoosingTokens() {
             <a href="#Typography">Typography</a>
           </dt>
           <dd>
-            Use <code>body.medium.regular</code> for the duration on a flight
-            card. This one token sets the font family, size, weight and line
-            height together.
+            Set a flight’s duration in <code>body.medium.regular</code> for a
+            consistent font, size, weight and line height.
           </dd>
         </div>
         <div>
@@ -391,9 +418,8 @@ function ChoosingTokens() {
             <a href="#Spacing">Spacing</a>
           </dt>
           <dd>
-            Use <code>space.xs</code> between a label and its field. Give
-            separate fields more room with <code>{gap.path}</code> so each label
-            stays close to the field it describes.
+            Keep labels close to their fields with <code>space.xs</code> and
+            separate the fields with <code>{gap.path}</code>.
           </dd>
         </div>
         <div>
@@ -401,9 +427,8 @@ function ChoosingTokens() {
             <a href="#Motion">Motion</a>
           </dt>
           <dd>
-            For a colour change on hover, <code>duration.xs</code> sets how long
-            the change takes and <code>easing.state</code> controls how quickly
-            it starts and finishes.
+            For a hover transition, use <code>duration.xs</code> for timing and{" "}
+            <code>easing.state</code> for acceleration.
           </dd>
         </div>
       </dl>
@@ -434,58 +459,55 @@ function Workflows({ platform, onPlatform }: PlatformProps) {
         Using tokens in Figma and code
       </h2>
       <p>
-        To build a flight search form, start with two Cosmos{" "}
-        <a href="#input">Input</a> components. Each one already includes the
-        padding, border and text styles for its states. You only need to set the
-        gap between them.
-      </p>
-      <p>
-        <a href="#TokenExplorer">Open Token Explorer</a>, search for{" "}
-        <code>space</code> and compare the usage descriptions.{" "}
+        Use{" "}
         <a href="#token/space.md">
           <code>{gap.path}</code>
         </a>{" "}
-        is the default gap between form fields. The name combines the foundation
-        (<code>space</code>) with the size (<code>md</code> for medium).
+        for the gap between two <a href="#input">Input</a> fields.{" "}
+        <a href="#TokenExplorer">Open Token Explorer</a> to compare spacing
+        options.
       </p>
-      <div className="cg-token-pair grid gap-[clamp(1.5rem,3cqi,2.5rem)] mt-8 grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)] items-center">
-        <div className="cg-token-stage">
-          <div className="cg-route-fields" inert>
-            <Input label="From" defaultValue="New Delhi (DEL)" />
-            <Input label="To" defaultValue="Mumbai (BOM)" />
-          </div>
-          <code>
-            {gap.path} = {String(gap.value)}
-          </code>
-        </div>
+      <div className="cg-token-workflows">
         <div className="cg-token-instructions">
           <h3>In Figma</h3>
-          <ol className="mt-3.5 pl-[1.3em]">
-            <li>Add two Input instances and label them “From” and “To”.</li>
-            <li>Select both inputs and apply vertical auto layout.</li>
+          <ol>
+            <li>Add two inputs labelled “From” and “To”.</li>
+            <li>Apply vertical auto layout to the pair.</li>
             <li>
-              On the parent frame, open the variable picker for the gap. Choose{" "}
-              <code>space/md</code> from the Cosmos library.
+              Bind the gap to <code>space/md</code> in the Cosmos library.
             </li>
           </ol>
-          <h3>In code</h3>
-          <div
-            className="cg-role-options"
-            role="group"
-            aria-label="Code platform"
-          >
-            {PLATFORMS.map(({ id, label }) => (
-              <button
-                key={id}
-                aria-pressed={id === platform}
-                onClick={() => onPlatform(id)}
-              >
-                {id === "js" ? "JavaScript" : label}
-              </button>
-            ))}
+          <div className="cg-token-stage">
+            <div className="cg-route-fields" inert>
+              <Input label="From" defaultValue="New Delhi (DEL)" />
+              <Input label="To" defaultValue="Mumbai (BOM)" />
+            </div>
+            <code>
+              {gap.path} = {String(gap.value)}
+            </code>
           </div>
-          <p>{instructions[platform]}</p>
-          <div className="cg-snippet mt-site-md flex items-start gap-site-sm justify-between p-site-md bg-site-surface">
+        </div>
+        <div className="cg-token-instructions">
+          <h3>In code</h3>
+          <div>
+            <div
+              className="cg-role-options"
+              role="group"
+              aria-label="Code platform"
+            >
+              {PLATFORMS.map(({ id, label }) => (
+                <button
+                  key={id}
+                  aria-pressed={id === platform}
+                  onClick={() => onPlatform(id)}
+                >
+                  {id === "js" ? "JavaScript" : label}
+                </button>
+              ))}
+            </div>
+            <p>{instructions[platform]}</p>
+          </div>
+          <div className="cg-snippet flex items-start gap-site-sm justify-between bg-site-surface">
             <pre
               className="min-w-0 overflow-x-auto whitespace-pre leading-[1.5]"
               aria-live="polite"
@@ -539,44 +561,36 @@ function BestPractices() {
         Best practices
       </h2>
       <p>
-        A guest selects 18 June for check-in, then 17 June for check-out. To
-        choose between <code>danger</code> and <code>caution</code>, ask whether
-        the guest can complete the booking with those dates.
+        Can the guest still book? A check-out date before check-in blocks the
+        booking. Mark the field as invalid and explain how to fix it.
       </p>
-      <div className="cg-token-comparison grid gap-[clamp(1.5rem,3cqi,2.5rem)] mt-8 grid-cols-2">
+      <div className="cg-token-comparison">
         <div>
           <DateExample invalid />
-          <h3 className="cg-token-do mt-site-lg flex items-center gap-site-xs">
+          <h3 className="cg-token-do">
             <Check aria-hidden /> Do
           </h3>
           <p>
-            Mark the check-out field as invalid. The guest must fix the date, so
-            the message uses <code>{errorText.path}</code>. The outline and
-            error icon show which field needs attention.
+            Use <code>{errorText.path}</code> for the message. The error icon
+            and outline identify the field to fix.
           </p>
         </div>
         <div>
           <DateExample invalid={false} />
-          <h3 className="cg-token-dont mt-site-lg flex items-center gap-site-xs">
+          <h3 className="cg-token-dont">
             <X aria-hidden /> Don’t
           </h3>
           <p>
-            Don’t leave the field looking valid with an amber hint. Use{" "}
-            <code>color.text-caution</code> when the guest can still book, as in
-            “Late check-out costs extra.”
+            Reserve <code>color.text-caution</code> for advice that still lets
+            the guest book, like “Late check-out costs extra.”
           </p>
         </div>
       </div>
       <h3>Use the Input’s error state</h3>
       <p>
-        In Figma, select the check-out <a href="#input">Input</a> and set{" "}
-        <strong>Intent</strong> to <strong>Error</strong>. In code, set{" "}
-        <code>invalid</code> and pass “Choose a date after 18 June.” as{" "}
-        <code>supportingText</code>.
-      </p>
-      <p>
-        The Input picks the colours for you. Follow each component token to the
-        semantic token that defines its colour.
+        Set the <a href="#input">Input</a> intent to <strong>Error</strong> in
+        Figma. In code, set <code>invalid</code> and pass the message as{" "}
+        <code>supportingText</code>. The component applies these tokens.
       </p>
       <dl className="cg-token-choices cg-error-tokens">
         {errorParts.map(({ label, component }) => (
@@ -601,8 +615,7 @@ function BestPractices() {
           <i style={{ background: String(red.value) }} />
           {String(red.value)}
         </code>
-        . Separate roles let Cosmos darken the error message for readability
-        without changing the icon or outline.
+        . Separate roles let the message change colour independently.
       </p>
     </section>
   );
@@ -688,26 +701,7 @@ export default function TokensGuide(props: PlatformProps) {
           </button>
         )}
         <div className="cg-tokens-content @container">
-          <section aria-labelledby="cg-what">
-            <h2 id="cg-what" tabIndex={-1}>
-              What are design tokens?
-            </h2>
-            <p>
-              A design token is a named value you can reuse in Figma and code.
-              It can represent a colour, the space between two fields, a text
-              style or how long an animation lasts.
-            </p>
-            <p>
-              On a flight result, “Non-stop · 2h 10m” is a supporting detail
-              below the route. Use <code>{secondary.path}</code> for that line.
-              The name describes the role of the text. The value,{" "}
-              <code className="cg-ink-example whitespace-nowrap">
-                <i style={{ background: String(secondary.value) }} />
-                {String(secondary.value)}
-              </code>
-              , tells the app which shade of grey to display.
-            </p>
-          </section>
+          <Definition />
           <Tiers brand={brand} />
           <BrandExample brand={brand} onBrand={setBrand} />
           <TokenName brand={brand} />

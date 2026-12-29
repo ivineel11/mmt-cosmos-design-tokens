@@ -23,7 +23,7 @@ export function PlatformSwitcher({
             type="button"
             onClick={() => onChange(option.id)}
             aria-pressed={selected}
-            className="px-site-sm py-site-2xs text-xs font-bold text-site-tertiary transition-colors aria-pressed:bg-site-canvas aria-pressed:text-site-primary aria-pressed:shadow-site-field"
+            className="px-site-sm py-site-2xs text-xs text-site-tertiary transition-colors aria-pressed:bg-site-canvas aria-pressed:text-site-primary aria-pressed:shadow-site-field"
           >
             {option.label}
           </button>

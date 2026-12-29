@@ -100,6 +100,9 @@ test("Changing the product brand leaves the website theme independent", async ({
   const label = demo.getByText("Select all travellers");
   const picker = page.getByRole("combobox", { name: "Checkbox brand" });
   const shell = page.locator(".cg-surface");
+  const guideFont = await shell.evaluate(
+    (node) => getComputedStyle(node).fontFamily,
+  );
   await page.getByLabel("Filter tokens").fill("checkbox.bg-selected-default");
 
   for (const [name, hex, rgb, font] of [
@@ -111,7 +114,7 @@ test("Changing the product brand leaves the website theme independent", async ({
     await expect.poll(() => fillRgba(box)).toEqual([...rgb, 255]);
     await expect(label).toHaveCSS("font-family", font);
     await expect(page.locator("summary")).toContainText(hex);
-    await expect(picker).toHaveCSS("font-family", /Timeless Sans/);
+    await expect(picker).toHaveCSS("font-family", guideFont);
     await expect(shell).toHaveCSS("background-color", "rgb(255, 255, 255)");
   }
 

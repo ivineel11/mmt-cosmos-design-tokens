@@ -291,7 +291,7 @@ export default function TokenExplorer({
     >
       <div className="ex-top flex items-center justify-between gap-site-md pbs-[clamp(1.5rem,4.4vh,3.75rem)] pbe-[1.6rem]">
         <div>
-          <h1 className="text-[clamp(2.125rem,3.5vw,3.5rem)] font-[650] leading-[1.1]">
+          <h1 className="text-[clamp(2.125rem,3.5vw,3.5rem)] font-bold leading-[1.1]">
             Token Explorer
           </h1>
           <p className="text-site-secondary text-site-xl leading-[1.45] mbs-2.5">

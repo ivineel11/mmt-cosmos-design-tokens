@@ -43,6 +43,7 @@ type Drawing = {
   paper: string;
   accent: string;
   label: string;
+  mono: string;
   progress: number;
   node: number;
   active: boolean;
@@ -57,6 +58,7 @@ export function drawCurve(c: CanvasRenderingContext2D, drawing: Drawing) {
     paper,
     accent,
     label,
+    mono,
     progress: t,
     node: pick,
     active,
@@ -132,7 +134,7 @@ export function drawCurve(c: CanvasRenderingContext2D, drawing: Drawing) {
   if (w > 485 && scale >= 0.6) {
     c.globalAlpha = ease(t * 1.5);
     c.fillStyle = label;
-    c.font = "500 " + Math.max(13, 12 / scale) + "px ui-monospace,monospace";
+    c.font = "500 " + Math.max(13, 12 / scale) + "px " + mono;
     c.fillText("x-height", -radius + 24, -126);
     c.fillText("baseline", -radius + 24, 104);
   }

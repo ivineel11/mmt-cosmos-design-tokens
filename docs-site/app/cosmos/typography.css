@@ -103,9 +103,6 @@
   --tab-height: 2.75rem;
   @apply my-site-md gap-site-md;
 }
-.cg-type-reference .cg-tier-tabs button[aria-pressed="true"] {
-  @apply text-site-primary border-current;
-}
 .cg-type-metrics dt {
   @apply text-site-secondary text-site-md;
 }

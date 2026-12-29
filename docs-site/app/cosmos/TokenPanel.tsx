@@ -46,7 +46,9 @@ export function TokenPanel({
               <X size={18} aria-hidden />
             </button>
           </div>
-          <h3 id={id + "-title"}>{token.path}</h3>
+          <h3 className="font-site-mono" id={id + "-title"}>
+            {token.path}
+          </h3>
           {token.description && <p>{token.description}</p>}
           {children}
         </>

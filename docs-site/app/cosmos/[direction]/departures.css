@@ -80,7 +80,7 @@
 }
 .dp-back code {
   @apply grid place-items-center grid-rows-[1fr_1fr] size-full;
-  font: 570 1.98cqi/1 var(--font-geist-mono);
+  font: 570 1.98cqi/1 var(--font-mono);
 }
 .dp-back code strong {
   font: 560 4.45cqi/1 var(--font-guide);
