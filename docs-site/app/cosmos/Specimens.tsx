@@ -20,10 +20,12 @@ export function CopyValue({
   value,
   label,
   icon,
+  onCopyError,
 }: {
   value: string;
   label?: string;
   icon?: ReactNode;
+  onCopyError?: () => string;
 }) {
   const [feedback, set] = useState("");
   const timer = useRef<number>(undefined);
@@ -31,7 +33,7 @@ export function CopyValue({
   return (
     <button
       type="button"
-      className="cg-copy"
+      className="cg-copy flex min-h-8 min-w-8 items-center justify-center rounded-site-md"
       aria-label={label ?? "Copy " + value}
       title={label ?? value}
       onClick={async () => {
@@ -39,7 +41,7 @@ export function CopyValue({
           await navigator.clipboard.writeText(value);
           set("Copied");
         } catch {
-          set(value);
+          set(onCopyError?.() ?? value);
         }
         window.clearTimeout(timer.current);
         timer.current = window.setTimeout(() => set(""), 1800);

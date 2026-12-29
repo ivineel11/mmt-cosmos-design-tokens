@@ -58,7 +58,7 @@ export default function Objects({ still, night }: SceneProps) {
   const [, name, title, detail, href] = items[Math.max(0, active)];
   return (
     <>
-      <div className="objects" ref={holder}>
+      <div className="objects absolute inset-0" ref={holder}>
         {items.map(([Icon, name], i) => (
           <button
             title={"Inspect " + name}

@@ -285,6 +285,24 @@ test("a heavily referenced token reveals all direct uses immediately", async ({
   await expect(tokens.last()).toBeInViewport();
 });
 
+test("Graph search exposes its selection and dismisses without leaving the graph", async ({
+  page,
+}) => {
+  const field = search(page);
+  await field.fill("button");
+  const choices = page.getByRole("listbox", { name: "Matching tokens" });
+  await expect(choices).toBeVisible();
+  const options = choices.getByRole("option");
+  await expect(options.first()).toHaveAttribute("aria-selected", "true");
+  await field.press("ArrowDown");
+  await expect(options.nth(1)).toHaveAttribute("aria-selected", "true");
+  await field.press("Escape");
+  await expect(choices).toBeHidden();
+  await expect(field).toHaveAttribute("aria-expanded", "false");
+  await expect(field).toBeFocused();
+  await expect(page).toHaveURL(/view=graph/);
+});
+
 test("search and switch views without losing the current token", async ({
   page,
 }) => {

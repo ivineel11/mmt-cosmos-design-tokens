@@ -1,4 +1,3 @@
-import { RubikFont } from "@/components/RubikFont";
 import { useId, useMemo, useState, type ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 import { SelectItem } from "@/components/ui/select";
@@ -88,7 +87,7 @@ function Toggle({
   onChange: (value: boolean) => void;
 }) {
   return (
-    <label className="cg-type-toggle">
+    <label className="cg-type-toggle inline-flex gap-2.5 items-center min-h-11 cursor-pointer">
       <input
         type="checkbox"
         checked={checked}
@@ -112,7 +111,7 @@ function TextStyles({
 }) {
   return (
     <section aria-labelledby="cg-text-styles">
-      <div className="cg-palette-head">
+      <div className="cg-palette-head flex items-center justify-between gap-site-md flex-wrap mb-3.5">
         <div>
           <h2 id="cg-text-styles" tabIndex={-1}>
             Text styles
@@ -122,7 +121,10 @@ function TextStyles({
         <BrandPicker label="Typography brand" brand={brand} onBrand={onBrand} />
       </div>
       <div className="cg-type-roles">
-        <div className="cg-role-columns" aria-hidden>
+        <div
+          className="cg-role-columns grid grid-cols-(--columns) items-center gap-site-md py-3.5 px-site-xs border-be border-be-site-border w-full text-start font-[510] text-site-secondary"
+          aria-hidden
+        >
           <span>Role</span>
           <span>Example</span>
           <span>When to use</span>
@@ -140,7 +142,9 @@ function TextStyles({
             <span style={specimenStyle(specimen(role.id + "." + role.variant))}>
               {role.example}
             </span>
-            <span className="cg-type-note">{role.usage}</span>
+            <span className="cg-type-note text-site-secondary leading-[1.5]">
+              {role.usage}
+            </span>
             <ChevronRight size={16} aria-hidden />
           </button>
         ))}
@@ -175,7 +179,7 @@ function TypeScale({
       aria-labelledby="cg-type-scale"
       data-role={role.id}
     >
-      <div className="cg-palette-head">
+      <div className="cg-palette-head flex items-center justify-between gap-site-md flex-wrap mb-3.5">
         <h2 id="cg-type-scale" tabIndex={-1}>
           Type scale
         </h2>
@@ -227,7 +231,10 @@ function TypeScale({
           Show guides
         </Toggle>
       </div>
-      <div className="cg-role-columns" aria-hidden>
+      <div
+        className="cg-role-columns grid grid-cols-(--columns) items-center gap-site-md py-3.5 px-site-xs border-be border-be-site-border w-full text-start font-[510] text-site-secondary"
+        aria-hidden
+      >
         <span>Preview</span>
         <span>Size</span>
         <span>Line height</span>
@@ -245,12 +252,12 @@ function TypeScale({
             popoverTargetAction="show"
             onClick={() => inspect(path, sample)}
           >
-            <span className="cg-size-sample">
-              <span className="cg-type-note">
+            <span className="cg-size-sample grid gap-2.5 min-w-0 py-site-xs normal-nums">
+              <span className="cg-type-note text-site-secondary leading-[1.5]">
                 {role.title} {capitalise(size.size)}
               </span>
               <span
-                className="cg-guided-text"
+                className="cg-guided-text overflow-clip wrap-anywhere"
                 data-guides={guides}
                 style={specimenStyle(metrics)}
               >
@@ -259,15 +266,15 @@ function TypeScale({
               </span>
             </span>
             <span>
-              <span className="cg-metric-label">Size </span>
+              <span className="cg-metric-label hidden">Size </span>
               {metrics.fontSize}
             </span>
             <span>
-              <span className="cg-metric-label">Line height </span>
+              <span className="cg-metric-label hidden">Line height </span>
               {metrics.lineHeight}
             </span>
             <span>
-              <span className="cg-metric-label">Weight </span>
+              <span className="cg-metric-label hidden">Weight </span>
               {metrics.fontWeight}
             </span>
             <ChevronRight size={16} aria-hidden />
@@ -275,7 +282,7 @@ function TypeScale({
         );
       })}
       {guides && (
-        <p className="cg-guide-key">
+        <p className="cg-guide-key text-site-secondary leading-[1.5] text-site-md mt-site-md">
           Solid lines mark the baselines. The shaded bands show the line height.
         </p>
       )}
@@ -374,7 +381,7 @@ function Usage({
   const [measure, show] = useState(false);
   return (
     <section aria-labelledby="cg-type-usage">
-      <div className="cg-palette-head">
+      <div className="cg-palette-head flex items-center justify-between gap-site-md flex-wrap mb-3.5">
         <h2 tabIndex={-1} id="cg-type-usage">
           Usage guidelines
         </h2>
@@ -383,20 +390,29 @@ function Usage({
         </Toggle>
       </div>
       {measure && (
-        <p className="cg-type-note">
+        <p className="cg-type-note text-site-secondary leading-[1.5]">
           Measurements show font size / line height · weight.
         </p>
       )}
       {comparisons.map(({ title, tip, samples }) => (
-        <div className="cg-type-comparison" key={title}>
+        <div
+          className="cg-type-comparison grid grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)] gap-[4cqi] items-start py-8"
+          key={title}
+        >
           <div>
-            <h3>{title}</h3>
-            <p className="cg-type-note">{tip}</p>
+            <h3 className="text-[1.1875rem] font-[580] leading-[1.3] mb-site-xs">
+              {title}
+            </h3>
+            <p className="cg-type-note text-site-secondary leading-[1.5]">
+              {tip}
+            </p>
           </div>
-          <div className="cg-compare-samples">
+          <div className="cg-compare-samples grid gap-site-md">
             {samples.map(({ label, lines, weight }) => (
               <div key={label}>
-                <div className="cg-type-note">{label}</div>
+                <div className="cg-type-note text-site-secondary leading-[1.5]">
+                  {label}
+                </div>
                 {lines.map(([path, text]) => {
                   const metrics = weight
                     ? { ...specimen(path), fontWeight: weightOf(weight) }
@@ -405,7 +421,7 @@ function Usage({
                     <div key={text}>
                       <p style={specimenStyle(metrics)}>{text}</p>
                       {measure && (
-                        <code className="cg-measure">
+                        <code className="cg-measure block text-(--type-accent) mt-1.5">
                           {metrics.fontSize} / {metrics.lineHeight} ·{" "}
                           {metrics.fontWeight}
                         </code>
@@ -438,7 +454,7 @@ function Typefaces({
   const family = face(fontFamily);
   return (
     <section aria-labelledby="cg-typefaces">
-      <div className="cg-palette-head">
+      <div className="cg-palette-head flex items-center justify-between gap-site-md flex-wrap mb-3.5">
         <div>
           <h2 id="cg-typefaces" tabIndex={-1}>
             Typefaces &amp; weights
@@ -451,7 +467,7 @@ function Typefaces({
         <BrandPicker label="Typeface brand" brand={brand} onBrand={onBrand} />
       </div>
       <div
-        className="cg-face-specimen"
+        className="cg-face-specimen mt-8 p-[clamp(1.25rem,4cqi,4rem)] bg-site-surface rounded-site-md grid grid-cols-[2fr_3fr] gap-[3cqi] items-center text-[clamp(1rem,2.25cqi,2rem)] leading-[1.65]"
         style={{ fontFamily: family, fontWeight }}
       >
         <span>{fontFamily}</span>
@@ -471,7 +487,7 @@ function Typefaces({
         />
         <div
           role="group"
-          className="cg-face-weights"
+          className="cg-face-weights flex items-stretch gap-site-xl"
           aria-label="Typeface weight"
         >
           {["regular", "bold", "heavy"].map((w) => (
@@ -486,7 +502,10 @@ function Typefaces({
           ))}
         </div>
       </div>
-      <p className="cg-face-preview" style={{ fontFamily: family, fontWeight }}>
+      <p
+        className="cg-face-preview text-[clamp(1.5rem,3.4cqi,3rem)] leading-[1.3]"
+        style={{ fontFamily: family, fontWeight }}
+      >
         {text.trim() || "The quick brown fox jumps over the lazy dog."}
       </p>
     </section>
@@ -560,8 +579,7 @@ export function TypographyGuide({
     roles.find((r) => r.id === token?.path.split(".")[0])?.example;
   return (
     <>
-      {specimen("headline.large.heavy").fontFamily === "Rubik" && <RubikFont />}
-      <div className="cg-foundation-guide cg-typography-guide">
+      <div className="cg-foundation-guide px-site-gutter cg-typography-guide @container wrap-anywhere">
         <SectionLinks sections={sections} />
         <TextStyles
           brand={brand}
@@ -582,8 +600,8 @@ export function TypographyGuide({
         />
         <Typefaces specimen={specimen} brand={brand} onBrand={onBrand} />
       </div>
-      <div className="cg-data cg-type-reference">
-        <div className="cg-reference">
+      <div className="cg-data cg-type-reference @container border-b border-b-site-border px-12 py-8 site-mobile:p-site-xl">
+        <div className="cg-reference mt-0 mx-0 mb-8">
           <h2 id="cg-type-tokens" tabIndex={-1}>
             Typography tokens
           </h2>
@@ -592,8 +610,11 @@ export function TypographyGuide({
             for your platform.
           </p>
         </div>
-        <div className="cg-token-tiers" ref={reference}>
-          <div className="cg-tier-bar" ref={toolbar}>
+        <div className="cg-token-tiers scroll-mbs-site-header" ref={reference}>
+          <div
+            className="cg-tier-bar sticky top-(--cg-header) z-1 bg-site-canvas border-be border-be-site-border"
+            ref={toolbar}
+          >
             {controls}
           </div>
           {groups.map(([type, title]) => {
@@ -634,11 +655,11 @@ export function TypographyGuide({
         <TokenPanel id={panelId} context={brand.name} token={token ?? null}>
           {token && (
             <>
-              <div className="cg-role-copy">
+              <div className="cg-role-copy mbs-site-lg pbs-site-md border-bs border-bs-site-border">
                 {metrics ? (
                   <>
                     <div style={specimenStyle(metrics)}>{sample}</div>
-                    <dl className="cg-type-metrics">
+                    <dl className="cg-type-metrics grid grid-cols-[1fr_1fr] gap-site-sm mt-site-lg">
                       <div>
                         <dt>Typeface</dt>
                         <dd>{metrics.fontFamily}</dd>
@@ -668,7 +689,7 @@ export function TypographyGuide({
                 )}
               </div>
               <div
-                className="cg-tier-tabs"
+                className="cg-tier-tabs flex items-center gap-site-sm flex-wrap gap-y-site-2xs gap-x-site-xl border-be border-be-site-border"
                 role="group"
                 aria-label="Copy format"
               >
@@ -682,7 +703,7 @@ export function TypographyGuide({
                   </button>
                 ))}
               </div>
-              <div className="cg-detail-code">
+              <div className="cg-detail-code flex items-center gap-site-sm mbs-site-xs pt-1.5 pr-1.5 pb-1.5 pl-site-sm bg-site-surface rounded-site-md justify-between">
                 <code>{token.copy[platform]}</code>
                 <CopyValue key={platform} value={token.copy[platform]} />
               </div>

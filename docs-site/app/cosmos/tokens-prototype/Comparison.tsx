@@ -109,7 +109,11 @@ export default function Comparison() {
       defaultVariant="E"
       ideas={studies}
       options={
-        <div className="tc-switch" role="group" aria-label="Camera treatment">
+        <div
+          className="tc-switch flex gap-[2px] bg-site-canvas border border-site-border rounded-[2rem] p-[3px]"
+          role="group"
+          aria-label="Camera treatment"
+        >
           {flight && (
             <>
               <button
@@ -126,7 +130,10 @@ export default function Comparison() {
               >
                 Perspective
               </button>
-              <span className="tc-divider" aria-hidden />
+              <span
+                className="tc-divider w-px h-4 self-center mx-site-2xs bg-site-border"
+                aria-hidden
+              />
             </>
           )}
           <button

@@ -1,4 +1,6 @@
+import { choose } from "./choose";
 import { expect, test, type Page } from "@playwright/test";
+import { fillRgba } from "./fill-rgba";
 
 const components = [
   "badge",
@@ -20,10 +22,9 @@ const components = [
 ];
 async function show(page: Page, slug: string) {
   await page.goto("/cosmos#" + slug);
-  await expect(page.locator(".cg-frame nav a[aria-current]")).toHaveAttribute(
-    "href",
-    "#" + slug,
-  );
+  await expect(
+    page.locator(".cg-frame aside nav a[aria-current]"),
+  ).toHaveAttribute("href", "#" + slug);
   await expect(page.locator(".cg-demo")).toBeVisible();
 }
 
@@ -52,13 +53,13 @@ test("Every component has working variants, guidance and matching token values",
     ).toBeTruthy();
     const choices = page.locator(".cg-variants button");
     expect(await choices.count()).toBeGreaterThan(1);
-    const field = page.locator(".cg-fields select").first();
-    const initial = await field.inputValue();
+    const field = page.locator(".cg-fields").getByRole("combobox").first();
+    const initial = await field.innerText();
     await choices.last().click();
     await expect(choices.last()).toHaveAttribute("aria-pressed", "true");
-    await expect(field).not.toHaveValue(initial);
+    await expect(field).not.toHaveText(initial);
     await page.getByRole("button", { name: "Reset", exact: true }).click();
-    await expect(field).toHaveValue(initial);
+    await expect(field).toHaveText(initial);
   }
   expect(errors).toEqual([]);
 });
@@ -70,6 +71,10 @@ test("All previews fit on a narrow phone, including in dark mode", async ({
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
   for (const slug of components) {
     await show(page, slug);
+    await expect(page.locator(".cg-demo")).toHaveAttribute("data-brand", "mmt");
+    await expect(page.getByRole("combobox", { name: / brand$/i })).toHaveText(
+      "MakeMyTrip",
+    );
     expect(
       await page.evaluate(() => document.body.scrollWidth),
       slug,
@@ -81,6 +86,58 @@ test("All previews fit on a narrow phone, including in dark mode", async ({
       slug,
     ).toBeLessThanOrEqual(1);
   }
+});
+
+test("Changing the product brand leaves the website theme independent", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+  await page.goto("/cosmos#checkbox?State=checked");
+  const demo = page.locator(".cg-demo");
+  const box = demo.locator('input[type="checkbox"] + span');
+  const label = demo.getByText("Select all travellers");
+  const picker = page.getByRole("combobox", { name: "Checkbox brand" });
+  const shell = page.locator(".cg-surface");
+  await page.getByLabel("Filter tokens").fill("checkbox.bg-selected-default");
+
+  for (const [name, hex, rgb, font] of [
+    ["MakeMyTrip", "#0088FF", [0, 136, 255], /^Lato/],
+    ["myBiz", "#FF4929", [255, 73, 41], /^Lato/],
+    ["Goibibo", "#F45900", [244, 89, 0], /^Rubik/],
+  ] as const) {
+    await choose(page, "Checkbox brand", name);
+    await expect.poll(() => fillRgba(box)).toEqual([...rgb, 255]);
+    await expect(label).toHaveCSS("font-family", font);
+    await expect(page.locator("summary")).toContainText(hex);
+    await expect(picker).toHaveCSS("font-family", /Timeless Sans/);
+    await expect(shell).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  }
+
+  await page.getByRole("button", { name: "Dark theme" }).click();
+  await expect(shell).toHaveCSS("background-color", "rgb(10, 10, 10)");
+  await expect(picker).toHaveCSS("background-color", "rgb(23, 23, 23)");
+  await expect(demo).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect.poll(() => fillRgba(box)).toEqual([244, 89, 0, 255]);
+  await expect(
+    page.evaluate(async () => {
+      const faces = await document.fonts.load("400 14px Rubik", "₹500");
+      return faces.map((face) => face.status);
+    }),
+  ).resolves.toEqual(["loaded", "loaded"]);
+
+  await page.getByRole("button", { name: "Copy link" }).click();
+  const url = await page.evaluate(() => navigator.clipboard.readText());
+  expect(url).toContain("#checkbox?State=checked&brand=goibibo");
+  await page.goto(url);
+  await page.reload();
+  await expect(picker).toHaveText("Goibibo");
+  await expect(demo.getByRole("checkbox")).toBeChecked();
+  await page.getByRole("button", { name: "Reset", exact: true }).click();
+  await expect(picker).toHaveText("MakeMyTrip");
+  await expect(demo.getByRole("checkbox")).not.toBeChecked();
+  await expect(shell).toHaveCSS("color-scheme", "dark");
 });
 
 test("Phone field handles paste, validation and configuration-only links", async ({
@@ -119,9 +176,7 @@ test("Choose travel options using the keyboard and interact with the preview", a
 }) => {
   const demo = page.locator(".cg-demo");
   await show(page, "checkbox");
-  await page
-    .getByRole("combobox", { name: "State", exact: true })
-    .selectOption("mixed");
+  await choose(page, "State", "Mixed");
   const checkbox = demo.getByRole("checkbox");
   await expect(checkbox).toBeChecked({ indeterminate: true });
   await checkbox.press("Space");
@@ -134,14 +189,12 @@ test("Choose travel options using the keyboard and interact with the preview", a
   await expect(demo.getByRole("radio").last()).toBeChecked();
   await show(page, "chip");
   await page.getByLabel("Bordered").uncheck();
-  await page.getByRole("combobox", { name: "Leading", exact: true }).selectOption("image");
+  await choose(page, "Leading", "Image");
   const photo = demo.locator("img");
   await expect(photo).toBeVisible();
   await demo.getByRole("button", { name: "Non-stop" }).press("Enter");
   await expect(photo).toBeVisible();
-  await page
-    .getByRole("combobox", { name: "Mode", exact: true })
-    .selectOption("removable");
+  await choose(page, "Mode", "Removable");
   await demo.getByLabel("Remove Non-stop").click();
   await demo.getByText("Restore filter").click();
   await expect(demo.getByLabel("Remove Non-stop")).toBeVisible();
@@ -152,6 +205,12 @@ test("Choose travel options using the keyboard and interact with the preview", a
   await category.press("Enter");
   await expect(category).toHaveAttribute("aria-pressed", "false");
   await show(page, "segmented-control");
+  const track = demo.getByRole("radiogroup");
+  await expect(track).toHaveAttribute("data-shape", "pill");
+  await choose(page, "Shape", "Rounded");
+  await expect(track).toHaveAttribute("data-shape", "rounded");
+  await page.getByRole("button", { name: "Reset", exact: true }).click();
+  await expect(track).toHaveAttribute("data-shape", "pill");
   await demo.getByRole("radio").first().press("ArrowRight");
   await expect(demo.getByRole("radio").last()).toBeChecked();
   await page.getByLabel("Disable map").check();
@@ -174,22 +233,28 @@ test("Menu keeps mixed commands aligned and returns focus after a nested action"
   page,
 }) => {
   await show(page, "menu");
-  await page
-    .getByRole("combobox", { name: "Mode", exact: true })
-    .selectOption("nested");
+  await choose(page, "Menu brand", "Goibibo");
+  await choose(page, "Mode", "Nested");
   const demo = page.locator(".cg-demo");
   const trigger = demo.getByRole("button", { name: "Trip options" });
   await trigger.press("ArrowDown");
   const menu = page.getByRole("menu");
   // Measure the settled panel, not different frames of its scale transition.
   await expect(menu).toHaveCSS("transform", "none");
+  await expect(menu).toHaveCSS("font-family", /^Rubik/);
   const save = await menu.getByText("Save trip").boundingBox();
   const share = await menu.getByText("Share trip").boundingBox();
   expect(share!.x).toBe(save!.x);
   await page.keyboard.press("s");
-  await expect(page.getByRole("menuitem", { name: "Share trip" })).toBeFocused();
+  await expect(
+    page.getByRole("menuitem", { name: "Share trip" }),
+  ).toBeFocused();
   await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("menuitem", { name: "Email" })).toBeFocused();
+  await expect(page.getByRole("menuitem", { name: "Email" })).toHaveCSS(
+    "font-family",
+    /^Rubik/,
+  );
   await page.keyboard.press("Enter");
   await expect(demo.getByRole("status")).toHaveText("Email selected");
   await expect(trigger).toBeFocused();
@@ -211,9 +276,7 @@ test("Overlay actions return to the example", async ({ page }) => {
   await demo.getByRole("button").hover();
   await expect(page.getByRole("tooltip")).toBeVisible();
   await page.keyboard.press("Escape");
-  await page
-    .getByRole("combobox", { name: "Type", exact: true })
-    .selectOption("rich");
+  await choose(page, "Type", "Rich");
   await demo.getByRole("button").click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.getByRole("button", { name: "Got it" }).click();
@@ -232,9 +295,7 @@ test("Jump to shared tokens without losing the chosen chip variant", async ({
   await page
     .getByRole("button", { name: "Image variant", exact: true })
     .click();
-  await page
-    .getByRole("combobox", { name: "Image shape" })
-    .selectOption("square");
+  await choose(page, "Image shape", "Square");
   await expect(page.locator(".cg-demo img")).toHaveAttribute(
     "data-shape",
     "square",

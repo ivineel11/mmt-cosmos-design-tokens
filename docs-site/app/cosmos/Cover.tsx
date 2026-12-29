@@ -105,7 +105,7 @@ function Specimen({ tokens }: { tokens: HeroProps["tokens"] }) {
   return (
     <div
       data-specimen={slug}
-      className="cg-specimen"
+      className="cg-specimen grid place-items-center min-h-[clamp(30rem,42vw,47rem)] @container scheme-light bg-(--color-azure-100) text-(--color-azure-950) relative"
       role="group"
       aria-label="Component samples"
     >
@@ -141,7 +141,7 @@ function Specimen({ tokens }: { tokens: HeroProps["tokens"] }) {
         </div>
         {measure(keys[1])}
       </div>
-      <div className="cg-sample-nav">
+      <div className="cg-sample-nav absolute bottom-[6%] gap-site-lg">
         <button
           aria-label="Previous component"
           onClick={() => select((index + samples.length - 1) % samples.length)}
@@ -172,10 +172,13 @@ function ColourSample({ tokens }: { tokens: HeroProps["tokens"] }) {
   const sample = swatches.find((s) => s.name === selected)!;
   return (
     <div
-      className="cg-inkwell"
+      className="cg-inkwell grid grid-rows-[1fr_20%] min-h-[clamp(26rem,38vw,40rem)] @container"
       style={{ backgroundColor: sample.value, color: ink(sample.value) }}
     >
-      <div className="cg-ink-detail" aria-live="polite">
+      <div
+        className="cg-ink-detail grid place-content-center justify-items-start gap-site-sm"
+        aria-live="polite"
+      >
         <button onClick={() => scrollToSection("ramp-" + sample.name)}>
           {capitalise(sample.name)} {sample.shade}
           <ArrowDown size={22} />
@@ -185,7 +188,7 @@ function ColourSample({ tokens }: { tokens: HeroProps["tokens"] }) {
           <CopyValue value={sample.value} key={sample.name} />
         </div>
       </div>
-      <div role="group" aria-label="Colour samples" className="cg-inks">
+      <div role="group" aria-label="Colour samples" className="cg-inks flex">
         {swatches.map(({ name, value, shade }) => (
           <button
             key={name}
@@ -247,7 +250,7 @@ export function Cover({ lab, colours, tokens }: Props) {
   return (
     <div className={lab ? "cg-lab" : "cg-poster"}>
       {!lab && <FlightTitle />}
-      <div className="cg-caption">
+      <div className="cg-caption flex items-center justify-between gap-site-xl mt-[clamp(2.5rem,4vw,5rem)]">
         {lab && <h1>{colours ? "Colours" : "Cosmos"}</h1>}
         <p>
           {colours
@@ -257,7 +260,7 @@ export function Cover({ lab, colours, tokens }: Props) {
               : "MakeMyTrip’s shared language for designing and building travel experiences."}
         </p>
         <button
-          className="cg-explore"
+          className="cg-explore inline-flex items-center gap-3.5 min-h-11 text-[clamp(1rem,1.36vw,1.375rem)] font-[530] text-site-accent whitespace-nowrap"
           onClick={() =>
             scrollToSection(colours ? "cg-colour-tokens" : "cg-index")
           }

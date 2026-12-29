@@ -47,8 +47,8 @@ for (const [i, c] of concepts.entries()) {
     await page.getByText("Duplicate trip").click();
     await expect(page.getByText("Trip duplicated")).toBeVisible();
     await page.keyboard.press("Control+k");
-    await page.getByRole("searchbox").fill("contrast");
-    await expect(page.getByRole("dialog").getByRole("link")).toHaveAttribute(
+    await page.getByRole("dialog").getByRole("combobox").fill("contrast");
+    await expect(page.getByRole("dialog").getByRole("option")).toHaveAttribute(
       "href",
       "/#contrast",
     );

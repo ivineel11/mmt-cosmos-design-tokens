@@ -30,8 +30,8 @@ function ColourReference({
     platformProps,
   );
   return (
-    <div className="cg-data">
-      <div className="cg-reference">
+    <div className="cg-data @container border-b border-b-site-border px-12 py-8 site-mobile:p-site-xl">
+      <div className="cg-reference mt-0 mx-0 mb-8">
         <h2 id="cg-colour-tokens" tabIndex={-1}>
           Colour tokens
         </h2>

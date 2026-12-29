@@ -223,7 +223,7 @@ export function CurveEditor() {
     if (ctx) return mountEditor(element, ctx, button.current!);
   }, []);
   return (
-    <div className="cg-curve-editor">
+    <div className="cg-curve-editor absolute w-[49%] grid place-items-center isolate">
       <canvas aria-hidden ref={canvas} />
       <button
         ref={button}

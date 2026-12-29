@@ -103,10 +103,13 @@ export function ColourTokens({
   });
 
   return (
-    <div className="cg-token-tiers" ref={reference}>
-      <div className="cg-tier-bar" ref={toolbar}>
+    <div className="cg-token-tiers scroll-mbs-site-header" ref={reference}>
+      <div
+        className="cg-tier-bar sticky top-(--cg-header) z-1 bg-site-canvas border-be border-be-site-border"
+        ref={toolbar}
+      >
         <div
-          className="cg-tier-tabs"
+          className="cg-tier-tabs flex items-center gap-site-sm flex-wrap gap-y-site-2xs gap-x-site-xl border-be border-be-site-border"
           role="tablist"
           aria-label="Colour token tier"
         >
@@ -137,7 +140,7 @@ export function ColourTokens({
               }}
             >
               {name}
-              <span className="cg-token-count">
+              <span className="cg-token-count text-site-secondary font-site-mono text-site-sm font-normal leading-[1.5] tabular-nums">
                 {count}
                 <span className="sr-only">
                   {" "}

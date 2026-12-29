@@ -1,3 +1,4 @@
+import { choose } from "./choose";
 import { test, expect } from "@playwright/test";
 
 test("The Cosmos homepage opens the Colours guide and restores Immersive on return", async ({
@@ -33,7 +34,10 @@ test("Geist direction · token lookup, aliases and platform switch", async ({
   await page.getByRole("button", { name: "Dark theme" }).click();
   await expect(page.locator(".cg-surface")).toHaveCSS("color-scheme", "dark");
   await page.keyboard.press("Control+k");
-  await page.getByRole("searchbox").fill("button.bg-primary-default");
+  await page
+    .getByRole("dialog")
+    .getByRole("combobox")
+    .fill("button.bg-primary-default");
   await page.keyboard.press("Enter");
   await expect(page.locator("article h2")).toHaveText(
     "button.bg-primary-default",
@@ -175,7 +179,7 @@ test("Geist direction · narrow navigation and product preview", async ({
   await page.getByTitle("Browse documentation").click();
   await page.getByRole("link", { name: "Button", exact: true }).click();
   await expect(page.locator("h1")).toHaveText("Button");
-  await page.getByLabel("Hierarchy").selectOption("secondary");
+  await choose(page, "Hierarchy", "Secondary");
   await page.getByRole("checkbox", { name: "Inverse" }).check();
   await page.getByRole("checkbox", { name: "Disabled" }).check();
   const preview = page.getByRole("button", { name: "Search flights" });
@@ -285,7 +289,7 @@ test("Search waits for composition and follows the first result on ordinary Ente
 }) => {
   await page.goto("/cosmos");
   await page.getByRole("button", { name: "Search Cosmos" }).click();
-  const input = page.getByRole("searchbox");
+  const input = page.getByRole("dialog").getByRole("combobox");
   await input.fill("Typography");
   for (const props of [{ isComposing: true }, { keyCode: 229 }]) {
     await input.dispatchEvent("keydown", { key: "Enter", ...props });
@@ -305,4 +309,50 @@ test("Dark documentation styles preserve the product's helper and error colours"
   await expect(hint).toHaveCSS("color", "rgb(82, 82, 82)");
   await page.getByLabel("Invalid", { exact: true }).check();
   await expect(hint).toHaveCSS("color", "rgb(193, 0, 7)");
+});
+
+test("Command search restores focus on Escape and follows a keyboard selection", async ({
+  page,
+}) => {
+  await page.goto("/cosmos#Components");
+  const launch = page.getByRole("button", { name: "Search Cosmos" });
+  const dialog = page.getByRole("dialog", { name: "Search documentation" });
+  const input = dialog.getByRole("combobox");
+  await expect(page.locator("h1")).toHaveText("All components");
+  await launch.click();
+  await expect(input).toBeFocused();
+  await input.press("Escape");
+  await expect(launch).toBeFocused();
+  await launch.press("Control+k");
+  await input.fill("button");
+  const results = dialog.getByRole("option");
+  await expect(results.first()).toHaveText("Button");
+  await expect(results.nth(1)).toHaveText(/^button\./);
+  const target = await results.nth(1).innerText();
+  await input.press("ArrowDown");
+  await expect(results.nth(1)).toHaveAttribute("aria-selected", "true");
+  await input.press("Enter");
+  await expect(page.locator("article h2")).toHaveText(target);
+});
+
+test("The mobile token menu jumps to a section and closes", async ({
+  browser,
+}) => {
+  const page = await browser.newPage({
+    viewport: { width: 320, height: 720 },
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Jump to section" }).tap();
+  const menu = page.getByRole("menu", { name: "Jump to section" });
+  await expect(menu).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+  await menu.getByRole("menuitem", { name: "Spacing" }).tap();
+  await expect(menu).toBeHidden();
+  await expect(page).toHaveURL(/#spacing$/);
+  await expect(page.locator("#spacing h2")).toBeInViewport();
+  await page.close();
 });

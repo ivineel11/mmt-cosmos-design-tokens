@@ -1,76 +1,72 @@
+@reference "tailwindcss";
+@reference "../../site-theme.css";
+
+/* Scroll lock changes the sticky containing block while a Select is open. */
+.cg-surface:has(+ .cg-comparison) {
+  @apply pb-[calc(4.125rem_+_env(safe-area-inset-bottom))];
+}
 .cg-comparison {
-  position: sticky;
-  z-index: 2;
-  bottom: 0;
-  display: flex;
-  align-items: center;
-  gap: clamp(0.75rem, 2vw, 2.5rem);
-  padding: 0.6rem 3vw calc(0.6rem + env(safe-area-inset-bottom));
-  background: var(--color-neutral-0);
-  border-top: 1px solid var(--color-neutral-200);
-  color: var(--color-neutral-950);
-  font: 530 0.9375rem/1.2 var(--font-guide);
+  --cg-page: var(--color-neutral-0);
+  --cg-ink: var(--color-neutral-950);
+  --cg-picked: var(--color-neutral-100);
+  --cg-line: var(--color-neutral-200);
+  --cg-faint: var(--color-neutral-600);
+  --cg-accent: var(--color-blue-700);
+  --cg-face: var(--color-neutral-50);
 }
 .cg-comparison :is(nav, .compare-options, a, button) {
-  display: flex;
-  align-items: center;
-  gap: 0.32rem;
+  @apply flex items-center gap-[0.32rem];
 }
-.cg-comparison :is(a, button, select) {
-  cursor: pointer;
-  min-height: 2.6rem;
-  padding-inline: 0.8rem;
-  border-radius: 0.4rem;
+.cg-comparison :is(a, button) {
+  @apply cursor-pointer min-h-[2.6rem] px-[0.8rem];
 }
-.cg-comparison select {
-  display: none;
+.cg-comparison a {
+  @apply rounded-[0.4rem];
+}
+.cg-comparison .cg-guide-select {
+  @apply hidden;
 }
 .cg-comparison nav {
-  margin-left: auto;
+  @apply ml-auto;
 }
 .cg-comparison :is(a, button):hover {
-  background: var(--color-neutral-100);
+  @apply bg-(--color-neutral-100);
 }
 .cg-comparison button[aria-pressed="true"] {
-  background: var(--color-neutral-900);
-  color: var(--color-neutral-0);
+  @apply bg-(--color-neutral-900) text-(--color-neutral-0);
 }
 .cg-comparison a[aria-current] {
-  background: var(--color-blue-50);
-  color: var(--color-blue-700);
+  @apply bg-(--color-blue-50) text-(--color-blue-700);
 }
 .cg-comparison :focus-visible {
   outline: 2px solid var(--color-blue-700);
-  outline-offset: 2px;
+  @apply outline-offset-2;
 }
 @media (max-width: 76rem) {
   .cg-comparison {
-    gap: 0.35rem;
-    padding-inline: 0.65rem;
+    @apply gap-[0.35rem] px-[0.65rem];
   }
   .cg-comparison .compare-options {
-    display: none;
+    @apply hidden;
   }
-  .cg-comparison select {
-    display: block;
-    border: 1px solid var(--color-neutral-300);
-    background: var(--color-neutral-0);
-    min-width: 0;
-    text-overflow: ellipsis;
+  .cg-comparison .cg-guide-select {
+    @apply block bg-(--color-neutral-0) min-w-0;
+  }
+  .cg-comparison .cg-guide-select [data-slot="select-trigger"] {
+    @apply min-inline-0 min-block-11 text-site-md gap-site-2xs px-site-xs;
   }
 }
 @media (max-width: 32rem) {
   .cg-comparison {
-    font-size: 0.875rem;
+    @apply text-site-md;
   }
-  .cg-comparison :is(a, select) {
-    padding-inline: 0.45rem;
+  .cg-comparison :is(a, button) {
+    @apply px-[0.45rem];
   }
   .cg-comparison a span {
-    display: none;
+    @apply hidden;
   }
   .cg-comparison > a {
-    min-width: 2.5rem;
-    justify-content: center;
+    @apply min-w-10 justify-center;
   }
 }

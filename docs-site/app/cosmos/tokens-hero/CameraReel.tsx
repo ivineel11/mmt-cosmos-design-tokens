@@ -414,7 +414,7 @@ export function CameraReel({
   return (
     <div
       ref={host}
-      className="tp-art tp-network tc-reel"
+      className="tp-art tp-network tc-reel absolute w-[49%] h-full text-site-primary select-none touch-pinch-zoom border-0 bg-transparent"
       data-variant={variant}
       data-study={camera}
       data-layout={camera}

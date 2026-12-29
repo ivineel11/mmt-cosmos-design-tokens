@@ -1,3 +1,6 @@
+@reference "tailwindcss";
+@reference "../site-theme.css";
+
 /* Fallbacks while the two next/font classes initialise. */
 :root {
   --font-geist-sans: system-ui;
@@ -12,16 +15,13 @@
   --touch: 2.75rem;
   --rule: color-mix(in srgb, currentColor 16%, transparent);
   font-family: var(--font-geist-sans), sans-serif;
-  letter-spacing: -0.018em;
-  color: var(--black);
 }
 .cx :is(a, button) {
-  touch-action: manipulation;
-  cursor: pointer;
+  @apply touch-manipulation cursor-pointer;
 }
 .cx :is(button, a):focus-visible {
   outline: solid 0.16rem currentColor;
-  outline-offset: 0.23rem;
+  @apply outline-offset-[0.23rem];
 }
 .cx :is(button, a):not([data-hierarchy]) {
   transition:
@@ -32,91 +32,55 @@
 .cx :is(button, a):not([data-hierarchy]):active {
   transform: scale(0.97);
 }
-.cx .tools,
-.cx .switcher,
 .cx .tools > * {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  @apply flex items-center justify-center;
 }
 .cx .tools > * {
-  height: var(--touch);
-  width: var(--touch);
-  border-radius: 50%;
+  @apply size-(--touch) rounded-[50%];
 }
 .cx .tools svg {
-  width: 1.28rem;
-  height: 1.28rem;
+  @apply size-[1.28rem];
   stroke-width: 1.8;
 }
 .cx .tools > *:hover,
 .cx .tools > [aria-pressed="true"] {
-  background: var(--rule);
-}
-.cx .review {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  height: 100dvh;
-  background: var(--color-neutral-800);
-  color: var(--white);
-}
-.cx .review-bar {
-  background: var(--color-neutral-950);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding: 0.45rem 1.25rem;
-  gap: 1rem;
-  font-size: 0.82rem;
+  @apply bg-(--rule);
 }
 .cx .review-bar b {
-  font-weight: 600;
-  font-size: 1rem;
+  @apply font-semibold text-site-lg;
 }
 .cx .review-bar b span {
-  color: var(--color-neutral-400);
-  font-weight: 400;
-}
-.cx .switcher {
-  gap: 0.2rem;
+  @apply text-(--color-neutral-400) font-normal;
 }
 .cx .switcher button {
-  padding: 0.65rem 1rem;
-  border-radius: 2rem;
-  color: var(--color-neutral-300);
+  @apply py-[0.65rem] px-site-md rounded-[2rem] text-(--color-neutral-300);
 }
 .cx .switcher button:hover {
-  background: var(--color-neutral-800);
+  @apply bg-(--color-neutral-800);
 }
 .cx .switcher [aria-pressed="true"],
 .cx .switcher [aria-pressed="true"]:hover {
-  background: var(--white);
-  color: var(--black);
+  @apply bg-(--white) text-(--black);
 }
 .cx .review .tools svg {
-  width: 1.06rem;
+  @apply w-[1.06rem];
 }
 .cx iframe {
-  background: var(--white);
-  min-height: 0;
-  flex: 1;
-  max-width: 100%;
+  @apply bg-(--white) min-h-0 flex-1 max-w-full;
   transition: width 0.42s var(--settle);
 }
 @media (max-width: 69rem) {
   .cx .switcher span {
-    display: none;
+    @apply hidden;
   }
 }
 @media (max-width: 39rem) {
   .cx .review-bar b,
   .cx .review .tools [aria-pressed] {
-    display: none;
+    @apply hidden;
   }
   .cx .review-bar {
-    padding: 0.25rem 0.7rem;
+    @apply py-site-2xs px-[0.7rem];
   }
 }
 .cx .site {
@@ -126,9 +90,7 @@
   --mark: var(--color-blue-600);
   --surface: var(--color-neutral-100);
   --intro: var(--paper);
-  color: var(--ink);
-  background: var(--paper);
-  overflow: clip;
+  @apply text-(--ink) bg-(--paper) overflow-clip;
   transition:
     background-color 0.4s ease,
     color 0.35s ease;
@@ -153,7 +115,7 @@
   --surface: var(--color-neutral-800);
   --mark: var(--color-azure-300);
   --intro: color-mix(in srgb, var(--color-blue-950) 44%, var(--black));
-  color-scheme: dark;
+  @apply scheme-dark;
 }
 .cx .concept-1.night {
   --intro: color-mix(in srgb, var(--color-orange-950) 34%, var(--black));
@@ -163,65 +125,44 @@
   --intro: var(--paper);
   --mark: var(--color-amber-400);
 }
-.cx .skip {
-  position: fixed;
-  top: -8rem;
-  z-index: 10;
-  background: var(--paper);
-  padding: 1rem;
-}
 .cx .skip:focus {
-  top: 1rem;
-  left: 1rem;
+  @apply top-4 left-4;
 }
 .cx header {
-  position: relative;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: var(--intro);
-  padding: 1.3rem var(--inset);
+  @apply relative z-3 flex items-center justify-between bg-(--intro) py-[1.3rem] px-(--inset);
   transition: background 0.4s ease;
 }
-.cx .wordmark {
-  display: flex;
-  align-items: center;
-  gap: 0.48rem;
-}
 .cx .wordmark strong {
-  font-size: 1.68rem;
-  font-weight: 660;
-  letter-spacing: -0.064em;
+  @apply text-[1.68rem] font-[660] tracking-[-0.064em];
 }
 .cx .wordmark span {
-  border-left: var(--hair) solid var(--rule);
-  padding: 0.2rem 0 0.2rem 0.8rem;
-  margin-left: 0.35rem;
-  font-size: 0.8rem;
-  letter-spacing: -0.035em;
-  font-weight: 510;
+  @apply border-l border-l-(--rule) pt-[0.2rem] pr-0 pb-[0.2rem] pl-[0.8rem] ml-[0.35rem] text-[0.8rem] tracking-[-0.035em] font-[510];
 }
 .cx .wordmark svg {
-  color: var(--mark);
+  @apply text-(--mark);
   transition: transform 0.6s var(--settle);
 }
 .cx .wordmark:hover svg {
   transform: rotate(60deg);
 }
 .cx nav {
-  display: flex;
-  gap: clamp(1rem, 2.5vw, 3rem);
-  font-size: 0.94rem;
-  font-weight: 510;
+  @apply flex gap-[clamp(1rem,2.5vw,3rem)] text-[0.94rem] font-[510];
+}
+.cx nav > div,
+.cx [data-slot="navigation-menu-list"] {
+  @apply contents;
+}
+.cx .docs-search-dialog {
+  --ui-surface: var(--paper);
+  --ui-text: var(--ink);
+  --cg-line: var(--rule);
 }
 .cx nav a {
-  position: relative;
-  padding: 0.8rem 0;
+  @apply relative py-[0.8rem] px-0;
 }
 .cx nav a:after {
   content: "";
-  position: absolute;
+  @apply absolute;
   inset: auto 0 0.53rem;
   border-bottom: 0.11rem solid;
   transform-origin: left;
@@ -233,58 +174,29 @@
   transform: scaleX(1);
 }
 .cx .tools .menu-btn {
-  display: none;
+  @apply hidden;
 }
 .cx .hero {
-  position: relative;
-  padding: clamp(3rem, 6.6vw, 8rem) var(--inset) clamp(4rem, 7.5vw, 10rem);
-  background: var(--intro);
   transition: background 0.4s ease;
 }
 .cx .hero-copy {
-  position: relative;
-  z-index: 1;
-  width: fit-content;
   animation: cx-arrive 0.64s var(--settle) both;
 }
 .cx h1,
 .cx h2 {
-  font-weight: 600;
-  text-wrap: balance;
-  letter-spacing: -0.066em;
-  line-height: 0.94;
+  @apply font-semibold text-balance tracking-[-0.066em] leading-[0.94];
 }
 .cx h1 {
-  font-size: clamp(4rem, 8.7vw, 10rem);
+  @apply text-[clamp(4rem,8.7vw,10rem)];
 }
 .cx h2 {
-  font-size: clamp(2.75rem, 5.6vw, 6.3rem);
-  letter-spacing: -0.065em;
-  line-height: 1;
+  @apply text-[clamp(2.75rem,5.6vw,6.3rem)] tracking-[-0.065em] leading-none;
 }
 .cx p {
-  font-size: clamp(1.08rem, 1.49vw, 1.5rem);
-  line-height: 1.45;
-  color: var(--soft);
-  letter-spacing: -0.027em;
-  margin-top: 1.7rem;
-  max-width: 38ch;
-  text-wrap: pretty;
-}
-.cx .action {
-  display: inline-flex;
-  gap: 1.3rem;
-  align-items: center;
-  margin-top: 2rem;
-  border-radius: 5rem;
-  padding: 1.1rem 1.55rem;
-  background: var(--ink);
-  color: var(--paper);
-  font-size: 1rem;
-  font-weight: 550;
+  @apply text-[clamp(1.08rem,1.49vw,1.5rem)] leading-[1.45] text-(--soft) tracking-[-0.027em] mt-[1.7rem] max-w-[38ch] text-pretty;
 }
 .cx .action:focus-visible {
-  outline-color: var(--ink);
+  @apply outline-(--ink);
 }
 .cx .action svg,
 .cx footer svg,
@@ -304,79 +216,45 @@
     var(--intro);
 }
 .cx .globe {
-  position: absolute;
-  right: 1vw;
-  top: 48%;
   transform: translateY(-50%);
-  width: min(52vw, 58rem);
 }
 .cx .globe canvas {
   animation: cx-arrive 0.85s var(--settle);
-  width: 100%;
+  @apply w-full cursor-grab touch-pan-y;
   aspect-ratio: 1;
-  cursor: grab;
-  touch-action: pan-y;
 }
 .cx .globe canvas:active {
-  cursor: grabbing;
+  @apply cursor-grabbing;
 }
 .cx .route {
-  position: absolute;
-  bottom: 0.1rem;
-  left: 50%;
   translate: -50% 0;
-  display: flex;
-  align-items: center;
-  gap: 1.3rem;
-  font-size: 0.87rem;
-  font-weight: 560;
 }
 .cx .route button {
-  border-radius: 50%;
-  border: var(--hair) solid var(--rule);
-  width: var(--touch);
-  height: var(--touch);
-  display: grid;
-  place-items: center;
+  @apply rounded-[50%] border border-(--rule) size-(--touch) grid place-items-center;
 }
 .cx .route button:hover {
-  background: var(--paper);
+  @apply bg-(--paper);
 }
 .cx .route span {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  white-space: nowrap;
-  min-width: 8.8rem;
+  @apply flex items-center gap-[0.85rem] whitespace-nowrap min-w-[8.8rem];
 }
 .cx .route span svg {
   transform: rotate(45deg);
 }
 .cx .concept-1 .hero {
-  display: grid;
-  place-items: center;
-  text-align: center;
-  padding-top: clamp(4rem, 6vw, 8rem);
-  padding-bottom: clamp(6rem, 8vw, 10rem);
+  @apply grid place-items-center text-center pt-[clamp(4rem,6vw,8rem)] pb-[clamp(6rem,8vw,10rem)];
 }
 .cx .concept-1 h1 {
-  font-size: clamp(3.6rem, 8vw, 9.2rem);
+  @apply text-[clamp(3.6rem,8vw,9.2rem)];
 }
 .cx .concept-1 p {
-  margin-inline: auto;
-  max-width: 44ch;
+  @apply mx-auto max-w-[44ch];
 }
 .cx .objects {
-  position: absolute;
-  inset: 0;
   animation: cx-arrive 0.7s var(--settle);
 }
 .cx .objects canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
+  @apply absolute inset-0 size-full pointer-events-none;
   filter: drop-shadow(
     0 1.3rem 1rem color-mix(in srgb, var(--color-orange-950) 14%, transparent)
   );
@@ -399,54 +277,42 @@
   display: none;
 }
 .cx .item-0 {
-  top: 0;
-  left: 2%;
+  @apply top-0 left-[2%];
 }
 .cx .item-1 {
-  right: 3%;
-  bottom: 1%;
-  width: min(22vw, 25rem);
+  @apply right-[3%] bottom-[1%] w-[min(22vw,25rem)];
 }
 .cx .item-1 svg {
-  color: var(--color-blue-600);
+  @apply text-(--color-blue-600);
   rotate: 19deg;
 }
 .cx .item-2 {
-  right: 3%;
-  top: -3%;
+  @apply right-[3%] -top-[3%];
 }
 .cx .item-2 svg {
-  color: var(--color-blue-500);
+  @apply text-(--color-blue-500);
 }
 .cx .item-3 {
-  left: 9%;
-  bottom: 0;
-  width: min(20vw, 23rem);
+  @apply left-[9%] bottom-0 w-[min(20vw,23rem)];
 }
 .cx .item-3 svg {
-  color: var(--color-red-600);
+  @apply text-(--color-red-600);
   rotate: 14deg;
 }
 .cx .concept-2 .hero {
-  padding: 4vw var(--inset) 0;
+  @apply pt-[4vw] px-(--inset) pb-0;
 }
 .cx .concept-2 .hero-copy {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: end;
-  gap: 2rem;
-  width: 100%;
+  @apply grid grid-cols-[1fr_auto] items-end gap-8 w-full;
 }
 .cx .concept-2 h1 {
-  font-size: clamp(3.8rem, 8vw, 10rem);
-  grid-column: 1/-1;
+  @apply text-[clamp(3.8rem,8vw,10rem)] col-span-full;
 }
 .cx .concept-2 p {
-  margin: 0;
-  max-width: 52ch;
+  @apply m-0 max-w-[52ch];
 }
 .cx .concept-2 .action {
-  margin: 0;
+  @apply m-0;
 }
 .cx .landscape {
   --near: 0px;
@@ -459,10 +325,7 @@
   --trees: var(--color-azure-800);
   --front: var(--color-blue-950);
   --viaduct: var(--color-pomegranate-800);
-  width: 100%;
   aspect-ratio: 1440/580;
-  margin-top: 3rem;
-  border-radius: 1.75rem;
   animation: cx-arrive 0.74s var(--settle);
 }
 .cx .night .landscape {
@@ -514,14 +377,7 @@
   animation-play-state: paused;
 }
 .cx :is(.library, .lab, .demo) {
-  margin: 0 var(--inset);
-  padding: clamp(4.5rem, 9vw, 11rem) 0;
-}
-.cx .covers {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.6rem;
-  margin-top: 3rem;
+  @apply my-0 mx-(--inset) py-[clamp(4.5rem,9vw,11rem)] px-0;
 }
 .cx .cover {
   width: 100%;
@@ -550,212 +406,131 @@
   transform: translateY(-0.5rem) scale(1.04);
 }
 .cx .covers strong {
-  font-size: clamp(1.5rem, 2.3vw, 2.6rem);
-  font-weight: 560;
-  letter-spacing: -0.046em;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  @apply text-[clamp(1.5rem,2.3vw,2.6rem)] font-[560] tracking-[-0.046em] flex items-center justify-between;
 }
 .cx .covers a:hover strong svg,
 .cx footer a:hover svg {
   transform: translate(0.16rem, -0.16rem);
 }
 .cx .covers span {
-  font-size: 1rem;
-  color: var(--soft);
+  @apply text-site-lg text-(--soft);
 }
 .cx :is(.lab, .demo) {
-  border-top: var(--hair) solid var(--rule);
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
-  gap: 7vw;
-}
-.cx .brand-switch {
-  display: flex;
-  align-items: center;
-  margin-top: 2rem;
-  padding: 0.28rem;
-  width: fit-content;
-  max-width: 100%;
-  border-radius: 5rem;
-  background: var(--surface);
+  @apply border-t border-t-(--rule) grid grid-cols-[1fr_1fr] items-center gap-[7vw];
 }
 .cx .brand-switch button {
-  min-height: var(--touch);
-  font-size: clamp(0.8rem, 1.1vw, 1rem);
-  font-weight: 520;
-  padding: 0 clamp(0.65rem, 1.4vw, 1.6rem);
-  border-radius: 5rem;
+  @apply min-h-(--touch) text-[clamp(0.8rem,1.1vw,1rem)] font-[520] py-0 px-[clamp(0.65rem,1.4vw,1.6rem)] rounded-[5rem];
 }
 .cx .brand-switch button[aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--paper);
-  outline-color: var(--ink);
+  @apply bg-(--ink) text-(--paper) outline-(--ink);
 }
 .cx .paint,
 .cx .button-stage {
-  height: clamp(12rem, 20vw, 24rem);
-  border-radius: 1.5rem;
-  display: grid;
-  place-items: center;
   transition: background-color 0.32s ease;
 }
 .cx .button-stage {
   --label-medium-bold-font-family: var(--font-lato);
-  background: var(--color-blue-50);
 }
 .cx .paint button {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
+  @apply flex items-center gap-[0.6rem] text-(--black) bg-(--white) rounded-[5rem] py-[0.72rem] px-[1.2rem];
   font: 500 1rem var(--font-geist-mono);
-  color: var(--black);
-  background: var(--white);
-  border-radius: 5rem;
-  padding: 0.72rem 1.2rem;
 }
 .cx .paint svg {
-  width: 1rem;
-}
-.cx .chain-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.4rem;
-  border-bottom: var(--hair) solid var(--rule);
-  padding: 1rem 0;
-  align-items: center;
+  @apply w-4;
 }
 .cx code {
   font: 400 clamp(0.7rem, 1.05vw, 1rem) var(--font-geist-mono);
-  overflow-wrap: anywhere;
+  @apply wrap-anywhere;
 }
 .cx footer {
-  display: flex;
-  align-items: center;
-  gap: 2rem;
-  padding: 4rem var(--inset);
-  background: var(--surface);
-  flex-wrap: wrap;
+  @apply flex items-center gap-8 py-16 px-(--inset) bg-(--surface) flex-wrap;
 }
 .cx footer b {
-  margin-right: auto;
-  font-size: 1.65rem;
-  font-weight: 580;
-  letter-spacing: -0.05em;
+  @apply mr-auto text-[1.65rem] font-[580] tracking-[-0.05em];
 }
 .cx footer a,
 .cx dialog a {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
+  @apply flex items-center gap-[0.65rem];
 }
 .cx footer svg,
 .cx dialog svg {
-  width: 1.15rem;
+  @apply w-[1.15rem];
 }
 .cx dialog {
-  background: var(--paper);
-  color: var(--ink);
-  border-radius: 1.6rem;
-  margin: auto;
-  width: min(36rem, 92vw);
-  max-height: 75dvh;
-  padding: 1.35rem;
+  @apply bg-(--paper) text-(--ink) rounded-[1.6rem] m-auto w-[min(36rem,92vw)] max-h-[75dvh] p-[1.35rem];
 }
 .cx dialog::backdrop {
   background: color-mix(in srgb, var(--black) 50%, transparent);
 }
 .cx dialog div,
 .cx dialog > a {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  border-bottom: var(--hair) solid var(--rule);
-  padding: 0.9rem 0.45rem;
-}
-.cx dialog input {
-  min-width: 0;
-  flex: 1;
-  font-size: 1.1rem;
+  @apply flex items-center gap-site-md border-b border-b-(--rule) py-[0.9rem] px-[0.45rem];
 }
 .cx dialog button {
-  margin-left: auto;
+  @apply ml-auto;
 }
 .cx dialog a {
-  justify-content: space-between;
+  @apply justify-between;
 }
 .cx dialog a:hover {
-  background: var(--surface);
+  @apply bg-(--surface);
 }
 .cx .inspect h2 {
-  font-size: 3rem;
-  margin-top: 2rem;
+  @apply text-[3rem] mt-8;
 }
 .cx .inspect p {
-  margin: 1rem 0;
+  @apply my-site-md mx-0;
 }
 .cx .inspect a {
-  border: none;
+  @apply border-0;
 }
 @media (max-width: 65rem) {
   .cx .wordmark span {
-    display: none;
+    @apply hidden;
   }
   .cx .tools .menu-btn {
-    display: grid;
-    place-items: center;
+    @apply grid place-items-center;
   }
   .cx nav {
-    display: none;
+    @apply hidden;
   }
   .cx nav.opened {
-    position: absolute;
-    top: 97%;
-    inset-inline: 0;
-    background: var(--intro);
-    display: grid;
-    gap: 0;
-    padding: 1rem var(--inset) 2rem;
-    border-bottom: var(--hair) solid var(--rule);
+    @apply absolute top-[97%] inset-x-0 bg-(--intro) grid gap-0 pt-site-md px-(--inset) pb-8 border-b border-b-(--rule);
   }
   .cx .globe {
-    right: 0;
-    top: 49%;
+    @apply right-0 top-[49%];
   }
   .cx .hero p {
-    max-width: 34ch;
+    @apply max-w-[34ch];
   }
   .cx .concept-1 p {
-    max-width: 40ch;
+    @apply max-w-[40ch];
   }
   .cx .concept-2 p {
-    max-width: 45ch;
+    @apply max-w-[45ch];
   }
   .cx .covers {
-    gap: 1rem;
+    @apply gap-site-md;
   }
 }
 @media (max-width: 47rem) {
   .cx header {
-    padding-block: 1rem;
+    @apply py-site-md;
   }
   .cx .tools > * {
-    width: 2.5rem;
+    @apply w-10;
   }
   .cx .wordmark {
-    gap: 0.26rem;
+    @apply gap-[0.26rem];
   }
   .cx .wordmark svg {
-    width: 1.9rem;
+    @apply w-[1.9rem];
   }
   .cx .wordmark strong {
-    font-size: 1.36rem;
+    @apply text-[1.36rem];
   }
   .cx .hero {
-    padding-top: 2.3rem;
-    padding-bottom: 2rem;
+    @apply pt-[2.3rem] pb-8;
   }
   .cx .concept-0 .hero {
     background: linear-gradient(
@@ -764,87 +539,71 @@
     );
   }
   .cx .globe {
-    position: relative;
-    inset: auto;
+    @apply relative inset-auto w-[min(100vw,32rem)] left-1/2 mt-[0.9rem] pb-10;
     translate: none;
-    width: min(100vw, 32rem);
-    left: 50%;
     transform: translateX(-50%);
-    margin-top: 0.9rem;
     animation: none;
-    padding-bottom: 2.5rem;
   }
   .cx h1 {
-    font-size: clamp(3.3rem, 15vw, 6rem);
+    @apply text-[clamp(3.3rem,15vw,6rem)];
   }
   .cx p {
-    margin-top: 1.2rem;
+    @apply mt-[1.2rem];
   }
   .cx .action {
-    margin-top: 1.4rem;
-    padding: 0.85rem 1.35rem;
-    font-size: 0.92rem;
+    @apply mt-[1.4rem] py-[0.85rem] px-[1.35rem] text-[0.92rem];
   }
   .cx .concept-1 .hero {
-    padding: 39vw var(--inset) 40vw;
+    @apply pt-[39vw] px-(--inset) pb-[40vw];
   }
   .cx .concept-1 h1 {
-    font-size: 14vw;
+    @apply text-[14vw];
   }
   .cx .object {
     width: 40vw;
   }
   .cx .item-0 {
-    top: -1%;
-    left: 7%;
+    @apply -top-[1%] left-[7%];
   }
   .cx .item-2 {
-    top: 0;
-    right: 6%;
+    @apply top-0 right-[6%];
   }
   .cx .item-1 {
-    bottom: 1%;
-    right: 7%;
+    @apply bottom-[1%] right-[7%];
   }
   .cx .item-3 {
-    bottom: 1%;
-    left: 7%;
-    width: 34vw;
+    @apply bottom-[1%] left-[7%] w-[34vw];
   }
   .cx .concept-2 .hero-copy {
-    display: block;
+    @apply block;
   }
   .cx .concept-2 h1 {
-    font-size: 13vw;
+    @apply text-[13vw];
   }
   .cx .concept-2 p {
-    margin-block: 1.4rem;
+    @apply my-[1.4rem];
   }
   .cx .landscape {
     aspect-ratio: 1.08;
-    margin-top: 2rem;
-    border-radius: 1rem;
+    @apply mt-8 rounded-site-lg;
   }
   .cx .covers,
   .cx .lab,
   .cx .demo {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2.2rem;
+    @apply grid-cols-1 gap-[2.2rem];
   }
   .cx .covers {
-    margin-top: 1.8rem;
+    @apply mt-[1.8rem];
   }
   .cx .cover {
     margin-bottom: 0.8rem;
     border-radius: 1rem;
   }
   .cx .chain-row {
-    font-size: 0.85rem;
+    @apply text-[0.85rem];
   }
   .cx footer {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 1.25rem;
+    @apply items-start flex-col gap-site-lg;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -915,12 +674,12 @@ html:has(.cx .paused)::view-transition-new(root) {
 }
 @media (max-width: 24rem) {
   .cx .tools > * {
-    width: 2.25rem;
+    @apply w-9;
   }
   .cx .brand-switch button {
-    padding-inline: 0.55rem;
+    @apply px-[0.55rem];
   }
   .cx .chain-row {
-    flex-wrap: wrap;
+    @apply flex-wrap;
   }
 }

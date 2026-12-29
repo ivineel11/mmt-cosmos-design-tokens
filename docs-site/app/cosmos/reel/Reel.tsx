@@ -29,10 +29,14 @@ function Controls({
 }: Player) {
   const { index, playing, sequence } = frame;
   return (
-    <div className="reel-controls" role="group" aria-label="Demo reel">
+    <div
+      className="reel-controls flex items-center gap-[clamp(0.4rem,1.25vw,1.6rem)] w-full"
+      role="group"
+      aria-label="Demo reel"
+    >
       {!reduced && (
         <button
-          className="reel-icon"
+          className="reel-icon grid place-items-center rounded-[50%] size-11 shrink-0"
           disabled={!engine}
           aria-label={playing ? "Pause reel" : "Play reel"}
           onClick={toggle}
@@ -44,11 +48,14 @@ function Controls({
           )}
         </button>
       )}
-      <span className="reel-scene" key={index}>
+      <span
+        className="reel-scene flex items-baseline gap-[0.7rem] min-w-48 font-site text-[1.0625rem] font-[510] leading-[1.25]"
+        key={index}
+      >
         <span>{String(index + 1).padStart(2, "0")}</span>
         {scenes[index].name}
       </span>
-      <div className="reel-timeline">
+      <div className="reel-timeline flex flex-1 items-center">
         {scenes.map(({ name, duration }, i) => (
           <button
             key={name}
@@ -72,7 +79,7 @@ function Controls({
       </div>
       {!reduced && (
         <button
-          className="reel-icon"
+          className="reel-icon grid place-items-center rounded-[50%] size-11 shrink-0"
           disabled={!engine}
           aria-label="Replay reel"
           onClick={() => jump(0, true)}
@@ -112,7 +119,10 @@ function useCueMotion(scene: Scene, cue: number, sequence: number) {
       after.set(rail, { left, width });
       const thumbs = root.querySelectorAll<HTMLElement>('[role="slider"]');
       thumbs.forEach((thumb, index) => {
-        after.set(thumb, { left: left + index * width, width: thumb.offsetWidth });
+        after.set(thumb, {
+          left: left + index * width,
+          width: thumb.offsetWidth,
+        });
       });
     } else {
       return;
@@ -258,22 +268,26 @@ function Reel({
 
   const identity = (
     <div className="reel-intro">
-      <h1>Cosmos</h1>
-      <p>MakeMyTrip’s design language for travel.</p>
+      <h1 className="text-[min(9.2vw,10.1rem)] font-[655] leading-none">
+        Cosmos
+      </h1>
+      <p className="font-[440] text-[clamp(1.4rem,2.1vw,2.35rem)] max-w-[20ch] leading-[1.22] mt-site-xl text-balance">
+        MakeMyTrip’s design language for travel.
+      </p>
       {!immersive && <Explore colours={false} />}
     </div>
   );
 
   return (
     <section
-      className="cosmos-reel"
+      className="cosmos-reel relative grid grid-cols-[40%_minmax(0,1fr)] grid-rows-[1fr_auto] items-center min-h-[clamp(38rem,calc(100svh_-_var(--cg-header)_-_var(--reel-tray)),69rem)] py-(--reel-bottom) px-(--reel-rail) gap-y-site-md gap-x-0 border-b border-b-site-border"
       data-layout={immersive ? "immersive" : "split"}
       data-playing={playing}
       aria-label="Cosmos in motion"
     >
       {identity}
       <div
-        className="reel-stage"
+        className="reel-stage grid grid-cols-1 @container place-items-center self-stretch min-h-120"
         ref={stage}
         data-waiting={draw && !engine && !reduced}
         inert

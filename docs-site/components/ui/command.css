@@ -1,0 +1,73 @@
+@reference "tailwindcss";
+@reference "../../app/site-theme.css";
+.docs-search-overlay {
+  background: color-mix(in srgb, var(--color-neutral-950) 34%, transparent);
+}
+.docs-search-dialog [data-slot="search-field"] {
+  @apply text-site-control-muted;
+}
+.docs-search-dialog [cmdk-group-heading] {
+  @apply text-site-control-muted text-site-sm font-[570] pt-1.5 px-site-sm pb-site-xs;
+}
+.docs-search-dialog [cmdk-group] + [cmdk-group] {
+  @apply mt-site-xs pt-1.5;
+  border-top: 1px solid var(--cg-line, var(--color-border));
+}
+.docs-search-dialog [data-selected="false"] svg {
+  @apply text-site-control-muted;
+}
+.docs-search-dialog [data-selected="true"] {
+  @apply bg-site-highlight text-site-control-accent;
+}
+.docs-search-dialog .docs-return {
+  @apply hidden;
+}
+@media (pointer: fine) {
+  .docs-search-dialog [data-selected="true"] .docs-return {
+    @apply block;
+  }
+  .docs-search-dialog [data-selected="true"] svg:last-child {
+    @apply hidden;
+  }
+}
+@media (max-width: 34rem) {
+  .docs-search-dialog {
+    inset-block-start: max(1rem, env(safe-area-inset-top));
+  }
+  .docs-search-dialog [data-slot="command-input-wrapper"] {
+    @apply ps-site-sm pe-1.5;
+  }
+  .docs-search-dialog [data-slot="command-item"] {
+    @apply gap-site-xs px-2.5;
+  }
+}
+@media (forced-colors: active) {
+  .docs-search-dialog,
+  .docs-search-dialog [data-selected="true"] {
+    outline: 2px solid Highlight;
+    @apply -outline-offset-2;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .docs-search-overlay {
+    transition: opacity 140ms ease-out;
+  }
+  .docs-search-dialog {
+    transform-origin: 50% 0;
+    transition:
+      opacity 120ms ease-out,
+      transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  [data-input="keyboard"] :is(.docs-search-overlay, .docs-search-dialog) {
+    transition: none;
+  }
+  @starting-style {
+    .docs-search-overlay,
+    .docs-search-dialog {
+      opacity: 0;
+    }
+    .docs-search-dialog {
+      transform: translateY(-4px) scale(0.985);
+    }
+  }
+}

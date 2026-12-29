@@ -18,7 +18,7 @@ export function TokenPanel({
   return (
     <div
       id={id}
-      className="cg-role-detail"
+      className="cg-role-detail fixed inset-auto end-(--inset) m-0 w-[min(26rem,100%_-_2_*_var(--inset))] max-h-[calc(100dvh_-_var(--cg-header)_-_2_*_var(--inset))] overflow-auto overscroll-contain wrap-anywhere pt-0 px-[clamp(1rem,2vw,1.5rem)] pb-site-lg border border-site-border rounded-[0.875rem] bg-site-canvas text-site-primary"
       popover="auto"
       role="dialog"
       aria-labelledby={id + "-title"}
@@ -35,7 +35,7 @@ export function TokenPanel({
     >
       {token && (
         <>
-          <div className="cg-detail-head">
+          <div className="cg-detail-head flex items-center gap-site-sm sticky top-0 bg-site-canvas justify-between pbs-site-sm pbe-site-xs text-site-secondary font-[510]">
             <span>{context}</span>
             <button
               type="button"

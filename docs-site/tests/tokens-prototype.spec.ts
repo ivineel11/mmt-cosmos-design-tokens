@@ -1,3 +1,4 @@
+import { choose } from "./choose";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const base = "/cosmos/tokens-prototype";
@@ -86,10 +87,9 @@ test("Each study settles, responds to touch, and has a still reduced-motion vers
   await expect(
     page.getByRole("searchbox", { name: "Filter tokens" }),
   ).toBeInViewport();
-  const choices = page.getByRole("combobox", { name: "Choose a direction" });
   const stills = new Set<number>();
   for (const key of variants) {
-    await choices.selectOption(String(variants.indexOf(key)));
+    await choose(page, "Choose a direction", variants.indexOf(key));
     await expect(art).toHaveAttribute("data-variant", key);
     await expect(art).toBeDisabled();
     await expect.poll(() => drawing(art)).toBeGreaterThan(0);
@@ -275,7 +275,7 @@ test("Reduced motion shows the complete labelled network at phone widths", async
   const choices = page.getByRole("combobox", { name: "Choose a direction" });
   await expect(choices).toBeInViewport({ ratio: 1 });
   for (const option of ["0", "1", "2"]) {
-    await choices.selectOption(option);
+    await choose(page, "Choose a direction", Number(option));
     await expect(art).toHaveAttribute("data-material", "ring");
     await expect(art.locator(".tn-bead")).toHaveCount(7);
     const bead = art.locator(".tn-bead").last();
@@ -742,11 +742,10 @@ test("A 24px node is in focus throughout the static phone view", async ({
   await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "dark" });
   await page.goto(base + "?focus=dramatic");
   const art = page.getByRole("main").locator(".tc-reel");
-  const select = page.getByRole("combobox", { name: "Choose a direction" });
   // The initial server render precedes hydration of the direction picker.
   await expect(art).toHaveAttribute("data-paused", "true");
   for (const [i, name] of cameraNames.entries()) {
-    await select.selectOption(String(i));
+    await choose(page, "Choose a direction", i);
     await expect(art).toHaveAttribute("data-study", name);
     await expect(art.locator(".tc-map")).toHaveCount(1);
     await expect(art.locator(".tn-label")).toHaveCount(7);

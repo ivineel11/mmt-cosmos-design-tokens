@@ -47,7 +47,7 @@ export function Landscape({ night, still }: SceneProps) {
   return (
     <svg
       ref={frame}
-      className="landscape"
+      className="landscape w-full mt-12 rounded-[1.75rem]"
       viewBox="0 0 1440 580"
       preserveAspectRatio="xMidYMid slice"
       role="img"

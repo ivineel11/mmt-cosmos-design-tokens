@@ -1,3 +1,6 @@
+@reference "tailwindcss";
+@reference "../../site-theme.css";
+
 .tags-cover,
 .tags-colours {
   --paper: light-dark(
@@ -5,96 +8,49 @@
     var(--color-neutral-900)
   );
   --edge: color-mix(in srgb, var(--color-neutral-950) 16%, transparent);
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
-  container-type: inline-size;
-  background: var(--paper);
-  border-bottom: var(--cg-hair) solid var(--cg-line);
-}
-.tags-intro {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: max(32rem, 48cqi);
-  gap: 1.6cqi;
-  padding-block: 5cqi;
-  text-align: center;
 }
 .tags-intro h1,
 .tags-heading h1 {
-  font-size: 12.7cqi;
-  line-height: 1;
-  font-weight: 650;
+  @apply text-[12.7cqi] leading-none font-[650];
 }
 .tags-intro p,
 .tags-heading p {
-  font-size: clamp(1.125rem, 1.93cqi, 2rem);
-  line-height: 1.28;
-  font-weight: 440;
-  max-width: 29ch;
-  text-wrap: balance;
+  @apply text-[clamp(1.125rem,1.93cqi,2rem)] leading-[1.28] font-[440] max-w-[29ch] text-balance;
 }
 .tags-intro .cg-explore,
 .tags-heading .cg-explore {
-  color: inherit;
-  margin-top: 1cqi;
+  @apply text-inherit mt-[1cqi];
 }
 .tags-collection a {
-  position: absolute;
-  display: block;
-  width: 22%;
-  color: var(--color-neutral-950);
+  @apply absolute block w-[22%] text-(--color-neutral-950);
 }
 .tags-collection a:first-child {
-  top: 8%;
-  left: 3.2%;
-  color: var(--color-neutral-0);
+  @apply top-[8%] left-[3.2%] text-(--color-neutral-0);
   --tilt: -16deg;
 }
 .tags-collection a:nth-child(2) {
-  top: 12%;
-  right: 3%;
+  @apply top-[12%] right-[3%];
   --tilt: 15deg;
 }
 .tags-collection a:nth-child(3) {
-  left: 5%;
-  bottom: 12%;
+  @apply left-[5%] bottom-[12%];
   --tilt: 11deg;
 }
 .tags-collection a:last-child {
-  bottom: 8%;
-  right: 6.5%;
-  width: 16.5%;
-  color: var(--color-green-950);
+  @apply bottom-[8%] right-[6.5%] w-[16.5%] text-(--color-green-950);
   --tilt: -13deg;
 }
-.tags-heading {
-  display: flex;
-  align-items: center;
-  gap: 4cqi;
-  justify-content: space-between;
-  padding: 5cqi var(--cg-space) 0;
-}
 .tags-heading h1 {
-  font-size: 9.5cqi;
+  @apply text-[9.5cqi];
 }
 .tags-heading p {
-  max-width: 19ch;
-  font-size: clamp(1.125rem, 1.72cqi, 1.8rem);
+  @apply max-w-[19ch] text-[clamp(1.125rem,1.72cqi,1.8rem)];
 }
 .tags-heading .cg-explore {
-  margin: 0;
-}
-.tags-row {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  margin: 5cqi var(--cg-space) 6cqi;
+  @apply m-0;
 }
 .tags-row button {
-  position: relative;
-  width: 100%;
+  @apply relative w-full;
 }
 .tags-row button:nth-child(1) {
   --tilt: -10deg;
@@ -115,11 +71,7 @@
   --tilt: 10deg;
 }
 :is(.tags-collection, .tags-row) svg {
-  width: 100%;
-  height: auto;
-  overflow: visible;
-  display: block;
-  pointer-events: none;
+  @apply w-full h-auto overflow-visible block pointer-events-none;
   transform: rotate(var(--tilt));
   filter: drop-shadow(0 0.12rem 0.1rem var(--edge))
     drop-shadow(0 0.45rem 0.65rem var(--edge));
@@ -129,14 +81,14 @@
   fill: currentColor;
 }
 :is(.tags-collection a, .tags-row button):focus-visible {
-  z-index: 1;
+  @apply z-1;
 }
 :is(.tags-collection a, .tags-row button):focus-visible svg {
   transform: translateY(-5%) scale(1.05);
 }
 @media (hover: hover) and (pointer: fine) {
   :is(.tags-collection a, .tags-row button):hover {
-    z-index: 1;
+    @apply z-1;
   }
   :is(.tags-collection a, .tags-row button):hover svg {
     transform: translateY(-5%) scale(1.05);
@@ -148,65 +100,52 @@
 }
 @container (width < 55rem) {
   .tags-heading {
-    flex-wrap: wrap;
-    gap: 1rem;
+    @apply flex-wrap gap-site-md;
   }
   .tags-heading p {
-    order: 3;
-    max-width: none;
-    width: 100%;
+    @apply order-3 max-w-none w-full;
   }
   .tags-intro p {
-    width: 42cqi;
+    @apply w-[42cqi];
   }
 }
 @container (width < 41rem) {
   .tags-intro {
-    min-height: clamp(31rem, 137cqi, 44rem);
-    gap: 1rem;
-    padding-inline: 1.5rem;
+    @apply min-h-[clamp(31rem,137cqi,44rem)] gap-site-md px-site-xl;
   }
   .tags-intro h1 {
-    font-size: 21cqi;
+    @apply text-[21cqi];
   }
   .tags-intro p {
-    width: auto;
-    max-width: 25ch;
+    @apply w-auto max-w-[25ch];
   }
   .tags-collection a {
-    width: min(35%, 10rem);
+    @apply w-[min(35%,10rem)];
   }
   .tags-collection a:first-child {
-    top: 3%;
-    left: 6%;
+    @apply top-[3%] left-[6%];
   }
   .tags-collection a:nth-child(2) {
-    top: 6%;
-    right: 6%;
+    @apply top-[6%] right-[6%];
   }
   .tags-collection a:nth-child(3) {
-    bottom: 6%;
-    left: 7%;
+    @apply bottom-[6%] left-[7%];
   }
   .tags-collection a:last-child {
-    width: min(24%, 7.5rem);
-    bottom: 4%;
-    right: 9%;
+    @apply w-[min(24%,7.5rem)] bottom-[4%] right-[9%];
   }
   .tags-heading {
-    padding-top: 2rem;
+    @apply pt-8;
   }
   .tags-heading h1 {
-    font-size: 15cqi;
+    @apply text-[15cqi];
   }
   .tags-heading p {
-    max-width: 24ch;
+    @apply max-w-[24ch];
     order: initial;
   }
   .tags-row {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin: 2.4rem 8cqi 2.5rem;
-    row-gap: 0.8rem;
+    @apply grid-cols-3 mt-[2.4rem] mx-[8cqi] mb-10 gap-y-[0.8rem];
   }
 }
 @media (prefers-reduced-motion: reduce) {

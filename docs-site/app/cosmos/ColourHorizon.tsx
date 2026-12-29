@@ -243,5 +243,11 @@ export function ColourHorizon() {
     const ctx = element.getContext("2d");
     if (ctx) return mountHorizon(element, ctx);
   }, []);
-  return <canvas ref={canvas} className="cg-colour-horizon" aria-hidden />;
+  return (
+    <canvas
+      ref={canvas}
+      className="cg-colour-horizon absolute inset-0 -z-1 pointer-events-none inline-full block-[calc(100%_+_2rem)]"
+      aria-hidden
+    />
+  );
 }

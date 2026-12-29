@@ -1,0 +1,159 @@
+/* Only the preview area consumes the experimental timings. The component
+   sources still own typography, optical corrections, colour and hit areas. */
+.ml-example {
+  --ml-in: 0ms;
+  --ml-out: 0ms;
+  --ml-curve: linear;
+  --ml-landing: linear;
+  --ml-press: 1;
+  --ml-scale: 1;
+  --ml-progress: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  container-type: inline-size;
+}
+.ml-example button {
+  touch-action: manipulation;
+}
+.ml-example .ml-press:enabled {
+  background: transparent;
+  box-shadow: none;
+  position: relative;
+  isolation: isolate;
+  min-width: min(152px, 100%);
+  --ml-rest: 1;
+  --ml-tint: 0%;
+  --ml-time: var(--ml-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ml-example .ml-press:enabled:hover {
+    --ml-tint: calc(var(--opacity-state-layer-hover) * 100%);
+  }
+}
+.ml-example[data-wide="true"] .ml-press {
+  width: 100%;
+}
+.ml-example .ml-press:enabled:active:not([data-outside]) {
+  --ml-rest: var(--ml-press);
+  --ml-time: var(--ml-in);
+}
+.ml-example .ml-press:enabled::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: color-mix(
+    in srgb,
+    var(--color-control-inverse) var(--ml-tint),
+    var(--button-bg-primary-default)
+  );
+  border-radius: inherit;
+  pointer-events: none;
+}
+.ml-example .ml-press:enabled::after,
+.ml-example .ml-press > span {
+  transform: scale(var(--ml-rest));
+  transition: transform var(--ml-time) var(--ml-curve);
+}
+.ml-example[data-replay="true"] .ml-press:enabled {
+  --ml-rest: var(--ml-scale);
+}
+.ml-example[data-active="true"] .ml-press:enabled,
+.ml-example .ml-press:enabled:active:not([data-outside]) {
+  --ml-tint: calc(var(--button-state-layer-opacity-pressed) * 100%);
+}
+.ml-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-lg);
+  font:
+    var(--label-large-bold-font-weight) var(--label-large-bold-font-size)/1.5 var(--typeface-default),
+    sans-serif;
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+.ml-example [role="switch"]:enabled {
+  --ml-time: var(--ml-out);
+  transition: background-color var(--ml-time) var(--ml-curve);
+}
+.ml-example [role="switch"][aria-checked="true"] {
+  --ml-time: var(--ml-in);
+}
+.ml-example [role="switch"]:enabled > span {
+  transition: transform var(--ml-time) var(--ml-curve);
+}
+.ml-example[data-replay="true"] [role="switch"]:enabled {
+  background: color-mix(
+    in srgb,
+    var(--switch-track-on-default) calc(var(--ml-progress) * 100%),
+    var(--switch-track-off-default)
+  );
+}
+.ml-example[data-replay="true"] [role="switch"]:enabled > span {
+  transform: translateX(
+    calc(
+      var(--ml-progress) *
+        (var(--switch-track-width-md) - var(--switch-thumb-size-md) - 2 * var(--switch-thumb-inset))
+    )
+  );
+}
+.ml-example [role="radiogroup"] {
+  max-width: 360px;
+}
+.ml-example [role="radiogroup"] > span[aria-hidden] {
+  scale: 1;
+  transition: translate var(--ml-in) var(--ml-curve);
+}
+.ml-example[data-landing="true"] [role="radiogroup"] > span[aria-hidden] {
+  transition: translate var(--ml-out) var(--ml-landing);
+}
+.ml-example [role="radiogroup"][data-dragging="true"] > span[aria-hidden] {
+  transition: none;
+}
+.ml-example[data-replay="true"] [role="radiogroup"] > span[aria-hidden] {
+  translate: calc(var(--ml-progress) * 100%) 0;
+}
+.ml-sort {
+  position: relative;
+}
+.ml-sort .ml-ghost {
+  position: absolute;
+  top: calc(100% + var(--menu-offset));
+  left: 50%;
+  translate: -50% 0;
+  transform-origin: top center;
+  transition: none;
+  pointer-events: none;
+  z-index: 2;
+}
+[data-cosmos-menu][data-motion-lab] {
+  --ml-duration: 0ms;
+  --ml-curve: linear;
+  --ml-from: 1;
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    opacity var(--ml-duration) var(--ml-curve),
+    transform var(--ml-duration) var(--ml-curve);
+}
+@starting-style {
+  [data-cosmos-menu][data-motion-lab] {
+    opacity: 0;
+    transform: scale(var(--ml-from));
+  }
+}
+[data-cosmos-menu][data-motion-lab][data-exiting] {
+  opacity: 0;
+  transform: scale(var(--ml-from));
+}
+@media (prefers-reduced-motion: reduce) {
+  .ml-example .ml-press:enabled {
+    --ml-rest: 1;
+  }
+  [data-cosmos-menu][data-motion-lab] {
+    transition: none;
+  }
+}

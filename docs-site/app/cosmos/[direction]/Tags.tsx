@@ -209,8 +209,8 @@ const dyes = [
 export default function Tags({ colours, tokens }: HeroProps) {
   if (!colours)
     return (
-      <div className="tags-cover">
-        <div className="tags-intro">
+      <div className="tags-cover relative isolate overflow-clip @container bg-(--paper) border-b border-b-site-border">
+        <div className="tags-intro flex flex-col items-center justify-center min-h-[max(32rem,48cqi)] gap-[1.6cqi] py-[5cqi] text-center">
           <h1>Cosmos</h1>
           <p>
             Tools for designing and building travel experiences at MakeMyTrip.
@@ -227,13 +227,17 @@ export default function Tags({ colours, tokens }: HeroProps) {
       </div>
     );
   return (
-    <div className="tags-colours">
-      <div className="tags-heading">
+    <div className="tags-colours relative isolate overflow-clip @container bg-(--paper) border-b border-b-site-border">
+      <div className="tags-heading flex items-center gap-[4cqi] justify-between pt-[5cqi] px-site-gutter pb-0">
         <h1>Colours</h1>
         <p>Pick a luggage tag to explore its palette.</p>
         <Explore colours />
       </div>
-      <div className="tags-row" role="group" aria-label="Palette tags">
+      <div
+        className="tags-row grid grid-cols-6 mt-[5cqi] mx-site-gutter mb-[6cqi]"
+        role="group"
+        aria-label="Palette tags"
+      >
         {dyes.map((id) => {
           const s = swatch(tokens, id);
           return (

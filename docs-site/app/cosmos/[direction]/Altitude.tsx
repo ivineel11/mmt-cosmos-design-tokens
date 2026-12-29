@@ -33,9 +33,9 @@ const lights = [
 export default function Altitude({ colours, tokens }: HeroProps) {
   const [light, setLight] = useState(colours ? 1 : 0);
   return (
-    <div className="altitude">
+    <div className="altitude text-(--color-neutral-0) @container">
       <div className="altitude-scene" data-dusk={light === 1}>
-        <div className="altitude-title">
+        <div className="altitude-title absolute flex flex-col items-center justify-center gap-[1.2cqi] pt-[1.4cqi] text-center">
           <h1>{colours ? "Colours" : "Cosmos"}</h1>
           <p>
             {colours
@@ -65,7 +65,7 @@ export default function Altitude({ colours, tokens }: HeroProps) {
       </div>
       {colours && (
         <div
-          className="altitude-stops"
+          className="altitude-stops grid grid-cols-6"
           role="group"
           aria-label={lights[light].name + " colours"}
         >

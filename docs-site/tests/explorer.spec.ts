@@ -1,3 +1,4 @@
+import { choose } from "./choose";
 import { test, expect } from "@playwright/test";
 import {
   buttonCount,
@@ -18,7 +19,10 @@ test("search across tiers by purpose, variable name and exact value", async ({
   const filter = page.getByLabel("Filter tokens");
   const first = page.locator(".ex-row a").first();
   await expect(
-    page.getByRole("button", { name: `Semantic ${semanticCount}`, exact: true }),
+    page.getByRole("button", {
+      name: `Semantic ${semanticCount}`,
+      exact: true,
+    }),
   ).toHaveAttribute("aria-pressed", "true");
   for (const [query, path] of [
     ["error text", "color.text-danger"],
@@ -27,7 +31,10 @@ test("search across tiers by purpose, variable name and exact value", async ({
     ["button background", "button.bg-primary-default"],
     ["disabled text", "color.text-disabled"],
     ["color/control-brand", "color.control-brand"],
-    ["color/border-on-brand-subtlest-hover", "color.border-on-brand-subtlest-hover"],
+    [
+      "color/border-on-brand-subtlest-hover",
+      "color.border-on-brand-subtlest-hover",
+    ],
     ["CosmosTokens.inputSupportingError", "input.supporting-error"],
     ["var(--color-text-primary)", "color.text-primary"],
   ]) {
@@ -161,9 +168,7 @@ for (const width of [320, 768, 1024, 1440]) {
     if (width <= 896) await expect(page.getByRole("dialog")).toBeVisible();
     await expect(page.locator("article code")).toHaveText("var(--space-md)");
     if (width <= 896) {
-      await page
-        .getByRole("combobox", { name: "Copy as" })
-        .selectOption("figma");
+      await choose(page, "Copy as", "Figma");
       await expect(page.locator("article code")).toHaveText("space/md");
     }
     expect(

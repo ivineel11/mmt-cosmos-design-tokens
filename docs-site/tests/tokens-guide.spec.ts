@@ -46,9 +46,11 @@ test("Colour examples pair text with its surface", async ({ page }) => {
   await page.goto("/cosmos#Tokens");
   await page.getByRole("button", { name: "Choosing tokens" }).click();
   const message = page.getByText("Booking confirmed", { exact: true });
-  const badge = page.locator('[data-type="text"][data-intent="success"]').filter({
-    hasText: /^Confirmed$/,
-  });
+  const badge = page
+    .locator('[data-type="text"][data-intent="success"]')
+    .filter({
+      hasText: /^Confirmed$/,
+    });
   await expect(message).toHaveCSS("color", "rgb(0, 130, 54)");
   await expect(message).toHaveCSS("background-color", "rgb(240, 253, 244)");
   await expect(badge).toHaveCSS("background-color", "rgb(0, 130, 54)");
@@ -228,7 +230,7 @@ test("Global search distinguishes the introduction and the full list", async ({
     ["Token Explorer", "TokenExplorer"],
   ]) {
     await page.getByRole("button", { name: "Search Cosmos" }).click();
-    const search = page.getByRole("dialog").getByRole("searchbox");
+    const search = page.getByRole("dialog").getByRole("combobox");
     await search.fill(query);
     await search.press("Enter");
     await expect(page.locator("main h1")).toHaveText(

@@ -23,7 +23,7 @@ export function swatch(tokens: typeof cover.tokens, id: string) {
 export function Explore({ colours }: { colours: boolean }) {
   return (
     <button
-      className="cg-explore"
+      className="cg-explore inline-flex items-center gap-3.5 min-h-11 text-[clamp(1rem,1.36vw,1.375rem)] font-[530] text-site-accent whitespace-nowrap"
       onClick={() => scrollToSection(colours ? "cg-colour-tokens" : "cg-index")}
     >
       {colours ? "Colour tokens" : "Explore Cosmos"} <ArrowDown size={21} />

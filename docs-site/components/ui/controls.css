@@ -1,0 +1,120 @@
+:is(
+  [data-slot="input"],
+  [data-slot="search-field"],
+  [data-slot="select-trigger"],
+  [data-slot="dropdown-menu-trigger"]
+) {
+  @apply min-w-0 border border-site-control-border rounded-site-field text-site-control-text bg-site-control shadow-site-field accent-site-control-accent caret-site-control-accent;
+}
+[data-slot="input"] {
+  @apply px-site-sm;
+}
+[data-slot="input"]::placeholder {
+  @apply text-site-control-muted;
+}
+.site-segments,
+.site-segments > button {
+  @apply rounded-site-pill;
+}
+[data-slot="search-root"] {
+  @apply flex items-center relative min-w-0 max-w-full;
+}
+[data-slot="search-root"] > svg {
+  @apply text-site-control-muted pointer-events-none absolute left-3.5;
+}
+[data-slot="search-root"] > input {
+  @apply ps-10 w-full min-h-11;
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(
+      [data-slot="input"],
+      [data-slot="select-trigger"],
+      [data-slot="dropdown-menu-trigger"]
+    ):enabled:hover,
+  [data-slot="search-field"]:hover {
+    @apply border-site-control-hover;
+  }
+}
+:is(
+    [data-slot="input"],
+    [data-slot="select-trigger"],
+    [data-slot="dropdown-menu-trigger"]
+  ):enabled:is(:focus-visible, [data-state="open"]),
+[data-slot="search-field"]:focus-within {
+  @apply border-site-control-accent -outline-offset-2 shadow-site-focus;
+  outline: 1px solid var(--ui-blue);
+}
+:is([data-slot="search-field"], [data-slot="search-root"]):focus-within > svg,
+:is([data-slot="dropdown-menu-trigger"], [data-slot="select-trigger"]):is(
+    :focus-visible,
+    [data-state="open"]
+  )
+  > svg:last-child {
+  @apply text-site-control-accent;
+}
+:is(
+  [data-slot="input"],
+  [data-slot="select-trigger"],
+  [data-slot="dropdown-menu-trigger"]
+):disabled {
+  @apply bg-site-quiet text-site-control-muted border-transparent shadow-none cursor-not-allowed;
+}
+:is(
+  [data-slot="select-content"],
+  [data-slot="dropdown-menu-content"],
+  [data-slot="search-results"]
+) {
+  @apply bg-site-control text-site-control-text shadow-site-menu rounded-site-menu text-site-base leading-[1.4] font-[450];
+}
+:is(
+  [data-slot="select-viewport"],
+  [data-slot="dropdown-menu-content"],
+  [data-slot="search-results"]
+) {
+  @apply p-(--ui-inset);
+}
+:is([data-slot="select-item"], [data-slot="dropdown-menu-item"]) {
+  @apply flex items-center rounded-site-item cursor-pointer outline-none select-none;
+}
+:is(
+  [data-slot="select-item"],
+  [data-slot="dropdown-menu-item"]
+)[data-highlighted] {
+  @apply bg-site-highlight text-site-control-accent;
+}
+[data-slot="navigation-menu"][data-orientation="vertical"]
+  [data-slot="navigation-menu-link"] {
+  @apply rounded-site-field;
+}
+[data-slot="navigation-menu-link"]:focus-visible {
+  outline: 2px solid var(--ui-blue);
+  @apply -outline-offset-2;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(
+    [data-slot="input"],
+    [data-slot="search-field"],
+    [data-slot="select-trigger"],
+    [data-slot="dropdown-menu-trigger"]
+  ):not(:where([data-input="keyboard"] *)) {
+    transition:
+      border-color 130ms ease-out,
+      box-shadow 130ms ease-out;
+  }
+}
+@media (forced-colors: active) {
+  :is(
+    [data-slot="select-content"],
+    [data-slot="dropdown-menu-content"],
+    [data-slot="search-results"]
+  ) {
+    outline: 1px solid CanvasText;
+  }
+  :is(
+    [data-slot="select-item"],
+    [data-slot="dropdown-menu-item"]
+  )[data-highlighted] {
+    outline: 2px solid Highlight;
+    @apply -outline-offset-2;
+  }
+}

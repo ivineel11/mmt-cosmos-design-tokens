@@ -1,3 +1,4 @@
+import { SearchField } from "@/components/ui/input";
 import { useMemo, useState } from "react";
 import {
   PLATFORMS,
@@ -36,13 +37,12 @@ export function useTokenFilter(
     focused ? t.path === focused.path : matches(t, filter),
   );
   const controls = (
-    <div className="cg-row cg-token-controls">
+    <div className="cg-row cg-token-controls mb-site-md flex items-center justify-between gap-site-md">
       {focused ? (
         <a href={"#" + focused.topic}>← All tokens</a>
       ) : (
-        <input
+        <SearchField
           aria-label="Filter tokens"
-          type="search"
           value={filter}
           onChange={(e) => {
             refine(e.target.value);

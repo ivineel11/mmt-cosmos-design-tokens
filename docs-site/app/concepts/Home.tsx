@@ -1,5 +1,10 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { CommandDialog } from "@/components/ui/command";
+import {
+  NavigationMenu,
+  NavigationMenuLink,
+} from "@/components/ui/navigation-menu";
+import { useEffect, useState } from "react";
 import {
   ArrowDown,
   ArrowRight,
@@ -47,8 +52,11 @@ const intro =
 function Hero({ id, night, still }: { id: number } & SceneProps) {
   const props = { night, still };
   return (
-    <section className="hero" id="start">
-      <div className="hero-copy">
+    <section
+      className="hero relative pt-[clamp(3rem,6.6vw,8rem)] px-(--inset) pb-[clamp(4rem,7.5vw,10rem)] bg-(--intro)"
+      id="start"
+    >
+      <div className="hero-copy relative z-1 w-fit">
         <h1>
           {
             [
@@ -74,7 +82,10 @@ function Hero({ id, night, still }: { id: number } & SceneProps) {
           }
         </h1>
         <p>{intro}</p>
-        <a href="#library" className="action">
+        <a
+          href="#library"
+          className="action inline-flex gap-[1.3rem] items-center mt-8 rounded-[5rem] py-[1.1rem] px-[1.55rem] bg-(--ink) text-(--paper) text-site-lg font-[550]"
+        >
           Explore Cosmos <ArrowDown size={19} />
         </a>
       </div>
@@ -112,7 +123,7 @@ function Lab({ brands }: { brands: Brand[] }) {
           See how the primary button gets its colour. Switch brands to trace the
           same role back to a different primitive.
         </p>
-        <div className="brand-switch">
+        <div className="brand-switch flex items-center mt-8 p-[0.28rem] w-fit max-w-full rounded-[5rem] bg-(--surface)">
           {brands.map((b, i) => (
             <button
               key={b.name}
@@ -129,7 +140,10 @@ function Lab({ brands }: { brands: Brand[] }) {
         </div>
       </div>
       <div className="chain" aria-live="polite">
-        <div className="paint" style={{ backgroundColor: brand.value }}>
+        <div
+          className="paint h-[clamp(12rem,20vw,24rem)] rounded-[1.5rem] grid place-items-center"
+          style={{ backgroundColor: brand.value }}
+        >
           <button
             title="Copy colour"
             onClick={async () => {
@@ -161,7 +175,10 @@ function Lab({ brands }: { brands: Brand[] }) {
           </p>
         )}
         {brand.chain.map((path, i) => (
-          <div className="chain-row" key={i}>
+          <div
+            className="chain-row flex justify-between gap-[0.4rem] border-b border-b-(--rule) py-site-md px-0 items-center"
+            key={i}
+          >
             <span>{["Primitive", "Semantic", "Component"][i]}</span>
             <code>{path}</code>
           </div>
@@ -182,7 +199,7 @@ function ComponentDemo() {
           Use a primary button for the main action. Choose secondary for an
           alternative, or tertiary for a supporting task.
         </p>
-        <div className="brand-switch">
+        <div className="brand-switch flex items-center mt-8 p-[0.28rem] w-fit max-w-full rounded-[5rem] bg-(--surface)">
           {["Primary", "Secondary", "Tertiary"].map((x, i) => (
             <button
               aria-pressed={i === variant}
@@ -197,7 +214,7 @@ function ComponentDemo() {
           ))}
         </div>
       </div>
-      <div className="button-stage">
+      <div className="button-stage h-[clamp(12rem,20vw,24rem)] rounded-[1.5rem] grid place-items-center bg-(--color-blue-50)">
         <Button
           size="large"
           hierarchy={(["primary", "secondary", "tertiary"] as const)[variant]}
@@ -228,7 +245,7 @@ export default function Home({
   const [still, pause] = useState(true);
   const [query, search] = useState("");
   const [menu, toggle] = useState(false);
-  const modal = useRef<HTMLDialogElement>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
   useEffect(() => {
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     function load() {
@@ -246,7 +263,7 @@ export default function Home({
     function key(e: KeyboardEvent) {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        modal.current?.showModal();
+        setSearchOpen(true);
       }
       if (e.key === "Escape") toggle(false);
     }
@@ -279,28 +296,39 @@ export default function Home({
         (still ? " paused" : "")
       }
     >
-      <a className="skip" href="#start">
+      <a
+        className="skip fixed -top-32 z-10 bg-(--paper) p-site-md"
+        href="#start"
+      >
         Skip to content
       </a>
       <header>
-        <a className="wordmark" href="#start" aria-label="Cosmos by MakeMyTrip">
+        <a
+          className="wordmark flex items-center gap-[0.48rem]"
+          href="#start"
+          aria-label="Cosmos by MakeMyTrip"
+        >
           <Mark id={id} />
           <strong>Cosmos</strong>
           <span>by MakeMyTrip</span>
         </a>
-        <nav className={menu ? "opened" : ""}>
+        <NavigationMenu className={menu ? "opened" : ""}>
           {sections.map((label, i) => (
-            <a key={label} href={links[i]} onClick={() => toggle(false)}>
+            <NavigationMenuLink
+              key={label}
+              href={links[i]}
+              onClick={() => toggle(false)}
+            >
               {label}
-            </a>
+            </NavigationMenuLink>
           ))}
-        </nav>
-        <div className="tools">
+        </NavigationMenu>
+        <div className="tools flex items-center justify-center">
           <button
             title="Search Cosmos (⌘K)"
             onClick={() => {
               toggle(false);
-              modal.current?.showModal();
+              setSearchOpen(true);
             }}
           >
             <Search />
@@ -334,7 +362,7 @@ export default function Home({
         <Hero id={id} night={night} still={still} />
         <section id="library" className="library">
           <h2>Explore the system.</h2>
-          <div className="covers">
+          <div className="covers grid grid-cols-[repeat(3,1fr)] gap-[1.6rem] mt-12">
             {["Foundations", "Tokens", "Components"].map((label, i) => (
               <a
                 href={["/#primitive-palettes", "#tokens", "#components"][i]}
@@ -387,49 +415,22 @@ export default function Home({
           Next concept <ArrowRight />
         </a>
       </footer>
-      <dialog ref={modal} aria-label="Search Cosmos" onClose={() => search("")}>
-        <div>
-          <Search />
-          <input
-            type="search"
-            placeholder="Search sections and guides"
-            value={query}
-            onChange={(e) => search(e.target.value)}
-            aria-label="Search sections and guides"
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && results.length) {
-                modal.current?.close();
-                const url = results[0][1];
-                if (url.startsWith("/") && window.name === "cosmos-review")
-                  parent.location.href = url;
-                else location.href = url;
-              }
-            }}
-          />
-          <button title="Close" onClick={() => modal.current?.close()}>
-            <X />
-          </button>
-        </div>
-        {results.map(([label, path]) => (
-          <a
-            key={label}
-            target={path.startsWith("/") ? "_top" : undefined}
-            href={path}
-            onClick={() => modal.current?.close()}
-          >
-            {label}
-            <ArrowRight />
-          </a>
-        ))}
-        {!results.length && (
-          <p>
-            No sections found.{" "}
-            <Link href="/" prefetch={false} target="_top">
-              Search the token reference
-            </Link>
-          </p>
-        )}
-      </dialog>
+      <CommandDialog
+        open={searchOpen}
+        onOpenChange={(next) => {
+          setSearchOpen(next);
+          if (!next) search("");
+        }}
+        title="Search Cosmos"
+        placeholder="Search sections and guides"
+        query={query}
+        onQueryChange={search}
+        results={results.map(([label, href]) => ({
+          label,
+          href,
+          target: href.startsWith("/") ? "_top" : undefined,
+        }))}
+      />
     </div>
   );
 }
