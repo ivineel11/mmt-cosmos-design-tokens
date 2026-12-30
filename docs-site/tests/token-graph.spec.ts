@@ -1,7 +1,14 @@
 import { test, expect, type Page } from "@playwright/test";
-import { buttonCount, semanticColourCount } from "./token-counts";
+import {
+  azureCount,
+  azure700AliasCount,
+  buttonCount,
+  semanticColourCount,
+  textColourCount,
+} from "./token-counts";
 
 const semanticColours = `Semantic Colours (${semanticColourCount})`;
+const semanticText = `Semantic Text (${textColourCount})`;
 const componentButton = `Component Button (${buttonCount})`;
 const button = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true });
@@ -129,7 +136,7 @@ test("expand categories in place, with every member of a role on the same canvas
 }) => {
   const colours = button(page, semanticColours);
   const spacing = button(page, "Semantic Spacing (14)");
-  const text = button(page, "Semantic Text (46)");
+  const text = button(page, semanticText);
   const tokens = canvas(page).locator(".tg-token");
   await spacing.hover();
   await expect(
@@ -141,15 +148,17 @@ test("expand categories in place, with every member of a role on the same canvas
   await expect(tokens).toHaveCount(0);
   await expect(spacing).toBeAttached();
   await text.click();
-  await expect(tokens).toHaveCount(46);
+  await expect(tokens).toHaveCount(textColourCount);
   await expect(
     new Set(
       await tokens.evaluateAll((nodes) =>
         nodes.map((n) => n.getAttribute("aria-label")),
       ),
     ).size,
-  ).toBe(46);
-  await expect(page.getByRole("status")).toContainText("46 tokens");
+  ).toBe(textColourCount);
+  await expect(page.getByRole("status")).toContainText(
+    `${textColourCount} tokens`,
+  );
   await expect(button(page, "Next tokens")).toHaveCount(0);
   await expect(page.getByRole("combobox", { name: "Token group" })).toHaveCount(
     0,
@@ -160,11 +169,11 @@ test("expand categories in place, with every member of a role on the same canvas
   await button(page, "Close token details").click();
   await expect(button(page, "color.neutral.950")).toBeInViewport();
   await button(page, "Overview").click();
-  await expect(tokens).toHaveCount(46);
+  await expect(tokens).toHaveCount(textColourCount);
   await button(page, "Fit view").click();
   await expect(tokens.last()).toBeInViewport();
   await expect(tokens.first()).toBeInViewport();
-  await expect(tokens).toHaveCount(46);
+  await expect(tokens).toHaveCount(textColourCount);
   await text.click();
   await expect(tokens).toHaveCount(0);
   await expect(colours).toHaveAttribute("aria-expanded", "true");
@@ -175,19 +184,23 @@ test("expand categories in place, with every member of a role on the same canvas
 test("multiple branches can stay open and collapse independently", async ({
   page,
 }) => {
-  const text = button(page, "Semantic Text (46)");
+  const text = button(page, semanticText);
   const primitive = button(page, "Primitive Colours (172)");
   await primitive.click();
-  await button(page, "Primitive Azure (11)").click();
+  await button(page, `Primitive Azure (${azureCount})`).click();
   await expect(button(page, "color.azure.700")).toBeAttached();
   await button(page, semanticColours).click();
   await text.click();
-  await expect(canvas(page).locator(".tg-token")).toHaveCount(57);
+  await expect(canvas(page).locator(".tg-token")).toHaveCount(
+    textColourCount + azureCount,
+  );
   await page.reload();
-  await expect(canvas(page).locator(".tg-token")).toHaveCount(57);
+  await expect(canvas(page).locator(".tg-token")).toHaveCount(
+    textColourCount + azureCount,
+  );
   await button(page, "Fit view").click();
   await primitive.click();
-  await expect(canvas(page).locator(".tg-token")).toHaveCount(46);
+  await expect(canvas(page).locator(".tg-token")).toHaveCount(textColourCount);
   await expect(text).toHaveAttribute("aria-expanded", "true");
 });
 
@@ -232,7 +245,9 @@ test("trace a brand change through the graph, expand a branch and follow a share
     }),
   ).toHaveCount(0);
   // The selected role, its source and ten component aliases.
-  await expect(canvas(page).locator(".tg-node")).toHaveCount(12);
+  const initialNodes = 12;
+  const nodes = canvas(page).locator(".tg-node");
+  await expect(nodes).toHaveCount(initialNodes);
   // At fractional zoom, IntersectionObserver can report 0.9999997 for a
   // fully visible card. Check all four edges against the actual graph viewport.
   await expect
@@ -253,14 +268,26 @@ test("trace a brand change through the graph, expand a branch and follow a share
       }),
     )
     .toEqual([]);
-  await button(page, "Show 7 more connections of color.azure.700").click();
-  await expect(canvas(page).locator(".tg-node")).toHaveCount(19);
-  await button(page, "Show 12 more connections of color.text-brand").click();
-  await expect(canvas(page).locator(".tg-node")).toHaveCount(31);
+  // The selected control-brand alias is already visible.
+  const moreAzure = azure700AliasCount - 1;
+  await button(
+    page,
+    `Show ${moreAzure} more connections of color.azure.700`,
+  ).click();
+  await expect(nodes).toHaveCount(initialNodes + moreAzure);
+  await expect(
+    edge(page, "color.azure.700", "color.control-brand-secondary"),
+  ).toHaveCount(1);
+  const textBrandUses = 12;
+  await button(
+    page,
+    `Show ${textBrandUses} more connections of color.text-brand`,
+  ).click();
+  await expect(nodes).toHaveCount(initialNodes + moreAzure + textBrandUses);
   await expect(button(page, "button.label-secondary-default")).toBeInViewport();
   await button(page, "Collapse connections of color.text-brand").click();
   await button(page, "Collapse connections of color.azure.700").click();
-  await expect(canvas(page).locator(".tg-node")).toHaveCount(12);
+  await expect(nodes).toHaveCount(initialNodes);
   await page.getByRole("combobox", { name: "Brand" }).click();
   await page.getByRole("option", { name: "Goibibo" }).click();
   await expect(button(page, "color.thunderbird.600")).toContainText("#F45900");
@@ -472,7 +499,7 @@ test("Overview remembers its pan, zoom and branches after navigating in Focus", 
   const world = canvas(page).locator(".tg-world");
   const transform = () => world.evaluate((el) => el.style.transform);
   await button(page, semanticColours).click();
-  await button(page, "Semantic Text (46)").click();
+  await button(page, semanticText).click();
   const primary = button(page, "color.text-primary");
   await expect(primary).toBeInViewport();
   const original = await transform();
@@ -493,7 +520,7 @@ test("Overview remembers its pan, zoom and branches after navigating in Focus", 
   await canvas(page).press("Shift+ArrowRight");
   await button(page, "Overview").click();
   await expect.poll(transform).toBe(saved);
-  await expect(button(page, "Semantic Text (46)")).toHaveAttribute(
+  await expect(button(page, semanticText)).toHaveAttribute(
     "aria-expanded",
     "true",
   );
@@ -504,7 +531,7 @@ test("the camera zooms from the clicked token and returns to its exact position"
   page,
 }) => {
   await button(page, semanticColours).click();
-  await button(page, "Semantic Text (46)").click();
+  await button(page, semanticText).click();
   const token = button(page, "color.text-primary");
   await expect(token).toBeInViewport();
   // Put the token where the inspector will open.
@@ -574,7 +601,7 @@ test("dragging during the Focus zoom takes over the camera without moving the sa
 }) => {
   const world = canvas(page).locator(".tg-world");
   await button(page, semanticColours).click();
-  await button(page, "Semantic Text (46)").click();
+  await button(page, semanticText).click();
   const primary = button(page, "color.text-primary");
   await expect(primary).toBeInViewport();
   const saved = await world.evaluate((el) => el.style.transform);

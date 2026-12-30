@@ -15,6 +15,17 @@ function countTokens(node: unknown, type?: string): number {
 export const primitiveCount = countTokens(source.primitives);
 export const semanticCount = countTokens(source.semantic);
 export const semanticColourCount = countTokens(source.semantic.color);
+const colourKeys = Object.keys(source.semantic.color);
+export const textColourCount = colourKeys.filter((key) =>
+  key.startsWith("text-"),
+).length;
+export const controlColourCount = colourKeys.filter(
+  (key) => key === "control" || key.startsWith("control-"),
+).length;
+export const azureCount = countTokens(source.primitives.color.azure);
+export const azure700AliasCount = Object.values(source.semantic.color).filter(
+  (token) => token.value === "{color.azure.700}",
+).length;
 export const componentCount = countTokens(source.component);
 export const buttonCount = countTokens(source.component.button);
 export const componentColourCount = countTokens(source.component, "color");
