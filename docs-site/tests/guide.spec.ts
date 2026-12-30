@@ -191,8 +191,8 @@ test("Geist direction · narrow navigation and product preview", async ({
   await page.getByRole("link", { name: "Button", exact: true }).click();
   await expect(page.locator("h1")).toHaveText("Button");
   await choose(page, "Hierarchy", "Secondary");
-  await page.getByRole("checkbox", { name: "Inverse" }).check();
-  await page.getByRole("checkbox", { name: "Disabled" }).check();
+  await choose(page, "Surface", "Inverse");
+  await choose(page, "State", "Disabled");
   const preview = page.getByRole("button", { name: "Search flights" });
   await expect(preview).toHaveAttribute("data-hierarchy", "secondary");
   await expect(preview).toBeDisabled();
@@ -333,7 +333,7 @@ test("Dark documentation styles preserve the product's helper and error colours"
   await page.goto("/cosmos#phone-input");
   const hint = page.locator(".cg-demo p");
   await expect(hint).toHaveCSS("color", "rgb(82, 82, 82)");
-  await page.getByLabel("Invalid", { exact: true }).check();
+  await choose(page, "Intent", "Error");
   await expect(hint).toHaveCSS("color", "rgb(193, 0, 7)");
 });
 

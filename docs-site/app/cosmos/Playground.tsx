@@ -1,71 +1,19 @@
-import { GuideSelect } from "./GuideSelect";
-import { SelectItem } from "@/components/ui/select";
 import { directory } from "./directory";
 import { useRef, useState } from "react";
 import { useCopyNotice } from "@/lib/useCopyFeedback";
 import { Check, Link2, RotateCcw } from "lucide-react";
-import { examples, type Example, type Settings } from "./examples";
-import {
-  ButtonProperties,
-  ButtonStage,
-  ButtonUsage,
-  HierarchySample,
-} from "./ButtonInspector";
-import { sampleLabel } from "./buttonSettings";
-import { BrandPicker, brands } from "./FoundationControls";
+import { examples, type Settings } from "./examples";
+import { InspectorProperties, InspectorStage } from "./Inspector";
+import { VariantSample } from "./VariantSample";
+import { UsageGuide } from "./UsageGuide";
+import { initial, update } from "./playgroundState";
+import { sampleCopy } from "./playgroundSettings";
+import { brands } from "./FoundationControls";
 import type { BrandData } from "@/lib/types";
 import type { PlatformProps } from "./useTokenFilter";
 import TokenResults from "./TokenResults";
 
 const display = (s: string) => s[0].toUpperCase() + s.slice(1);
-
-function initial(example: Example, config: string) {
-  const params = new URLSearchParams(config);
-  // Original shared links used one icon position instead of two glyphs.
-  if (example === examples.button) {
-    if (params.get("Icon") === "leading" && !params.has("Leading icon"))
-      params.set(
-        "Leading icon",
-        params.get("Intent") === "destructive" ? "delete" : "search",
-      );
-    if (params.get("Icon") === "trailing" && !params.has("Trailing icon"))
-      params.set("Trailing icon", "arrow-right");
-  }
-  const values: Settings = {};
-  for (const [key, field] of Object.entries(example.fields)) {
-    const value = params.get(key);
-    values[key] =
-      typeof field === "boolean"
-        ? value === "true" || (value !== "false" && field)
-        : typeof field === "string"
-          ? (value?.replace(/[\r\n]/g, " ").slice(0, 80) ?? field)
-          : value && field.includes(value)
-            ? value
-            : field[0];
-  }
-  if (example === examples.button && !params.has("Label")) {
-    values.Label = sampleLabel(String(values.Intent));
-  }
-  return values;
-}
-
-function inactive(topic: string, v: Settings, key: string) {
-  if (topic === "badge")
-    return (
-      (key === "Count" && v.Type !== "count") ||
-      (key === "Emphasis" && v.Type === "dot")
-    );
-  if (key === "Image shape") return v.Leading !== "image";
-  if (key === "Match image height") return v.Leading !== "icon";
-  if (topic === "slider") return key === "Ticks" && v.Scale === "continuous";
-  if (topic === "snackbar")
-    return key === "Close" && v.Duration === "indefinite" && !v.Action;
-  return false;
-}
-
-// Leave room for MakeMyTrip at the larger touch input size.
-const choiceClass =
-  "cg-choice grid grid-cols-[minmax(0,1fr)_minmax(0,max(53%,8.5rem))] items-center gap-2.5 has-disabled:text-site-secondary";
 
 export function Playground({
   topic,
@@ -76,35 +24,35 @@ export function Playground({
   config: string;
 }) {
   const example = examples[topic];
-  const button = topic === "button";
   const [brand, setBrand] = useState(() => {
     const id = new URLSearchParams(config).get("brand");
     return brands.find((item) => item.id === id) ?? brands[0];
   });
-  const [values, set] = useState(() => initial(example, config));
+  const [values, set] = useState(() => initial(topic, config));
   const [version, restart] = useState(0);
   const { notice, copy, clear } = useCopyNotice(3000);
   const preview = useRef<HTMLDivElement>(null);
   const change = (patch: Settings) => {
     clear();
-    set((v) => ({ ...v, ...patch }));
+    set((v) => update(topic, v, patch));
   };
   function changeBrand(item: BrandData) {
     setBrand(item);
     clear();
   }
-  const fields = Object.entries(example.fields);
+
   const selected = values[example.variant];
   const family = directory[topic].family;
 
   function copyLink() {
     const url = new URL(location.href);
     const params = new URLSearchParams();
-    const defaults = initial(example, "");
+    const defaults = {
+      ...initial(topic, ""),
+      ...sampleCopy(topic, values),
+    };
     for (const [name, value] of Object.entries(values)) {
-      const baseline =
-        name === "Label" ? sampleLabel(String(values.Intent)) : defaults[name];
-      if (value !== baseline) params.set(name, String(value));
+      if (value !== defaults[name]) params.set(name, String(value));
     }
     if (brand !== brands[0]) params.set("brand", brand.id);
     url.hash = topic + (params.size ? "?" + params : "");
@@ -116,9 +64,12 @@ export function Playground({
       key={version}
       className="cg-demo"
       data-brand={brand.id}
-      data-state={button && !values.Disabled ? values.State : undefined}
-      data-inverse={values.Inverse}
-      data-tint={values.Bordered === false || values.Variant === "grouped"}
+      data-state={values.State}
+      data-remove-state={values["Remove.State"]}
+      data-inverse={values.Surface === "inverse"}
+      data-tint={
+        values["Show border"] === false || values.Variant === "grouped"
+      }
     >
       {example.render(values, change)}
     </div>
@@ -139,7 +90,7 @@ export function Playground({
           </h2>
           <button
             onClick={() => {
-              set(initial(example, ""));
+              set(initial(topic, ""));
               setBrand(brands[0]);
               restart((v) => v + 1);
               clear();
@@ -170,81 +121,32 @@ export function Playground({
             onFocus={(e) => e.target.select()}
           />
         )}
-        <div className="cg-bench grid grid-cols-[minmax(0,1fr)_16.5rem] rounded-[0.625rem] border border-site-border bg-site-surface">
-          {button ? (
-            <ButtonStage brand={brand} onBrand={changeBrand} values={values}>
-              {demo}
-            </ButtonStage>
-          ) : (
-            demo
-          )}
+        <div
+          data-inspector
+          className="cg-bench grid grid-cols-[minmax(0,1fr)_16.5rem] rounded-[0.625rem] border border-site-border bg-site-surface"
+        >
+          <InspectorStage
+            topic={topic}
+            codeFor={example.code}
+            brand={brand}
+            onBrand={changeBrand}
+            values={values}
+          >
+            {demo}
+          </InspectorStage>
+
           <div
+            key={version}
             className="cg-fields grid content-center gap-3.5 border-l border-l-site-border p-site-lg text-site-sm"
             role="group"
             aria-label="Playground controls"
           >
-            {button ? (
-              <ButtonProperties values={values} change={change} />
-            ) : (
-              <>
-                {fields.map(
-                  ([name, field]) =>
-                    Array.isArray(field) && (
-                      <div className={choiceClass} key={name}>
-                        <span>{name}</span>
-                        <GuideSelect
-                          label={name}
-                          value={
-                            name === "Emphasis" && values.Type === "dot"
-                              ? "strong"
-                              : String(values[name])
-                          }
-                          disabled={inactive(topic, values, name)}
-                          onValueChange={(value) => change({ [name]: value })}
-                        >
-                          {field.map((option) => (
-                            <SelectItem key={option} value={option}>
-                              {display(option)}
-                            </SelectItem>
-                          ))}
-                        </GuideSelect>
-                      </div>
-                    ),
-                )}
-                <div className={choiceClass}>
-                  <span>Brand</span>
-                  <BrandPicker
-                    label={directory[topic].title + " brand"}
-                    brand={brand}
-                    onBrand={changeBrand}
-                  />
-                </div>
-                {fields.some(([, field]) => typeof field === "boolean") && (
-                  <div className="cg-checks flex flex-wrap gap-x-site-md gap-y-site-2xs">
-                    {fields.map(
-                      ([name, field]) =>
-                        typeof field === "boolean" && (
-                          <label key={name}>
-                            <input
-                              type="checkbox"
-                              checked={
-                                inactive(topic, values, name)
-                                  ? name === "Close"
-                                  : Boolean(values[name])
-                              }
-                              disabled={inactive(topic, values, name)}
-                              onChange={(e) =>
-                                change({ [name]: e.target.checked })
-                              }
-                            />
-                            {name}
-                          </label>
-                        ),
-                    )}
-                  </div>
-                )}
-              </>
-            )}
+            <InspectorProperties
+              topic={topic}
+              fields={example.fields}
+              values={values}
+              change={change}
+            />
           </div>
         </div>
       </div>
@@ -256,10 +158,13 @@ export function Playground({
         >
           Variants
         </h2>
-        <div className="cg-variants mt-site-xl border-t border-t-site-border">
+        <div
+          data-inspector
+          className="cg-variants mt-site-xl border-t border-t-site-border"
+        >
           {Object.entries(example.variants).map(([key, description]) => (
             <div className="cg-variant relative" key={key}>
-              {button && <HierarchySample hierarchy={key} brand={brand} />}
+              <VariantSample topic={topic} variant={key} brand={brand} />
               <div className="cg-variant-copy grid w-full grid-cols-[25%_1fr] gap-site-md border-b border-b-site-border px-site-sm py-site-md text-left leading-[1.55]">
                 <button
                   className="self-start text-start"
@@ -304,7 +209,7 @@ export function Playground({
         </h2>
         <p>{example.usage}</p>
         <p>{example.interaction}</p>
-        {button && <ButtonUsage />}
+        <UsageGuide topic={topic} values={values} />
         {example.experimental && (
           <p className="cg-experimental">{example.experimental}</p>
         )}

@@ -88,7 +88,7 @@
 .cg-token-controls .cg-guide-select [data-slot="select-trigger"] {
   @apply min-inline-30 min-block-11;
 }
-.cg-data > .cg-more {
+.cg-data .cg-more {
   @apply border border-site-fine bg-site-surface py-[0.55rem] px-site-sm rounded-site-md max-w-full;
 }
 .cg-token-controls input[type="search"] {

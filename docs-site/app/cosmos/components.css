@@ -407,7 +407,7 @@
 }
 
 /* The inspector sits outside the product surface and keeps the docs theme. */
-[data-components="button"] .cg-bench {
+.cg-bench[data-inspector] {
   @apply grid-cols-[minmax(0,1fr)_20rem] bg-site-canvas;
 }
 .bi-tools > button,
@@ -429,6 +429,12 @@
   inset: auto 0 0.5rem;
   color: light-dark(var(--color-neutral-600), var(--color-neutral-300));
 }
+.bi-spec a {
+  white-space: nowrap;
+}
+.bi-stage[data-code-open="true"] {
+  align-self: start;
+}
 .bi-spec a:hover {
   @apply underline underline-offset-[0.25em];
 }
@@ -437,40 +443,42 @@
   border-radius: 0 0 0 0.625rem;
   overflow-x: auto;
   justify-items: safe center;
+}
+[data-components="button"] .bi-stage .cg-demo {
   background-color: var(--color-neutral-50);
 }
-.bi-stage .cg-demo[data-inverse="true"] {
+[data-components="button"] .bi-stage .cg-demo[data-inverse="true"] {
   background-color: var(--color-neutral-900);
 }
-.bi-stage .cg-stack {
+[data-components="button"] .bi-stage .cg-stack {
   width: max-content;
   max-width: none;
   position: relative;
 }
-.bi-stage .cg-stack [role="status"] {
+[data-components="button"] .bi-stage .cg-stack [role="status"] {
   position: absolute;
   top: calc(100% + 0.5rem);
   width: max-content;
 }
 /* Match the native interaction rules on the shared Button without adding
    fake state props to the component or the generated snippet. */
-.bi-stage [data-state="hover"] button:enabled:not(:active) {
+[data-components="button"] .bi-stage [data-state="hover"] button:enabled:not(:active) {
   --_state-opacity: var(--opacity-state-layer-hover);
 }
-.bi-stage [data-state="pressed"] button:enabled {
+[data-components="button"] .bi-stage [data-state="pressed"] button:enabled {
   --_state-opacity: var(--button-state-layer-opacity-pressed);
 }
-.bi-stage [data-state="focus"] button:enabled {
+[data-components="button"] .bi-stage [data-state="focus"] button:enabled {
   outline: var(--button-focus-ring-width) solid var(--button-focus-ring);
   outline-offset: var(--button-focus-ring-offset);
 }
-.bi-stage [data-state="focus"] button[data-intent="destructive"] {
+[data-components="button"] .bi-stage [data-state="focus"] button[data-intent="destructive"] {
   outline-color: var(--button-focus-ring-destructive);
 }
-.bi-stage [data-state="focus"] button[data-surface="inverse"] {
+[data-components="button"] .bi-stage [data-state="focus"] button[data-surface="inverse"] {
   outline-color: var(--button-focus-ring-inverse);
 }
-.bi-stage
+[data-components="button"] .bi-stage
   [data-state="focus"]
   button[data-surface="inverse"][data-intent="destructive"] {
   @apply outline-(--button-focus-ring-inverse-destructive);
@@ -480,20 +488,36 @@
 }
 #bi-code pre {
   @apply my-2.5 whitespace-pre-wrap wrap-anywhere;
+  max-height: min(32rem, 50dvh);
+  overflow: auto;
+  tab-size: 2;
+}
+#bi-code pre:focus-visible {
+  outline: 2px solid var(--ui-blue);
+  outline-offset: 2px;
 }
 #bi-code p {
   @apply text-site-md leading-[1.5];
 }
-[data-components="button"] .cg-fields {
+[data-inspector] .cg-fields {
   @apply bg-site-canvas rounded-[inherit] gap-2.5 content-start text-site-base;
+}
+.cg-fields h3:not(:first-child) {
+  @apply border-t border-t-site-border mt-site-sm pt-site-md;
+}
+.cg-fields > p {
+  @apply text-site-md text-site-secondary leading-[1.45];
+}
+.cg-fields > :is(label, .cg-choice) {
+  overflow-wrap: anywhere;
 }
 .cg-fields h3 {
   @apply text-site-lg font-[590] mb-site-2xs;
 }
-[data-components="button"] .cg-fields > :is(label, .cg-choice) {
-  @apply grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-site-sm;
+[data-inspector] .cg-fields > :is(.bi-label, .cg-choice) {
+  @apply grid grid-cols-[minmax(0,43%)_minmax(0,1fr)] items-center gap-site-sm;
 }
-[data-components="button"]
+[data-inspector]
   .cg-fields
   :is(input[type="text"], [data-slot="select-trigger"]) {
   @apply min-h-10 min-w-0 w-full py-1.5 px-[0.6875rem] gap-site-2xs text-site-md;
@@ -501,30 +525,30 @@
 .bi-icon [data-slot="select-value"] {
   @apply min-w-0 overflow-hidden;
 }
-.bi-toggles label {
+.cg-fields .bi-switch {
   @apply min-h-9 cursor-pointer;
 }
-.bi-toggles input::before {
+.bi-switch input::before {
   content: "";
   @apply absolute rounded-[50%] size-3.5 bg-site-canvas;
   inset: 0.1875rem auto auto 0.1875rem;
 }
-.bi-toggles input:checked {
+.bi-switch input:checked {
   @apply bg-site-accent;
 }
-.bi-toggles input:checked::before {
+.bi-switch input:checked::before {
   transform: translateX(0.875rem);
 }
 @media (forced-colors: active) {
-  .bi-toggles input {
+  .bi-switch input {
     @apply appearance-auto;
   }
-  .bi-toggles input::before {
+  .bi-switch input::before {
     content: none;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .cg-surface:not([data-input="keyboard"]) .bi-toggles input::before {
+  .cg-surface:not([data-input="keyboard"]) .bi-switch input::before {
     transition: transform 160ms var(--cg-out);
   }
   .cg-surface:not([data-input="keyboard"]) #bi-code:not([hidden]) {
@@ -537,10 +561,99 @@
     }
   }
 }
-[data-components="button"] .cg-variants {
-  @apply grid grid-cols-4 gap-site-lg border-0 mt-site-lg;
+.cg-variants[data-inspector] {
+  @apply grid grid-cols-2 gap-site-lg border-0 mt-site-lg;
 }
-[data-components="button"] .cg-variant-copy {
+.cg-variants[data-inspector]:has(> :nth-child(3)) {
+  @apply grid-cols-3;
+}
+.cg-variants[data-inspector]:has(> :nth-child(4)) {
+  @apply grid-cols-4;
+}
+.bi-sample {
+  min-width: 0;
+  color: var(--color-text-primary);
+  pointer-events: none;
+}
+.bi-sample[data-variant="grouped"] {
+  background: var(--color-canvas-secondary);
+}
+.bi-badge {
+  position: relative;
+  color: var(--color-icon-primary);
+}
+.bi-badge [data-emphasis] {
+  position: absolute;
+  top: 0;
+  right: 0;
+  translate: 40% -25%;
+}
+.bi-example-wide {
+  width: min(100%, 19rem);
+  min-width: 0;
+}
+.bi-sample .bi-menu {
+  position: static;
+  min-width: min(var(--menu-min-width), 100%);
+  max-width: 100%;
+  transition: none;
+  z-index: auto;
+}
+.bi-sample [data-type="rich"] {
+  width: min(100%, 16rem);
+}
+:is([data-components="input"], [data-components="phone-input"], [data-components="snackbar"], [data-components="menu"], [data-components="list"], [data-components="tab"], [data-components="segmented-control"], [data-components="slider"], [data-components="tooltip"]) .bi-sample {
+  @apply p-site-md;
+}
+[data-components="tooltip"] .bi-sample {
+  min-height: 12rem;
+}
+[data-components="list"] .bi-sample {
+  min-height: 9.5rem;
+}
+
+.bi-sample > :is([data-readonly], [data-appearance]) {
+  width: min(100%, 19rem);
+  min-width: 0;
+}
+.cg-choices legend {
+  overflow-wrap: anywhere;
+}
+@container (min-width: 46.01rem) {
+  .bi-stage[data-code-open="false"] {
+    @apply sticky top-(--cg-header);
+    align-self: start;
+    height: min(100%, 100dvh - var(--cg-header));
+    min-height: 21rem;
+  }
+  .bi-stage .bi-canvas {
+    min-height: 0;
+  }
+  .bi-canvas .cg-demo {
+    align-items: safe center;
+    padding-block: 3rem;
+  }
+}
+[data-components="menu"] .bi-stage[data-code-open="false"],
+[data-components="tooltip"] .bi-stage[data-code-open="false"] {
+  max-height: 56dvh;
+}
+.bi-segments {
+  width: min(100%, 30rem);
+  min-width: 0;
+  max-width: 100%;
+}
+/* Without descriptions, the 48 px hit areas still need separate rows. */
+.cg-choices > label:not(:last-of-type) {
+  min-height: calc(var(--radio-min-touch-target) - var(--space-md));
+}
+[data-components="radio"] .bi-stage .cg-demo {
+  padding-bottom: 3rem;
+}
+[data-inspector] .cg-choice + .bi-label:first-of-type {
+  @apply border-t border-t-site-border pt-3.5 mt-1.5;
+}
+[data-inspector] .cg-variant-copy {
   @apply grid grid-cols-1 gap-site-2xs py-3.5 px-0 bg-site-canvas border-0;
 }
 
@@ -552,23 +665,35 @@
 .cg-notes .bi-figma {
   @apply inline-flex text-site-accent min-h-11;
 }
-@container (max-width: 46rem) {
-  [data-components="button"] .cg-bench {
+@container (min-width: 32.01rem) and (max-width: 44rem) {
+  [data-components="menu"] .cg-variants[data-inspector]:has(> :nth-child(3)) {
     @apply grid-cols-1;
   }
-  [data-components="button"] .cg-fields {
+  [data-components="menu"] .cg-variant {
+    @apply grid grid-cols-2 gap-site-md;
+  }
+}
+@container (max-width: 46rem) {
+  .cg-bench[data-inspector] {
+    @apply grid-cols-1;
+  }
+  [data-inspector] .cg-fields {
     @apply border-l-0 border-t border-t-site-border grid-cols-1;
   }
-  [data-components="button"] .cg-variants {
-    @apply grid-cols-2 gap-site-md;
+  .cg-variants[data-inspector] {
+    @apply gap-site-md;
+  }
+  .cg-variants[data-inspector]:has(> :nth-child(4)) {
+    @apply grid-cols-2;
   }
   .bi-stage .cg-demo {
     min-height: 12rem;
+    max-height: 42dvh;
     padding-bottom: 3rem;
     padding-inline: 0.75rem;
   }
   .bi-stage .cg-demo,
-  [data-components="button"] .cg-fields {
+  [data-inspector] .cg-fields {
     border-radius: 0 0 0.625rem 0.625rem;
   }
   .bi-usage > div {
@@ -576,13 +701,13 @@
   }
 }
 @container (max-width: 32rem) {
-  [data-components="button"] .cg-fields {
+  [data-inspector] .cg-fields {
     @apply p-site-md text-site-md;
   }
-  [data-components="button"]
+  [data-inspector]
     .cg-fields
     :is(input[type="text"], [data-slot="select-trigger"]),
-  .bi-toggles label {
+  .cg-fields .bi-switch {
     @apply min-h-11 text-site-lg;
   }
   .bi-tools {
@@ -592,22 +717,26 @@
   .bi-tools [data-slot="select-trigger"] {
     @apply min-h-11 gap-1.5 px-site-xs text-site-md;
   }
-  [data-components="button"] .cg-variants {
+  .cg-variants[data-inspector],
+  .cg-variants[data-inspector]:has(> :nth-child(3)) {
     @apply grid-cols-1;
   }
-  [data-components="button"] .cg-variant {
+  [data-inspector] .cg-variant {
     @apply grid grid-cols-[minmax(9rem,0.85fr)_minmax(0,1fr)] gap-site-md;
   }
-  [data-components="button"] .cg-variant-copy {
+  :is([data-components="phone-input"], [data-components="menu"], [data-components="list"], [data-components="tab"], [data-components="segmented-control"], [data-components="slider"], [data-components="tooltip"]) .cg-variant {
+    @apply grid-cols-1 gap-site-xs;
+  }
+  [data-inspector] .cg-variant-copy {
     @apply p-0 text-site-md leading-[1.45] content-center;
   }
 }
 @media (min-height: 42rem) {
   @container (max-width: 46rem) {
-    .bi-stage:has(#bi-code[hidden]) {
+    .bi-stage[data-code-open="false"] {
       @apply sticky top-(--cg-header) z-1 bg-site-canvas border-b border-b-site-border;
     }
-    .cg-bench:has(#bi-code[hidden]) .cg-fields :is(input, button, select) {
+    .cg-bench:has(.bi-stage[data-code-open="false"]) .cg-fields :is(input, button, select) {
       @apply scroll-mbs-[calc(var(--cg-header)_+_17rem)];
     }
   }
@@ -622,15 +751,255 @@
   .bi-tools > button svg {
     @apply hidden;
   }
-  [data-components="button"] .cg-variant {
+  [data-inspector] .cg-variant {
     @apply grid-cols-1 gap-2.5;
   }
   .bi-tools > button,
   .bi-tools [data-slot="select-trigger"] {
     @apply px-site-2xs text-site-sm;
   }
-  [data-components="button"] .cg-fields > :is(label, .cg-choice),
+  [data-inspector] .cg-fields > :is(.bi-label, .cg-choice),
   .bi-icon {
-    @apply grid-cols-[5.25rem_minmax(0,1fr)] gap-site-xs;
+    @apply grid-cols-[minmax(0,42%)_minmax(0,1fr)] gap-site-xs;
   }
+}
+
+/* Scroll the role rail independently so its underline stays with the label. */
+.cg-token-role-tabs button {
+  @apply inline-flex min-h-11 scroll-mx-site-sm items-center gap-1.5 text-site-md text-site-secondary font-medium hover:text-site-primary;
+}
+.cg-token-role-tabs button[aria-selected="true"] {
+  @apply text-site-primary font-semibold;
+}
+.cg-surface .cg-token-role-tabs button:focus-visible {
+  outline-offset: -2px;
+}
+.cg-component-tokens .cg-token-controls {
+  @apply m-0 py-site-md border-t border-t-site-border;
+}
+.cg-component-tokens :is(summary, .cg-more, article a, article button) {
+  @apply scroll-mbs-[calc(var(--cg-header)_+_8rem)];
+}
+
+/* The samples use the product state layers without moving keyboard focus.
+   On a group, preview the selected radio (or the first when none is set). */
+.cg-demo[data-state="hover"] .bi-choice {
+  --_opacity: var(--opacity-state-layer-hover);
+}
+.cg-demo[data-state="pressed"] .bi-choice {
+  --_opacity: var(--opacity-state-layer-pressed);
+}
+.cg-demo[data-state="focus"] .bi-choice {
+  --_opacity: var(--opacity-state-layer-focus);
+}
+.cg-demo[data-state="focus"] > .bi-choice::before {
+  --bi-ring: var(--checkbox-focus-ring);
+  box-shadow: inset 0 0 0 var(--checkbox-focus-ring-width) var(--bi-ring);
+}
+.cg-demo[data-state="focus"] > .bi-choice[data-invalid="true"]::before {
+  --bi-ring: var(--checkbox-focus-ring-error);
+}
+.cg-demo[data-state="focus"] fieldset .bi-choice::before {
+  --bi-ring: var(--radio-focus-ring);
+  box-shadow: inset 0 0 0 var(--radio-focus-ring-width) var(--bi-ring);
+}
+.cg-demo[data-state="focus"] fieldset .bi-choice[data-invalid="true"]::before {
+  --bi-ring: var(--radio-focus-ring-error);
+}
+.cg-demo[data-state="hover"] :is([data-chip-slot] [data-selected], [data-selected][data-bordered]) {
+  --_body-layer: calc(var(--opacity-state-layer-hover) * 100%);
+}
+.cg-demo[data-state="pressed"] :is([data-chip-slot] [data-selected], [data-selected][data-bordered]) {
+  --_body-layer: calc(var(--chip-state-layer-opacity-pressed) * 100%);
+}
+.cg-demo[data-state="focus"] :is([data-chip-slot] [data-selected], [data-selected][data-bordered]) {
+  outline: var(--chip-focus-ring-width) solid var(--chip-focus-ring);
+  outline-offset: var(--chip-focus-ring-offset);
+}
+.cg-demo[data-state="hover"] [data-readonly] > div {
+  --_field-layer: calc(var(--opacity-state-layer-hover) * 100%);
+}
+.cg-demo[data-state="pressed"] [data-readonly] > div {
+  --_field-layer: calc(var(--opacity-state-layer-pressed) * 100%);
+}
+.cg-demo:is([data-state="active"],[data-state="typing"]) [data-readonly] > div {
+  --_border: var(--input-border-active);
+  --_border-width: var(--input-border-width-active);
+}
+.cg-demo:is([data-state="active"],[data-state="typing"]) [data-readonly] > div:has(button) {
+  --_border-width: var(--input-focus-ring-width);
+}
+.cg-demo:is([data-state="active"],[data-state="typing"]) [data-readonly][data-invalid="true"] > div {
+  --_border: var(--input-border-error-active);
+}
+.bi-stage .cg-demo:is([data-state="active"],[data-state="typing"]) [data-readonly="false"] > div:has(input:placeholder-shown) {
+  label {
+    font-size: var(--body-small-regular-font-size);
+    line-height: var(--body-small-regular-line-height);
+  }
+  label + div {
+    height: auto;
+    overflow: visible;
+  }
+  input + span {
+    display: block;
+  }
+}
+.cg-demo:is([data-state="active"],[data-state="typing"]) [data-readonly] > div:has(input:not(:placeholder-shown)) {
+  button {
+    display: grid;
+  }
+  button + svg {
+    margin-inline-start: calc(var(--input-touch-target) - var(--input-icon-size) - var(--input-gap));
+    margin-inline-end: calc((var(--input-touch-target) - var(--input-icon-size)) / 2 - var(--input-padding-x));
+  }
+}
+.cg-demo[data-remove-state="hover"] [data-selected] button + button:enabled {
+  --_remove-layer: calc(var(--opacity-state-layer-hover) * 100%);
+}
+.cg-demo[data-remove-state="pressed"] [data-selected] button + button:enabled {
+  --_remove-layer: calc(var(--chip-state-layer-opacity-pressed) * 100%);
+}
+.cg-demo[data-remove-state="focus"] [data-selected] button + button:enabled {
+  outline: var(--chip-focus-ring-width) solid var(--chip-focus-ring);
+  outline-offset: var(--chip-focus-ring-offset);
+}
+.cg-notice[data-action-state="hover"] button[data-action],
+.cg-notice[data-close-state="hover"] button[aria-label] {
+  --bi-control-layer: var(--opacity-state-layer-hover);
+}
+.cg-notice[data-action-state="pressed"] button[data-action],
+.cg-notice[data-close-state="pressed"] button[aria-label] {
+  --bi-control-layer: var(--opacity-state-layer-pressed);
+}
+.cg-notice {
+  --bi-control-layer: var(--opacity-0);
+  --bi-label-ink: currentColor;
+  --bi-label-base: currentColor;
+  --bi-icon-ink: currentColor;
+  --bi-icon-base: currentColor;
+}
+.cg-demo .cg-notice:is([data-action-state="hover"],[data-action-state="pressed"]) button[data-action] {
+  color: var(--bi-label-ink);
+  background-color: color-mix(in srgb, var(--bi-label-base) calc(var(--bi-control-layer) * 100%), transparent);
+}
+.cg-demo .cg-notice:is([data-close-state="hover"],[data-close-state="pressed"]) button[aria-label] {
+  color: var(--bi-icon-ink);
+  background-color: color-mix(in srgb, var(--bi-icon-base) calc(var(--bi-control-layer) * 100%), transparent);
+}
+.cg-demo .cg-notice[data-action-state="focus"] button[data-action],
+.cg-demo .cg-notice[data-close-state="focus"] button[aria-label] {
+  outline: var(--snackbar-focus-ring-width) solid var(--snackbar-focus-ring);
+  outline-offset: var(--snackbar-focus-ring-offset);
+}
+.cg-demo[data-state="hover"] [role="switch"] {
+  --_strength: calc(var(--opacity-state-layer-hover) * 100%);
+}
+.cg-demo[data-state="pressed"] [role="switch"] {
+  --_strength: calc(var(--opacity-state-layer-pressed) * 100%);
+}
+.cg-demo[data-state="focus"] [role="switch"] {
+  outline: var(--switch-focus-ring-width) solid var(--switch-focus-ring);
+  outline-offset: var(--switch-focus-ring-offset);
+}
+.cg-demo[data-state="hover"] #travel-tab-hotels,
+.cg-demo[data-state="hover"] #travel-tab-hotels[aria-selected="true"] ~ span {
+  --_tab-layer: calc(var(--opacity-state-layer-hover) * 100%);
+}
+.cg-demo[data-state="pressed"] #travel-tab-hotels,
+.cg-demo[data-state="pressed"] #travel-tab-hotels[aria-selected="true"] ~ span {
+  --_tab-layer: calc(var(--opacity-state-layer-pressed) * 100%);
+}
+.cg-demo[data-state="focus"] #travel-tab-hotels::after {
+  content: "";
+  position: absolute;
+  inset: var(--tab-focus-ring-inset) var(--tab-focus-ring-inset) 0;
+  border: var(--tab-focus-ring-width) solid var(--tab-focus-ring);
+  border-radius: var(--tab-focus-ring-radius);
+  pointer-events: none;
+}
+.cg-demo [role="radiogroup"]:has([data-preview="pressed"][data-active="true"]) {
+  --_thumb-layer: calc(var(--opacity-state-layer-pressed) * 100%);
+}
+.cg-demo [role="radio"][data-preview="pressed"] {
+  --_segment-layer: calc(var(--opacity-state-layer-pressed) * 100%);
+}
+.cg-demo [role="radio"][data-preview="focus"] {
+  outline: var(--segmented-control-focus-ring-width) solid var(--segmented-control-focus-ring);
+  outline-offset: var(--segmented-control-focus-ring-offset);
+}
+.cg-demo [data-lines][data-preview="hover"] {
+  --_row-layer: calc(var(--list-state-layer-opacity-hover) * 100%);
+}
+.cg-demo [data-lines][data-preview="pressed"] {
+  --_row-layer: calc(var(--list-state-layer-opacity-pressed) * 100%);
+}
+.cg-demo [data-lines][data-preview="focus"] {
+  --_row-layer: calc(var(--list-state-layer-opacity-focus) * 100%);
+  outline: var(--list-focus-ring-width) solid var(--list-focus-ring);
+  outline-offset: calc(-1 * (var(--list-focus-ring-inset) + var(--list-focus-ring-width)));
+}
+.cg-demo [data-lines][data-divider="false"] > span:last-child > span:last-child[aria-hidden="true"] {
+  display:none;
+}
+[data-cosmos-menu] [role^="menuitem"][data-preview="hover"] {
+  --_layer: calc(var(--menu-state-layer-opacity-hover) * 100%);
+}
+[data-cosmos-menu] [role^="menuitem"][data-preview="pressed"] {
+  --_layer: calc(var(--menu-state-layer-opacity-pressed) * 100%);
+}
+[data-cosmos-menu] [role^="menuitem"][data-preview="open"] {
+  --_base: var(--menu-item-bg-open);
+}
+[data-cosmos-menu] [role^="menuitem"][data-preview="focus"] {
+  --_layer: calc(var(--menu-state-layer-opacity-focus) * 100%);
+  outline: var(--menu-focus-ring-width) solid var(--menu-focus-ring);
+  outline-offset: calc(-1 * var(--menu-focus-ring-width));
+}
+[role="dialog"][data-type="rich"] [data-preview="hover"] {
+  --_fill-amount: calc(var(--opacity-state-layer-hover) * 100%);
+  background-color: color-mix(in srgb, currentColor calc(var(--opacity-state-layer-hover) * 100%), transparent);
+}
+[role="dialog"][data-type="rich"] [data-preview="pressed"] {
+  --_fill-amount: calc(var(--opacity-state-layer-pressed) * 100%);
+  background-color: color-mix(in srgb, currentColor calc(var(--opacity-state-layer-pressed) * 100%), transparent);
+}
+[role="dialog"][data-type="rich"] [data-preview="focus"] {
+  outline: var(--tooltip-focus-ring-width) solid var(--tooltip-focus-ring);
+  outline-offset: var(--tooltip-focus-ring-offset);
+}
+.cg-demo[data-state="hover"] [data-press] {
+  --bi-slider-layer: var(--opacity-state-layer-hover);
+}
+.cg-demo[data-state^="pressed"] [data-press] {
+  --bi-slider-layer: var(--opacity-state-layer-pressed);
+}
+.cg-demo[data-state^="dragged"] [data-press] {
+  --bi-slider-layer: var(--opacity-state-layer-dragged);
+}
+.cg-demo:is([data-state="hover"],[data-state^="pressed"],[data-state^="dragged"]) [data-press] {
+  --_rail-layer: var(--bi-slider-layer);
+  [data-state]:has(+ [role="slider"]) {
+    opacity: var(--bi-slider-layer);
+    scale:1;
+  }
+  [role="slider"] {
+    box-shadow: var(--slider-thumb-shadow-raised);
+  }
+}
+.cg-demo[data-state="hover"] [role="slider"] {
+  background: var(--slider-thumb-hover);
+}
+.cg-demo[data-state$="grow"] [data-size="medium"] [role="slider"] {
+  scale: calc(var(--slider-thumb-size-pressed-md) / var(--slider-thumb-size-md));
+}
+.cg-demo[data-state$="grow"] [data-size="small"] [role="slider"] {
+  scale: calc(var(--slider-thumb-size-pressed-sm) / var(--slider-thumb-size-sm));
+}
+.cg-demo[data-state="focus"] [role="slider"] {
+  outline: var(--slider-focus-ring-width) solid var(--slider-focus-ring);
+  outline-offset: var(--slider-focus-ring-offset);
+}
+.cg-demo [data-tooltip]:has([data-caret]:not([data-resting-tooltip])) [data-resting-tooltip] {
+  display: none;
 }

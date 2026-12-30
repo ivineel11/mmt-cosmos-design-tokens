@@ -1,6 +1,6 @@
 import { memo, useState, type ReactNode } from "react";
 import { TokenGroup, useTokenToolbar } from "./TokenGroup";
-import { TabLine } from "./TabLine";
+import { TokenTabs } from "./TokenTabs";
 import type { BrandData, FlatToken, Platform } from "@/lib/types";
 import { palettes, expressive } from "@/data/cosmos/colourGroups.json";
 import { ColourTokenRow, colourTokens } from "./ColourGuide";
@@ -109,57 +109,22 @@ export function ColourTokens({
         className="cg-tier-bar sticky top-(--cg-header) z-1 bg-site-canvas border-be border-be-site-border"
         ref={toolbar}
       >
-        <div
+        <TokenTabs
+          prefix="tier"
+          label="Colour token tier"
           className="cg-tier-tabs flex items-center gap-site-sm flex-wrap gap-y-site-2xs gap-x-site-xl border-be border-be-site-border"
-          role="tablist"
-          aria-label="Colour token tier"
-        >
-          {results.map(({ name, count }, index) => (
-            <button
-              key={name}
-              role="tab"
-              id={"tier-" + name}
-              aria-controls={"tokens-" + name}
-              aria-selected={active === index}
-              tabIndex={active === index ? 0 : -1}
-              onClick={() => setActive(index)}
-              onKeyDown={(event) => {
-                const next = (
-                  {
-                    ArrowLeft: (index + results.length - 1) % results.length,
-                    ArrowRight: (index + 1) % results.length,
-                    Home: 0,
-                    End: results.length - 1,
-                  } as Record<string, number>
-                )[event.key];
-                if (next === undefined) return;
-                event.preventDefault();
-                setActive(next);
-                document
-                  .getElementById("tier-" + results[next].name)
-                  ?.focus({ preventScroll: true });
-              }}
-            >
-              {name}
-              <span className="cg-token-count text-site-secondary font-site-mono text-site-sm font-normal leading-[1.5] tabular-nums">
-                {count}
-                <span className="sr-only">
-                  {" "}
-                  {count === 1 ? "token" : "tokens"}
-                </span>
-              </span>
-            </button>
-          ))}
-          <TabLine value={active} />
-        </div>
+          results={results}
+          active={active}
+          setActive={setActive}
+        />
         {controls}
       </div>
       {results.map((tier, index) => (
         <div
           key={tier.name}
           role="tabpanel"
-          id={"tokens-" + tier.name}
-          aria-labelledby={"tier-" + tier.name}
+          id={"tier-panel-" + index}
+          aria-labelledby={"tier-" + index}
           hidden={index !== active}
         >
           {index === active &&

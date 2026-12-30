@@ -86,6 +86,7 @@ test("The two homepage previews share the guide and clean up their drawings", as
 test("Colour strips and range changes animate without tweening layout", async ({
   page,
 }) => {
+  await page.clock.install();
   await page.goto("/cosmos");
   await expect(page.getByRole("button", { name: "Replay reel" })).toBeEnabled();
   for (const [name, selector] of [
@@ -109,8 +110,13 @@ test("Colour strips and range changes animate without tweening layout", async ({
       { timeout: 4000 },
     );
     await expect.poll(() => cue.evaluate((a) => a!.playState)).toBe("paused");
+    // The next slider cue starts just 40 ms after this animation should end.
+    // Hold the scene timers while the browser resumes the real Web Animation.
+    const now = await page.evaluate(() => Date.now());
+    await page.clock.pauseAt(new Date(now + 1000));
     await page.getByRole("button", { name: "Play reel", exact: true }).click();
     await cue.evaluate((a) => a!.finished.then(() => true));
+    await page.clock.resume();
     await expect(page.locator(selector).first()).not.toHaveCSS(
       "transition-property",
       /left|width|flex-grow/,

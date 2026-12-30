@@ -40,12 +40,12 @@ jobs:
             docs-site/package-lock.json
             storybook/package-lock.json
       - run: npm ci
+      # Playground unit tests import the shared Storybook components too.
+      - run: npm ci --prefix ../storybook
       - if: matrix.check == 'Unit'
         run: npm run test:unit
       - if: matrix.check != 'Unit'
-        run: |
-          npm ci --prefix ../storybook
-          npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps chromium
       - if: matrix.check != 'Unit'
         run: npm run test:concepts -- --workers=2 ${{ matrix.args }}
       - uses: actions/upload-artifact@v7
