@@ -51,8 +51,11 @@ test("Every component has working variants, guidance and matching token values",
         prefix,
       ),
     ).toBeTruthy();
-    const choices = page.locator(".cg-variants button");
+    const choices = page.locator(".cg-variant-copy button");
     expect(await choices.count()).toBeGreaterThan(1);
+    await expect(page.locator(".bi-sample[inert]")).toHaveCount(
+      await choices.count(),
+    );
     const field = page.locator(".cg-fields").getByRole("combobox").first();
     const initial = await field.innerText();
     await choices.last().click();
@@ -85,6 +88,14 @@ test("All previews fit on a narrow phone, including in dark mode", async ({
         .evaluate((el) => el.scrollWidth - el.clientWidth),
       slug,
     ).toBeLessThanOrEqual(1);
+    expect(
+      await page
+        .locator(".bi-sample")
+        .evaluateAll((cards) =>
+          cards.every((card) => card.scrollWidth <= card.clientWidth + 1),
+        ),
+      slug,
+    ).toBe(true);
   }
 });
 
@@ -132,7 +143,7 @@ test("Changing the product brand leaves the website theme independent", async ({
 
   await page.getByRole("button", { name: "Copy link" }).click();
   const url = await page.evaluate(() => navigator.clipboard.readText());
-  expect(url).toContain("#checkbox?State=checked&brand=goibibo");
+  expect(url).toContain("#checkbox?Selection=checked&brand=goibibo");
   await page.goto(url);
   await page.reload();
   await expect(picker).toHaveText("Goibibo");
@@ -179,30 +190,32 @@ test("Choose travel options using the keyboard and interact with the preview", a
 }) => {
   const demo = page.locator(".cg-demo");
   await show(page, "checkbox");
-  await choose(page, "State", "Mixed");
+  await choose(page, "Selection", "Indeterminate");
   const checkbox = demo.getByRole("checkbox");
   await expect(checkbox).toBeChecked({ indeterminate: true });
   await checkbox.press("Space");
   await expect(checkbox).toBeChecked();
   await show(page, "switch");
   await demo.getByRole("switch").press("Space");
-  await expect(page.getByLabel("Enabled")).not.toBeChecked();
+  await expect(page.getByLabel("Selection", { exact: true })).toHaveText("On");
   await show(page, "radio");
   await demo.getByRole("radio").first().press("ArrowDown");
   await expect(demo.getByRole("radio").last()).toBeChecked();
   await show(page, "chip");
-  await page.getByLabel("Bordered").uncheck();
-  await choose(page, "Leading", "Image");
+  await page.getByLabel("Show border").uncheck();
+  await page.getByLabel("Show leading image").check();
   const photo = demo.locator("img");
   await expect(photo).toBeVisible();
   await demo.getByRole("button", { name: "Non-stop" }).press("Enter");
   await expect(photo).toBeVisible();
-  await choose(page, "Mode", "Removable");
+  await choose(page, "Type", "Removable");
   await demo.getByLabel("Remove Non-stop").press("Enter");
   const restore = demo.getByRole("button", { name: "Restore filter" });
   await expect(restore).toBeFocused();
   await restore.press("Enter");
-  await expect(demo.getByRole("button", { name: "Non-stop", exact: true })).toBeFocused();
+  await expect(
+    demo.getByRole("button", { name: "Non-stop", exact: true }),
+  ).toBeFocused();
   await expect(demo.getByLabel("Remove Non-stop")).toBeVisible();
   await show(page, "chip-vertical");
   const category = demo.getByRole("button", { name: /Flights/ });
@@ -212,23 +225,26 @@ test("Choose travel options using the keyboard and interact with the preview", a
   await expect(category).toHaveAttribute("aria-pressed", "false");
   await show(page, "segmented-control");
   const track = demo.getByRole("radiogroup");
-  await expect(track).toHaveAttribute("data-shape", "pill");
-  await choose(page, "Shape", "Rounded");
   await expect(track).toHaveAttribute("data-shape", "rounded");
-  await page.getByRole("button", { name: "Reset", exact: true }).click();
+  await choose(page, "Shape", "Pill");
   await expect(track).toHaveAttribute("data-shape", "pill");
+  await page.getByRole("button", { name: "Reset", exact: true }).click();
+  await expect(track).toHaveAttribute("data-shape", "rounded");
   await demo.getByRole("radio").first().press("ArrowRight");
   await expect(demo.getByRole("radio").last()).toBeChecked();
-  await page.getByLabel("Disable map").check();
+  await choose(page, "Edit", "Segment 2");
+  await choose(page, "State", "Disabled");
   await expect(demo.getByRole("radio", { name: "List" })).toBeChecked();
   await expect(demo.getByRole("radio", { name: "List" })).toHaveAttribute(
     "tabindex",
     "0",
   );
   await show(page, "slider");
+  await choose(page, "Type", "Range");
+  await choose(page, "Steps", "Discrete");
   const lower = demo.getByRole("slider").first();
   await lower.press("ArrowRight");
-  await expect(lower).toHaveAttribute("aria-valuenow", "3000");
+  await expect(lower).toHaveAttribute("aria-valuenow", "5000");
   await show(page, "tab");
   await demo.getByRole("tab").first().press("ArrowRight");
   await page.keyboard.press("Enter");
@@ -301,7 +317,7 @@ test("Jump to shared tokens without losing the chosen chip variant", async ({
   await page
     .getByRole("button", { name: "Image variant", exact: true })
     .click();
-  await choose(page, "Image shape", "Square");
+  await choose(page, "Leading image shape", "Square");
   await expect(page.locator(".cg-demo img")).toHaveAttribute(
     "data-shape",
     "square",

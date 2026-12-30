@@ -1,4 +1,46 @@
-import { buttonFields, buttonProps } from "./buttonSettings";
+import {
+  listCode,
+  menuCode,
+  segmentCode,
+  tabCode,
+  listFields,
+  Options,
+  menuFields,
+  TripMenu,
+  segmentFields,
+  ViewSelector,
+  tabFields,
+  TravelTabs,
+} from "./collectionExamples";
+import { sliderFields, FareSlider, sliderCode } from "./sliderExample";
+import {
+  buttonFields,
+  buttonProps,
+  iconOptions,
+  states,
+} from "./buttonSettings";
+import { token } from "./tokens-hero/token";
+import { jsx, indent, type Snippet } from "./playgroundCode";
+import {
+  checkboxFields,
+  badgeCount,
+  checkboxProps,
+  chipFields,
+  chipProps,
+  inputFields,
+  inputProps,
+  fares,
+  fareError,
+  radioFields,
+  radioProps,
+  snackbarFields,
+  snackbarProps,
+  intents,
+  radioChecked,
+  verticalFields,
+  phoneFields,
+  controlStates,
+} from "./playgroundSettings";
 import type { ComponentName } from "./directory";
 import {
   useCallback,
@@ -15,15 +57,10 @@ import { Checkbox } from "../../../storybook/src/components/Checkbox/Checkbox";
 import { Chip } from "../../../storybook/src/components/Chip/Chip";
 import { ChipVertical } from "../../../storybook/src/components/Chip/ChipVertical";
 import { Input } from "../../../storybook/src/components/Input/Input";
-import { List, ListItem } from "../../../storybook/src/components/List/List";
-import { Menu } from "../../../storybook/src/components/Menu/Menu";
 import { PhoneInput } from "../../../storybook/src/components/PhoneInput/PhoneInput";
 import { Radio } from "../../../storybook/src/components/Radio/Radio";
-import { SegmentedControl } from "../../../storybook/src/components/SegmentedControl/SegmentedControl";
-import { Slider } from "../../../storybook/src/components/Slider/Slider";
 import { Snackbar } from "../../../storybook/src/components/Snackbar/Snackbar";
 import { Switch } from "../../../storybook/src/components/Switch/Switch";
-import { Tabs } from "../../../storybook/src/components/Tabs/Tabs";
 import { Tooltip } from "../../../storybook/src/components/Tooltip/Tooltip";
 
 type Field = readonly string[] | boolean | string;
@@ -41,6 +78,7 @@ export type Example = {
   usage: string;
   interaction: string;
   experimental?: string;
+  code: (v: Settings) => Snippet;
   render: (v: Settings, change: (patch: Settings) => void) => ReactNode;
 };
 
@@ -49,7 +87,8 @@ function example<
   const F extends Record<string, Field>,
   const K extends keyof F,
 >(
-  config: Omit<Example, "fields" | "render" | "variants"> & {
+  config: Omit<Example, "fields" | "render" | "variants" | "code"> & {
+    code: (v: Values<F>) => Snippet;
     fields: F;
     variant: K;
     variants: Record<Extract<Values<F>[NoInfer<K>], string>, string>;
@@ -59,29 +98,78 @@ function example<
     ) => ReactNode;
   },
 ) {
+  const { code } = config;
   return {
     ...config,
+    code: (v: Settings) => code(v as Values<F>),
     render: (v: Settings, change: (patch: Settings) => void) =>
       config.render(v as Values<F>, (patch) => change(patch as Settings)),
   };
 }
 
-const sizes = ["medium", "small", "large"] as const;
 const compact = ["medium", "small"] as const;
-const intents = ["neutral", "info", "success", "caution", "danger"] as const;
-const density = ["comfortable", "compact"] as const;
-const selection = {
-  Size: sizes,
-  Description: true,
-  Invalid: false,
-  Disabled: false,
-};
-const inputStates = {
-  Clearable: true,
-  Invalid: false,
-  "Read only": false,
-  Disabled: false,
-};
+
+const switchFields = {
+  Size: compact,
+  Selection: ["off", "on"],
+  State: states,
+  Icon: false,
+} as const;
+function switchProps(v: Values<typeof switchFields>) {
+  return { showIcon: v.Icon, size: v.Size, disabled: v.State === "disabled" };
+}
+
+const badgeFields = {
+  Type: ["count", "text", "dot"],
+  Intent: ["neutral", "brand", ...intents.slice(1)],
+  Emphasis: ["strong", "subtle"],
+  Size: ["small", "medium"],
+  Count: "2",
+  Label: "New",
+} as const;
+function badgeProps(v: Values<typeof badgeFields>) {
+  const count = badgeCount(v.Count);
+  return {
+    type: v.Type,
+    intent: v.Intent,
+    emphasis: v.Type === "dot" ? undefined : v.Emphasis,
+    size: v.Size,
+    count: v.Type === "count" ? count : undefined,
+    label: v.Type === "text" ? v.Label.trim() || "New" : undefined,
+    accessibilityLabel:
+      v.Type === "dot"
+        ? "New updates"
+        : v.Type === "count"
+          ? count + (count === 1 ? " update" : " updates")
+          : undefined,
+  };
+}
+function verticalProps(v: Values<typeof verticalFields>, image: string) {
+  const secondary = v["Show secondary text"]
+    ? v["Secondary text"].trim()
+    : undefined;
+  return {
+    selectionRole: "toggle" as const,
+    label: v.Label.trim() || "Flights",
+    leading: v.Leading,
+    matchImageHeight: v.Leading === "icon" && v["Match image height"],
+    image: v.Leading === "image" ? image : undefined,
+    imageShape: v.Leading === "image" ? v["Leading image.Shape"] : undefined,
+    icon: v.Leading === "icon" ? v["Leading icon"] : undefined,
+    labelTrailingIcon: v["Show label trailing icon"]
+      ? v["Label trailing icon"]
+      : undefined,
+    secondaryTrailingIcon:
+      secondary && v["Show secondary trailing icon"]
+        ? v["Secondary trailing icon"]
+        : undefined,
+    size: v.Size,
+    secondaryText: secondary,
+    fullWidth: v["Full width"],
+    bordered: v["Show border"],
+    disabled: v.State === "disabled",
+  };
+}
 
 function ActionButton({ values }: { values: Values<typeof buttonFields> }) {
   // Clear the result on edits without restarting the live loading indicator.
@@ -126,7 +214,10 @@ function ChipExample({
           onClick={() => replace(false)}
         />
       ) : (
-        <Chip {...props} onRemove={removable ? () => replace(true) : undefined} />
+        <Chip
+          {...props}
+          onRemove={removable ? () => replace(true) : undefined}
+        />
       )}
     </div>
   );
@@ -149,127 +240,30 @@ function PhoneExample({
       onBlur={() => blur(true)}
       invalid={error}
       supportingText={
-        error
+        validate && blurred && invalid && !props.invalid && props.supportingText
           ? "Check the number and country code."
-          : "Use a sample number to try formatting."
+          : props.supportingText
       }
     />
   );
 }
 
-function Options({
-  mode,
-  ...props
-}: Omit<React.ComponentProps<typeof List>, "children"> & {
-  mode: "single" | "multiple" | "switches";
+function FieldExample({
+  values: v,
+  validate = false,
+}: {
+  values: Values<typeof inputFields>;
+  validate?: boolean;
 }) {
-  const [picked, set] = useState([0]);
-  const items =
-    mode === "single"
-      ? [
-          ["Economy", "Standard seat"],
-          ["Business", "Extra legroom"],
-        ]
-      : [
-          ["Price alerts", "When fares drop"],
-          ["Trip reminders", "Before departure"],
-        ];
+  const props = inputProps(v);
+  const key = JSON.stringify([v.Value, props.defaultValue, v["Country.Flag"]]);
   return (
     <div className="cg-wide">
-      <List
-        {...props}
-        aria-label={mode === "single" ? "Cabin class" : "Notifications"}
-        selectionMode={mode === "switches" ? "none" : mode}
-      >
-        {items.map(([title, detail], i) => (
-          <ListItem
-            key={title}
-            title={title}
-            supportingText={detail}
-            leading={
-              mode === "switches"
-                ? undefined
-                : { type: mode === "single" ? "radio" : "checkbox" }
-            }
-            trailing={mode === "switches" ? { type: "switch" } : undefined}
-            selected={picked.includes(i)}
-            onSelectedChange={(active) =>
-              set(
-                mode === "single"
-                  ? [i]
-                  : active
-                    ? [...picked, i]
-                    : picked.filter((x) => x !== i),
-              )
-            }
-          />
-        ))}
-      </List>
-    </div>
-  );
-}
-
-function TripMenu({
-  mode,
-  ...props
-}: {
-  mode: "sort" | "actions" | "nested";
-  density: "comfortable" | "compact";
-  align: "start" | "end";
-}) {
-  const [result, set] = useState(mode === "sort" ? "Lowest fare" : "");
-  const sort = mode === "sort";
-  return (
-    <div className="cg-stack">
-      <Menu
-        {...props}
-        trigger={(p) => (
-          <Button
-            {...p}
-            label={sort ? "Sort flights" : "Trip options"}
-            hierarchy="secondary"
-            trailingIcon="chevron-down"
-          />
-        )}
-        selectionMode={sort ? "single" : "none"}
-        value={result}
-        onValueChange={set}
-        items={
-          sort
-            ? ["Lowest fare", "Shortest flight", "Earliest departure"].map(
-                (label) => ({ label, id: label }),
-              )
-            : [
-                {
-                  label: "Save trip",
-                  id: "save",
-                  icon: "bookmark",
-                  onSelect: () => set("Trip saved"),
-                },
-                ...(mode === "nested"
-                  ? [
-                      {
-                        id: "share",
-                        label: "Share trip",
-                        submenu: ["Email", "Messages"].map((label) => ({
-                          label,
-                          id: label,
-                          onSelect: () => set(label + " selected"),
-                        })),
-                      },
-                    ]
-                  : []),
-                { type: "divider" },
-                {
-                  label: "Delete trip",
-                  id: "delete",
-                  destructive: true,
-                  onSelect: () => set("Trip deleted"),
-                },
-              ]
-        }
-      />
-      <span role="status">{result}</span>
+      {v["Show Country"] ? (
+        <PhoneExample key={key} {...props} validate={validate} />
+      ) : (
+        <Input key={key} {...props} />
+      )}
     </div>
   );
 }
@@ -302,11 +296,29 @@ function Notice({
     if (!mounted && document.activeElement === host.current)
       host.current?.querySelector("button")?.focus({ preventScroll: true });
   }, [mounted]);
+  const tone =
+    props.appearance === "inverse" ? "inverse" : "tinted-" + props.intent;
+  function ink(role: "label" | "icon", state: string | boolean) {
+    const control = "snackbar." + role + "-control-" + tone + "-";
+    return state === "hover" || state === "pressed"
+      ? {
+          ["--bi-" + role + "-ink"]: token(control + state).copy.css,
+          ["--bi-" + role + "-base"]: token(control + "default").copy.css,
+        }
+      : {};
+  }
+  const previewStyle = {
+    ...ink("label", settings["Action.State"]),
+    ...ink("icon", settings["Close.State"]),
+  };
   return (
     <div
       ref={host}
+      style={previewStyle as React.CSSProperties}
       tabIndex={-1}
       className="cg-notice"
+      data-action-state={settings["Action.State"]}
+      data-close-state={settings["Close.State"]}
       role={props.intent === "danger" ? "alert" : "status"}
     >
       {mounted ? (
@@ -315,7 +327,11 @@ function Notice({
         </div>
       ) : (
         <div className="cg-stack">
-          {reason === "action" ? "Trip restored" : "Notification dismissed"}
+          {reason === "action"
+            ? props.action?.label === "Undo" && props.message === "Trip removed"
+              ? "Trip restored"
+              : "Action triggered"
+            : "Notification dismissed"}
           <Button
             label="Show again"
             hierarchy="secondary"
@@ -330,53 +346,92 @@ function Notice({
   );
 }
 
-function TravelTabs({
-  badge,
-  ...props
-}: Omit<React.ComponentProps<typeof Tabs>, "items" | "aria-label"> & {
-  badge: string;
-}) {
-  const [value, set] = useState("flights");
-  const items = [
-    { id: "flights", label: "Flights", icon: "flight" },
-    { id: "hotels", label: "Hotels", icon: "hotel" },
-    { id: "trains", label: "Trains", icon: "train" },
-  ] as const;
-  const content = [
-    "Delhi to Goa · 2h 35m",
-    "Panaji · 2 nights",
-    "Madgaon to Mumbai · 9h",
-  ];
+const tooltipFields = {
+  Type: ["plain", "rich"],
+  Surface: ["dark", "light", "info"],
+  Side: ["top", "bottom", "left", "right"],
+  Caret: ["center", "start", "end", "none"],
+  Label: "A bag you bring on board",
+  "Show media": false,
+  "Show icon": false,
+  Icon: iconOptions("auto-awesome"),
+  "Show title": true,
+  Title: "Cabin baggage",
+  Message:
+    "Store your bag in the overhead bin or under the seat in front of you.",
+  "Show close": true,
+  "Show footer": true,
+  "Show secondary action": true,
+  "Show primary action": true,
+  "Secondary action.Label": "More details",
+  "Primary action.Label": "Got it",
+  "Close.State": controlStates,
+  "Primary action.State": controlStates,
+  "Secondary action.State": controlStates,
+} as const;
+function tooltipProps(v: Values<typeof tooltipFields>, image: string) {
+  const placement = {
+    type: v.Type,
+    side: v.Side,
+    caret: v.Caret,
+    surface: v.Surface,
+  };
+  if (v.Type === "plain")
+    return {
+      ...placement,
+      label: v.Label.trim() || "A bag you bring on board",
+    };
+  return {
+    ...placement,
+    title: v["Show title"] ? v.Title : undefined,
+    message: v.Message.trim() || "Cabin baggage",
+    icon: v["Show icon"] ? v.Icon : undefined,
+    media: v["Show media"] ? image : undefined,
+    showClose: v["Show close"],
+    secondaryAction:
+      v["Show footer"] && v["Show secondary action"]
+        ? { label: v["Secondary action.Label"].trim() || "More details" }
+        : undefined,
+    primaryAction:
+      v["Show footer"] && v["Show primary action"]
+        ? { label: v["Primary action.Label"].trim() || "Got it" }
+        : undefined,
+  };
+}
+function BaggageTooltip({ v }: { v: Values<typeof tooltipFields> }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  useLayoutEffect(() => {
+    const id = ref.current
+      ?.querySelector("button")
+      ?.getAttribute("aria-controls");
+    if (!open || !id) return;
+    const states = [
+      v["Show footer"] &&
+        v["Show secondary action"] &&
+        v["Secondary action.State"],
+      v["Show footer"] && v["Show primary action"] && v["Primary action.State"],
+      v["Show close"] && v["Close.State"],
+    ].filter(Boolean);
+    document
+      .getElementById(id)
+      ?.querySelectorAll("button")
+      .forEach((button, i) => {
+        button.dataset.preview = String(states[i]);
+      });
+  }, [open, v]);
   return (
-    <div className="cg-wide">
-      <Tabs
-        {...props}
-        idPrefix="travel"
-        aria-label="Bookings"
-        value={value}
-        onChange={set}
-        items={items.map((item, i) => ({
-          ...item,
-          badge:
-            i !== 1 || badge === "none"
-              ? undefined
-              : badge === "count"
-                ? { type: "count", count: 2 }
-                : { type: "dot" },
-        }))}
-      />
-      {items.map(({ id }, i) => (
-        <div
-          key={id}
-          role="tabpanel"
-          tabIndex={0}
-          hidden={value !== id}
-          id={"travel-panel-" + id}
-          aria-labelledby={"travel-tab-" + id}
-        >
-          {content[i]}
-        </div>
-      ))}
+    <div ref={ref}>
+      <Tooltip onOpenChange={setOpen} {...tooltipProps(v, photo.src)}>
+        {(p) => (
+          <Button
+            {...p}
+            label="Cabin baggage"
+            hierarchy="text"
+            trailingIcon="info"
+          />
+        )}
+      </Tooltip>
     </div>
   );
 }
@@ -384,13 +439,8 @@ function TravelTabs({
 type PlaygroundExample = Example & { variant: string };
 export const examples: Record<string, PlaygroundExample> = {
   badge: example({
-    fields: {
-      Type: ["count", "text", "dot"],
-      Intent: ["brand", ...intents],
-      Emphasis: ["strong", "subtle"],
-      Size: compact,
-      Count: ["3", "107", "0"],
-    },
+    fields: badgeFields,
+    code: (v) => jsx("Badge", badgeProps(v)),
     variant: "Type",
     variants: {
       count:
@@ -405,26 +455,13 @@ export const examples: Record<string, PlaygroundExample> = {
     render: (v) => (
       <span className="cg-pair">
         Trip updates
-        <Badge
-          type={v.Type}
-          intent={v.Intent}
-          emphasis={v.Emphasis}
-          size={v.Size}
-          count={Number(v.Count)}
-          label="New"
-          accessibilityLabel={
-            v.Type === "dot"
-              ? "New updates"
-              : v.Type === "count"
-                ? v.Count + " updates"
-                : undefined
-          }
-        />
+        <Badge {...badgeProps(v)} />
       </span>
     ),
   }),
   button: example({
     fields: buttonFields,
+    code: (v) => jsx("Button", buttonProps(v)),
     variant: "Hierarchy",
     variants: {
       primary:
@@ -441,12 +478,17 @@ export const examples: Record<string, PlaygroundExample> = {
     render: (v) => <ActionButton values={v} />,
   }),
   checkbox: example({
-    fields: { State: ["unchecked", "checked", "mixed"], ...selection },
-    variant: "State",
+    fields: checkboxFields,
+    code: (v) =>
+      jsx("Checkbox", {
+        ...checkboxProps(v),
+        defaultChecked: v.Selection === "checked",
+      }),
+    variant: "Selection",
     variants: {
       unchecked: "Leave optional extras off until the traveller chooses them.",
       checked: "Show an extra that will be included on submission.",
-      mixed:
+      indeterminate:
         "Show partial selection on a parent when only some child options are checked.",
     },
     usage:
@@ -455,39 +497,29 @@ export const examples: Record<string, PlaygroundExample> = {
       "Click the label or press Space to toggle. Keep any error message near the choice and describe the correction.",
     render: (v, set) => (
       <Checkbox
-        size={v.Size}
-        label="Select all travellers"
-        checked={v.State === "checked"}
-        indeterminate={v.State === "mixed"}
+        {...checkboxProps(v)}
+        className="bi-choice"
+        checked={v.Selection === "checked"}
         onChange={(e) =>
-          set({ State: e.target.checked ? "checked" : "unchecked" })
-        }
-        disabled={v.Disabled}
-        invalid={v.Invalid}
-        description={
-          v.Invalid
-            ? "Review your traveller selection."
-            : v.Description
-              ? "Apply meal preferences to everyone."
-              : undefined
+          set({ Selection: e.target.checked ? "checked" : "unchecked" })
         }
       />
     ),
   }),
   chip: example({
-    fields: {
-      Mode: ["filter", "removable"],
-      Size: sizes,
-      Selected: true,
-      Bordered: true,
-      Leading: ["icon", "image", "none"],
-      "Image shape": ["circle", "square"],
-      Price: false,
-      Disabled: false,
-    },
-    variant: "Mode",
+    fields: chipFields,
+    code: (v) =>
+      jsx(
+        "Chip",
+        {
+          ...chipProps(v, "/destination.jpg"),
+          defaultSelected: v.Selected,
+        },
+        v.Type === "removable" ? { onRemove: "removeFilter" } : {},
+      ),
+    variant: "Type",
     variants: {
-      filter:
+      default:
         "Toggle a condition such as non-stop flights. Multiple filters can be active.",
       removable:
         "Give an applied filter a separate remove action so it can be cleared directly.",
@@ -498,32 +530,20 @@ export const examples: Record<string, PlaygroundExample> = {
       "Press Space or Enter to toggle the filter. Keep the remove control independently reachable and label it with the filter name.",
     render: (v, set) => (
       <ChipExample
-        label="Non-stop"
-        size={v.Size}
-        removable={v.Mode === "removable"}
+        {...chipProps(v, photo.src)}
+        removable={v.Type === "removable"}
         selected={v.Selected}
         onSelectedChange={(Selected) => set({ Selected })}
-        imageShape={v["Image shape"]}
-        leadingImage={v.Leading === "image" ? photo.src : undefined}
-        leadingIcon={v.Leading === "icon" ? "flight" : undefined}
-        secondaryText={v.Price ? "₹5,200" : undefined}
-        disabled={v.Disabled}
-        bordered={v.Bordered}
       />
     ),
   }),
   "chip-vertical": example({
-    fields: {
-      Leading: ["icon", "image", "none"],
-      "Match image height": false,
-      "Image shape": ["circle", "square"],
-      Size: compact,
-      Selected: false,
-      Bordered: true,
-      Details: true,
-      "Full width": false,
-      Disabled: false,
-    },
+    fields: verticalFields,
+    code: (v) =>
+      jsx("ChipVertical", {
+        ...verticalProps(v, "/destination.jpg"),
+        defaultSelected: v.Selected,
+      }),
     variant: "Leading",
     variants: {
       icon: "Use a recognisable symbol to help travellers scan categories quickly.",
@@ -537,123 +557,90 @@ export const examples: Record<string, PlaygroundExample> = {
       "Use Space or Enter to toggle a category. Preserve the visible selected state when the leading visual is hidden.",
     render: (v, set) => (
       <ChipVertical
-        selectionRole="toggle"
-        label={v.Leading === "image" ? "Goa" : "Flights"}
-        matchImageHeight={v["Match image height"]}
-        leading={v.Leading}
-        image={photo.src}
-        imageShape={v["Image shape"]}
-        icon="flight"
-        size={v.Size}
+        {...verticalProps(v, photo.src)}
         selected={v.Selected}
-        secondaryText={v.Details ? "From ₹5,200" : undefined}
         onSelectedChange={(Selected) => set({ Selected })}
-        fullWidth={v["Full width"]}
-        bordered={v.Bordered}
-        disabled={v.Disabled}
       />
     ),
   }),
   input: example({
-    fields: { Content: ["text", "icon", "prefix"], ...inputStates },
-    variant: "Content",
+    fields: inputFields,
+    code: (v) => jsx(v["Show Country"] ? "PhoneInput" : "Input", inputProps(v)),
+    variant: "Value",
     variants: {
-      text: "Use a plain field when the label explains the expected value.",
-      icon: "Add a familiar cue for a task such as finding a destination.",
-      prefix: "Keep fixed units like ₹ separate from the editable amount.",
+      empty:
+        "Let the label describe the field before entry. Show an example when the traveller focuses it.",
+      populated:
+        "Keep the label visible above a saved value. Use a prefix for fixed units such as ₹.",
     },
     usage:
       "Keep the field label visible after entry. Use supporting text for format guidance and replace it with a specific correction on error.",
     interaction:
       "Tab into the field to edit. Use read-only for information people can still focus and copy, and disabled for unavailable fields.",
-    render: (v) => (
-      <div className="cg-wide">
-        <Input
-          key={v.Content}
-          label={v.Content === "prefix" ? "Budget" : "Destination"}
-          defaultValue={v.Content === "prefix" ? "5000" : "Goa"}
-          prefix={v.Content === "prefix" ? "₹" : undefined}
-          leadingIcon={v.Content === "icon" ? "search" : undefined}
-          invalid={v.Invalid}
-          supportingText={
-            v.Invalid
-              ? v.Content === "prefix"
-                ? "Enter an amount above ₹6,000."
-                : "Choose a city from the results."
-              : undefined
-          }
-          clearable={v.Clearable}
-          disabled={v.Disabled}
-          readOnly={v["Read only"]}
-        />
-      </div>
-    ),
+    render: (v) => <FieldExample values={v} />,
   }),
   "phone-input": example({
-    fields: {
-      "Initial country": ["IN", "AE", "GB", "US"],
-      ...inputStates,
-      "Validate on blur": true,
+    fields: phoneFields,
+    code: (v) => {
+      const props = inputProps(v);
+      if (!v["Show Country"]) return jsx("Input", props);
+      if (
+        !v["Validate on blur"] ||
+        props.invalid ||
+        props.disabled ||
+        props.readOnly
+      )
+        return jsx("PhoneInput", props);
+      const { supportingText, ...rest } = props;
+      return {
+        name: "MobileNumber",
+        setup:
+          "const [invalid, setInvalid] = React.useState(false)\nconst [blurred, setBlurred] = React.useState(false)\nconst error = invalid && blurred",
+        body: jsx("PhoneInput", rest, {
+          onValueChange:
+            "({ nationalNumber, isValid }) => setInvalid(Boolean(nationalNumber) && !isValid)",
+          onFocus: "() => setBlurred(false)",
+          onBlur: "() => setBlurred(true)",
+          invalid: "error",
+          ...(supportingText
+            ? {
+                supportingText:
+                  'error ? "Check the number and country code." : ' +
+                  JSON.stringify(supportingText),
+              }
+            : {}),
+        }),
+      };
     },
-    variant: "Initial country",
+    variant: "Value",
     variants: {
-      IN: "India (+91) is the default for domestic bookings.",
-      AE: "United Arab Emirates (+971) uses a separate international dial code.",
-      GB: "United Kingdom (+44) supports local entry with a trunk prefix.",
-      US: "United States (+1) shares its calling code with other regions.",
+      empty: "Let travellers choose the country before entering a number.",
+      populated: "Show a saved national number next to its dial code.",
     },
     usage:
       "Start with the most likely country and keep the picker available. Let travellers paste an international number to update the country and formatting together.",
     interaction:
       "Tab to the country picker before the number. Check the number on blur and keep the entered digits visible for correction.",
-    render: (v) => (
-      <div className="cg-wide">
-        <PhoneExample
-          key={v["Initial country"]}
-          defaultCountry={v["Initial country"]}
-          validate={v["Validate on blur"]}
-          invalid={v.Invalid}
-          clearable={v.Clearable}
-          disabled={v.Disabled}
-          readOnly={v["Read only"]}
-        />
-      </div>
-    ),
+    render: (v) => <FieldExample values={v} validate={v["Validate on blur"]} />,
   }),
   list: example({
-    fields: {
-      Selection: ["single", "multiple", "switches"],
-      Variant: ["plain", "grouped"],
-      Density: density,
-      Dividers: true,
-    },
-    variant: "Selection",
+    fields: listFields,
+    code: listCode,
+    variant: "Variant",
     variants: {
-      single: "Use radio rows to choose one cabin class.",
-      multiple:
-        "Use checkboxes for independent preferences submitted together.",
-      switches: "Use switches for settings that take effect immediately.",
+      plain: "Use a plain list for related rows on the page surface.",
+      grouped:
+        "Group rows in a separate surface when several sections share a page.",
     },
     usage:
       "Keep the leading controls aligned and make the whole row activate the same choice. Use grouped styling to separate related sets of options.",
     interaction:
       "Use arrow keys within a radio group and Space for checkboxes or switches. Keep comfortable density for touch.",
-    render: (v) => (
-      <Options
-        key={v.Selection}
-        mode={v.Selection}
-        variant={v.Variant}
-        density={v.Density}
-        dividers={v.Dividers}
-      />
-    ),
+    render: (v, change) => <Options v={v} change={change} />,
   }),
   menu: example({
-    fields: {
-      Mode: ["sort", "actions", "nested"],
-      Density: density,
-      Align: ["start", "end"],
-    },
+    fields: menuFields,
+    code: menuCode,
     variant: "Mode",
     variants: {
       sort: "Show a check beside the active sort order.",
@@ -666,64 +653,79 @@ export const examples: Record<string, PlaygroundExample> = {
       "Name the trigger for its contents. Keep frequent actions visible outside the menu and reserve compact density for pointers.",
     interaction:
       "Open with Enter. Move with Up and Down or type the first letter of a command. Right opens a submenu and Escape goes back. On touch, tap a row to open its commands in place and tap Back to return.",
-    render: (v) => (
-      <TripMenu
-        key={v.Mode}
-        mode={v.Mode}
-        density={v.Density}
-        align={v.Align}
-      />
-    ),
+    render: (v, change) => <TripMenu key={v.Mode} v={v} change={change} />,
   }),
   radio: example({
-    fields: { Fare: ["standard", "flexible"], ...selection },
-    variant: "Fare",
+    fields: radioFields,
+    code: (v) => {
+      const invalid = v.Intent === "error" && v.State !== "disabled";
+      const legend = v.Legend.trim() || radioFields.Legend;
+      return [
+        invalid ? '<fieldset aria-describedby="fare-error">' : "<fieldset>",
+        "  <legend>{" + JSON.stringify(legend) + "}</legend>",
+        ...fares.map((fare) =>
+          indent(
+            jsx("Radio", {
+              ...radioProps(v, fare),
+              defaultChecked: radioChecked(v, fare),
+            }),
+          ),
+        ),
+        ...(invalid
+          ? ['  <span id="fare-error" role="alert">' + fareError + "</span>"]
+          : []),
+        "</fieldset>",
+      ].join("\n");
+    },
+    variant: "Size",
     variants: {
-      standard: "Select a default only when the choice is safe and expected.",
-      flexible:
-        "Include the price difference in the description when an upgrade costs more.",
+      small:
+        "Use compact labels for dense lists such as a desktop fare comparison.",
+      medium:
+        "Use the standard size for a form with a short description under each option.",
+      large:
+        "Use a larger label and ring when the choice is the main task on the screen.",
     },
     usage:
       "Use one visible question for the group. Keep labels comparable and apply validation to the group as a whole.",
     interaction:
       "Tab into the group, then use arrow keys to change the selection. Choosing one option clears the previous choice.",
     render: (v, set) => (
-      <fieldset className="cg-choices">
-        <legend>Fare type</legend>
-        {(["standard", "flexible"] as const).map((fare) => (
+      <fieldset
+        className="cg-choices"
+        aria-describedby={
+          v.Intent === "error" && v.State !== "disabled"
+            ? "fare-error"
+            : undefined
+        }
+      >
+        <legend>{v.Legend.trim() || radioFields.Legend}</legend>
+        {fares.map((fare) => (
           <Radio
             key={fare}
-            name="fare"
-            label={fare === "standard" ? "Standard" : "Flexible"}
-            checked={fare === v.Fare}
-            onChange={() => set({ Fare: fare })}
-            description={
-              v.Description
-                ? fare === "standard"
-                  ? "Included"
-                  : "Free date changes · +₹850"
-                : undefined
+            {...radioProps(v, fare)}
+            className={fare === "standard" ? "bi-choice" : undefined}
+            checked={radioChecked(v, fare)}
+            onChange={() =>
+              set({
+                Selection: fare === "standard" ? "selected" : "unselected",
+                "Select second": fare === "flexible",
+              })
             }
-            size={v.Size}
-            invalid={v.Invalid}
-            disabled={v.Disabled}
           />
         ))}
-        {v.Invalid && (
-          <span role="alert">Review the fare before continuing.</span>
+        {v.Intent === "error" && v.State !== "disabled" && (
+          <span id="fare-error" role="alert">
+            {fareError}
+          </span>
         )}
       </fieldset>
     ),
   }),
   "segmented-control": example({
-    fields: {
-      Thumb: ["neutral", "brand", "tinted"],
-      Shape: ["pill", "rounded"],
-      Size: compact,
-      Icons: true,
-      "Disable map": false,
-    },
-    variant: "Thumb",
+    fields: segmentFields,
+    code: segmentCode,
+    variant: "Style",
     variants: {
       neutral:
         "Use a raised surface to mark the current view with minimal colour.",
@@ -736,76 +738,36 @@ export const examples: Record<string, PlaygroundExample> = {
       "Tap a segment, drag the thumb or use arrow keys to change views. Disabled options are skipped.",
     experimental:
       "Thumb styles and the rounded and pill shapes are experimental.",
-    render: (v) => (
-      <SegmentedControl
-        aria-label="Hotel results view"
-        items={[
-          { id: "list", label: "List", icon: v.Icons ? "list" : undefined },
-          {
-            id: "map",
-            label: "Map",
-            icon: v.Icons ? "map" : undefined,
-            disabled: v["Disable map"],
-          },
-        ]}
-        size={v.Size}
-        thumbStyle={v.Thumb}
-        shape={v.Shape}
-      />
-    ),
+    render: (v, change) => <ViewSelector v={v} change={change} />,
   }),
   slider: example({
-    fields: {
-      Mode: ["range", "single"],
-      Scale: ["stepped", "continuous"],
-      Size: compact,
-      Press: ["halo", "grow"],
-      Ticks: true,
-      Limits: true,
-      Tooltip: true,
-      Disabled: false,
-    },
-    variant: "Mode",
+    fields: sliderFields,
+    code: sliderCode,
+    variant: "Type",
     variants: {
-      range:
-        "Use two handles for a lower and upper bound. Keep at least ₹1,000 between them in this example.",
       single: "Use one handle when only a maximum price matters.",
+      range:
+        "Use two handles for a lower and upper bound. Keep the minimum below the maximum.",
     },
     usage:
       "Show units and the current value while dragging. Reserve ticks for scales with twelve steps or fewer. Offer a field when people need an exact amount.",
     interaction:
       "Use arrow keys for small changes and Home or End for the limits. The value bubble stays within the track. Tab between the two handles to adjust each bound.",
     experimental: "Halo and grow press feedback are experimental.",
-    render: (v) => (
-      <div className="cg-wide">
-        <Slider
-          key={v.Mode + v.Scale}
-          min={0}
-          max={10000}
-          step={v.Scale === "stepped" ? 1000 : undefined}
-          minGap={1000}
-          defaultValue={v.Mode === "range" ? [2000, 8000] : 6000}
-          label={v.Mode === "range" ? "Price range" : "Maximum fare"}
-          formatValue={(n) => "₹" + n.toLocaleString("en-IN")}
-          size={v.Size}
-          showTicks={v.Scale === "stepped" && v.Ticks}
-          showLimits={v.Limits}
-          showTooltip={v.Tooltip}
-          pressStyle={v.Press}
-          disabled={v.Disabled}
-        />
-      </div>
-    ),
+    render: (v, change) => <FareSlider v={v} change={change} />,
   }),
   snackbar: example({
-    fields: {
-      Appearance: ["inverse", "tinted"],
-      Intent: intents,
-      Layout: ["auto", "inline", "stacked"],
-      Duration: ["indefinite", "short", "long"],
-      Action: true,
-      Close: true,
-      Title: false,
+    fields: snackbarFields,
+    code: (v) => {
+      const { action, ...props } = snackbarProps(v);
+      const bindings: Record<string, string> = {};
+      if (action)
+        bindings.action =
+          "{ label: " +
+          JSON.stringify(action.label) +
+          ", onAction: handleAction }";
+      bindings.onDismiss = "handleDismiss";
+      return jsx("Snackbar", props, bindings);
     },
     variant: "Appearance",
     variants: {
@@ -818,22 +780,20 @@ export const examples: Record<string, PlaygroundExample> = {
     interaction:
       "Choose short for four seconds or long for seven. An action gets at least seven seconds. Indefinite messages need a way to dismiss them.",
     experimental: "Inverse and tinted appearances are under review.",
-    render: (v) => (
-      <Notice
-        settings={v}
-        message="Trip removed"
-        title={v.Title ? "Saved trips" : undefined}
-        appearance={v.Appearance}
-        intent={v.Intent}
-        action={v.Action ? { label: "Undo" } : undefined}
-        layout={v.Layout}
-        duration={v.Duration}
-        showClose={v.Close || (v.Duration === "indefinite" && !v.Action)}
-      />
-    ),
+    render: (v) => <Notice settings={v} {...snackbarProps(v)} />,
   }),
   switch: example({
-    fields: { Size: compact, Enabled: true, Icon: true, Disabled: false },
+    fields: switchFields,
+    code: (v) =>
+      "<label>\n  Price alerts\n" +
+      indent(
+        jsx(
+          "Switch",
+          { ...switchProps(v), defaultChecked: v.Selection === "on" },
+          { onChange: "setPriceAlerts" },
+        ),
+      ) +
+      "\n</label>",
     variant: "Size",
     variants: {
       medium: "Use for touch screens and settings rows.",
@@ -848,22 +808,16 @@ export const examples: Record<string, PlaygroundExample> = {
         Price alerts
         <Switch
           id="price-alerts"
-          checked={v.Enabled}
-          onChange={(Enabled) => set({ Enabled })}
-          showIcon={v.Icon}
-          size={v.Size}
-          disabled={v.Disabled}
+          checked={v.Selection === "on"}
+          onChange={(on) => set({ Selection: on ? "on" : "off" })}
+          {...switchProps(v)}
         />
       </label>
     ),
   }),
   tab: example({
-    fields: {
-      Type: ["primary", "secondary"],
-      Layout: ["auto", "fixed", "scrollable"],
-      Badge: ["none", "count", "dot"],
-      Track: true,
-    },
+    fields: tabFields,
+    code: tabCode,
     variant: "Type",
     variants: {
       primary:
@@ -874,22 +828,17 @@ export const examples: Record<string, PlaygroundExample> = {
       "Keep labels short and preserve the order of sections. Use scrolling when tabs cannot fit comfortably in the available width.",
     interaction:
       "Move focus with the arrows and activate a tab with Enter or Space. Link every tab to the panel it reveals.",
-    render: (v) => (
-      <TravelTabs
-        type={v.Type}
-        layout={v.Layout}
-        badge={v.Badge}
-        showTrack={v.Track}
-      />
-    ),
+    render: (v, change) => <TravelTabs v={v} change={change} />,
   }),
   tooltip: example({
-    fields: {
-      Type: ["plain", "rich"],
-      Surface: ["dark", "light", "info"],
-      Side: ["top", "bottom", "left", "right"],
-      Caret: ["center", "start", "end", "none"],
-    },
+    fields: tooltipFields,
+    code: (v) =>
+      jsx(
+        "Tooltip",
+        tooltipProps(v, "/cabin-baggage.jpg"),
+        {},
+        '{(trigger) => (\n  <Button {...trigger} label="Cabin baggage" hierarchy="text" trailingIcon="info" />\n)}',
+      ),
     variant: "Type",
     variants: {
       plain: "Give a short definition on hover or focus.",
@@ -899,28 +848,6 @@ export const examples: Record<string, PlaygroundExample> = {
       "Put essential fare conditions on the page. Use a tooltip only for extra detail that travellers can skip.",
     interaction:
       "Hover or focus for plain text. Click for rich content. Escape dismisses the bubble and lets the traveller continue.",
-    render: (v) => (
-      <Tooltip
-        key={v.Type}
-        type={v.Type}
-        side={v.Side}
-        caret={v.Caret}
-        surface={v.Surface}
-        label="A bag you bring on board"
-        title="Cabin baggage"
-        message="Store your bag in the overhead bin or under the seat in front of you."
-        icon="info"
-        primaryAction={{ label: "Got it" }}
-      >
-        {(p) => (
-          <Button
-            {...p}
-            label="Cabin baggage"
-            hierarchy="text"
-            trailingIcon="info"
-          />
-        )}
-      </Tooltip>
-    ),
+    render: (v) => <BaggageTooltip key={v.Type} v={v} />,
   }),
 } satisfies Record<ComponentName, PlaygroundExample>;

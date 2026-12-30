@@ -6,7 +6,7 @@ Reviewed at `b986d54` · High · Accessibility · Guide, concepts, shared search
 
 The [Guide shortcut](../app/cosmos/Guide.tsx#L305) listened on the window. The input marker lived on the guide through `onKeyDownCapture`. On a fresh load, Chrome ran a 180 ms transform for Ctrl+K before focus entered the guide. [Concept search](../app/concepts/Home.tsx#L265) had the same entrance and a 200 ms colour transition on every result. A native modal could also leave search open underneath it.
 
-At 390 × 844, [Show code](../app/cosmos/ButtonInspector.tsx#L29) changed the preview from sticky to static. The trigger jumped from y = 75 to −413. The [variant handler](../app/cosmos/Playground.tsx#L278) scrolled back to the playground and left keyboard focus at y = 1,436.
+At 390 × 844, [Show code](../app/cosmos/Inspector.tsx) changed the preview from sticky to static. The trigger jumped from y = 75 to −413. The [variant handler](../app/cosmos/Playground.tsx#L278) scrolled back to the playground and left keyboard focus at y = 1,436.
 
 ## Target and implementation
 
