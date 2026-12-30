@@ -39,7 +39,7 @@ A name reads **role → intent → emphasis → inverse → state**, and a part 
 
 | Suffix | Meaning |
 |--------|---------|
-| `brand`, `info`, `success`, `caution`, `danger` | Semantic intent. `danger` is red (errors and destructive actions); `caution` is amber |
+| `brand`, `brand-secondary`, `info`, `success`, `caution`, `danger` | Semantic intent. `danger` is red (errors and destructive actions); `caution` is amber |
 | `subtle` / `subtlest` / `strong` | Emphasis. The solid control step has no word (`control-info`); `subtle` and `subtlest` are its tints |
 | `inverse` | For use on an inverted or dark background |
 | `text-on-{control}`, `icon-on-{control}` | Contrast-safe text and icons on the control they name: `text-on-brand` sits on `control-brand`, `text-on-danger-subtlest-hover` on `control-danger-subtlest-hover` |
@@ -287,11 +287,15 @@ Cosmos serves more than one brand. MakeMyTrip is the default brand. myBiz, the c
 ```
 primitives (azure, pomegranate, thunderbird, …)  →  semantic  →  component
                                      ↑
-                    brands/mybiz overrides 33 semantic colours
-                    brands/goibibo overrides the same 33 colours, typeface.default, weight.bold, weight.heavy and weight.button-label
+                    brands/mybiz overrides 66 semantic colours
+                    brands/goibibo overrides the same 66 colours, typeface.default, weight.bold, weight.heavy and weight.button-label
 ```
 
 This is exactly what a **Figma extended collection** does. In Figma the semantic set is the collection named **MakeMyTrip**, the parent. Its **myBiz** and **Goibibo** extensions override the same values as their brand sets and inherit everything else, including new variables, descriptions and scopes. Switching a frame between brands is one click: **Appearance → variable mode → myBiz** or **Goibibo** (or back to MakeMyTrip). The Figma collection is named after the default brand, while the JSON set keeps the tier name `semantic`. The build never reads Figma names, so the two can differ. Do not push variables to Figma from Tokens Studio: it matches collections by name, so it would recreate a `semantic` collection, and it models brands as modes, not extensions.
+
+**Secondary brand colour.** Each of the 35 active brand roles has a matching `brand-secondary` role. Choose it when a design calls for the second brand colour. Button hierarchy is independent of this choice. A Secondary Button still uses `text-brand`, `icon-brand` and `border-brand` at rest.
+
+Each secondary role starts with the same primitive as its primary counterpart in the table below. For example, `control-brand-secondary` points directly to `azure.700` in MakeMyTrip, `pomegranate.400` in myBiz and `thunderbird.600` in Goibibo. The two families can change independently. When remapping a palette, check each state with its matching text and icon, including the inherited white `text-on-brand-secondary` and `icon-on-brand-secondary` on solid fills.
 
 **Only brand roles change.** Info, links and the focus ring stay azure in every brand, and danger stays red, because they signal status and interactivity, not brand. `text-on-brand` and `icon-on-brand` stay white.
 
@@ -340,7 +344,7 @@ Rubik is wider than Lato and has a taller x-height, so the same size reads large
 
 **Watch the danger red.** `pomegranate` is a red ramp, and myBiz keeps the shared `red` danger roles. So myBiz separates primary from destructive by lightness, not hue. The primary fill sits on `pomegranate.400` (`#FF4929`) and the destructive fill on `red.700` (`#C10007`). The interaction states come closer: the myBiz Primary pressed fill (`pomegranate.600`, `#EF1107`) looks almost the same as the destructive hover fill (`red.600`, `#E7000B`). Keep destructive actions in their own confirmation step. Goibibo (`#F45900`) is clearly orange.
 
-**In code, every platform switches at runtime.** The build resolves every brand and compares it with the default. The 245 tokens that differ in any brand get a runtime switch: the 33 semantic and 148 component colours, `typeface.default`, `weight.bold`, `weight.heavy`, `weight.button-label`, and the family and weight of the text styles that read them (36 families and 24 weights). Every other token stays a plain constant. See [runtime brand examples](platform-usage.md#brands).
+**In code, every platform switches at runtime.** The build resolves every brand and compares it with the default. The 278 tokens that differ in any brand get a runtime switch: the 66 semantic and 148 component colours, `typeface.default`, `weight.bold`, `weight.heavy`, `weight.button-label`, and the family and weight of the text styles that read them (36 families and 24 weights). Every other token stays a plain constant. See [runtime brand examples](platform-usage.md#brands).
 
 **Adding a brand.**
 1. Add `brands/{id}` between `semantic` and `component` in the file and in `tokenSetOrder`. Each override is a `value` aliasing a primitive and a `type`, with no description.

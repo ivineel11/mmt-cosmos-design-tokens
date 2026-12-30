@@ -6,9 +6,9 @@ See [mappings](token-mappings.md) for aliases. Edit the role descriptions and co
 
 <!-- generated:totals -->
 
-[Primitives](#primitive-tokens-321) · [Semantic roles](#semantic-tokens-423) · [Components](#component-tokens-1155) · [Retired tokens](#retired-tokens)
+[Primitives](#primitive-tokens-321) · [Semantic roles](#semantic-tokens-458) · [Components](#component-tokens-1155) · [Retired tokens](#retired-tokens)
 
-**Totals:** 321 primitive tokens · 423 semantic tokens (294 colors + 1 typeface + 4 weight + 36 typography + 10 radius + 3 stroke + 8 icon + 14 space + 30 opacity + 7 shadow + 8 duration + 5 easing + 3 spring) · 1155 component tokens (301 `button/*` + 75 `checkbox/*` + 63 `radio/*` + 61 `input/*` + 86 `chip/*` + 117 `snackbar/*` + 42 `badge/*` + 45 `tab/*` + 67 `list/*` + 55 `switch/*` + 50 `segmented-control/*` + 73 `menu/*` + 47 `slider/*` + 73 `tooltip/*`) · **2007 values on web** · **2091 on iOS and Android** · **0 gradients**
+**Totals:** 321 primitive tokens · 458 semantic tokens (329 colors + 1 typeface + 4 weight + 36 typography + 10 radius + 3 stroke + 8 icon + 14 space + 30 opacity + 7 shadow + 8 duration + 5 easing + 3 spring) · 1155 component tokens (301 `button/*` + 75 `checkbox/*` + 63 `radio/*` + 61 `input/*` + 86 `chip/*` + 117 `snackbar/*` + 42 `badge/*` + 45 `tab/*` + 67 `list/*` + 55 `switch/*` + 50 `segmented-control/*` + 73 `menu/*` + 47 `slider/*` + 73 `tooltip/*`) · **2042 values on web** · **2126 on iOS and Android** · **0 gradients**
 
 <!-- /generated:totals -->
 
@@ -279,13 +279,13 @@ How far a spring overshoots, from 0 (none) towards 1. Keyed in hundredths, like 
 
 ---
 
-## Semantic tokens (423)
+## Semantic tokens (458)
 
-### Color — 294 tokens
+### Color — 329 tokens
 
 The tables below cover the named roles. See [expressive colours](token-mappings.md#expressive-color-mappings) for the `exp-*` aliases.
 
-#### Canvas and surface (13)
+#### Canvas and surface (14)
 
 | Token | Role |
 |-------|------|
@@ -296,6 +296,7 @@ The tables below cover the named roles. See [expressive colours](token-mappings.
 | `color.surface-disabled-subtle` | Lighter disabled surface — a whole unavailable section or card |
 | `color.surface-secondary` | White container on `canvas-secondary` |
 | `color.surface-brand` | Brand-tinted container — selected rows, callouts |
+| `color.surface-brand-secondary` | Secondary brand tint behind grouped content |
 | `color.surface-info` | Info surface |
 | `color.surface-success` | Success surface |
 | `color.surface-caution` | Caution surface |
@@ -303,7 +304,7 @@ The tables below cover the named roles. See [expressive colours](token-mappings.
 | `color.surface-inverse` | Inverted (dark) container — inverse snackbars, dark tooltips, overlays, scrims |
 | `color.surface-inverse-secondary` | Area inside a dark container — the image placeholder in a dark tooltip |
 
-#### Control (57)
+#### Control (66)
 
 | Token | Role |
 |-------|------|
@@ -328,6 +329,15 @@ The tables below cover the named roles. See [expressive colours](token-mappings.
 | `color.control-brand-subtlest-hover` | Lightest brand fill, hovered — secondary and tertiary Button, selected Chip |
 | `color.control-brand-subtlest-pressed` | Lightest brand fill, pressed — secondary and tertiary Button, selected Chip |
 | `color.control-brand-inverse` | Brand tint on dark backgrounds, always at an opacity token — inverse Button |
+| `color.control-brand-secondary` | Solid secondary brand fill |
+| `color.control-brand-secondary-hover` | Solid secondary brand fill on hover |
+| `color.control-brand-secondary-pressed` | Solid secondary brand fill on press |
+| `color.control-brand-secondary-subtle` | Secondary brand tint on press from transparent |
+| `color.control-brand-secondary-subtle-hover` | Hover tint inside a secondary brand control |
+| `color.control-brand-secondary-subtlest` | Lightest secondary brand control tint |
+| `color.control-brand-secondary-subtlest-hover` | Lightest secondary brand tint on hover |
+| `color.control-brand-secondary-subtlest-pressed` | Lightest secondary brand tint on press |
+| `color.control-brand-secondary-inverse` | Translucent secondary brand tint on dark backgrounds |
 | `color.control-info` | Strong info fill |
 | `color.control-info-hover` | Strong info fill, hovered |
 | `color.control-info-pressed` | Strong info fill, pressed |
@@ -365,7 +375,7 @@ The tables below cover the named roles. See [expressive colours](token-mappings.
 | `color.control-neutral-hover` | Solid grey fill, hovered |
 | `color.control-neutral-pressed` | Solid grey fill, pressed |
 
-#### Text (46)
+#### Text (55)
 
 | Token | Role |
 |-------|------|
@@ -390,6 +400,15 @@ The tables below cover the named roles. See [expressive colours](token-mappings.
 | `color.text-brand-inverse` | Brand text on dark backgrounds — inverse Button labels |
 | `color.text-brand-inverse-hover` | Brand text on dark backgrounds, hovered |
 | `color.text-brand-inverse-pressed` | Brand text on dark backgrounds, pressed |
+| `color.text-brand-secondary` | Label in the secondary brand colour |
+| `color.text-brand-secondary-hover` | Label in the secondary brand colour on neutral backgrounds, hover |
+| `color.text-brand-secondary-pressed` | Label in the secondary brand colour on neutral backgrounds, press |
+| `color.text-on-brand-secondary` | Label on a solid secondary brand fill |
+| `color.text-on-brand-secondary-subtlest-hover` | Label on the lightest secondary brand tint, hover |
+| `color.text-on-brand-secondary-subtlest-pressed` | Label on the lightest secondary brand tint, press |
+| `color.text-brand-secondary-inverse` | Label in the secondary brand colour on dark backgrounds |
+| `color.text-brand-secondary-inverse-hover` | Label in the secondary brand colour on dark backgrounds, hover |
+| `color.text-brand-secondary-inverse-pressed` | Label in the secondary brand colour on dark backgrounds, press |
 | `color.text-info` | Info status text |
 | `color.text-on-info` | Text on strong info fill |
 | `color.text-on-info-subtle` | Text on subtle info fill |
@@ -416,7 +435,7 @@ The tables below cover the named roles. See [expressive colours](token-mappings.
 | `color.text-danger-inverse-hover` | Destructive text on dark backgrounds, hovered |
 | `color.text-danger-inverse-pressed` | Destructive text on dark backgrounds, pressed |
 
-#### Border (28)
+#### Border (35)
 
 | Token | Role |
 |-------|------|
@@ -432,6 +451,10 @@ The tables below cover the named roles. See [expressive colours](token-mappings.
 | `color.border-brand-hover` | Brand border, hovered |
 | `color.border-on-brand-subtlest-hover` | Selected Chip and Vertical Chip outline on the brand hover tint |
 | `color.border-brand-pressed` | Brand border, pressed |
+| `color.border-brand-secondary` | Outline in the secondary brand colour |
+| `color.border-brand-secondary-hover` | Outline in the secondary brand colour on neutral backgrounds, hover |
+| `color.border-on-brand-secondary-subtlest-hover` | Outline on the lightest secondary brand hover tint |
+| `color.border-brand-secondary-pressed` | Outline in the secondary brand colour on neutral backgrounds, press |
 | `color.border-info` | Info border |
 | `color.border-success` | Success border |
 | `color.border-success-strong` | Strong success border — validated input outline |
@@ -443,13 +466,16 @@ The tables below cover the named roles. See [expressive colours](token-mappings.
 | `color.border-brand-inverse` | Brand outline on dark backgrounds — inverse Button outline and focus ring |
 | `color.border-brand-inverse-hover` | Brand outline on dark backgrounds, hovered |
 | `color.border-brand-inverse-pressed` | Brand outline on dark backgrounds, pressed |
+| `color.border-brand-secondary-inverse` | Outline in the secondary brand colour on dark backgrounds |
+| `color.border-brand-secondary-inverse-hover` | Outline in the secondary brand colour on dark backgrounds, hover |
+| `color.border-brand-secondary-inverse-pressed` | Outline in the secondary brand colour on dark backgrounds, press |
 | `color.border-danger-inverse` | Destructive outline on dark backgrounds |
 | `color.border-danger-inverse-hover` | Destructive outline on dark backgrounds, hovered |
 | `color.border-danger-inverse-pressed` | Destructive outline on dark backgrounds, pressed |
 | `color.border-inverse` | Divider or outline on dark backgrounds |
 | `color.border-inverse-disabled` | Disabled control outline on dark backgrounds |
 
-#### Icon (39)
+#### Icon (48)
 
 | Token | Role |
 |-------|------|
@@ -476,6 +502,15 @@ The tables below cover the named roles. See [expressive colours](token-mappings.
 | `color.icon-brand-inverse` | Brand icon on dark backgrounds — inverse Button glyphs |
 | `color.icon-brand-inverse-hover` | Brand icon on dark backgrounds, hovered |
 | `color.icon-brand-inverse-pressed` | Brand icon on dark backgrounds, pressed |
+| `color.icon-brand-secondary` | Icon in the secondary brand colour |
+| `color.icon-brand-secondary-hover` | Icon in the secondary brand colour on neutral backgrounds, hover |
+| `color.icon-brand-secondary-pressed` | Icon in the secondary brand colour on neutral backgrounds, press |
+| `color.icon-on-brand-secondary` | Icon on a solid secondary brand fill |
+| `color.icon-on-brand-secondary-subtlest-hover` | Icon on the lightest secondary brand tint, hover |
+| `color.icon-on-brand-secondary-subtlest-pressed` | Icon on the lightest secondary brand tint, press |
+| `color.icon-brand-secondary-inverse` | Icon in the secondary brand colour on dark backgrounds |
+| `color.icon-brand-secondary-inverse-hover` | Icon in the secondary brand colour on dark backgrounds, hover |
+| `color.icon-brand-secondary-inverse-pressed` | Icon in the secondary brand colour on dark backgrounds, press |
 | `color.icon-success` | Success icon |
 | `color.icon-on-success` | Icon on strong success fill |
 | `color.icon-on-success-subtle` | Icon on subtle success fill |

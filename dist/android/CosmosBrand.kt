@@ -46,6 +46,7 @@ data class CosmosBrand(
   @Immutable
   data class ColorTokens(
     val colorSurfaceBrand: Color,
+    val colorSurfaceBrandSecondary: Color,
     val colorControlBrand: Color,
     val colorControlBrandHover: Color,
     val colorControlBrandPressed: Color,
@@ -55,14 +56,31 @@ data class CosmosBrand(
     val colorControlBrandSubtle: Color,
     val colorControlBrandSubtleHover: Color,
     val colorControlBrandInverse: Color,
+    val colorControlBrandSecondary: Color,
+    val colorControlBrandSecondaryHover: Color,
+    val colorControlBrandSecondaryPressed: Color,
+    val colorControlBrandSecondarySubtlest: Color,
+    val colorControlBrandSecondarySubtlestHover: Color,
+    val colorControlBrandSecondarySubtlestPressed: Color,
+    val colorControlBrandSecondarySubtle: Color,
+    val colorControlBrandSecondarySubtleHover: Color,
+    val colorControlBrandSecondaryInverse: Color,
     val colorTextBrand: Color,
     val colorTextBrandHover: Color,
     val colorTextBrandPressed: Color,
     val colorTextBrandInverse: Color,
     val colorTextBrandInverseHover: Color,
     val colorTextBrandInversePressed: Color,
+    val colorTextBrandSecondary: Color,
+    val colorTextBrandSecondaryHover: Color,
+    val colorTextBrandSecondaryPressed: Color,
+    val colorTextBrandSecondaryInverse: Color,
+    val colorTextBrandSecondaryInverseHover: Color,
+    val colorTextBrandSecondaryInversePressed: Color,
     val colorTextOnBrandSubtlestHover: Color,
     val colorTextOnBrandSubtlestPressed: Color,
+    val colorTextOnBrandSecondarySubtlestHover: Color,
+    val colorTextOnBrandSecondarySubtlestPressed: Color,
     val colorBorderBrand: Color,
     val colorBorderBrandHover: Color,
     val colorBorderOnBrandSubtlestHover: Color,
@@ -70,14 +88,29 @@ data class CosmosBrand(
     val colorBorderBrandInverse: Color,
     val colorBorderBrandInverseHover: Color,
     val colorBorderBrandInversePressed: Color,
+    val colorBorderBrandSecondary: Color,
+    val colorBorderBrandSecondaryHover: Color,
+    val colorBorderOnBrandSecondarySubtlestHover: Color,
+    val colorBorderBrandSecondaryPressed: Color,
+    val colorBorderBrandSecondaryInverse: Color,
+    val colorBorderBrandSecondaryInverseHover: Color,
+    val colorBorderBrandSecondaryInversePressed: Color,
     val colorIconBrand: Color,
     val colorIconBrandHover: Color,
     val colorIconBrandPressed: Color,
     val colorIconBrandInverse: Color,
     val colorIconBrandInverseHover: Color,
     val colorIconBrandInversePressed: Color,
+    val colorIconBrandSecondary: Color,
+    val colorIconBrandSecondaryHover: Color,
+    val colorIconBrandSecondaryPressed: Color,
+    val colorIconBrandSecondaryInverse: Color,
+    val colorIconBrandSecondaryInverseHover: Color,
+    val colorIconBrandSecondaryInversePressed: Color,
     val colorIconOnBrandSubtlestHover: Color,
     val colorIconOnBrandSubtlestPressed: Color,
+    val colorIconOnBrandSecondarySubtlestHover: Color,
+    val colorIconOnBrandSecondarySubtlestPressed: Color,
   )
 
   @Immutable
@@ -379,6 +412,9 @@ data class CosmosBrand(
   /** Brand-tinted container — selected list rows, brand callouts. This is a background behind content; for a tinted brand control such as the tertiary button use control-brand-subtlest, and for a solid brand element use control-brand. */
   val colorSurfaceBrand: Color get() = color.colorSurfaceBrand
 
+  /** Use behind content in a secondary brand callout. For a tinted control use control-brand-secondary-subtlest. For the primary brand tint use surface-brand. */
+  val colorSurfaceBrandSecondary: Color get() = color.colorSurfaceBrandSecondary
+
   /** Solid brand fill for the highest-emphasis action — primary button default. Pair the label with text-on-brand. For a tinted brand control use control-brand-subtlest, and for a tinted brand container use surface-brand. */
   val colorControlBrand: Color get() = color.colorControlBrand
 
@@ -406,6 +442,33 @@ data class CosmosBrand(
   /** Brand tint for a control on an inverted or dark background, always laid at an opacity token (the inverse tertiary fill and the inverse hover and pressed layers of Button). Never used solid; on light backgrounds use control-brand-subtlest. */
   val colorControlBrandInverse: Color get() = color.colorControlBrandInverse
 
+  /** Use for a solid secondary brand mark or control. Pair with text-on-brand-secondary and icon-on-brand-secondary. For the primary brand fill use control-brand. */
+  val colorControlBrandSecondary: Color get() = color.colorControlBrandSecondary
+
+  /** Use on hover for a solid secondary brand control. For a press use control-brand-secondary-pressed. */
+  val colorControlBrandSecondaryHover: Color get() = color.colorControlBrandSecondaryHover
+
+  /** Use while a solid secondary brand control is pressed. At rest use control-brand-secondary. */
+  val colorControlBrandSecondaryPressed: Color get() = color.colorControlBrandSecondaryPressed
+
+  /** Use for the lightest secondary brand control fill. Pair with text-brand-secondary and icon-brand-secondary. For a container use surface-brand-secondary. */
+  val colorControlBrandSecondarySubtlest: Color get() = color.colorControlBrandSecondarySubtlest
+
+  /** Use on hover over the lightest secondary brand control. Pair with text-on-brand-secondary-subtlest-hover and icon-on-brand-secondary-subtlest-hover. For a press use control-brand-secondary-subtlest-pressed. */
+  val colorControlBrandSecondarySubtlestHover: Color get() = color.colorControlBrandSecondarySubtlestHover
+
+  /** Use when pressing the lightest secondary brand control. Pair with text-on-brand-secondary-subtlest-pressed and icon-on-brand-secondary-subtlest-pressed. For a press from transparent use control-brand-secondary-subtle. */
+  val colorControlBrandSecondarySubtlestPressed: Color get() = color.colorControlBrandSecondarySubtlestPressed
+
+  /** Use on press when a secondary brand control starts white or transparent. For a control that starts tinted use control-brand-secondary-subtlest-pressed. */
+  val colorControlBrandSecondarySubtle: Color get() = color.colorControlBrandSecondarySubtle
+
+  /** Use on hover for an action inside a tinted secondary brand control. For the outer control on hover use control-brand-secondary-subtlest-hover. */
+  val colorControlBrandSecondarySubtleHover: Color get() = color.colorControlBrandSecondarySubtleHover
+
+  /** Use with an opacity token for a secondary brand control on a dark background. On light backgrounds use control-brand-secondary-subtlest. */
+  val colorControlBrandSecondaryInverse: Color get() = color.colorControlBrandSecondaryInverse
+
   /** Brand-coloured label on a neutral or brand-tinted background — secondary, tertiary and text button labels, selected tab labels. On a solid brand fill use text-on-brand. */
   val colorTextBrand: Color get() = color.colorTextBrand
 
@@ -424,11 +487,35 @@ data class CosmosBrand(
   /** Brand text on an inverted or dark background while its control is pressed. Two steps lighter than text-brand-inverse so the press reads against the deeper tint. */
   val colorTextBrandInversePressed: Color get() = color.colorTextBrandInversePressed
 
+  /** Use for a label in the secondary brand colour on a neutral or lightly tinted background. For the primary brand use text-brand. */
+  val colorTextBrandSecondary: Color get() = color.colorTextBrandSecondary
+
+  /** Use for the secondary brand label on hover against a neutral background. At rest use text-brand-secondary. */
+  val colorTextBrandSecondaryHover: Color get() = color.colorTextBrandSecondaryHover
+
+  /** Use for the secondary brand label on press against a neutral background. At rest use text-brand-secondary. */
+  val colorTextBrandSecondaryPressed: Color get() = color.colorTextBrandSecondaryPressed
+
+  /** Use for a label in the secondary brand colour against a dark background. On light backgrounds use text-brand-secondary. */
+  val colorTextBrandSecondaryInverse: Color get() = color.colorTextBrandSecondaryInverse
+
+  /** Use for the secondary brand label on hover against a dark background. At rest use text-brand-secondary-inverse. */
+  val colorTextBrandSecondaryInverseHover: Color get() = color.colorTextBrandSecondaryInverseHover
+
+  /** Use for the secondary brand label on press against a dark background. At rest use text-brand-secondary-inverse. */
+  val colorTextBrandSecondaryInversePressed: Color get() = color.colorTextBrandSecondaryInversePressed
+
   /** Brand label colour on a tinted brand control while hovered (control-brand-subtlest-hover) — secondary, tertiary and text button labels and the selected chip. Darker than text-brand so the label keeps AA as the fill deepens. For brand marks such as the Radio dot use text-brand-hover. */
   val colorTextOnBrandSubtlestHover: Color get() = color.colorTextOnBrandSubtlestHover
 
   /** Brand label colour on a tinted brand control while pressed (control-brand-subtlest-pressed). One step darker than text-on-brand-subtlest-hover, matching the deeper fill underneath. */
   val colorTextOnBrandSubtlestPressed: Color get() = color.colorTextOnBrandSubtlestPressed
+
+  /** Use for the label on control-brand-secondary-subtlest-hover. On the resting tint use text-brand-secondary. */
+  val colorTextOnBrandSecondarySubtlestHover: Color get() = color.colorTextOnBrandSecondarySubtlestHover
+
+  /** Use for the label on control-brand-secondary-subtlest-pressed. On the resting tint use text-brand-secondary. */
+  val colorTextOnBrandSecondarySubtlestPressed: Color get() = color.colorTextOnBrandSecondarySubtlestPressed
 
   /** Brand border on an unfilled control — secondary button default, selected card outline. */
   val colorBorderBrand: Color get() = color.colorBorderBrand
@@ -451,6 +538,27 @@ data class CosmosBrand(
   /** Brand outline on an inverted or dark background while its control is pressed. Two steps lighter than border-brand-inverse. */
   val colorBorderBrandInversePressed: Color get() = color.colorBorderBrandInversePressed
 
+  /** Use for an outline in the secondary brand colour on a neutral or lightly tinted background. For the primary brand use border-brand. */
+  val colorBorderBrandSecondary: Color get() = color.colorBorderBrandSecondary
+
+  /** Use for the secondary brand outline on hover against a neutral background. At rest use border-brand-secondary. */
+  val colorBorderBrandSecondaryHover: Color get() = color.colorBorderBrandSecondaryHover
+
+  /** Use over control-brand-secondary-subtlest-hover. For a hovered outline on a neutral background use border-brand-secondary-hover. */
+  val colorBorderOnBrandSecondarySubtlestHover: Color get() = color.colorBorderOnBrandSecondarySubtlestHover
+
+  /** Use for the secondary brand outline on press against a neutral background. At rest use border-brand-secondary. */
+  val colorBorderBrandSecondaryPressed: Color get() = color.colorBorderBrandSecondaryPressed
+
+  /** Use for an outline in the secondary brand colour against a dark background. On light backgrounds use border-brand-secondary. */
+  val colorBorderBrandSecondaryInverse: Color get() = color.colorBorderBrandSecondaryInverse
+
+  /** Use for the secondary brand outline on hover against a dark background. At rest use border-brand-secondary-inverse. */
+  val colorBorderBrandSecondaryInverseHover: Color get() = color.colorBorderBrandSecondaryInverseHover
+
+  /** Use for the secondary brand outline on press against a dark background. At rest use border-brand-secondary-inverse. */
+  val colorBorderBrandSecondaryInversePressed: Color get() = color.colorBorderBrandSecondaryInversePressed
+
   /** Brand-coloured icon on a neutral or brand-tinted background. On a solid brand fill use icon-on-brand. */
   val colorIconBrand: Color get() = color.colorIconBrand
 
@@ -469,11 +577,35 @@ data class CosmosBrand(
   /** Brand icon on an inverted or dark background while its control is pressed. Two steps lighter than icon-brand-inverse. */
   val colorIconBrandInversePressed: Color get() = color.colorIconBrandInversePressed
 
+  /** Use for an icon in the secondary brand colour on a neutral or lightly tinted background. For the primary brand use icon-brand. */
+  val colorIconBrandSecondary: Color get() = color.colorIconBrandSecondary
+
+  /** Use for the secondary brand icon on hover against a neutral background. At rest use icon-brand-secondary. */
+  val colorIconBrandSecondaryHover: Color get() = color.colorIconBrandSecondaryHover
+
+  /** Use for the secondary brand icon on press against a neutral background. At rest use icon-brand-secondary. */
+  val colorIconBrandSecondaryPressed: Color get() = color.colorIconBrandSecondaryPressed
+
+  /** Use for an icon in the secondary brand colour against a dark background. On light backgrounds use icon-brand-secondary. */
+  val colorIconBrandSecondaryInverse: Color get() = color.colorIconBrandSecondaryInverse
+
+  /** Use for the secondary brand icon on hover against a dark background. At rest use icon-brand-secondary-inverse. */
+  val colorIconBrandSecondaryInverseHover: Color get() = color.colorIconBrandSecondaryInverseHover
+
+  /** Use for the secondary brand icon on press against a dark background. At rest use icon-brand-secondary-inverse. */
+  val colorIconBrandSecondaryInversePressed: Color get() = color.colorIconBrandSecondaryInversePressed
+
   /** Brand icon in a tinted brand control while hovered — icons in secondary, tertiary and text buttons, the selected chip, and the hovered on-switch check. Tracks text-on-brand-subtlest-hover so icon and label stay one colour. For a hovered brand icon on a neutral background use icon-brand-hover. */
   val colorIconOnBrandSubtlestHover: Color get() = color.colorIconOnBrandSubtlestHover
 
   /** Brand icon in a tinted brand control while pressed. Tracks text-on-brand-subtlest-pressed so icon and label stay one colour. For a pressed brand icon on a neutral background use icon-brand-pressed. */
   val colorIconOnBrandSubtlestPressed: Color get() = color.colorIconOnBrandSubtlestPressed
+
+  /** Use for the icon on control-brand-secondary-subtlest-hover. On the resting tint use icon-brand-secondary. */
+  val colorIconOnBrandSecondarySubtlestHover: Color get() = color.colorIconOnBrandSecondarySubtlestHover
+
+  /** Use for the icon on control-brand-secondary-subtlest-pressed. On the resting tint use icon-brand-secondary. */
+  val colorIconOnBrandSecondarySubtlestPressed: Color get() = color.colorIconOnBrandSecondarySubtlestPressed
 
   /** Typeface of every text style, and the one token a brand changes to swap its font. Apply a text style rather than this token, so size, line height and weight come with it. */
   val typefaceDefault: String get() = typeface.typefaceDefault
@@ -1117,6 +1249,7 @@ data class CosmosBrand(
       name = "MakeMyTrip",
       color = ColorTokens(
         colorSurfaceBrand = Color(0xFFEDFAFF),
+        colorSurfaceBrandSecondary = Color(0xFFEDFAFF),
         colorControlBrand = Color(0xFF0088FF),
         colorControlBrandHover = Color(0xFF0868C5),
         colorControlBrandPressed = Color(0xFF0D589B),
@@ -1126,14 +1259,31 @@ data class CosmosBrand(
         colorControlBrandSubtle = Color(0xFFD6F3FF),
         colorControlBrandSubtleHover = Color(0xFFB5EAFF),
         colorControlBrandInverse = Color(0xFF48BBFF),
+        colorControlBrandSecondary = Color(0xFF0088FF),
+        colorControlBrandSecondaryHover = Color(0xFF0868C5),
+        colorControlBrandSecondaryPressed = Color(0xFF0D589B),
+        colorControlBrandSecondarySubtlest = Color(0xFFEDFAFF),
+        colorControlBrandSecondarySubtlestHover = Color(0xFFD6F3FF),
+        colorControlBrandSecondarySubtlestPressed = Color(0xFFB5EAFF),
+        colorControlBrandSecondarySubtle = Color(0xFFD6F3FF),
+        colorControlBrandSecondarySubtleHover = Color(0xFFB5EAFF),
+        colorControlBrandSecondaryInverse = Color(0xFF48BBFF),
         colorTextBrand = Color(0xFF0088FF),
         colorTextBrandHover = Color(0xFF0698FF),
         colorTextBrandPressed = Color(0xFF0868C5),
         colorTextBrandInverse = Color(0xFF83DFFF),
         colorTextBrandInverseHover = Color(0xFFB5EAFF),
         colorTextBrandInversePressed = Color(0xFFD6F3FF),
+        colorTextBrandSecondary = Color(0xFF0088FF),
+        colorTextBrandSecondaryHover = Color(0xFF0698FF),
+        colorTextBrandSecondaryPressed = Color(0xFF0868C5),
+        colorTextBrandSecondaryInverse = Color(0xFF83DFFF),
+        colorTextBrandSecondaryInverseHover = Color(0xFFB5EAFF),
+        colorTextBrandSecondaryInversePressed = Color(0xFFD6F3FF),
         colorTextOnBrandSubtlestHover = Color(0xFF0868C5),
         colorTextOnBrandSubtlestPressed = Color(0xFF0D589B),
+        colorTextOnBrandSecondarySubtlestHover = Color(0xFF0868C5),
+        colorTextOnBrandSecondarySubtlestPressed = Color(0xFF0D589B),
         colorBorderBrand = Color(0xFF0088FF),
         colorBorderBrandHover = Color(0xFF0698FF),
         colorBorderOnBrandSubtlestHover = Color(0xFF0868C5),
@@ -1141,14 +1291,29 @@ data class CosmosBrand(
         colorBorderBrandInverse = Color(0xFF48BBFF),
         colorBorderBrandInverseHover = Color(0xFF83DFFF),
         colorBorderBrandInversePressed = Color(0xFFB5EAFF),
+        colorBorderBrandSecondary = Color(0xFF0088FF),
+        colorBorderBrandSecondaryHover = Color(0xFF0698FF),
+        colorBorderOnBrandSecondarySubtlestHover = Color(0xFF0868C5),
+        colorBorderBrandSecondaryPressed = Color(0xFF0868C5),
+        colorBorderBrandSecondaryInverse = Color(0xFF48BBFF),
+        colorBorderBrandSecondaryInverseHover = Color(0xFF83DFFF),
+        colorBorderBrandSecondaryInversePressed = Color(0xFFB5EAFF),
         colorIconBrand = Color(0xFF0088FF),
         colorIconBrandHover = Color(0xFF0698FF),
         colorIconBrandPressed = Color(0xFF0868C5),
         colorIconBrandInverse = Color(0xFF48BBFF),
         colorIconBrandInverseHover = Color(0xFF83DFFF),
         colorIconBrandInversePressed = Color(0xFFB5EAFF),
+        colorIconBrandSecondary = Color(0xFF0088FF),
+        colorIconBrandSecondaryHover = Color(0xFF0698FF),
+        colorIconBrandSecondaryPressed = Color(0xFF0868C5),
+        colorIconBrandSecondaryInverse = Color(0xFF48BBFF),
+        colorIconBrandSecondaryInverseHover = Color(0xFF83DFFF),
+        colorIconBrandSecondaryInversePressed = Color(0xFFB5EAFF),
         colorIconOnBrandSubtlestHover = Color(0xFF0868C5),
         colorIconOnBrandSubtlestPressed = Color(0xFF0D589B),
+        colorIconOnBrandSecondarySubtlestHover = Color(0xFF0868C5),
+        colorIconOnBrandSecondarySubtlestPressed = Color(0xFF0D589B),
       ),
       typeface = TypefaceTokens(
         typefaceDefault = "Lato",
@@ -1411,6 +1576,7 @@ data class CosmosBrand(
       name = "myBiz",
       color = ColorTokens(
         colorSurfaceBrand = Color(0xFFFFF2ED),
+        colorSurfaceBrandSecondary = Color(0xFFFFF2ED),
         colorControlBrand = Color(0xFFFF4929),
         colorControlBrandHover = Color(0xFFFE2B11),
         colorControlBrandPressed = Color(0xFFEF1107),
@@ -1420,14 +1586,31 @@ data class CosmosBrand(
         colorControlBrandSubtle = Color(0xFFFFE0D4),
         colorControlBrandSubtleHover = Color(0xFFFFBCA8),
         colorControlBrandInverse = Color(0xFFFF8F71),
+        colorControlBrandSecondary = Color(0xFFFF4929),
+        colorControlBrandSecondaryHover = Color(0xFFFE2B11),
+        colorControlBrandSecondaryPressed = Color(0xFFEF1107),
+        colorControlBrandSecondarySubtlest = Color(0xFFFFF2ED),
+        colorControlBrandSecondarySubtlestHover = Color(0xFFFFE0D4),
+        colorControlBrandSecondarySubtlestPressed = Color(0xFFFFBCA8),
+        colorControlBrandSecondarySubtle = Color(0xFFFFE0D4),
+        colorControlBrandSecondarySubtleHover = Color(0xFFFFBCA8),
+        colorControlBrandSecondaryInverse = Color(0xFFFF8F71),
         colorTextBrand = Color(0xFFFF4929),
         colorTextBrandHover = Color(0xFFFE2B11),
         colorTextBrandPressed = Color(0xFFEF1107),
         colorTextBrandInverse = Color(0xFFFFBCA8),
         colorTextBrandInverseHover = Color(0xFFFFE0D4),
         colorTextBrandInversePressed = Color(0xFFFFF2ED),
+        colorTextBrandSecondary = Color(0xFFFF4929),
+        colorTextBrandSecondaryHover = Color(0xFFFE2B11),
+        colorTextBrandSecondaryPressed = Color(0xFFEF1107),
+        colorTextBrandSecondaryInverse = Color(0xFFFFBCA8),
+        colorTextBrandSecondaryInverseHover = Color(0xFFFFE0D4),
+        colorTextBrandSecondaryInversePressed = Color(0xFFFFF2ED),
         colorTextOnBrandSubtlestHover = Color(0xFFEF1107),
         colorTextOnBrandSubtlestPressed = Color(0xFFC6080A),
+        colorTextOnBrandSecondarySubtlestHover = Color(0xFFEF1107),
+        colorTextOnBrandSecondarySubtlestPressed = Color(0xFFC6080A),
         colorBorderBrand = Color(0xFFFF4929),
         colorBorderBrandHover = Color(0xFFFE2B11),
         colorBorderOnBrandSubtlestHover = Color(0xFFEF1107),
@@ -1435,14 +1618,29 @@ data class CosmosBrand(
         colorBorderBrandInverse = Color(0xFFFF8F71),
         colorBorderBrandInverseHover = Color(0xFFFFBCA8),
         colorBorderBrandInversePressed = Color(0xFFFFE0D4),
+        colorBorderBrandSecondary = Color(0xFFFF4929),
+        colorBorderBrandSecondaryHover = Color(0xFFFE2B11),
+        colorBorderOnBrandSecondarySubtlestHover = Color(0xFFEF1107),
+        colorBorderBrandSecondaryPressed = Color(0xFFEF1107),
+        colorBorderBrandSecondaryInverse = Color(0xFFFF8F71),
+        colorBorderBrandSecondaryInverseHover = Color(0xFFFFBCA8),
+        colorBorderBrandSecondaryInversePressed = Color(0xFFFFE0D4),
         colorIconBrand = Color(0xFFFF4929),
         colorIconBrandHover = Color(0xFFFE2B11),
         colorIconBrandPressed = Color(0xFFEF1107),
         colorIconBrandInverse = Color(0xFFFF8F71),
         colorIconBrandInverseHover = Color(0xFFFFBCA8),
         colorIconBrandInversePressed = Color(0xFFFFE0D4),
+        colorIconBrandSecondary = Color(0xFFFF4929),
+        colorIconBrandSecondaryHover = Color(0xFFFE2B11),
+        colorIconBrandSecondaryPressed = Color(0xFFEF1107),
+        colorIconBrandSecondaryInverse = Color(0xFFFF8F71),
+        colorIconBrandSecondaryInverseHover = Color(0xFFFFBCA8),
+        colorIconBrandSecondaryInversePressed = Color(0xFFFFE0D4),
         colorIconOnBrandSubtlestHover = Color(0xFFEF1107),
         colorIconOnBrandSubtlestPressed = Color(0xFFC6080A),
+        colorIconOnBrandSecondarySubtlestHover = Color(0xFFEF1107),
+        colorIconOnBrandSecondarySubtlestPressed = Color(0xFFC6080A),
       ),
       typeface = TypefaceTokens(
         typefaceDefault = "Lato",
@@ -1705,6 +1903,7 @@ data class CosmosBrand(
       name = "Goibibo",
       color = ColorTokens(
         colorSurfaceBrand = Color(0xFFFFF7EC),
+        colorSurfaceBrandSecondary = Color(0xFFFFF7EC),
         colorControlBrand = Color(0xFFF45900),
         colorControlBrandHover = Color(0xFFCC4102),
         colorControlBrandPressed = Color(0xFFA1340B),
@@ -1714,14 +1913,31 @@ data class CosmosBrand(
         colorControlBrandSubtle = Color(0xFFFFEDD3),
         colorControlBrandSubtleHover = Color(0xFFFFD7A5),
         colorControlBrandInverse = Color(0xFFFF9332),
+        colorControlBrandSecondary = Color(0xFFF45900),
+        colorControlBrandSecondaryHover = Color(0xFFCC4102),
+        colorControlBrandSecondaryPressed = Color(0xFFA1340B),
+        colorControlBrandSecondarySubtlest = Color(0xFFFFF7EC),
+        colorControlBrandSecondarySubtlestHover = Color(0xFFFFEDD3),
+        colorControlBrandSecondarySubtlestPressed = Color(0xFFFFD7A5),
+        colorControlBrandSecondarySubtle = Color(0xFFFFEDD3),
+        colorControlBrandSecondarySubtleHover = Color(0xFFFFD7A5),
+        colorControlBrandSecondaryInverse = Color(0xFFFF9332),
         colorTextBrand = Color(0xFFF45900),
         colorTextBrandHover = Color(0xFFCC4102),
         colorTextBrandPressed = Color(0xFFA1340B),
         colorTextBrandInverse = Color(0xFFFFBB6D),
         colorTextBrandInverseHover = Color(0xFFFFD7A5),
         colorTextBrandInversePressed = Color(0xFFFFEDD3),
+        colorTextBrandSecondary = Color(0xFFF45900),
+        colorTextBrandSecondaryHover = Color(0xFFCC4102),
+        colorTextBrandSecondaryPressed = Color(0xFFA1340B),
+        colorTextBrandSecondaryInverse = Color(0xFFFFBB6D),
+        colorTextBrandSecondaryInverseHover = Color(0xFFFFD7A5),
+        colorTextBrandSecondaryInversePressed = Color(0xFFFFEDD3),
         colorTextOnBrandSubtlestHover = Color(0xFFA1340B),
         colorTextOnBrandSubtlestPressed = Color(0xFF822D0C),
+        colorTextOnBrandSecondarySubtlestHover = Color(0xFFA1340B),
+        colorTextOnBrandSecondarySubtlestPressed = Color(0xFF822D0C),
         colorBorderBrand = Color(0xFFF45900),
         colorBorderBrandHover = Color(0xFFCC4102),
         colorBorderOnBrandSubtlestHover = Color(0xFFA1340B),
@@ -1729,14 +1945,29 @@ data class CosmosBrand(
         colorBorderBrandInverse = Color(0xFFFF9332),
         colorBorderBrandInverseHover = Color(0xFFFFBB6D),
         colorBorderBrandInversePressed = Color(0xFFFFD7A5),
+        colorBorderBrandSecondary = Color(0xFFF45900),
+        colorBorderBrandSecondaryHover = Color(0xFFCC4102),
+        colorBorderOnBrandSecondarySubtlestHover = Color(0xFFA1340B),
+        colorBorderBrandSecondaryPressed = Color(0xFFA1340B),
+        colorBorderBrandSecondaryInverse = Color(0xFFFF9332),
+        colorBorderBrandSecondaryInverseHover = Color(0xFFFFBB6D),
+        colorBorderBrandSecondaryInversePressed = Color(0xFFFFD7A5),
         colorIconBrand = Color(0xFFF45900),
         colorIconBrandHover = Color(0xFFCC4102),
         colorIconBrandPressed = Color(0xFFA1340B),
         colorIconBrandInverse = Color(0xFFFF9332),
         colorIconBrandInverseHover = Color(0xFFFFBB6D),
         colorIconBrandInversePressed = Color(0xFFFFD7A5),
+        colorIconBrandSecondary = Color(0xFFF45900),
+        colorIconBrandSecondaryHover = Color(0xFFCC4102),
+        colorIconBrandSecondaryPressed = Color(0xFFA1340B),
+        colorIconBrandSecondaryInverse = Color(0xFFFF9332),
+        colorIconBrandSecondaryInverseHover = Color(0xFFFFBB6D),
+        colorIconBrandSecondaryInversePressed = Color(0xFFFFD7A5),
         colorIconOnBrandSubtlestHover = Color(0xFFA1340B),
         colorIconOnBrandSubtlestPressed = Color(0xFF822D0C),
+        colorIconOnBrandSecondarySubtlestHover = Color(0xFFA1340B),
+        colorIconOnBrandSecondarySubtlestPressed = Color(0xFF822D0C),
       ),
       typeface = TypefaceTokens(
         typefaceDefault = "Rubik",
