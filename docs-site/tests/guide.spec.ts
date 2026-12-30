@@ -197,6 +197,7 @@ test("Geist direction · narrow navigation and product preview", async ({
   await expect(preview).toHaveAttribute("data-hierarchy", "secondary");
   await expect(preview).toBeDisabled();
   await expect(preview).toHaveAttribute("data-surface", "inverse");
+  await page.getByRole("tab", { name: "Tokens", exact: true }).click();
   await page.getByLabel("Filter tokens").fill("bg-primary-default");
   await expect(page.locator("summary")).toHaveCount(1);
   await page.locator("summary").click();

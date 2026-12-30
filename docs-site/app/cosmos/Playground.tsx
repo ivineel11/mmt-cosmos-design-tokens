@@ -5,6 +5,7 @@ import { Check, Link2, RotateCcw } from "lucide-react";
 import { examples, type Settings } from "./examples";
 import { InspectorProperties, InspectorStage } from "./Inspector";
 import { VariantSample } from "./VariantSample";
+import { ButtonGuide } from "./ButtonGuide";
 import { UsageGuide } from "./UsageGuide";
 import { initial, update } from "./playgroundState";
 import { sampleCopy } from "./playgroundSettings";
@@ -74,7 +75,7 @@ export function Playground({
       {example.render(values, change)}
     </div>
   );
-  return (
+  const overview = (
     <>
       <div
         className="cg-play scroll-mt-[calc(var(--cg-header)_+_1rem)]"
@@ -199,6 +200,34 @@ export function Playground({
           ))}
         </div>
       </section>
+    </>
+  );
+  const tokens = (
+    <TokenResults
+      topic={topic}
+      focused=""
+      componentBrand={brand}
+      {...platformProps}
+    />
+  );
+
+  if (topic === "button") {
+    return (
+      <ButtonGuide
+        config={config}
+        brand={brand}
+        onBrand={changeBrand}
+        overview={overview}
+        tokens={tokens}
+        usage={example.usage}
+        interaction={example.interaction}
+      />
+    );
+  }
+
+  return (
+    <>
+      {overview}
       <section className="cg-notes mt-site-section mb-site-md">
         <h2
           className="font-semibold text-site-3xl leading-[1.5] tracking-normal"
@@ -243,12 +272,7 @@ export function Playground({
           playground to compare.
         </p>
       </section>
-      <TokenResults
-        topic={topic}
-        focused=""
-        componentBrand={brand}
-        {...platformProps}
-      />
+      {tokens}
     </>
   );
 }

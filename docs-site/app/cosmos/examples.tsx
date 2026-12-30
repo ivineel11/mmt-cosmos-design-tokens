@@ -465,16 +465,17 @@ export const examples: Record<string, PlaygroundExample> = {
     variant: "Hierarchy",
     variants: {
       primary:
-        "Use once for the main action in a section, such as Search flights.",
-      secondary: "Offer an alternative with less emphasis, such as Edit dates.",
+        "Give the main action the most emphasis. Use at most one per screen, sheet or dialog.",
+      secondary:
+        "Offer an alternative to the Primary action, like “Edit dates” beside “Search flights”.",
       tertiary:
-        "Keep supporting actions quiet when several controls sit together.",
-      text: "Use for a low-priority action within a compact area.",
+        "Make a supporting action easy to spot across rows or cards, like “Apply coupon” in a list of offers.",
+      text: "Use a label alone for an optional step like “Skip” or an inline action like “Edit”.",
     },
     usage:
-      "Start with a verb and name the result. Use destructive intent only for actions that remove data or cancel a reservation.",
+      "Use a button to start a task, confirm a choice or move to the next step. A traveller selects a filter with a Chip, then uses a button to apply it.",
     interaction:
-      "Enter or Space activates a focused button. Loading adds a spinner and announces a busy state. Guard the action against repeat submissions while the request is pending.",
+      "Check that people can find the action, understand its outcome and activate it with a keyboard, a screen reader or touch.",
     render: (v) => <ActionButton values={v} />,
   }),
   checkbox: example({

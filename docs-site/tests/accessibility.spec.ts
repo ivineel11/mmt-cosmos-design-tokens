@@ -10,6 +10,8 @@ for (const [topic, heading] of Object.entries({
   Tokens: "Design Tokens",
   TokenExplorer: "Token Explorer",
   Components: "All components",
+  "button?tab=guidelines": "Button",
+  "button?tab=accessibility": "Button",
 })) {
   test(`WCAG A and AA · ${topic || "Home"}`, async ({ page }) => {
     await page.goto("/cosmos" + (topic ? "#" + topic : ""));

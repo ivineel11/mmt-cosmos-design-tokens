@@ -302,7 +302,11 @@ test("All three brands keep the label and icons centred and resolve the matching
   await page.goto("/cosmos#button?Icon=leading");
   const demo = page.locator(".cg-demo button");
   await expect(demo.locator("svg")).toHaveCount(1);
+  const tokens = page.getByRole("tab", { name: "Tokens", exact: true });
+  const overview = page.getByRole("tab", { name: "Overview" });
+  await tokens.click();
   await page.getByLabel("Filter tokens").fill("button.bg-primary-default");
+  await overview.click();
   for (const [name, hex, rgb] of [
     ["MakeMyTrip", "#0088FF", [0, 136, 255]],
     ["myBiz", "#FF4929", [255, 73, 41]],
@@ -310,7 +314,9 @@ test("All three brands keep the label and icons centred and resolve the matching
   ] as const) {
     await choose(page, "Button brand", name);
     await expect.poll(() => fillRgba(demo)).toEqual([...rgb, 255]);
+    await tokens.click();
     await expect(page.locator("summary")).toContainText(hex);
+    await overview.click();
     for (const [size, height] of [
       ["small", 32],
       ["medium", 40],
@@ -370,6 +376,7 @@ test("Narrow touch layouts contain long labels and keep code actions on one line
   expect(
     await page.locator("main").evaluate((el) => el.scrollWidth),
   ).toBeLessThanOrEqual(320);
+  await page.getByRole("tab", { name: "Tokens", exact: true }).tap();
   const value = page
     .locator("summary span")
     .filter({ hasText: "#0088FF" })
@@ -420,4 +427,287 @@ test("The selected Button caption stays white on hover and after keyboard change
   await expect(picker).toBeFocused();
   await expect(caption).toContainText("Secondary");
   await expect(caption).toHaveCSS("background-color", "rgb(255, 255, 255)");
+});
+
+test("Button tabs keep the shared setup, keyboard focus and local edits", async ({
+  page,
+}) => {
+  await page.goto("/cosmos#button?Size=large&brand=goibibo");
+  const tab = (name: string) => page.getByRole("tab", { name, exact: true });
+  const panel = page.getByRole("tabpanel", { name: "Guidelines" });
+  const label = page.getByRole("textbox", { name: "Label", exact: true });
+  await label.fill("Update profile");
+  await page.getByRole("button", { name: "Show code" }).click();
+  await tab("Overview").press("ArrowRight");
+  await expect(tab("Guidelines")).toBeFocused();
+  await expect(panel).toBeVisible();
+  await expect(page).toHaveURL(
+    /#button\?Size=large&brand=goibibo&tab=guidelines$/,
+  );
+  await expect(panel.locator(".bi-reading")).toHaveAttribute(
+    "data-brand",
+    "goibibo",
+  );
+  await expect(panel.locator('[data-advice="do"]')).toHaveCount(3);
+  await expect(panel.locator('[data-advice="avoid"]')).toHaveCount(3);
+  await expect(panel.getByRole("button")).toHaveCount(0);
+  const examples = panel.locator(".bi-hierarchy figure");
+  await expect(examples).toHaveCount(4);
+  for (const name of ["Primary", "Secondary", "Tertiary", "Text"]) {
+    const example = examples.filter({
+      has: page.locator("figcaption strong", { hasText: name }),
+    });
+    const button = example
+      .locator(`button[data-hierarchy="${name.toLowerCase()}"]`)
+      .first();
+    await expect(button).toHaveAttribute("data-size", "medium");
+    await expect(example.locator("figcaption")).toContainText(
+      await button.innerText(),
+    );
+  }
+  const form = panel.locator(".bi-pair").filter({ has: page.locator("input") });
+  await expect(form.locator("[data-invalid=true] p")).toHaveCSS(
+    "color",
+    "rgb(193, 0, 7)",
+  );
+  const captions = await form
+    .locator("figcaption")
+    .evaluateAll((items) =>
+      items.map((item) => item.getBoundingClientRect().top),
+    );
+  expect(captions).toHaveLength(2);
+  expect(captions[0]).toEqual(captions[1]);
+  await expect(
+    page.getByRole("link", { name: "Open Button in Figma" }),
+  ).toHaveAttribute("href", /node-id=58-202$/);
+  await tab("Guidelines").press("ArrowRight");
+  await expect(tab("Accessibility")).toBeFocused();
+  const accessibility = page.getByRole("tabpanel", { name: "Accessibility" });
+  await expect(accessibility).toContainText("Goibibo · Primary · 3.35:1");
+  await choose(page, "Button brand", "myBiz");
+  await expect(accessibility).toContainText("myBiz · Primary · 3.37:1");
+  await tab("Accessibility").press("End");
+  await expect(tab("Tokens")).toBeFocused();
+  await expect(page.getByLabel("Filter tokens")).toBeVisible();
+  await tab("Tokens").press("Home");
+  await expect(tab("Overview")).toBeFocused();
+  await expect(label).toHaveValue("Update profile");
+  await expect(page.locator("#bi-code")).toContainText('data-brand="mybiz"');
+  await expect(page.locator(".cg-demo button")).toHaveAttribute(
+    "data-size",
+    "large",
+  );
+  await tab("Overview").press("ArrowLeft");
+  await expect(tab("Tokens")).toBeFocused();
+  await page.reload();
+  await expect(tab("Tokens")).toHaveAttribute("aria-selected", "true");
+});
+
+test("Button examples distinguish the risk of an action from its background", async ({
+  page,
+}) => {
+  await page.goto("/cosmos#button?tab=guidelines");
+  const guide = page.getByRole("tabpanel", { name: "Guidelines" });
+  const dialogs = guide
+    .locator(".bi-card")
+    .filter({ has: page.getByText(/^(Archive|Delete) chat$/) });
+  await expect(dialogs.locator('button[data-intent="destructive"]')).toHaveText(
+    ["Delete chat"],
+  );
+  await expect(dialogs.locator('button[data-intent="default"]')).toHaveText([
+    "Cancel",
+    "Archive chat",
+    "Cancel",
+  ]);
+
+  const offers = guide.locator(".bi-card[data-surface]");
+  for (const surface of ["default", "inverse"]) {
+    const button = guide.locator(`.bi-card[data-surface="${surface}"] button`);
+    await expect(button).toHaveText("Show details");
+    await expect(button).toHaveAttribute("data-surface", surface);
+    await expect(button).toHaveAttribute("data-hierarchy", "secondary");
+    await expect(button).toHaveAttribute("data-intent", "default");
+  }
+  const backgrounds = await offers.evaluateAll((cards) =>
+    cards.map((card) => getComputedStyle(card).backgroundColor),
+  );
+  expect(new Set(backgrounds).size).toBe(2);
+});
+
+test("Button state examples match live pointer feedback and distinguish disabled from busy", async ({
+  page,
+}) => {
+  await page.goto("/cosmos#button");
+  const demo = page.locator(".cg-demo button");
+  await expect(demo).toBeVisible();
+  const resting = await fillRgba(demo);
+  await demo.hover();
+  const hover = await fillRgba(demo);
+  await page.mouse.down();
+  const pressed = await fillRgba(demo);
+  await page.mouse.up();
+  expect(hover).not.toEqual(resting);
+  expect(pressed).not.toEqual(hover);
+
+  await page.getByRole("tab", { name: "Guidelines" }).click();
+  const states = page.locator(".bi-states").locator("..");
+  await expect(states.locator("figcaption strong")).toHaveText([
+    "Default",
+    "Hover",
+    "Pressed",
+    "Focus",
+    "Disabled",
+    "Loading",
+  ]);
+  for (const [name, fill] of Object.entries({
+    default: resting,
+    hover,
+    pressed,
+    focus: resting,
+  })) {
+    expect(
+      await fillRgba(states.locator(`[data-state="${name}"] button`)),
+    ).toEqual(fill);
+  }
+  await expect(states.locator('[data-state="focus"] button')).toHaveCSS(
+    "outline-style",
+    "solid",
+  );
+  await expect(states.locator("button:disabled")).toHaveText("Book now");
+  const busy = states.locator('button[aria-busy="true"]');
+  await expect(busy).toHaveText("Paying");
+  await expect(busy).toBeEnabled();
+  await expect(busy.locator("svg")).toBeVisible();
+});
+
+test("Button tab introductions sit directly below their headings", async ({
+  page,
+}) => {
+  await page.goto("/cosmos#button");
+  const tabs = page.getByRole("tablist", { name: "Button documentation" });
+  for (const name of ["Guidelines", "Accessibility", "Tokens"]) {
+    await tabs.getByRole("tab", { name, exact: true }).click();
+    const panel = page.getByRole("tabpanel", { name, exact: true });
+    await expect(panel).toBeVisible();
+    for (const width of [1182, 768, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      await expect(panel.locator(".bi-intro p")).toHaveCSS(
+        "padding-right",
+        name === "Guidelines" && width === 1182 ? "140px" : "0px",
+      );
+      const [heading, description, picker] = await panel
+        .locator(".bi-intro > *")
+        .evaluateAll((items) =>
+          items.map((item) => item.getBoundingClientRect()),
+        );
+      expect(description.left).toEqual(heading.left);
+      expect(description.top).toBeGreaterThan(heading.bottom);
+      if (width === 320) expect(picker.top).toBeGreaterThan(description.bottom);
+      else expect(picker.bottom).toBeLessThan(description.top);
+    }
+  }
+});
+
+test("Button Guidelines keeps the intro unpadded on touch screens", async ({
+  browser,
+}) => {
+  const page = await browser.newPage({
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 390, height: 844 },
+  });
+  await page.goto("/cosmos#button?tab=guidelines");
+  const intro = page
+    .getByRole("tabpanel", { name: "Guidelines" })
+    .locator(".bi-intro p");
+  await expect(intro).toHaveCSS("padding-right", "0px");
+  await page.setViewportSize({ width: 1182, height: 720 });
+  await expect(intro).toHaveCSS("padding-right", "0px");
+  await page.close();
+});
+
+test("Button guidance keeps comparisons together as the screen narrows", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/cosmos#button?tab=guidelines");
+  const guide = page.getByRole("tabpanel", { name: "Guidelines" });
+  await expect(guide).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const firstAction = guide.locator(".bi-hierarchy button").first();
+  await expect(firstAction).toBeInViewport({ ratio: 1 });
+
+  await page.setViewportSize({ width: 768, height: 1024 });
+  const pairs = guide.locator(".bi-pair:has([data-advice])");
+  await expect(pairs).toHaveCount(3);
+  for (const pair of await pairs.all()) {
+    const [left, right] = await pair
+      .locator("figcaption")
+      .evaluateAll((items) =>
+        items.map((item) => item.getBoundingClientRect()),
+      );
+    expect(left.top).toEqual(right.top);
+    expect(left.right).toBeLessThan(right.left);
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const examples = guide.locator(".bi-samples figure");
+  await expect(examples).toHaveCount(7);
+  for (const example of await examples.all()) {
+    const preview = await example.locator(".bi-scene").boundingBox();
+    const caption = await example.locator("figcaption").boundingBox();
+    if (!preview || !caption) throw new Error("Missing example or caption");
+    expect(preview.x + preview.width).toBeLessThan(caption.x);
+  }
+});
+
+test("Button examples fit a narrow phone and follow all three brands", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/cosmos#button?tab=guidelines");
+  const guide = page.getByRole("tabpanel", { name: "Guidelines" });
+  await expect(guide).toBeVisible();
+  for (const [brand, font] of [
+    ["MakeMyTrip", /^Lato/],
+    ["myBiz", /^Lato/],
+    ["Goibibo", /^Rubik/],
+  ] as const) {
+    await choose(page, "Button brand", brand);
+    await expect(guide.locator(".bi-anatomy button")).toHaveCSS(
+      "font-family",
+      font,
+    );
+    const heights = await guide
+      .locator(".bi-sizes button")
+      .evaluateAll((buttons) =>
+        buttons.map((button) => button.getBoundingClientRect().height),
+      );
+    expect(heights, brand).toEqual([32, 40, 48]);
+    const overflow = await guide.evaluate(async (node) => {
+      await document.fonts.ready;
+      return Array.from(
+        node.querySelectorAll(
+          ".bi-scene, .bi-card, .bi-actions, .bi-item, button",
+        ),
+      )
+        .filter((el) => el.scrollWidth > el.clientWidth + 1)
+        .map((el) => el.textContent);
+    });
+    expect(overflow, brand).toEqual([]);
+    await expect(page.locator("body")).toHaveJSProperty("scrollWidth", 320);
+  }
+  await page.getByRole("tab", { name: "Accessibility" }).click();
+  const targets = page.getByRole("table", { name: /Extra tap area/ });
+  await expect(targets.getByRole("rowheader")).toHaveText([
+    "Web 44 × 44 CSS px",
+    "iOS 44 × 44 pt",
+    "Android 48 × 48 dp",
+  ]);
+  const focus = page.locator('.bi-scene [data-state="focus"] button');
+  await expect(focus).toHaveCount(2);
+  for (const button of await focus.all())
+    await expect(button).toHaveCSS("outline-style", "solid");
+  await expect(page.locator("body")).toHaveJSProperty("scrollWidth", 320);
 });

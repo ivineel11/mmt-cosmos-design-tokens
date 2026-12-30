@@ -169,7 +169,9 @@ function codeNote(topic: string, v: Settings) {
           : "")
       );
     default:
-      return "Use the Cosmos Button and token stylesheet. Hover, press and focus come from the browser.";
+      return v["Show Loading"]
+        ? "Loading keeps the button active. Ignore repeat submissions in your handler while the request is pending."
+        : "Use the Cosmos Button and token stylesheet. Hover, press and focus come from the browser.";
   }
 }
 

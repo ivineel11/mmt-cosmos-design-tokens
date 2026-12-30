@@ -1,0 +1,395 @@
+@reference "tailwindcss";
+@reference "../site-theme.css";
+
+.cg-frame[data-components="button"] .cg-data {
+  @apply pbs-0;
+}
+.cg-frame[data-components="button"] .cg-title {
+  @apply py-site-md;
+}
+.cg-frame[data-components="button"] .cg-title p {
+  @apply mbs-site-sm;
+}
+.bi-sections {
+  @apply overflow-x-auto border-b border-site-border mb-9;
+}
+.bi-tabs {
+  @apply gap-8;
+}
+.bi-tabs button {
+  @apply min-h-12 font-medium text-site-lg text-site-secondary hover:text-site-primary;
+}
+.bi-tabs button[aria-selected="true"] {
+  @apply text-site-accent;
+}
+.bi-tabs .cg-tab-line {
+  @apply bg-site-accent;
+}
+.cg-surface .bi-tabs button:focus-visible {
+  outline-offset: -2px;
+}
+.bi-panel {
+  @apply scroll-mbs-[calc(var(--cg-header)_+_1rem)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-site-accent;
+}
+.bi-panel > .bi-intro {
+  @apply p-0 grid items-start gap-x-8 grid-cols-[minmax(0,1fr)_auto] mb-8;
+}
+.bi-intro h2 {
+  @apply self-center text-[clamp(1.375rem,2.5cqi,1.75rem)] leading-tight;
+}
+.bi-intro p {
+  @apply col-span-full row-start-2 mt-site-sm max-w-[68ch] text-site-lg text-site-secondary leading-relaxed text-pretty;
+}
+@container (min-width: 58rem) {
+  .bi-intro p {
+    @apply mt-site-xs max-w-none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .bi-intro[data-tab="guidelines"] p {
+      @apply pe-35;
+    }
+    /* Leave room for the first example when the introduction wraps. */
+    @media (max-height: 48rem) {
+      .bi-panel > .bi-intro[data-tab="guidelines"] {
+        @apply mb-site-xl;
+        & + .bi-reading section:first-of-type {
+          @apply mt-site-xl;
+        }
+      }
+    }
+  }
+}
+.bi-reading {
+  --section-space: min(4rem, calc(var(--cg-section-gap) * 0.875));
+}
+.bi-reading section {
+  @apply mt-(--section-space) pt-(--section-space) border-t border-site-border;
+}
+.bi-reading section:first-of-type {
+  @apply mt-12 pt-0 border-0;
+}
+.bi-reading h3 {
+  @apply font-semibold text-site-3xl leading-[1.4] tracking-normal text-balance;
+}
+.bi-reading h4 {
+  @apply mt-14 text-site-xl leading-[1.4] font-semibold;
+}
+.bi-reading p:not(:where(.bi-scene *)) {
+  @apply mt-site-md max-w-[68ch] text-site-lg leading-[1.625] text-site-secondary text-pretty;
+}
+.bi-reading :is(h3, h4) + p {
+  @apply mt-site-sm;
+}
+.bi-reading h4 + .bi-platforms {
+  @apply mt-site-md;
+}
+.bi-reading a {
+  @apply text-site-primary underline underline-offset-[0.2em] hover:text-site-accent;
+}
+.bi-reading figcaption strong,
+.bi-contrast strong {
+  @apply text-site-primary font-semibold;
+}
+.bi-reading section > :last-child {
+  @apply mb-0;
+}
+.bi-pair,
+.bi-samples,
+.bi-split {
+  @apply grid grid-cols-2 items-start gap-8;
+}
+.bi-split {
+  @apply items-center gap-12;
+}
+.bi-sizes {
+  @apply grid-cols-3;
+}
+@container (min-width: 58rem) {
+  .bi-states {
+    @apply grid-cols-4;
+  }
+}
+.bi-pair,
+.bi-samples {
+  @apply my-8;
+}
+.bi-reading figure {
+  @apply min-w-0;
+}
+/* Keep opposing captions level when only one example has a field error. */
+@container (min-width: 40rem) {
+  .bi-pair figure {
+    @apply grid row-span-2 grid-rows-subgrid self-stretch gap-y-0;
+  }
+}
+.bi-reading figcaption {
+  @apply mt-site-md text-site-lg leading-[1.55] text-site-secondary text-pretty max-w-[52ch];
+}
+.bi-reading figcaption strong {
+  @apply flex items-center gap-site-xs mb-1.5;
+}
+.bi-reading [data-advice="do"] {
+  color: light-dark(var(--color-green-800), var(--color-green-300));
+}
+.bi-reading [data-advice="avoid"] {
+  color: light-dark(var(--color-red-700), var(--color-red-300));
+}
+
+/* Product examples use the same fixed light canvas and brand as the playground. */
+.bi-scene {
+  @apply flex items-center justify-center min-w-0 min-h-48 p-8 rounded-site-md scheme-light;
+  font:
+    var(--body-medium-regular-font-weight)
+      var(--body-medium-regular-font-size) /
+      var(--body-medium-regular-line-height)
+      var(--body-medium-regular-font-family),
+    system-ui,
+    sans-serif;
+  color: var(--color-text-primary);
+  background: var(--color-canvas-secondary);
+}
+.bi-scene[data-inverse] {
+  background: var(--color-azure-950);
+}
+.bi-pair:has(.bi-card) .bi-scene {
+  @apply min-h-60;
+}
+.bi-pair.bi-hierarchy {
+  @apply mt-6 gap-y-12;
+}
+.bi-samples .bi-scene {
+  @apply min-h-40;
+}
+.bi-states [data-state] {
+  position: relative;
+}
+/* Keep the pointer tip just inside the button, clear of the label. */
+.bi-states [data-state] > svg {
+  position: absolute;
+  left: calc(100% - var(--space-sm));
+  top: calc(100% - var(--space-sm));
+  fill: var(--color-icon-primary);
+  stroke: var(--color-icon-inverse);
+}
+.bi-states [data-state="pressed"] > svg {
+  transform: translate(-25%, -25%);
+}
+.bi-platforms > div {
+  @apply grid grid-cols-[minmax(10rem,1fr)_3fr] gap-8 border-t border-site-border py-6;
+}
+.bi-platforms,
+.bi-targets {
+  @apply my-8 border-b border-site-border text-site-lg leading-relaxed text-site-secondary;
+}
+.bi-platforms dt,
+.bi-targets th,
+.bi-targets caption {
+  @apply text-site-primary font-semibold text-start;
+}
+.bi-platforms dt {
+  @apply text-balance;
+}
+.bi-platforms dd {
+  @apply max-w-[68ch] text-pretty;
+}
+.bi-targets {
+  @apply w-full max-w-[68ch] tabular-nums;
+}
+.bi-targets caption {
+  @apply mb-site-md;
+}
+.bi-targets th,
+.bi-targets td {
+  @apply border-t border-site-border py-site-md;
+}
+.bi-targets th span {
+  @apply block text-site-secondary font-normal;
+}
+.bi-targets :is(th, td):not(:first-child) {
+  @apply ps-site-md text-end whitespace-nowrap;
+}
+.bi-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2xs);
+  width: min(100%, 23rem);
+  padding: var(--space-lg);
+  border-radius: var(--radius-xl);
+  color: var(--color-text-secondary);
+  background: var(--color-surface-secondary);
+  box-shadow: var(--shadow-card-soft);
+}
+.bi-card strong {
+  color: var(--color-text-primary);
+  font:
+    var(--title-medium-bold-font-weight) var(--title-medium-bold-font-size) /
+      var(--title-medium-bold-line-height) var(--title-medium-bold-font-family),
+    system-ui,
+    sans-serif;
+}
+.bi-card[data-surface="inverse"] {
+  color: var(--color-text-inverse);
+  background: var(--color-azure-950);
+}
+.bi-card[data-surface="inverse"] strong {
+  color: inherit;
+}
+.bi-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-xs);
+  margin-block-start: var(--space-md);
+}
+.bi-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+.bi-item > div {
+  display: grid;
+  gap: var(--space-2xs);
+}
+.bi-item + .bi-item {
+  margin-block-start: var(--space-sm);
+  padding-block-start: var(--space-md);
+  border-top: 1px solid var(--color-border-secondary);
+}
+.bi-anatomy {
+  position: relative;
+  margin-block: 3.25rem;
+  --icon-centre: calc(
+    var(--button-padding-x-lg) + var(--button-icon-size-lg) / 2
+  );
+}
+.bi-anatomy > span {
+  @apply absolute top-full left-(--icon-centre) -translate-x-1/2 pt-6 text-site-md font-site font-medium;
+}
+.bi-anatomy > span:first-of-type {
+  @apply top-auto bottom-full pt-0 pb-6 left-1/2;
+}
+.bi-anatomy > span:last-of-type {
+  left: calc(50% + var(--button-icon-size-lg) / 2);
+}
+.bi-anatomy > span::before {
+  content: "";
+  @apply absolute top-0 left-1/2 w-px h-5 bg-(--color-neutral-500);
+}
+.bi-anatomy > span:first-of-type::before {
+  @apply top-auto bottom-0;
+}
+.bi-contrast {
+  @apply mt-8 grid grid-cols-[1fr_2fr] gap-8 items-center;
+}
+.bi-contrast .bi-scene {
+  @apply min-h-32;
+}
+@container (max-width: 48rem) {
+  .bi-reading {
+    --section-space: 2.5rem;
+  }
+  .bi-reading h3 {
+    @apply text-site-2xl;
+  }
+  .bi-split,
+  .bi-contrast {
+    @apply grid-cols-1 gap-9;
+  }
+  .bi-pair,
+  .bi-samples {
+    @apply gap-x-6;
+  }
+  .bi-pair .bi-scene {
+    @apply px-site-md py-site-xl;
+  }
+  .bi-card {
+    padding: var(--space-md);
+  }
+  .bi-samples .bi-scene {
+    @apply p-site-sm;
+  }
+  .bi-reading figcaption {
+    @apply max-w-[68ch];
+  }
+}
+@container (width < 40rem) {
+  .bi-pair,
+  .bi-pair.bi-hierarchy {
+    @apply grid-cols-1 gap-10;
+  }
+  .bi-pair:has(.bi-card) .bi-scene {
+    @apply min-h-52;
+  }
+}
+@container (max-width: 36rem) {
+  .bi-sections {
+    @apply mb-site-xl;
+  }
+  .bi-panel > .bi-intro {
+    @apply gap-x-site-sm;
+  }
+  .bi-reading section:first-of-type,
+  .bi-reading h4 {
+    @apply mt-10;
+  }
+  .bi-pair,
+  .bi-samples {
+    @apply my-6;
+  }
+  .bi-tabs {
+    @apply min-w-full justify-between gap-site-sm;
+  }
+  .bi-tabs button {
+    @apply text-site-md;
+  }
+  .bi-samples {
+    @apply grid-cols-1 gap-site-xl;
+  }
+  .bi-samples figure {
+    @apply grid grid-cols-[minmax(9.5rem,2fr)_3fr] items-center gap-site-md;
+  }
+  .bi-states figure {
+    @apply grid-cols-[minmax(8rem,2fr)_3fr];
+  }
+  .bi-platforms > div {
+    @apply grid-cols-1 gap-site-xs;
+  }
+  .bi-targets {
+    @apply text-site-md;
+  }
+  .bi-targets :is(th, td):not(:first-child) {
+    @apply ps-site-xs;
+  }
+  .bi-samples figcaption {
+    @apply mt-0;
+  }
+  .bi-scene {
+    @apply px-site-md py-site-xl;
+  }
+  .bi-samples .bi-scene {
+    @apply min-h-28 self-stretch px-site-xs;
+  }
+}
+@container (width < 20rem) {
+  .bi-panel > .bi-intro {
+    @apply grid-cols-1 gap-y-site-sm;
+  }
+  .bi-intro p {
+    @apply mt-0;
+  }
+  .bi-samples figure {
+    @apply grid-cols-1 gap-site-sm;
+  }
+}
+@container (max-width: 22rem) {
+  .bi-tabs button {
+    @apply text-site-sm;
+  }
+  .bi-tabs {
+    @apply gap-site-xs;
+  }
+  .bi-actions {
+    flex-direction: column;
+  }
+}

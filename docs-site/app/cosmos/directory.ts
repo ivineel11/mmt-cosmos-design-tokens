@@ -7,7 +7,7 @@ const entries = {
   },
   button: {
     title: "Button",
-    lead: "Trigger an action such as searching for flights or cancelling a booking.",
+    lead: "Buttons start actions, from saving a profile to booking a flight.",
   },
   checkbox: {
     title: "Checkbox",
