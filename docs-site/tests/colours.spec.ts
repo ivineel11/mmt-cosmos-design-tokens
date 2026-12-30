@@ -1,7 +1,14 @@
 import { expect, test, type Locator } from "@playwright/test";
 import records from "../data/tokens.json";
 import { fillRgba } from "./fill-rgba";
-import { componentColourCount, semanticColourCount } from "./token-counts";
+import {
+  componentColourCount,
+  controlColourCount,
+  semanticColourCount,
+  textColourCount,
+} from "./token-counts";
+
+const showAllText = `Show all ${textColourCount} tokens`;
 
 test("Phone palette labels meet contrast on every opaque shade", async ({
   page,
@@ -47,8 +54,8 @@ test("Colours opens with the spectrum and measured role pairs across brands", as
   );
   const browser = page.getByRole("region", { name: "Roles and contrast" });
   const rows = browser.locator(".cg-role-row");
-  await browser.getByRole("button", { name: "Show all 46 tokens" }).click();
-  await expect(rows).toHaveCount(46);
+  await browser.getByRole("button", { name: showAllText }).click();
+  await expect(rows).toHaveCount(textColourCount);
   await expect(rows.filter({ hasText: "color.text-disabled" })).toContainText(
     "Below AA",
   );
@@ -56,7 +63,14 @@ test("Colours opens with the spectrum and measured role pairs across brands", as
   await search.fill("no-such-token");
   await expect(browser.getByRole("status")).toBeVisible();
   await search.fill("color.text-on-brand");
-  await expect(rows).toHaveCount(3);
+  await expect(rows.locator(".cg-colour-value code")).toHaveText([
+    "color.text-on-brand",
+    "color.text-on-brand-secondary",
+    "color.text-on-brand-secondary-subtlest-hover",
+    "color.text-on-brand-secondary-subtlest-pressed",
+    "color.text-on-brand-subtlest-hover",
+    "color.text-on-brand-subtlest-pressed",
+  ]);
   await expect(rows.first()).toContainText("3.52:1");
   await expect(rows.first()).toContainText("Large only");
   // Bring the trigger into view before measuring the effect of opening the panel.
@@ -322,10 +336,10 @@ test("Every colour role keeps related states together and preserves the full set
       "surface",
       "surface-secondary",
       "surface-brand",
+      "surface-brand-secondary",
       "surface-info",
       "surface-success",
       "surface-caution",
-      "surface-danger",
     ],
     control: [
       "control",
@@ -353,7 +367,9 @@ test("Every colour role keeps related states together and preserves the full set
       "icon-brand",
       "icon-brand-hover",
       "icon-brand-pressed",
-      "icon-on-brand",
+      "icon-brand-secondary",
+      "icon-brand-secondary-hover",
+      "icon-brand-secondary-pressed",
     ],
     other: ["transparent"],
   };
@@ -432,7 +448,7 @@ test("Expanded roles keep tabs and column labels together until the reference en
   page,
 }) => {
   await page.goto("/cosmos#Colours");
-  await page.getByRole("button", { name: "Show all 46 tokens" }).click();
+  await page.getByRole("button", { name: showAllText }).click();
   const tabs = page.locator(".cg-role-options");
   const columns = page.locator(".cg-role-columns");
   const header = page.locator("header");
@@ -459,7 +475,9 @@ test("Expanded roles keep tabs and column labels together until the reference en
   await expect(rows).toHaveCount(2);
   await expect(rows.first()).toBeInViewport();
   await tabs.getByRole("button", { name: "Control", exact: true }).click();
-  await page.getByRole("button", { name: "Show all 57 tokens" }).click();
+  await page
+    .getByRole("button", { name: `Show all ${controlColourCount} tokens` })
+    .click();
   await page
     .locator("#cg-brand-example")
     .evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
@@ -470,7 +488,7 @@ test("Expanded roles keep tabs and column labels together until the reference en
 test("The narrow role picker stays usable mid-list", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 820 });
   await page.goto("/cosmos#Colours");
-  await page.getByRole("button", { name: "Show all 46 tokens" }).click();
+  await page.getByRole("button", { name: showAllText }).click();
   await page
     .locator(".cg-role-row")
     .nth(21)
@@ -524,7 +542,7 @@ test("Colour tokens group palettes, roles and component names, with scoped searc
     "color.text-primary",
   );
   await semantic.getByRole("button", { name: /Show more/ }).click();
-  await expect(semantic.locator(".cg-token-row")).toHaveCount(46);
+  await expect(semantic.locator(".cg-token-row")).toHaveCount(textColourCount);
   const componentTab = tiers.getByRole("tab", { name: "Component" });
   await expect(componentTab).toHaveCSS("font-weight", "500");
   await componentTab.click();

@@ -365,6 +365,8 @@
   --color-surface-inverse-secondary: #262626;
   /** Brand-tinted container — selected list rows, brand callouts. This is a background behind content; for a tinted brand control such as the tertiary button use control-brand-subtlest, and for a solid brand element use control-brand. */
   --color-surface-brand: #EDFAFF;
+  /** Use behind content in a secondary brand callout. For a tinted control use control-brand-secondary-subtlest. For the primary brand tint use surface-brand. */
+  --color-surface-brand-secondary: #EDFAFF;
   /** Informational container — info banners, inline info messages. Pair with text-info, border-info and icon-info. For a solid info element such as a badge use control-info. */
   --color-surface-info: #EDFAFF;
   /** Success container — confirmation banners, completed-state panels. Pair with text-success, border-success and icon-success. */
@@ -419,6 +421,24 @@
   --color-control-brand-subtle-hover: #B5EAFF;
   /** Brand tint for a control on an inverted or dark background, always laid at an opacity token (the inverse tertiary fill and the inverse hover and pressed layers of Button). Never used solid; on light backgrounds use control-brand-subtlest. */
   --color-control-brand-inverse: #48BBFF;
+  /** Use for a solid secondary brand mark or control. Pair with text-on-brand-secondary and icon-on-brand-secondary. For the primary brand fill use control-brand. */
+  --color-control-brand-secondary: #0088FF;
+  /** Use on hover for a solid secondary brand control. For a press use control-brand-secondary-pressed. */
+  --color-control-brand-secondary-hover: #0868C5;
+  /** Use while a solid secondary brand control is pressed. At rest use control-brand-secondary. */
+  --color-control-brand-secondary-pressed: #0D589B;
+  /** Use for the lightest secondary brand control fill. Pair with text-brand-secondary and icon-brand-secondary. For a container use surface-brand-secondary. */
+  --color-control-brand-secondary-subtlest: #EDFAFF;
+  /** Use on hover over the lightest secondary brand control. Pair with text-on-brand-secondary-subtlest-hover and icon-on-brand-secondary-subtlest-hover. For a press use control-brand-secondary-subtlest-pressed. */
+  --color-control-brand-secondary-subtlest-hover: #D6F3FF;
+  /** Use when pressing the lightest secondary brand control. Pair with text-on-brand-secondary-subtlest-pressed and icon-on-brand-secondary-subtlest-pressed. For a press from transparent use control-brand-secondary-subtle. */
+  --color-control-brand-secondary-subtlest-pressed: #B5EAFF;
+  /** Use on press when a secondary brand control starts white or transparent. For a control that starts tinted use control-brand-secondary-subtlest-pressed. */
+  --color-control-brand-secondary-subtle: #D6F3FF;
+  /** Use on hover for an action inside a tinted secondary brand control. For the outer control on hover use control-brand-secondary-subtlest-hover. */
+  --color-control-brand-secondary-subtle-hover: #B5EAFF;
+  /** Use with an opacity token for a secondary brand control on a dark background. On light backgrounds use control-brand-secondary-subtlest. */
+  --color-control-brand-secondary-inverse: #48BBFF;
   /** Solid informational fill — info badges, counters, status dots. Pair the label with text-on-info. */
   --color-control-info: #0088FF;
   /** Hover state for control-info on an interactive info element. The label stays text-on-info. */
@@ -513,6 +533,18 @@
   --color-text-brand-inverse-hover: #B5EAFF;
   /** Brand text on an inverted or dark background while its control is pressed. Two steps lighter than text-brand-inverse so the press reads against the deeper tint. */
   --color-text-brand-inverse-pressed: #D6F3FF;
+  /** Use for a label in the secondary brand colour on a neutral or lightly tinted background. For the primary brand use text-brand. */
+  --color-text-brand-secondary: #0088FF;
+  /** Use for the secondary brand label on hover against a neutral background. At rest use text-brand-secondary. */
+  --color-text-brand-secondary-hover: #0698FF;
+  /** Use for the secondary brand label on press against a neutral background. At rest use text-brand-secondary. */
+  --color-text-brand-secondary-pressed: #0868C5;
+  /** Use for a label in the secondary brand colour against a dark background. On light backgrounds use text-brand-secondary. */
+  --color-text-brand-secondary-inverse: #83DFFF;
+  /** Use for the secondary brand label on hover against a dark background. At rest use text-brand-secondary-inverse. */
+  --color-text-brand-secondary-inverse-hover: #B5EAFF;
+  /** Use for the secondary brand label on press against a dark background. At rest use text-brand-secondary-inverse. */
+  --color-text-brand-secondary-inverse-pressed: #D6F3FF;
   /** Informational text on a neutral or info-tinted surface (surface-info). On a solid info fill use the text-on-info-* variants. */
   --color-text-info: #0088FF;
   /** Success text on a neutral or success-tinted surface (surface-success). On a solid success fill use the text-on-success-* variants. */
@@ -545,6 +577,12 @@
   --color-text-on-brand-subtlest-hover: #0868C5;
   /** Brand label colour on a tinted brand control while pressed (control-brand-subtlest-pressed). One step darker than text-on-brand-subtlest-hover, matching the deeper fill underneath. */
   --color-text-on-brand-subtlest-pressed: #0D589B;
+  /** Use for the label on control-brand-secondary, including hover and press. On a light tint at rest use text-brand-secondary. */
+  --color-text-on-brand-secondary: #FFFFFF;
+  /** Use for the label on control-brand-secondary-subtlest-hover. On the resting tint use text-brand-secondary. */
+  --color-text-on-brand-secondary-subtlest-hover: #0868C5;
+  /** Use for the label on control-brand-secondary-subtlest-pressed. On the resting tint use text-brand-secondary. */
+  --color-text-on-brand-secondary-subtlest-pressed: #0D589B;
   /** Label colour on control-info and its hover and pressed steps. For an icon on the same fill use icon-on-info. */
   --color-text-on-info: #FFFFFF;
   /** Info label colour on a hovered info control (control-info-subtlest-hover), such as the action on an info snackbar or Info Rich tooltip. Darker than text-info so the label keeps AA as the fill deepens. */
@@ -613,6 +651,20 @@
   --color-border-brand-inverse-hover: #83DFFF;
   /** Brand outline on an inverted or dark background while its control is pressed. Two steps lighter than border-brand-inverse. */
   --color-border-brand-inverse-pressed: #B5EAFF;
+  /** Use for an outline in the secondary brand colour on a neutral or lightly tinted background. For the primary brand use border-brand. */
+  --color-border-brand-secondary: #0088FF;
+  /** Use for the secondary brand outline on hover against a neutral background. At rest use border-brand-secondary. */
+  --color-border-brand-secondary-hover: #0698FF;
+  /** Use over control-brand-secondary-subtlest-hover. For a hovered outline on a neutral background use border-brand-secondary-hover. */
+  --color-border-on-brand-secondary-subtlest-hover: #0868C5;
+  /** Use for the secondary brand outline on press against a neutral background. At rest use border-brand-secondary. */
+  --color-border-brand-secondary-pressed: #0868C5;
+  /** Use for an outline in the secondary brand colour against a dark background. On light backgrounds use border-brand-secondary. */
+  --color-border-brand-secondary-inverse: #48BBFF;
+  /** Use for the secondary brand outline on hover against a dark background. At rest use border-brand-secondary-inverse. */
+  --color-border-brand-secondary-inverse-hover: #83DFFF;
+  /** Use for the secondary brand outline on press against a dark background. At rest use border-brand-secondary-inverse. */
+  --color-border-brand-secondary-inverse-pressed: #B5EAFF;
   /** Border of an informational container (surface-info). */
   --color-border-info: #83DFFF;
   /** Border of a success container (surface-success). For the outline of a validated control use border-success-strong. */
@@ -661,6 +713,18 @@
   --color-icon-brand-inverse-hover: #83DFFF;
   /** Brand icon on an inverted or dark background while its control is pressed. Two steps lighter than icon-brand-inverse. */
   --color-icon-brand-inverse-pressed: #B5EAFF;
+  /** Use for an icon in the secondary brand colour on a neutral or lightly tinted background. For the primary brand use icon-brand. */
+  --color-icon-brand-secondary: #0088FF;
+  /** Use for the secondary brand icon on hover against a neutral background. At rest use icon-brand-secondary. */
+  --color-icon-brand-secondary-hover: #0698FF;
+  /** Use for the secondary brand icon on press against a neutral background. At rest use icon-brand-secondary. */
+  --color-icon-brand-secondary-pressed: #0868C5;
+  /** Use for an icon in the secondary brand colour against a dark background. On light backgrounds use icon-brand-secondary. */
+  --color-icon-brand-secondary-inverse: #48BBFF;
+  /** Use for the secondary brand icon on hover against a dark background. At rest use icon-brand-secondary-inverse. */
+  --color-icon-brand-secondary-inverse-hover: #83DFFF;
+  /** Use for the secondary brand icon on press against a dark background. At rest use icon-brand-secondary-inverse. */
+  --color-icon-brand-secondary-inverse-pressed: #B5EAFF;
   /** Status icon in an informational message or container. */
   --color-icon-info: #0088FF;
   /** Status icon for an informational message on an inverted background (control-inverse, surface-inverse), such as the leading icon of a dark snackbar. Lighter than icon-info so it holds contrast on near black; on light backgrounds use icon-info. */
@@ -691,6 +755,12 @@
   --color-icon-on-brand-subtlest-hover: #0868C5;
   /** Brand icon in a tinted brand control while pressed. Tracks text-on-brand-subtlest-pressed so icon and label stay one colour. For a pressed brand icon on a neutral background use icon-brand-pressed. */
   --color-icon-on-brand-subtlest-pressed: #0D589B;
+  /** Use for the icon on control-brand-secondary, including hover and press. On a light tint at rest use icon-brand-secondary. */
+  --color-icon-on-brand-secondary: #FFFFFF;
+  /** Use for the icon on control-brand-secondary-subtlest-hover. On the resting tint use icon-brand-secondary. */
+  --color-icon-on-brand-secondary-subtlest-hover: #0868C5;
+  /** Use for the icon on control-brand-secondary-subtlest-pressed. On the resting tint use icon-brand-secondary. */
+  --color-icon-on-brand-secondary-subtlest-pressed: #0D589B;
   /** Icon on control-info — info badges and counters. For an info icon on a neutral or tinted background use icon-info. */
   --color-icon-on-info: #FFFFFF;
   /** Icon on control-info-subtle — subtle info badges and tags. Darker than icon-info, matching text-on-info-subtle. */
@@ -3806,11 +3876,12 @@
 }
 
 /**
- * MakeMyTrip: the 245 tokens that change with the brand. Set data-brand="mmt"
+ * MakeMyTrip: the 278 tokens that change with the brand. Set data-brand="mmt"
  * on any element to switch it and everything inside it.
  */
 [data-brand="mmt"] {
   --color-surface-brand: #EDFAFF;
+  --color-surface-brand-secondary: #EDFAFF;
   --color-control-brand: #0088FF;
   --color-control-brand-hover: #0868C5;
   --color-control-brand-pressed: #0D589B;
@@ -3820,14 +3891,31 @@
   --color-control-brand-subtle: #D6F3FF;
   --color-control-brand-subtle-hover: #B5EAFF;
   --color-control-brand-inverse: #48BBFF;
+  --color-control-brand-secondary: #0088FF;
+  --color-control-brand-secondary-hover: #0868C5;
+  --color-control-brand-secondary-pressed: #0D589B;
+  --color-control-brand-secondary-subtlest: #EDFAFF;
+  --color-control-brand-secondary-subtlest-hover: #D6F3FF;
+  --color-control-brand-secondary-subtlest-pressed: #B5EAFF;
+  --color-control-brand-secondary-subtle: #D6F3FF;
+  --color-control-brand-secondary-subtle-hover: #B5EAFF;
+  --color-control-brand-secondary-inverse: #48BBFF;
   --color-text-brand: #0088FF;
   --color-text-brand-hover: #0698FF;
   --color-text-brand-pressed: #0868C5;
   --color-text-brand-inverse: #83DFFF;
   --color-text-brand-inverse-hover: #B5EAFF;
   --color-text-brand-inverse-pressed: #D6F3FF;
+  --color-text-brand-secondary: #0088FF;
+  --color-text-brand-secondary-hover: #0698FF;
+  --color-text-brand-secondary-pressed: #0868C5;
+  --color-text-brand-secondary-inverse: #83DFFF;
+  --color-text-brand-secondary-inverse-hover: #B5EAFF;
+  --color-text-brand-secondary-inverse-pressed: #D6F3FF;
   --color-text-on-brand-subtlest-hover: #0868C5;
   --color-text-on-brand-subtlest-pressed: #0D589B;
+  --color-text-on-brand-secondary-subtlest-hover: #0868C5;
+  --color-text-on-brand-secondary-subtlest-pressed: #0D589B;
   --color-border-brand: #0088FF;
   --color-border-brand-hover: #0698FF;
   --color-border-on-brand-subtlest-hover: #0868C5;
@@ -3835,14 +3923,29 @@
   --color-border-brand-inverse: #48BBFF;
   --color-border-brand-inverse-hover: #83DFFF;
   --color-border-brand-inverse-pressed: #B5EAFF;
+  --color-border-brand-secondary: #0088FF;
+  --color-border-brand-secondary-hover: #0698FF;
+  --color-border-on-brand-secondary-subtlest-hover: #0868C5;
+  --color-border-brand-secondary-pressed: #0868C5;
+  --color-border-brand-secondary-inverse: #48BBFF;
+  --color-border-brand-secondary-inverse-hover: #83DFFF;
+  --color-border-brand-secondary-inverse-pressed: #B5EAFF;
   --color-icon-brand: #0088FF;
   --color-icon-brand-hover: #0698FF;
   --color-icon-brand-pressed: #0868C5;
   --color-icon-brand-inverse: #48BBFF;
   --color-icon-brand-inverse-hover: #83DFFF;
   --color-icon-brand-inverse-pressed: #B5EAFF;
+  --color-icon-brand-secondary: #0088FF;
+  --color-icon-brand-secondary-hover: #0698FF;
+  --color-icon-brand-secondary-pressed: #0868C5;
+  --color-icon-brand-secondary-inverse: #48BBFF;
+  --color-icon-brand-secondary-inverse-hover: #83DFFF;
+  --color-icon-brand-secondary-inverse-pressed: #B5EAFF;
   --color-icon-on-brand-subtlest-hover: #0868C5;
   --color-icon-on-brand-subtlest-pressed: #0D589B;
+  --color-icon-on-brand-secondary-subtlest-hover: #0868C5;
+  --color-icon-on-brand-secondary-subtlest-pressed: #0D589B;
   --typeface-default: Lato;
   --weight-bold: 700;
   --weight-heavy: 800;
@@ -4058,11 +4161,12 @@
 }
 
 /**
- * myBiz: the 245 tokens that change with the brand. Set data-brand="mybiz"
+ * myBiz: the 278 tokens that change with the brand. Set data-brand="mybiz"
  * on any element to switch it and everything inside it.
  */
 [data-brand="mybiz"] {
   --color-surface-brand: #FFF2ED;
+  --color-surface-brand-secondary: #FFF2ED;
   --color-control-brand: #FF4929;
   --color-control-brand-hover: #FE2B11;
   --color-control-brand-pressed: #EF1107;
@@ -4072,14 +4176,31 @@
   --color-control-brand-subtle: #FFE0D4;
   --color-control-brand-subtle-hover: #FFBCA8;
   --color-control-brand-inverse: #FF8F71;
+  --color-control-brand-secondary: #FF4929;
+  --color-control-brand-secondary-hover: #FE2B11;
+  --color-control-brand-secondary-pressed: #EF1107;
+  --color-control-brand-secondary-subtlest: #FFF2ED;
+  --color-control-brand-secondary-subtlest-hover: #FFE0D4;
+  --color-control-brand-secondary-subtlest-pressed: #FFBCA8;
+  --color-control-brand-secondary-subtle: #FFE0D4;
+  --color-control-brand-secondary-subtle-hover: #FFBCA8;
+  --color-control-brand-secondary-inverse: #FF8F71;
   --color-text-brand: #FF4929;
   --color-text-brand-hover: #FE2B11;
   --color-text-brand-pressed: #EF1107;
   --color-text-brand-inverse: #FFBCA8;
   --color-text-brand-inverse-hover: #FFE0D4;
   --color-text-brand-inverse-pressed: #FFF2ED;
+  --color-text-brand-secondary: #FF4929;
+  --color-text-brand-secondary-hover: #FE2B11;
+  --color-text-brand-secondary-pressed: #EF1107;
+  --color-text-brand-secondary-inverse: #FFBCA8;
+  --color-text-brand-secondary-inverse-hover: #FFE0D4;
+  --color-text-brand-secondary-inverse-pressed: #FFF2ED;
   --color-text-on-brand-subtlest-hover: #EF1107;
   --color-text-on-brand-subtlest-pressed: #C6080A;
+  --color-text-on-brand-secondary-subtlest-hover: #EF1107;
+  --color-text-on-brand-secondary-subtlest-pressed: #C6080A;
   --color-border-brand: #FF4929;
   --color-border-brand-hover: #FE2B11;
   --color-border-on-brand-subtlest-hover: #EF1107;
@@ -4087,14 +4208,29 @@
   --color-border-brand-inverse: #FF8F71;
   --color-border-brand-inverse-hover: #FFBCA8;
   --color-border-brand-inverse-pressed: #FFE0D4;
+  --color-border-brand-secondary: #FF4929;
+  --color-border-brand-secondary-hover: #FE2B11;
+  --color-border-on-brand-secondary-subtlest-hover: #EF1107;
+  --color-border-brand-secondary-pressed: #EF1107;
+  --color-border-brand-secondary-inverse: #FF8F71;
+  --color-border-brand-secondary-inverse-hover: #FFBCA8;
+  --color-border-brand-secondary-inverse-pressed: #FFE0D4;
   --color-icon-brand: #FF4929;
   --color-icon-brand-hover: #FE2B11;
   --color-icon-brand-pressed: #EF1107;
   --color-icon-brand-inverse: #FF8F71;
   --color-icon-brand-inverse-hover: #FFBCA8;
   --color-icon-brand-inverse-pressed: #FFE0D4;
+  --color-icon-brand-secondary: #FF4929;
+  --color-icon-brand-secondary-hover: #FE2B11;
+  --color-icon-brand-secondary-pressed: #EF1107;
+  --color-icon-brand-secondary-inverse: #FF8F71;
+  --color-icon-brand-secondary-inverse-hover: #FFBCA8;
+  --color-icon-brand-secondary-inverse-pressed: #FFE0D4;
   --color-icon-on-brand-subtlest-hover: #EF1107;
   --color-icon-on-brand-subtlest-pressed: #C6080A;
+  --color-icon-on-brand-secondary-subtlest-hover: #EF1107;
+  --color-icon-on-brand-secondary-subtlest-pressed: #C6080A;
   --typeface-default: Lato;
   --weight-bold: 700;
   --weight-heavy: 800;
@@ -4310,11 +4446,12 @@
 }
 
 /**
- * Goibibo: the 245 tokens that change with the brand. Set data-brand="goibibo"
+ * Goibibo: the 278 tokens that change with the brand. Set data-brand="goibibo"
  * on any element to switch it and everything inside it.
  */
 [data-brand="goibibo"] {
   --color-surface-brand: #FFF7EC;
+  --color-surface-brand-secondary: #FFF7EC;
   --color-control-brand: #F45900;
   --color-control-brand-hover: #CC4102;
   --color-control-brand-pressed: #A1340B;
@@ -4324,14 +4461,31 @@
   --color-control-brand-subtle: #FFEDD3;
   --color-control-brand-subtle-hover: #FFD7A5;
   --color-control-brand-inverse: #FF9332;
+  --color-control-brand-secondary: #F45900;
+  --color-control-brand-secondary-hover: #CC4102;
+  --color-control-brand-secondary-pressed: #A1340B;
+  --color-control-brand-secondary-subtlest: #FFF7EC;
+  --color-control-brand-secondary-subtlest-hover: #FFEDD3;
+  --color-control-brand-secondary-subtlest-pressed: #FFD7A5;
+  --color-control-brand-secondary-subtle: #FFEDD3;
+  --color-control-brand-secondary-subtle-hover: #FFD7A5;
+  --color-control-brand-secondary-inverse: #FF9332;
   --color-text-brand: #F45900;
   --color-text-brand-hover: #CC4102;
   --color-text-brand-pressed: #A1340B;
   --color-text-brand-inverse: #FFBB6D;
   --color-text-brand-inverse-hover: #FFD7A5;
   --color-text-brand-inverse-pressed: #FFEDD3;
+  --color-text-brand-secondary: #F45900;
+  --color-text-brand-secondary-hover: #CC4102;
+  --color-text-brand-secondary-pressed: #A1340B;
+  --color-text-brand-secondary-inverse: #FFBB6D;
+  --color-text-brand-secondary-inverse-hover: #FFD7A5;
+  --color-text-brand-secondary-inverse-pressed: #FFEDD3;
   --color-text-on-brand-subtlest-hover: #A1340B;
   --color-text-on-brand-subtlest-pressed: #822D0C;
+  --color-text-on-brand-secondary-subtlest-hover: #A1340B;
+  --color-text-on-brand-secondary-subtlest-pressed: #822D0C;
   --color-border-brand: #F45900;
   --color-border-brand-hover: #CC4102;
   --color-border-on-brand-subtlest-hover: #A1340B;
@@ -4339,14 +4493,29 @@
   --color-border-brand-inverse: #FF9332;
   --color-border-brand-inverse-hover: #FFBB6D;
   --color-border-brand-inverse-pressed: #FFD7A5;
+  --color-border-brand-secondary: #F45900;
+  --color-border-brand-secondary-hover: #CC4102;
+  --color-border-on-brand-secondary-subtlest-hover: #A1340B;
+  --color-border-brand-secondary-pressed: #A1340B;
+  --color-border-brand-secondary-inverse: #FF9332;
+  --color-border-brand-secondary-inverse-hover: #FFBB6D;
+  --color-border-brand-secondary-inverse-pressed: #FFD7A5;
   --color-icon-brand: #F45900;
   --color-icon-brand-hover: #CC4102;
   --color-icon-brand-pressed: #A1340B;
   --color-icon-brand-inverse: #FF9332;
   --color-icon-brand-inverse-hover: #FFBB6D;
   --color-icon-brand-inverse-pressed: #FFD7A5;
+  --color-icon-brand-secondary: #F45900;
+  --color-icon-brand-secondary-hover: #CC4102;
+  --color-icon-brand-secondary-pressed: #A1340B;
+  --color-icon-brand-secondary-inverse: #FF9332;
+  --color-icon-brand-secondary-inverse-hover: #FFBB6D;
+  --color-icon-brand-secondary-inverse-pressed: #FFD7A5;
   --color-icon-on-brand-subtlest-hover: #A1340B;
   --color-icon-on-brand-subtlest-pressed: #822D0C;
+  --color-icon-on-brand-secondary-subtlest-hover: #A1340B;
+  --color-icon-on-brand-secondary-subtlest-pressed: #822D0C;
   --typeface-default: Rubik;
   --weight-bold: 600;
   --weight-heavy: 700;

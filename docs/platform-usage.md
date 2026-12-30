@@ -251,7 +251,9 @@ val offset by animateDpAsState(if (on) travel else 0.dp, CosmosTokens.springSnap
 
 ## Brands
 
-The default brand needs no setup. To switch a part of the product to myBiz, set the brand at its root. Only the 245 brandable tokens move. Goibibo is `data-brand="goibibo"`, `.goibibo` and `CosmosBrand.Goibibo`. Everything else stays where it is.
+The default brand needs no setup. To switch a part of the product to myBiz, set the brand at its root. Only the 278 brandable tokens move. Goibibo is `data-brand="goibibo"`, `.goibibo` and `CosmosBrand.Goibibo`. Everything else stays where it is.
+
+For a secondary brand fill, use `var(--color-control-brand-secondary)` on web, `brand.colorControlBrandSecondary` on iOS or `LocalCosmosBrand.current.colorControlBrandSecondary` on Android. Pair it with `text-on-brand-secondary` and `icon-on-brand-secondary`. The fill currently matches the primary in all three brands and can change independently.
 
 ```html
 <!-- Web: everything inside switches, including nested components. -->
@@ -285,6 +287,8 @@ Box(Modifier.background(LocalCosmosBrand.current.colorControlBrand))
 ```
 
 **Android migration.** Token reads such as `LocalCosmosBrand.current.colorControlBrand` and built-in instances such as `CosmosBrand.MyBiz` stay the same. The former flat data class exceeded the JVM method argument limit. If you construct, destructure or copy a custom brand, recompile against the grouped constructor. Pass each group as a named argument and prefer named properties to positional destructuring. For example, to override one colour, copy the colour group first.
+
+The secondary palette adds 33 parameters to `CosmosBrand.ColorTokens`. If you construct that group directly, supply the secondary colours as well. Copying a built-in colour group preserves its secondary values when you change a primary colour.
 
 ```kotlin
 val base = CosmosBrand.MyBiz
