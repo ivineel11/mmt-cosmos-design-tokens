@@ -37,9 +37,13 @@ test("Every component has working variants, guidance and matching token values",
   await expect(page.locator(".cg-list a")).toHaveCount(components.length);
   for (const slug of components) {
     await show(page, slug);
+    if (slug === "button")
+      await page.getByRole("tab", { name: "Guidelines" }).click();
     await expect(
       page.getByRole("heading", { name: "Usage guidelines" }),
     ).toBeVisible();
+    if (slug === "button")
+      await page.getByRole("tab", { name: "Tokens", exact: true }).click();
     const prefix =
       slug === "chip-vertical"
         ? "chip.vertical-"
@@ -51,6 +55,8 @@ test("Every component has working variants, guidance and matching token values",
         prefix,
       ),
     ).toBeTruthy();
+    if (slug === "button")
+      await page.getByRole("tab", { name: "Overview" }).click();
     const choices = page.locator(".cg-variant-copy button");
     expect(await choices.count()).toBeGreaterThan(1);
     await expect(page.locator(".bi-sample[inert]")).toHaveCount(

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { ExternalLink } from "lucide-react";
-import { directory, type ComponentName } from "./directory";
+import { FigmaLink } from "./FigmaLink";
+import type { ComponentName } from "./directory";
 import type { Settings } from "./examples";
 
 type Guide = {
@@ -353,35 +353,6 @@ const guides: Record<string, Guide> = {
     ],
   },
 
-  button: {
-    node: "58-202",
-    rows: [
-      [
-        "Choose a size",
-        "Use medium (40 px) in forms and large (48 px) for a mobile checkout. Keep small (32 px) for dense rows and allow extra space for touch.",
-      ],
-      [
-        "Make the choice clear",
-        "Pair one primary action with a secondary alternative. In a cancellation dialog, put “Keep booking” before “Cancel booking” and give the latter destructive intent.",
-      ],
-      [
-        "Keep the label visible",
-        "Use a short, single-line label. Put a search icon before “Search flights” or an arrow after “Continue”. A spinner appears before both the icon and label.",
-      ],
-      [
-        "Choose the surface",
-        "Use inverse on dark banners and photos with a dark overlay. Check the focus ring against the surrounding background.",
-      ],
-      [
-        "When to use another control",
-        <>
-          Use a link for navigation, a <a href="#switch">Switch</a> for an
-          immediate setting and a <a href="#chip">Chip</a> for a filter. Group
-          related commands in a <a href="#menu">Menu</a>.
-        </>,
-      ],
-    ],
-  },
   checkbox: {
     node: "3250-290",
     rows: [
@@ -564,7 +535,7 @@ const guides: Record<string, Guide> = {
       ],
     ],
   },
-} satisfies Record<ComponentName, Guide>;
+} satisfies Record<Exclude<ComponentName, "button">, Guide>;
 
 export function UsageGuide({
   topic,
@@ -584,16 +555,10 @@ export function UsageGuide({
           </div>
         ))}
       </dl>
-      <a
-        className="bi-figma"
-        href={
-          "https://www.figma.com/design/byPBTSedTYOO0AYwmIlncH/Cosmos?node-id=" +
-          (typeof node === "function" ? node(values) : node)
-        }
-      >
-        Open {directory[topic].title} in Figma{" "}
-        <ExternalLink size={15} aria-hidden />
-      </a>
+      <FigmaLink
+        topic={topic}
+        node={typeof node === "function" ? node(values) : node}
+      />
     </>
   );
 }

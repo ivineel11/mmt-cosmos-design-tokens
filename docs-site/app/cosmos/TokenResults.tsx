@@ -2,7 +2,7 @@ import { memo, useMemo, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import type { BrandData, FlatToken } from "@/lib/types";
 import { componentRole, componentRoles } from "./componentRoles";
-import { TokenTabs } from "./TokenTabs";
+import { GuideTabs } from "./GuideTabs";
 import { useTokenToolbar } from "./TokenGroup";
 import { all } from "./catalog";
 import { directory } from "./directory";
@@ -192,7 +192,7 @@ export default memo(function TokenResults({
         ref={toolbar}
       >
         <div className="overflow-x-auto">
-          <TokenTabs
+          <GuideTabs
             label="Component token role"
             prefix="role"
             className="cg-token-role-tabs relative flex w-max gap-site-lg pe-site-md"

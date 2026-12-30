@@ -1,6 +1,6 @@
 import { memo, useState, type ReactNode } from "react";
 import { TokenGroup, useTokenToolbar } from "./TokenGroup";
-import { TokenTabs } from "./TokenTabs";
+import { GuideTabs } from "./GuideTabs";
 import type { BrandData, FlatToken, Platform } from "@/lib/types";
 import { palettes, expressive } from "@/data/cosmos/colourGroups.json";
 import { ColourTokenRow, colourTokens } from "./ColourGuide";
@@ -109,7 +109,7 @@ export function ColourTokens({
         className="cg-tier-bar sticky top-(--cg-header) z-1 bg-site-canvas border-be border-be-site-border"
         ref={toolbar}
       >
-        <TokenTabs
+        <GuideTabs
           prefix="tier"
           label="Colour token tier"
           className="cg-tier-tabs flex items-center gap-site-sm flex-wrap gap-y-site-2xs gap-x-site-xl border-be border-be-site-border"

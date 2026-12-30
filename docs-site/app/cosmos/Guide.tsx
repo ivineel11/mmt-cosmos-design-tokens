@@ -34,6 +34,7 @@ import { matches } from "./matchToken";
 import { Cover, FoundationHero, introductions, tokenHeading } from "./Cover";
 import { Intro } from "./Introduction";
 import { SymbolMark } from "./Specimens";
+import { FigmaLink } from "./FigmaLink";
 import { TabLine } from "./TabLine";
 import {
   DirectoryHeading,
@@ -237,8 +238,16 @@ export default function Guide({
   const [slug, config = ""] = hash.split("?");
   const focused = slug.startsWith("token/") ? slug.slice(6) : "";
   const exploring = hasOverview && (slug === explorer || !!focused);
-  // Keep the list mounted while the inspector follows token references.
-  const articleKey = exploring ? explorer : slug === "Components" ? slug : hash;
+  // Keep the playground mounted across tabs, but reload a new shared setup.
+  const buttonConfig = slug === "button" ? new URLSearchParams(config) : null;
+  buttonConfig?.delete("tab");
+  const articleKey = exploring
+    ? explorer
+    : slug === "Components"
+      ? slug
+      : buttonConfig
+        ? "button?" + buttonConfig
+        : hash;
   const [indexLink, setIndexLink] = useState("#Components");
   const visitedDirectory = useRef(false);
   const [mode, setMode] = useState<string>();
@@ -464,15 +473,18 @@ export default function Guide({
     ) : (
       <div className={titleClass}>
         {directory[current] && (
-          <a
-            className="cg-back mb-site-xs inline-flex min-h-11 items-center gap-site-2xs text-site-secondary"
-            href={indexLink}
-          >
-            <ChevronLeft size={16} aria-hidden /> All components
-          </a>
+          <div className="mb-site-xs flex items-center justify-between gap-site-xs">
+            <a
+              className="cg-back inline-flex min-h-11 items-center gap-site-2xs text-site-secondary"
+              href={indexLink}
+            >
+              <ChevronLeft size={16} aria-hidden /> All components
+            </a>
+            {current === "button" && <FigmaLink topic="button" node="58-202" />}
+          </div>
         )}
         {heading}
-        {directory[current] && (
+        {directory[current] && current !== "button" && (
           <div className="cg-jump" role="group" aria-label="On this page">
             {["Playground", "Variants", "Usage", "Tokens"].map((label) => (
               <button

@@ -462,20 +462,20 @@
 }
 /* Match the native interaction rules on the shared Button without adding
    fake state props to the component or the generated snippet. */
-[data-components="button"] .bi-stage [data-state="hover"] button:enabled:not(:active) {
+[data-components="button"] :is(.bi-stage, .bi-scene) [data-state="hover"] button:enabled:not(:active) {
   --_state-opacity: var(--opacity-state-layer-hover);
 }
-[data-components="button"] .bi-stage [data-state="pressed"] button:enabled {
+[data-components="button"] :is(.bi-stage, .bi-scene) [data-state="pressed"] button:enabled {
   --_state-opacity: var(--button-state-layer-opacity-pressed);
 }
-[data-components="button"] .bi-stage [data-state="focus"] button:enabled {
+[data-components="button"] :is(.bi-stage, .bi-scene) [data-state="focus"] button:enabled {
   outline: var(--button-focus-ring-width) solid var(--button-focus-ring);
   outline-offset: var(--button-focus-ring-offset);
 }
 [data-components="button"] .bi-stage [data-state="focus"] button[data-intent="destructive"] {
   outline-color: var(--button-focus-ring-destructive);
 }
-[data-components="button"] .bi-stage [data-state="focus"] button[data-surface="inverse"] {
+[data-components="button"] :is(.bi-stage, .bi-scene) [data-state="focus"] button[data-surface="inverse"] {
   outline-color: var(--button-focus-ring-inverse);
 }
 [data-components="button"] .bi-stage
@@ -664,6 +664,14 @@
 }
 .cg-notes .bi-figma {
   @apply inline-flex text-site-accent min-h-11;
+}
+.cg-title .bi-figma {
+  @apply shrink-0 min-h-11 text-site-md font-medium text-site-accent hover:underline underline-offset-4;
+}
+@media (max-width: 24rem) {
+  .cg-title .bi-figma span span {
+    @apply sr-only;
+  }
 }
 @container (min-width: 32.01rem) and (max-width: 44rem) {
   [data-components="menu"] .cg-variants[data-inspector]:has(> :nth-child(3)) {

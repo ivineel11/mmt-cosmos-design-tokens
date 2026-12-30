@@ -1,6 +1,6 @@
 import { TabLine } from "./TabLine";
 
-export function TokenTabs({
+export function GuideTabs({
   label,
   prefix,
   className,
@@ -11,7 +11,7 @@ export function TokenTabs({
   label: string;
   prefix: string;
   className: string;
-  results: { name: string; count: number }[];
+  results: { name: string; count?: number }[];
   active: number;
   setActive: (index: number) => void;
 }) {
@@ -42,10 +42,14 @@ export function TokenTabs({
           }}
         >
           {name}
-          <span className="cg-token-count text-site-secondary font-site-mono text-site-sm font-normal leading-[1.5] tabular-nums">
-            {count}
-            <span className="sr-only"> {count === 1 ? "token" : "tokens"}</span>
-          </span>
+          {count !== undefined && (
+            <span className="cg-token-count text-site-secondary font-site-mono text-site-sm font-normal leading-[1.5] tabular-nums">
+              {count}
+              <span className="sr-only">
+                {count === 1 ? " token" : " tokens"}
+              </span>
+            </span>
+          )}
         </button>
       ))}
       <TabLine value={active} />
