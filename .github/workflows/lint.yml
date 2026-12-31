@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   lint:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
 
@@ -26,13 +26,11 @@ jobs:
       - name: Install and check all three projects
         run: |
           # Each lockfile has its own node_modules. Check every exit status.
-          npm ci --prefix docs-site &
+          npm ci --prefix docs-site --prefer-offline &
           site=$!
-          npm ci --prefix storybook &
-          stories=$!
-          npm ci
+          npm ci --prefer-offline
+          npm ci --prefix storybook --prefer-offline
           wait "$site"
-          wait "$stories"
           npm run doctor
 
       - name: Run strict lint, fixture tests and offline Code Connect checks
@@ -40,5 +38,4 @@ jobs:
         run: |
           node_modules/.bin/concurrently --raw --success all \
             "npm run lint -- --max-warnings 0 --fail-on-skip" \
-            "npm run test:lint:fixtures" \
-            "npm run check:connect"
+            "npm run test:lint:fixtures && npm run check:connect"
