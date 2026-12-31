@@ -1,9 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openStory, serveRubik } from "./openStory";
+import { openStory } from "./openStory";
 
 for (const [component, story] of [["snackbar", "queue"], ["menu", "comfortable"], ["tooltip", "examples"]]) {
   test(`${component} Docs follows the Brand toolbar when a separate preview loads`, async ({ page }) => {
-    await serveRubik(page);
     await page.goto(`/?path=/docs/components-${component}--docs&globals=brand:goibibo`);
     const docs = page.frameLocator("#storybook-preview-iframe");
     const embed = docs.locator(`#iframe--components-${component}--${story}`);
@@ -105,6 +104,7 @@ for (const brand of ["mmt", "mybiz"]) {
 }
 
 test("Goibibo fares use Rubik for the rupee sign and digits offline", async ({ page }) => {
+  await page.route("https://**", route => route.abort());
   const root = await openStory(page, "slider--budget", "goibibo");
   await expect(root.getByText("₹63,000", { exact: true })).toBeVisible();
   const fonts = await paintedFonts(page, '#storybook-root [class*="_value_"]');
