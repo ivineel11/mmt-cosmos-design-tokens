@@ -22,6 +22,11 @@ const config: StorybookConfig = {
   // (dist/web and docs-site/data).
   viteFinal: (vite) => ({
     ...vite,
+    build: {
+      ...vite.build,
+      // PhoneInput uses 4:3 flags. Keep the unused square set out of the shared form CSS.
+      assetsInlineLimit: (file) => file.includes("/flag-icons/flags/1x1/") ? false : undefined,
+    },
     server: { ...vite.server, fs: { ...vite.server?.fs, allow: [repoRoot] } },
   }),
 };
