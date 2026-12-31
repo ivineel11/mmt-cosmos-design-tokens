@@ -50,7 +50,11 @@ jobs:
           npm run build-storybook &
           build=$!
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
-            npx playwright install --with-deps --only-shell chromium
+            npx playwright install --only-shell chromium
+            # Stories ship their own fonts. Only provision missing browser libraries.
+            if ! node -e 'require("@playwright/test").chromium.launch().then(b => b.close())'; then
+              npx playwright install-deps chromium
+            fi
           fi
           wait "$build"
 
