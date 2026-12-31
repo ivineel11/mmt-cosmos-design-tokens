@@ -3,7 +3,7 @@
  * (run by `npm run tokens` before every dev and build), so Storybook and the docs site
  * read the same resolved values, alias chains, contrast ratios and platform names.
  */
-import { useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import raw from "../../../docs-site/data/tokens.json";
 import type { BrandData, FlatToken, Platform, TokenData } from "../../../docs-site/lib/types";
 
@@ -28,18 +28,23 @@ export function useBrand(): BrandData {
 }
 
 /** A token with the value and alias it has in `brand`. */
-export const inBrand = (token: FlatToken, brand: BrandData): FlatToken => {
+const inBrand = (token: FlatToken, brand: BrandData): FlatToken => {
   const override = brand.tokens[`${token.set}:${token.path}`];
   return override ? { ...token, ...override } : token;
 };
+
+export function useBrandTokens(tokens: FlatToken[]) {
+  const brand = useBrand();
+  return useMemo(() => tokens.map((token) => inBrand(token, brand)), [tokens, brand]);
+}
 
 /** Tokens in one set whose path starts with `prefix` (a group such as `space` or `color.text-`). */
 export const select = (set: TokenSet, prefix: string): FlatToken[] =>
   data.all.filter((token) => token.set === set && token.path.startsWith(prefix));
 
 /** Top-level groups of a set, in source order: `color`, `space`, `button` … */
-export const groupsOf = (set: TokenSet): string[] => [
-  ...new Set(data.all.filter((token) => token.set === set).map((token) => token.path.split(".")[0])),
+export const groupsOf = (tokens: FlatToken[]): string[] => [
+  ...new Set(tokens.map((token) => token.path.split(".")[0])),
 ];
 
 export const cssVar = (token: { names: { css: string } }) => `var(${token.names.css})`;

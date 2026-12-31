@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState, type CSSProperties, type ReactNode, type Ref } from "react";
 import { createPortal } from "react-dom";
-import { aliasLabel, cssVar, data, formatValue, groupsOf, inBrand, select, useBrand, type FlatToken, type Platform, type TokenSet } from "./data";
+import { aliasLabel, cssVar, data, formatValue, groupsOf, select, useBrand, useBrandTokens, type FlatToken, type Platform, type TokenSet } from "./data";
 import { Icon } from "../components/Icon/Icon";
 import { SegmentedControl } from "../components/SegmentedControl/SegmentedControl";
 import { Badge } from "../components/Badge/Badge";
@@ -114,6 +114,7 @@ type TableProps = {
 
 /** Name, alias, value and description for a fixed list of tokens. */
 export function TokenRows({ tokens, preview, initialPlatform = "css" }: TableProps) {
+  const resolved = useBrandTokens(tokens);
   const [platform, setPlatform] = useState<Platform>(initialPlatform);
   const [block, slot] = useHeadingSlot();
   return (
@@ -122,13 +123,12 @@ export function TokenRows({ tokens, preview, initialPlatform = "css" }: TablePro
       <div className={slot ? "doc-toolbar doc-toolbar-fallback" : "doc-toolbar"}>
         <PlatformSwitch value={platform} onChange={setPlatform} fallback={Boolean(slot)} />
       </div>
-      <Rows tokens={tokens} preview={preview} platform={platform} />
+      <Rows tokens={resolved} preview={preview} platform={platform} />
     </Doc>
   );
 }
 
 function Rows({ tokens, preview, platform }: { tokens: FlatToken[]; preview?: TableProps["preview"]; platform: Platform }) {
-  const brand = useBrand();
   return (
     <table className="doc-table">
       <thead>
@@ -140,7 +140,7 @@ function Rows({ tokens, preview, platform }: { tokens: FlatToken[]; preview?: Ta
         </tr>
       </thead>
       <tbody>
-        {tokens.map((token) => inBrand(token, brand)).map((token) => (
+        {tokens.map((token) => (
           <tr key={`${token.set}:${token.path}`}>
             <td>
               <TokenName token={token} platform={platform} />
@@ -160,17 +160,17 @@ function Rows({ tokens, preview, platform }: { tokens: FlatToken[]; preview?: Ta
 
 /** Searchable, filterable table of every token in a set. */
 export function TokenTable({ set }: { set: TokenSet }) {
-  const groups = useMemo(() => groupsOf(set), [set]);
+  const setTokens = useMemo(() => data.all.filter((token) => token.set === set), [set]);
+  const groups = useMemo(() => groupsOf(setTokens), [setTokens]);
+  const resolved = useBrandTokens(setTokens);
   const [group, setGroup] = useState("all");
   const [query, setQuery] = useState("");
   const [platform, setPlatform] = useState<Platform>("css");
-  const brand = useBrand();
 
   const tokens = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return data.all.map((token) => inBrand(token, brand)).filter(
+    return resolved.filter(
       (token) =>
-        token.set === set &&
         (group === "all" || token.path.split(".")[0] === group) &&
         (!needle ||
           token.path.toLowerCase().includes(needle) ||
@@ -179,7 +179,7 @@ export function TokenTable({ set }: { set: TokenSet }) {
           (token.reference ?? "").toLowerCase().includes(needle) ||
           (token.description ?? "").toLowerCase().includes(needle)),
     );
-  }, [set, group, query, brand]);
+  }, [resolved, group, query]);
   const [block, slot] = useHeadingSlot();
 
   return (
@@ -202,7 +202,7 @@ export function TokenTable({ set }: { set: TokenSet }) {
       </div>
       <Rows tokens={tokens} platform={platform} />
       <p className="doc-count doc-small doc-muted">
-        {tokens.length} of {data.all.filter((token) => token.set === set).length} tokens
+        {tokens.length} of {setTokens.length} tokens
       </p>
     </Doc>
   );
