@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "installCommand": "npm ci --prefix ../storybook && npm ci",
+  "installCommand": "npm ci --omit=dev --prefix ../storybook && npm ci",
   "redirects": [
     { "source": "/", "destination": "/cosmos", "permanent": false }
   ]
