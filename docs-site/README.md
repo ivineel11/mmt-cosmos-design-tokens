@@ -214,4 +214,4 @@ After replacing a Lato source, run `uv run --with 'fonttools[woff]==4.65.0' docs
 
 ## Shared with Storybook
 
-`../storybook` runs this generator too and reads `data/tokens.json`. Besides the sections above, the data holds `all`: every token in all three sets, flat, with its description, resolved value, alias and platform names. Keep that field when changing the generator.
+Storybook and the site share [the token catalog](app/cosmos/catalog.ts). Its imports use relative paths so both bundlers can resolve them. The generator also writes `data/cosmos/storybook.json` for the palette and typography specimens. Keep `all` in `data/tokens.json` so the [catalog tests](unit/explorer.test.mjs) can check every token and platform snippet against the full reference.
