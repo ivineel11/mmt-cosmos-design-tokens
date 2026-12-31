@@ -430,8 +430,8 @@ if (CHECK) process.exit();
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, "tokens.json"), `${JSON.stringify(data, null, 2)}\n`);
 
-// The covers only show swatches and measurements. Keep the full Storybook
-// contract above, and let each guide load its own slice of the reference.
+// The covers only show swatches and measurements. Each guide loads its own
+// slice of the full reference above.
 const guideDir = join(outDir, "cosmos");
 mkdirSync(guideDir, { recursive: true });
 function writeGuide(name, value) {
@@ -446,6 +446,24 @@ writeGuide("cover", {
     .map(({ path, key, value }) => ({ path, key, value })),
 });
 writeGuide("brands", data.brands);
+
+// Storybook shares the flat catalog, brand overrides and role groups. Its
+// palette and type specimens only need CSS names and display values.
+writeGuide("storybook", {
+  palettes: palettes.map(({ name, steps }) => ({
+    name,
+    steps: steps.map(({ path, key, value, names }) => ({ path, key, value, names: { css: names.css } })),
+  })),
+  typography: typography.map(({ sizes, ...group }) => ({
+    ...group,
+    sizes: sizes.map(({ variants, ...size }) => ({
+      ...size,
+      variants: variants.map(({ path, weightKey, names, value }) => ({
+        path, weightKey, names: { css: names.css }, value: { fontWeight: value.fontWeight },
+      })),
+    })),
+  })),
+});
 
 // Preserve source order when search or the explorer combines the slices.
 const byKind = { colours: [], typography: [], other: [] };

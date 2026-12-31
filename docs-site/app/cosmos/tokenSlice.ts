@@ -1,4 +1,4 @@
-import type { FlatToken, PlatformStrings } from "@/lib/types";
+import type { FlatToken, PlatformStrings } from "../../lib/types";
 
 type RecordInSlice = Omit<FlatToken, "names" | "copy" | "set"> & {
   order: number;

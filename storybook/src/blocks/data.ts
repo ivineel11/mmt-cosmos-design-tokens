@@ -4,12 +4,20 @@
  * read the same resolved values, alias chains, contrast ratios and platform names.
  */
 import { useMemo, useSyncExternalStore } from "react";
-import raw from "../../../docs-site/data/tokens.json";
-import type { BrandData, FlatToken, Platform, TokenData } from "../../../docs-site/lib/types";
+import { all } from "../../../docs-site/app/cosmos/catalog";
+import brands from "../../../docs-site/data/cosmos/brands.json";
+import { roles } from "../../../docs-site/data/cosmos/colourGroups.json";
+import { palettes, typography } from "../../../docs-site/data/cosmos/storybook.json";
+import type { BrandData, FlatToken, Platform } from "../../../docs-site/lib/types";
 
 export type { BrandData, FlatToken, Platform };
 
-export const data = raw as unknown as TokenData;
+export const data = {
+  all,
+  brands: brands as BrandData[],
+  primitives: { palettes },
+  semantic: { colorGroups: roles, typography },
+};
 
 export type TokenSet = FlatToken["set"];
 
