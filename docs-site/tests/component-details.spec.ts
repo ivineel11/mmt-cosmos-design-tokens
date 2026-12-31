@@ -13,7 +13,10 @@ test("The role underline fits the active tab after visiting the Tokens guide", a
   await page.goto("/cosmos#Tokens");
   await expect(page.locator(".cg-token-roles dd").first()).toBeVisible();
   await page.goto("/cosmos#checkbox");
-  await page.getByRole("tab", { name: "Tokens", exact: true }).click();
+  const tokens = page.getByRole("tab", { name: "Tokens", exact: true });
+  await expect(tokens).toBeVisible();
+  await expect(page.locator(".cg-component-tokens")).toHaveCount(0);
+  await tokens.click();
   const tabs = page.getByRole("tablist", { name: "Component token role" });
   const line = tabs.locator(".cg-tab-line");
   const selected = tabs.getByRole("tab", { selected: true });
@@ -85,6 +88,10 @@ test("Component role tabs cover the whole family once and preserve platform and 
     "chipBgSelectedDefault",
   );
   await choose(page, "Chip brand", "Goibibo");
+  await page.getByRole("tab", { name: "Overview" }).click();
+  await page.getByRole("tab", { name: "Tokens", exact: true }).click();
+  await expect(search).toHaveValue("chip.bg-selected-default");
+  await expect(page.locator("details[open] article")).toBeVisible();
   await expect(page.locator("article a")).toHaveAttribute(
     "href",
     /brand=goibibo$/,

@@ -501,6 +501,7 @@ test("Button tabs keep the shared setup, keyboard focus and local edits", async 
   await expect(tab("Tokens")).toBeFocused();
   await page.reload();
   await expect(tab("Tokens")).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByLabel("Filter tokens")).toBeVisible();
 });
 
 test("Button examples distinguish the risk of an action from its background", async ({
