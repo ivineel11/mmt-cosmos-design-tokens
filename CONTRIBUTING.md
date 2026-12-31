@@ -49,7 +49,9 @@ For changes to [platform examples](docs/platform-usage.md), run `npm run test:to
 
 ## Linting
 
-CI runs `npm run lint -- --max-warnings 0 --fail-on-skip` and `npm run test:lint`. Use `npm run lint -- --list` for individual rules and `npm run lint -- --only tokens` to focus on one category.
+CI and `npm run check` pair `npm run test:lint:fixtures` with `npm run lint -- --max-warnings 0 --fail-on-skip` so they scan the repository once. Run `npm run test:lint` on its own to test the linter against both the fixtures and the repository.
+
+Use `npm run lint -- --list` for individual rules and `npm run lint -- --only tokens` to focus on one category.
 
 `npm run lint:fix` can update primitive descriptions, token formatting, platform files and ESLint findings. Review the diff. Document any necessary exceptions in [lint.config.mjs](lint.config.mjs) with a specific rule, file or subject and a reason. Stale exceptions fail strict lint.
 

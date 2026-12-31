@@ -7,19 +7,11 @@ import { RuleTester } from "eslint";
 import { INVENTORY, MAPPINGS, renderMappings, updateInventory } from "../../generate-token-docs.mjs";
 import { buildTokenModel } from "../lib/tokens.mjs";
 import cosmos from "../eslint-plugin-cosmos.mjs";
-import { loadConfig } from "../lib/config.mjs";
 import { fixture, lint, ofRule, realTokens, REPO } from "./helpers.mjs";
 
 const DIST = ["dist"];
 // Live count, so adding a Button token does not break the count assertions below.
 const BUTTON_TOKENS = Object.keys(realTokens().component.button).length;
-
-describe("the repository itself", () => {
-  it("passes every rule", async () => {
-    const diagnostics = await lint(REPO, [], { config: await loadConfig(REPO) });
-    assert.deepEqual(diagnostics.map((d) => `${d.rule} ${d.file}:${d.line} ${d.message}`), []);
-  });
-});
 
 describe("strict lint", () => {
   it("fails on a missing type checker only when requested", () => {

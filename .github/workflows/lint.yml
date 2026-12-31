@@ -29,8 +29,8 @@ jobs:
       - name: Validate Code Connect templates offline
         run: npm run check:connect
 
-      - name: Test the linter
-        run: npm run test:lint
+      - name: Test the linter against fixtures
+        run: npm run test:lint:fixtures
 
       # Findings appear as annotations on the PR diff (GitHub output format is automatic).
       - name: Lint tokens, generated output, docs and code
