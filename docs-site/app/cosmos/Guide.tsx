@@ -34,7 +34,6 @@ import { matches } from "./matchToken";
 import { Cover, FoundationHero, introductions, tokenHeading } from "./Cover";
 import { Intro } from "./Introduction";
 import { SymbolMark } from "./Specimens";
-import { FigmaLink } from "./FigmaLink";
 import { TabLine } from "./TabLine";
 import {
   DirectoryHeading,
@@ -239,14 +238,14 @@ export default function Guide({
   const focused = slug.startsWith("token/") ? slug.slice(6) : "";
   const exploring = hasOverview && (slug === explorer || !!focused);
   // Keep the playground mounted across tabs, but reload a new shared setup.
-  const buttonConfig = slug === "button" ? new URLSearchParams(config) : null;
-  buttonConfig?.delete("tab");
+  const componentConfig = directory[slug] ? new URLSearchParams(config) : null;
+  componentConfig?.delete("tab");
   const articleKey = exploring
     ? explorer
     : slug === "Components"
       ? slug
-      : buttonConfig
-        ? "button?" + buttonConfig
+      : componentConfig
+        ? slug + "?" + componentConfig
         : hash;
   const [indexLink, setIndexLink] = useState("#Components");
   const visitedDirectory = useRef(false);
@@ -467,7 +466,7 @@ export default function Guide({
       </p>
     </>
   );
-  const pageHeading =
+  const pageHeading = (figma?: ReactNode) =>
     current === "Components" ? (
       <DirectoryHeading />
     ) : (
@@ -480,31 +479,14 @@ export default function Guide({
             >
               <ChevronLeft size={16} aria-hidden /> All components
             </a>
-            {current === "button" && <FigmaLink topic="button" node="58-202" />}
+            {figma}
           </div>
         )}
         {heading}
-        {directory[current] && current !== "button" && (
-          <div className="cg-jump" role="group" aria-label="On this page">
-            {["Playground", "Variants", "Usage", "Tokens"].map((label) => (
-              <button
-                key={label}
-                onClick={() => {
-                  const section = document.getElementById("cg-" + label);
-                  section?.focus({ preventScroll: true });
-                  section?.scrollIntoView({
-                    block: "start",
-                    behavior: "instant",
-                  });
-                }}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        )}
       </div>
     );
+  const dataClass =
+    "cg-data @container border-b border-b-site-border px-12 py-8 site-mobile:p-site-xl";
   const article = (
     <main
       ref={attachArticle}
@@ -522,7 +504,7 @@ export default function Guide({
       {intro && <Intro />}
       {typography && (typographyCover ?? <FoundationHero topic="Typography" />)}
       {tokens && tokensCover}
-      {(!cover || componentPage) && pageHeading}
+      {(!cover || current === "Components") && pageHeading()}
       {colours ? (
         <ColourChapter
           brand={colourBrand}
@@ -542,19 +524,23 @@ export default function Guide({
           visitedRef={visitedDirectory}
           onVisit={setIndexLink}
         />
+      ) : directory[current] ? (
+        <Playground
+          topic={current as ComponentName}
+          config={config}
+          heading={pageHeading}
+          dataClass={dataClass}
+          {...platformProps}
+        />
       ) : (
         !intro && (
-          <div className="cg-data @container border-b border-b-site-border px-12 py-8 site-mobile:p-site-xl">
-            {directory[current] ? (
-              <Playground topic={current} config={config} {...platformProps} />
-            ) : (
-              <TokenResults
-                topic={current}
-                focused={focused}
-                prefixes={foundations[current]?.[1]}
-                {...platformProps}
-              />
-            )}
+          <div className={dataClass}>
+            <TokenResults
+              topic={current}
+              focused={focused}
+              prefixes={foundations[current]?.[1]}
+              {...platformProps}
+            />
           </div>
         )
       )}
@@ -788,7 +774,7 @@ export default function Guide({
                       }
                     />
                   ) : (
-                    pageHeading
+                    pageHeading()
                   )}
                   <LoadingChapter
                     title={title(current)}

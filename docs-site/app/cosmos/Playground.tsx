@@ -1,12 +1,15 @@
-import { directory } from "./directory";
-import { useRef, useState } from "react";
+import { directory, type ComponentName } from "./directory";
+import { useRef, useState, type ReactNode } from "react";
 import { useCopyNotice } from "@/lib/useCopyFeedback";
 import { Check, Link2, RotateCcw } from "lucide-react";
 import { examples, type Settings } from "./examples";
 import { InspectorProperties, InspectorStage } from "./Inspector";
 import { VariantSample } from "./VariantSample";
-import { ButtonGuide } from "./ButtonGuide";
-import { UsageGuide } from "./UsageGuide";
+import { ButtonGuidelines, ButtonAccessibility } from "./ButtonGuide";
+import { ComponentGuide } from "./ComponentGuide";
+import { FigmaLink } from "./FigmaLink";
+import { guides } from "./UsageGuide";
+import { Accessibility } from "./Accessibility";
 import { initial, update } from "./playgroundState";
 import { sampleCopy } from "./playgroundSettings";
 import { brands } from "./FoundationControls";
@@ -19,9 +22,13 @@ const display = (s: string) => s[0].toUpperCase() + s.slice(1);
 export function Playground({
   topic,
   config,
+  heading,
+  dataClass,
   ...platformProps
 }: PlatformProps & {
-  topic: string;
+  topic: ComponentName;
+  heading: (figma: ReactNode) => ReactNode;
+  dataClass: string;
   config: string;
 }) {
   const example = examples[topic];
@@ -202,77 +209,70 @@ export function Playground({
       </section>
     </>
   );
-  const tokens = (
-    <TokenResults
-      topic={topic}
-      focused=""
-      componentBrand={brand}
-      {...platformProps}
-    />
-  );
-
-  if (topic === "button") {
-    return (
-      <ButtonGuide
-        config={config}
-        brand={brand}
-        onBrand={changeBrand}
-        overview={overview}
-        tokens={tokens}
-        usage={example.usage}
-        interaction={example.interaction}
-      />
-    );
-  }
-
+  const guide = topic === "button" ? null : guides[topic];
   return (
     <>
-      {overview}
-      <section className="cg-notes mt-site-section mb-site-md">
-        <h2
-          className="font-semibold text-site-3xl leading-[1.5] tracking-normal"
-          id="cg-Usage"
-          tabIndex={-1}
-        >
-          Usage guidelines
-        </h2>
-        <p>{example.usage}</p>
-        <p>{example.interaction}</p>
-        <UsageGuide topic={topic} values={values} />
-        {example.experimental && (
-          <p className="cg-experimental">{example.experimental}</p>
-        )}
-      </section>
-      <section className="cg-notes mt-site-section mb-site-md">
-        <h2
-          className="font-semibold text-site-3xl leading-[1.5] tracking-normal"
-          id="cg-Tokens"
-          tabIndex={-1}
-        >
-          Tokens
-        </h2>
-        {family && (
-          <p>
-            {family === "chip"
-              ? "Vertical sizing and spacing"
-              : "Country picker values"}{" "}
-            appear first, followed by the shared{" "}
-            <a
-              href={
-                "#" + family + (brand === brands[0] ? "" : "?brand=" + brand.id)
-              }
-            >
-              {directory[family].title}
-            </a>{" "}
-            tokens.
-          </p>
-        )}
-        <p>
-          Showing resolved values for {brand.name}. Change the brand in the
-          playground to compare.
-        </p>
-      </section>
-      {tokens}
+      {heading(<FigmaLink topic={topic} values={values} />)}
+      <div className={dataClass}>
+        <ComponentGuide
+          topic={topic}
+          config={config}
+          brand={brand}
+          onBrand={changeBrand}
+          overview={overview}
+          usage={example.usage}
+          interaction={example.interaction}
+          guidelines={
+            guide ? (
+              <>
+                {example.experimental && (
+                  <p className="cg-experimental">{example.experimental}</p>
+                )}
+                {guide.guidelines}
+              </>
+            ) : (
+              <ButtonGuidelines />
+            )
+          }
+          accessibility={
+            guide ? (
+              <Accessibility guide={guide} brand={brand} />
+            ) : (
+              <ButtonAccessibility brand={brand} />
+            )
+          }
+          tokens={
+            <>
+              {family && (
+                <p className="mb-site-xl text-site-lg text-site-secondary">
+                  {family === "chip"
+                    ? "Vertical sizing and spacing"
+                    : "Country picker values"}{" "}
+                  appear first, followed by the shared{" "}
+                  <a
+                    className="underline"
+                    href={
+                      "#" +
+                      family +
+                      "?tab=tokens" +
+                      (brand === brands[0] ? "" : "&brand=" + brand.id)
+                    }
+                  >
+                    {directory[family].title}
+                  </a>{" "}
+                  tokens.
+                </p>
+              )}
+              <TokenResults
+                topic={topic}
+                focused=""
+                componentBrand={brand}
+                {...platformProps}
+              />
+            </>
+          }
+        />
+      </div>
     </>
   );
 }

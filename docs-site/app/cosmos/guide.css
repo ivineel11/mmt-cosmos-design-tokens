@@ -371,7 +371,7 @@
 .cg-notes a {
   @apply underline underline-offset-[0.2em] text-site-primary;
 }
-.cg-notes .cg-experimental {
+.bi-reading .cg-experimental {
   @apply border-l-2 border-l-site-border pl-site-md text-site-md;
 }
 .cg-variant-copy button::after {

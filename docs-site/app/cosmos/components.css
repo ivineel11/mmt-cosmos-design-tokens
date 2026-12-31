@@ -32,12 +32,6 @@
 .cg-frame[data-components] .cg-data {
   @apply pbs-site-xl pbe-site-section border-bs-0;
 }
-.cg-frame[data-components] .cg-jump {
-  @apply mt-site-sm;
-}
-.cg-frame[data-components] .cg-jump button {
-  @apply min-h-11 text-site-primary;
-}
 .ci-search:focus-within > svg {
   @apply text-site-control-accent;
 }
@@ -236,9 +230,6 @@
     var(--color-indigo-300) 12%,
     var(--color-blue-900)
   );
-}
-.bi-usage > div {
-  @apply grid items-baseline grid-cols-[minmax(0,1fr)_minmax(0,3fr)] gap-site-xl py-site-md border-bs border-bs-site-border text-site-lg leading-[1.5];
 }
 @container (max-width: 66rem) {
   :is(.cg-list[data-grid="true"], .ci-placeholders) {
@@ -592,14 +583,14 @@
   width: min(100%, 19rem);
   min-width: 0;
 }
-.bi-sample .bi-menu {
+:is(.bi-sample, .bi-scene) .bi-menu {
   position: static;
   min-width: min(var(--menu-min-width), 100%);
   max-width: 100%;
   transition: none;
   z-index: auto;
 }
-.bi-sample [data-type="rich"] {
+:is(.bi-sample, .bi-scene) [data-type="rich"] {
   width: min(100%, 16rem);
 }
 :is([data-components="input"], [data-components="phone-input"], [data-components="snackbar"], [data-components="menu"], [data-components="list"], [data-components="tab"], [data-components="segmented-control"], [data-components="slider"], [data-components="tooltip"]) .bi-sample {
@@ -662,9 +653,6 @@
   @apply border-site-accent;
   box-shadow: inset 0 0 0 var(--cg-hair) var(--cg-accent);
 }
-.cg-notes .bi-figma {
-  @apply inline-flex text-site-accent min-h-11;
-}
 .cg-title .bi-figma {
   @apply shrink-0 min-h-11 text-site-md font-medium text-site-accent hover:underline underline-offset-4;
 }
@@ -703,9 +691,6 @@
   .bi-stage .cg-demo,
   [data-inspector] .cg-fields {
     border-radius: 0 0 0.625rem 0.625rem;
-  }
-  .bi-usage > div {
-    @apply grid-cols-1 gap-1.5;
   }
 }
 @container (max-width: 32rem) {

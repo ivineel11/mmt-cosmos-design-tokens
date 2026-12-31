@@ -24,10 +24,25 @@ import { TooltipBubble } from "../../../storybook/src/components/Tooltip/Tooltip
 
 // Menu normally portals to the document body and moves focus. The inert
 // specimen uses its actual panel and item styles in the card instead.
-function MenuSample({ variant }: { variant: string }) {
+export function MenuSample({
+  variant,
+  shortest = false,
+  both = false,
+}: {
+  variant: string;
+  shortest?: boolean;
+  both?: boolean;
+}) {
   const lines: [string, IconName?, IconName?][] =
     variant === "sort"
-      ? [["Lowest fare", undefined, "check"], ["Shortest flight"]]
+      ? [
+          ["Lowest fare", undefined, shortest ? undefined : "check"],
+          [
+            "Shortest flight",
+            undefined,
+            shortest || both ? "check" : undefined,
+          ],
+        ]
       : variant === "nested"
         ? [
             ["Save trip", "bookmark"],
