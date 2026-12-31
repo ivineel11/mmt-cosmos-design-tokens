@@ -143,17 +143,18 @@ See the [website test overview](../CONTRIBUTING.md#website-tests) for setup and 
 
 Vitest regenerates the token data before running. Playwright starts Next.js at `http://127.0.0.1:3077` and reuses an existing server there locally. Stop any stale server before switching branches. To see the current test inventory, run `npm run tokens` followed by `npm run test:concepts -- --list`.
 
-To reproduce a browser job on Ubuntu 24.04, install Chromium and its system dependencies, then select the shard that failed. Change `1/2` to `2/2` for Browser-2.
+To reproduce a functional browser job on Ubuntu 24.04, select the failed shard. For example, use `2/8` for Browser-2. CI distributes individual tests across eight shards. If Chromium cannot launch, run `npx playwright install-deps chromium`. The visual and accessibility jobs always install system dependencies for consistent fonts.
 
 ```bash
-npx playwright install --with-deps chromium
-CI=true npm run test:concepts -- --workers=2 --grep-invert 'accessibility.spec.ts|visual.spec.ts' --shard=1/2
+npx playwright install --only-shell chromium
+CI=true npm run test:concepts -- --workers=3 --fully-parallel --trace=on-first-retry \
+  --grep-invert 'accessibility.spec.ts|visual.spec.ts' --shard=1/8
 ```
 
 ### Debug a failure
 
 - **Unit** — Read the expected and received values in the job log. Check the source tokens and selected brand before changing an expectation. The generated files in `data/` are overwritten on the next run.
-- **Browser** — CI retries a failed functional test or Axe scan once. Open the trace from `test-results/` or the downloaded GitHub artifact with `npx playwright show-trace path/to/trace.zip`. For a local interactive run, append `--debug` to a focused Playwright command.
+- **Browser** — CI retries a failed functional test or Axe scan once. Functional tests record the retry. Open the trace from `test-results/` or the downloaded GitHub artifact with `npx playwright show-trace path/to/trace.zip`. For a local interactive run, append `--debug` to a focused Playwright command.
 - **Accessibility** — The output lists the Axe rule ID, affected selectors and a suggested fix. Check the rendered element, correct the issue and rerun the audit. Automated scans cover the initial page states. Test keyboard navigation, focus order and screen reader announcements manually for changed interactions.
 - **Visual** — Compare the expected, actual and diff images. The tests wait for fonts to settle, request reduced motion and disable animations during capture. A difference affecting more than 0.1% of pixels fails the comparison. Run `npm run test:concepts -- typefaces.spec.ts` to verify the [rendered typefaces](#website-typefaces) before replacing screenshots.
 

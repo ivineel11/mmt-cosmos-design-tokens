@@ -57,7 +57,7 @@ Use `npm run lint -- --list` for individual rules and `npm run lint -- --only to
 
 ## Website tests
 
-[Cosmos](.github/workflows/cosmos.yml) runs unit tests, two browser jobs, screenshot comparisons and Axe accessibility checks on every PR. Browser failures include traces and screenshot differences in the **cosmos-&lt;job&gt;** artifact for seven days. See the [website test guide](docs-site/README.md#pull-request-checks) for focused commands, debugging and platform baselines.
+[Cosmos](.github/workflows/cosmos.yml) runs unit tests, eight functional browser shards, screenshot comparisons and Axe accessibility checks on every PR. Browser failures include traces and screenshot differences in the **cosmos-&lt;job&gt;** artifact for seven days. See the [website test guide](docs-site/README.md#pull-request-checks) for focused commands, debugging and platform baselines.
 
 ## Component screenshots
 
