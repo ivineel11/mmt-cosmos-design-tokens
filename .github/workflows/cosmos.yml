@@ -45,7 +45,7 @@ jobs:
       - if: matrix.check == 'Unit'
         run: npm run test:unit
       - if: matrix.check != 'Unit'
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps --only-shell chromium
       - if: matrix.check != 'Unit'
         run: npm run test:concepts -- --workers=2 ${{ matrix.args }}
       - uses: actions/upload-artifact@v7
