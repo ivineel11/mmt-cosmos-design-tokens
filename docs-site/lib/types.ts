@@ -94,7 +94,6 @@ export type BrandData = {
 
 export type TokenData = {
   meta: {
-    generatedAt: string;
     source: string;
     stats: { label: string; value: number }[];
   };

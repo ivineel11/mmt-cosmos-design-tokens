@@ -267,7 +267,6 @@ const semanticScale = (group) =>
 
 const data = {
   meta: {
-    generatedAt: new Date().toISOString(),
     source: "tokens/tokens.json",
   },
   primitives: {
