@@ -1,4 +1,5 @@
-import { token } from "./token";
+import examples from "./examples.json";
+import { guideToken as token } from "./guideTokens";
 import { clamp } from "../clamp";
 
 export type Layout = "Structured" | "Organic" | "Spatial";
@@ -7,7 +8,7 @@ export const duration = 6500;
 
 // Endpoints set the editorial order only. Discover the nodes, their values
 // and the exact topology from the same aliases that power the explorer.
-export function scene(...paths: string[]) {
+export function scene(paths: string[]) {
   const leaves = paths.map(token);
   const sources = leaves.map((leaf) => token(leaf.reference!));
   const semantics = [...new Set(sources)];
@@ -40,31 +41,7 @@ export function scene(...paths: string[]) {
   return { nodes, value, branches: semantics.length, ends: leaves.length };
 }
 
-export const scenes = [
-  scene(
-    "button.bg-primary-default",
-    "switch.track-on-default",
-    "checkbox.focus-ring",
-    "tab.focus-ring",
-  ),
-  scene(
-    "button.padding-x-lg",
-    "tab.primary-padding-x",
-    "snackbar.margin-mobile",
-  ),
-  scene(
-    "input.label-error",
-    "radio.description-error",
-    "badge.dot-danger",
-    "badge.bg-strong-danger",
-  ),
-  scene("button.radius-md", "chip.radius-md", "tab.radius"),
-  scene(
-    "badge.dot-success",
-    "badge.bg-strong-success",
-    "snackbar.icon-tinted-success",
-  ),
-];
+export const scenes = examples.scenes.map(scene);
 
 export type Scene = (typeof scenes)[number];
 export type ReelNode = Scene["nodes"][number];

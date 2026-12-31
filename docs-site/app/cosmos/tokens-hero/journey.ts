@@ -1,3 +1,4 @@
+import examples from "./examples.json";
 import { clamp } from "../clamp";
 import { radius, ramp, secondsPerMap } from "./camera";
 import { scene, type Scene, type View } from "./network";
@@ -5,37 +6,7 @@ import { cameraFor, type Position, type Side } from "./flight";
 
 // Leaf order follows the camera, entering via the first and leaving via
 // the last. Both alias levels and their values come from the explorer.
-export const journey = [
-  scene(
-    "checkbox.focus-ring",
-    "tab.focus-ring",
-    "switch.track-on-default",
-    "button.bg-primary-default",
-  ),
-  scene(
-    "button.padding-x-lg",
-    "switch.thumb-size-sm",
-    "tab.primary-padding-x",
-    "tooltip.screen-margin",
-  ),
-  scene(
-    "tooltip.radius",
-    "tab.radius",
-    "button.radius-md",
-    "snackbar.control-radius",
-  ),
-  scene(
-    "snackbar.icon-tinted-success",
-    "badge.bg-strong-success",
-    "badge.dot-success",
-  ),
-  scene(
-    "badge.dot-danger",
-    "badge.bg-strong-danger",
-    "input.label-error",
-    "checkbox.description-error",
-  ),
-];
+export const journey = examples.journey.map(scene);
 
 const near = (i: number) => (i + journey.length) % journey.length;
 const family = (path: string) => path.split(".")[0];

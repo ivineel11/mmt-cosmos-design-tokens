@@ -1,0 +1,28 @@
+{
+  "guide": {
+    "secondary": "color.text-secondary",
+    "button": "button.bg-primary-default",
+    "hover": "color.control-brand-hover",
+    "pressed": "color.control-brand-pressed",
+    "focus": "checkbox.focus-ring",
+    "gap": "space.md",
+    "message": "input.supporting-error",
+    "icon": "input.supporting-icon-error",
+    "outline": "input.border-error-default",
+    "error": "color.text-danger"
+  },
+  "scenes": [
+    ["button.bg-primary-default", "switch.track-on-default", "checkbox.focus-ring", "tab.focus-ring"],
+    ["button.padding-x-lg", "tab.primary-padding-x", "snackbar.margin-mobile"],
+    ["input.label-error", "radio.description-error", "badge.dot-danger", "badge.bg-strong-danger"],
+    ["button.radius-md", "chip.radius-md", "tab.radius"],
+    ["badge.dot-success", "badge.bg-strong-success", "snackbar.icon-tinted-success"]
+  ],
+  "journey": [
+    ["checkbox.focus-ring", "tab.focus-ring", "switch.track-on-default", "button.bg-primary-default"],
+    ["button.padding-x-lg", "switch.thumb-size-sm", "tab.primary-padding-x", "tooltip.screen-margin"],
+    ["tooltip.radius", "tab.radius", "button.radius-md", "snackbar.control-radius"],
+    ["snackbar.icon-tinted-success", "badge.bg-strong-success", "badge.dot-success"],
+    ["badge.dot-danger", "badge.bg-strong-danger", "input.label-error", "checkbox.description-error"]
+  ]
+}
