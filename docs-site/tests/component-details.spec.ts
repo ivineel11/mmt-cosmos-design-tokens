@@ -13,7 +13,7 @@ test("The role underline fits the active tab after visiting the Tokens guide", a
   await page.goto("/cosmos#Tokens");
   await expect(page.locator(".cg-token-roles dd").first()).toBeVisible();
   await page.goto("/cosmos#checkbox");
-  await page.getByRole("button", { name: "Tokens", exact: true }).click();
+  await page.getByRole("tab", { name: "Tokens", exact: true }).click();
   const tabs = page.getByRole("tablist", { name: "Component token role" });
   const line = tabs.locator(".cg-tab-line");
   const selected = tabs.getByRole("tab", { selected: true });
@@ -41,7 +41,7 @@ test("Component role tabs cover the whole family once and preserve platform and 
   await page.setViewportSize({ width: 390, height: 844 });
   for (const topic of topics) {
     await page.goto("/cosmos#" + topic);
-    await page.getByRole("button", { name: "Tokens", exact: true }).click();
+    await page.getByRole("tab", { name: "Tokens", exact: true }).click();
     const tabs = page.getByRole("tablist", { name: "Component token role" });
     const all = tabs.getByRole("tab", { name: /^All / });
     const expected = Object.keys(source.component[topic])
@@ -59,7 +59,7 @@ test("Component role tabs cover the whole family once and preserve platform and 
     await last.press("ArrowRight");
     await expect(all).toBeFocused();
     const paths: string[] = [];
-    const data = page.getByRole("tabpanel");
+    const data = page.getByRole("tabpanel", { name: "Tokens", exact: true });
     for (const tab of (await tabs.getByRole("tab").all()).slice(1)) {
       await page.keyboard.press("ArrowRight");
       await expect(tab).toHaveAttribute("aria-selected", "true");
@@ -130,7 +130,36 @@ for (const [topic, variant, prop] of [
         page.locator('.bi-sample:not([data-brand="mybiz"])'),
       ).toHaveCount(0);
       await expect(page.locator(".bi-spec a")).toHaveCount(2);
-      await expect(page.locator(".bi-usage dt")).toHaveCount(6);
+      const tabs = page.getByRole("tablist", {
+        name: title + " documentation",
+      });
+      await expect(tabs.getByRole("tab")).toHaveText([
+        "Overview",
+        "Guidelines",
+        "Accessibility",
+        "Tokens",
+      ]);
+      await tabs.getByRole("tab", { name: "Overview" }).press("ArrowRight");
+      const guide = page.getByRole("tabpanel", { name: "Guidelines" });
+      await expect(
+        guide.getByRole("heading", { name: "Anatomy and labels" }),
+      ).toBeVisible();
+      await expect(guide.locator("figure .bi-scene[inert]")).toHaveCount(6);
+      await expect(guide.locator('[data-advice="do"]')).not.toHaveCount(0);
+      await expect(guide.getByRole("button")).toHaveCount(0);
+      await expect(guide.locator(".bi-reading")).toHaveAttribute(
+        "data-brand",
+        "mybiz",
+      );
+      await tabs.getByRole("tab", { name: "Guidelines" }).press("ArrowRight");
+      await expect(page).toHaveURL(
+        new RegExp("#" + topic + "\\?tab=accessibility$"),
+      );
+      await expect(
+        page.locator(".bi-contrast > div:last-child > strong"),
+      ).toHaveText(/myBiz · .+ · \d+\.\d{2}:1/);
+      await tabs.getByRole("tab", { name: "Accessibility" }).press("Home");
+      await expect(sample).toHaveAttribute("aria-pressed", "true");
       await expect(page.locator(".bi-figma")).toHaveAttribute(
         "href",
         /figma.com.*node-id=/,

@@ -37,13 +37,11 @@ test("Every component has working variants, guidance and matching token values",
   await expect(page.locator(".cg-list a")).toHaveCount(components.length);
   for (const slug of components) {
     await show(page, slug);
-    if (slug === "button")
-      await page.getByRole("tab", { name: "Guidelines" }).click();
+    await page.getByRole("tab", { name: "Guidelines" }).click();
     await expect(
       page.getByRole("heading", { name: "Usage guidelines" }),
     ).toBeVisible();
-    if (slug === "button")
-      await page.getByRole("tab", { name: "Tokens", exact: true }).click();
+    await page.getByRole("tab", { name: "Tokens", exact: true }).click();
     const prefix =
       slug === "chip-vertical"
         ? "chip.vertical-"
@@ -55,8 +53,7 @@ test("Every component has working variants, guidance and matching token values",
         prefix,
       ),
     ).toBeTruthy();
-    if (slug === "button")
-      await page.getByRole("tab", { name: "Overview" }).click();
+    await page.getByRole("tab", { name: "Overview" }).click();
     const choices = page.locator(".cg-variant-copy button");
     expect(await choices.count()).toBeGreaterThan(1);
     await expect(page.locator(".bi-sample[inert]")).toHaveCount(
@@ -102,6 +99,19 @@ test("All previews fit on a narrow phone, including in dark mode", async ({
         ),
       slug,
     ).toBe(true);
+    for (const name of ["Guidelines", "Accessibility"]) {
+      await page.getByRole("tab", { name, exact: true }).click();
+      const panel = page.getByRole("tabpanel", { name, exact: true });
+      await expect(panel.locator(".bi-scene").first()).toBeVisible();
+      expect(
+        await panel
+          .locator(".bi-reading, .bi-scene")
+          .evaluateAll((items) =>
+            items.every((el) => el.scrollWidth <= el.clientWidth + 1),
+          ),
+        slug + " " + name,
+      ).toBe(true);
+    }
   }
 });
 
@@ -120,7 +130,11 @@ test("Changing the product brand leaves the website theme independent", async ({
   const guideFont = await shell.evaluate(
     (node) => getComputedStyle(node).fontFamily,
   );
+  const tokens = page.getByRole("tab", { name: "Tokens", exact: true });
+  const overview = page.getByRole("tab", { name: "Overview" });
+  await tokens.click();
   await page.getByLabel("Filter tokens").fill("checkbox.bg-selected-default");
+  await overview.click();
 
   for (const [name, hex, rgb, font] of [
     ["MakeMyTrip", "#0088FF", [0, 136, 255], /^Lato/],
@@ -130,7 +144,9 @@ test("Changing the product brand leaves the website theme independent", async ({
     await choose(page, "Checkbox brand", name);
     await expect.poll(() => fillRgba(box, "::after")).toEqual([...rgb, 255]);
     await expect(label).toHaveCSS("font-family", font);
+    await tokens.click();
     await expect(page.locator("summary")).toContainText(hex);
+    await overview.click();
     await expect(picker).toHaveCSS("font-family", guideFont);
     await expect(shell).toHaveCSS("background-color", "rgb(255, 255, 255)");
   }
@@ -328,15 +344,16 @@ test("Jump to shared tokens without losing the chosen chip variant", async ({
     "data-shape",
     "square",
   );
-  await page.getByRole("button", { name: "Tokens", exact: true }).click();
+  await page.getByRole("tab", { name: "Tokens", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "Tokens", exact: true, level: 2 }).last(),
+    page.getByRole("tab", { name: "Tokens", exact: true }),
   ).toBeFocused();
   await page.getByLabel("Filter tokens").fill("chip.padding-x-sm");
   await page.locator("summary").first().click();
   await expect(page.locator("article code")).toContainText(
     "--chip-padding-x-sm",
   );
+  await page.getByRole("tab", { name: "Overview" }).click();
   await expect(page.locator(".cg-demo img")).toHaveAttribute(
     "data-shape",
     "square",

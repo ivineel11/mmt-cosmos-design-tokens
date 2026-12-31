@@ -1,13 +1,13 @@
 @reference "tailwindcss";
 @reference "../site-theme.css";
 
-.cg-frame[data-components="button"] .cg-data {
+.cg-frame[data-components]:not([data-components="Components"]) .cg-data {
   @apply pbs-0;
 }
-.cg-frame[data-components="button"] .cg-title {
+.cg-frame[data-components]:not([data-components="Components"]) .cg-title {
   @apply py-site-md;
 }
-.cg-frame[data-components="button"] .cg-title p {
+.cg-frame[data-components]:not([data-components="Components"]) .cg-title p {
   @apply mbs-site-sm;
 }
 .bi-sections {
@@ -52,7 +52,7 @@
     @media (max-height: 48rem) {
       .bi-panel > .bi-intro[data-tab="guidelines"] {
         @apply mb-site-xl;
-        & + .bi-reading section:first-of-type {
+        & + .bi-reading > section:first-of-type {
           @apply mt-site-xl;
         }
       }
@@ -62,16 +62,16 @@
 .bi-reading {
   --section-space: min(4rem, calc(var(--cg-section-gap) * 0.875));
 }
-.bi-reading section {
+.bi-reading > section {
   @apply mt-(--section-space) pt-(--section-space) border-t border-site-border;
 }
-.bi-reading section:first-of-type {
+.bi-reading > section:first-of-type {
   @apply mt-12 pt-0 border-0;
 }
-.bi-reading h3 {
+.bi-reading h3:not(:where(.bi-scene *)) {
   @apply font-semibold text-site-3xl leading-[1.4] tracking-normal text-balance;
 }
-.bi-reading h4 {
+.bi-reading h4:not(:where(.bi-scene *)) {
   @apply mt-14 text-site-xl leading-[1.4] font-semibold;
 }
 .bi-reading p:not(:where(.bi-scene *)) {
@@ -80,17 +80,17 @@
 .bi-reading :is(h3, h4) + p {
   @apply mt-site-sm;
 }
-.bi-reading h4 + .bi-platforms {
+.bi-reading h4:not(:where(.bi-scene *)) + .bi-platforms {
   @apply mt-site-md;
 }
 .bi-reading a {
   @apply text-site-primary underline underline-offset-[0.2em] hover:text-site-accent;
 }
 .bi-reading figcaption strong,
-.bi-contrast strong {
+.bi-contrast > div:last-child > strong {
   @apply text-site-primary font-semibold;
 }
-.bi-reading section > :last-child {
+.bi-reading > section > :last-child {
   @apply mb-0;
 }
 .bi-pair,
@@ -289,7 +289,7 @@
   .bi-reading {
     --section-space: 2.5rem;
   }
-  .bi-reading h3 {
+  .bi-reading h3:not(:where(.bi-scene *)) {
     @apply text-site-2xl;
   }
   .bi-split,
@@ -329,8 +329,8 @@
   .bi-panel > .bi-intro {
     @apply gap-x-site-sm;
   }
-  .bi-reading section:first-of-type,
-  .bi-reading h4 {
+  .bi-reading > section:first-of-type,
+  .bi-reading h4:not(:where(.bi-scene *)) {
     @apply mt-10;
   }
   .bi-pair,
@@ -391,5 +391,40 @@
   }
   .bi-actions {
     flex-direction: column;
+  }
+}
+
+.bi-product .bi-scene,
+[data-components="segmented-control"] .bi-reading .bi-scene {
+  background: var(--color-canvas);
+  border: 1px solid var(--color-border-secondary);
+  padding-inline: var(--space-md);
+}
+.bi-scene > :is([data-readonly], [data-appearance]) {
+  width: min(100%, 20rem);
+  min-width: 0;
+}
+.bi-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+}
+.bi-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-sm);
+  width: min(100%, 20rem);
+}
+.bi-stack > strong {
+  color: var(--color-text-primary);
+}
+.bi-contrast.bi-product {
+  grid-template-columns: minmax(16rem, 2fr) 3fr;
+}
+@container (max-width: 48rem) {
+  .bi-contrast.bi-product {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

@@ -1,161 +1,9 @@
-import type { ReactNode } from "react";
-import {
-  CircleCheck,
-  CircleX,
-  MousePointer2,
-  MousePointerClick,
-} from "lucide-react";
+import { Example } from "./GuideExample";
+import { MousePointer2, MousePointerClick } from "lucide-react";
 import type { BrandData } from "@/lib/types";
 import { Button } from "../../../storybook/src/components/Button/Button";
 import { Icon } from "../../../storybook/src/components/Icon/Icon";
 import { Input } from "../../../storybook/src/components/Input/Input";
-import { BrandPicker } from "./FoundationControls";
-import { GuideTabs } from "./GuideTabs";
-import "./button-guide.css";
-
-type ButtonGuideProps = {
-  config: string;
-  brand: BrandData;
-  onBrand: (brand: BrandData) => void;
-  overview: ReactNode;
-  tokens: ReactNode;
-  usage: string;
-  interaction: string;
-};
-
-export function ButtonGuide({
-  config,
-  brand,
-  onBrand,
-  overview,
-  tokens,
-  usage,
-  interaction,
-}: ButtonGuideProps) {
-  const tabs = [
-    { name: "Overview", content: overview },
-    {
-      name: "Guidelines",
-      heading: "Usage guidelines",
-      intro: usage,
-      content: <Guidelines />,
-      reading: true,
-    },
-    {
-      name: "Accessibility",
-      heading: "Accessibility",
-      intro: interaction,
-      content: <Accessibility brand={brand} />,
-      reading: true,
-    },
-    {
-      name: "Tokens",
-      heading: "Tokens",
-      intro: `Values reflect ${brand.name}. Open a token to see where its value comes from or copy it for your platform.`,
-      content: tokens,
-    },
-  ];
-  const params = new URLSearchParams(config);
-  const tab = params.get("tab");
-  const active = Math.max(
-    0,
-    tabs.findIndex(({ name }) => name.toLowerCase() === tab),
-  );
-
-  function select(index: number) {
-    if (index === active) return;
-    if (index === 0) params.delete("tab");
-    else params.set("tab", tabs[index].name.toLowerCase());
-    history.replaceState(
-      history.state,
-      "",
-      "#button" + (params.size ? "?" + params : ""),
-    );
-    window.dispatchEvent(new Event("cosmos:filter"));
-  }
-
-  return (
-    <>
-      <div className="bi-sections">
-        <GuideTabs
-          prefix="button-guide"
-          label="Button documentation"
-          className="bi-tabs relative flex w-max"
-          results={tabs}
-          active={active}
-          setActive={select}
-        />
-      </div>
-      {tabs.map(({ name, heading, intro, reading, content }, index) => (
-        <div
-          key={name}
-          id={"button-guide-panel-" + index}
-          role="tabpanel"
-          aria-labelledby={"button-guide-" + index}
-          tabIndex={0}
-          className="bi-panel"
-          hidden={index !== active}
-        >
-          {heading && index === active && (
-            <div className="bi-tools bi-intro" data-tab={name.toLowerCase()}>
-              <h2 className="font-semibold text-site-3xl leading-[1.5] tracking-normal">
-                {heading}
-              </h2>
-              <p>{intro}</p>
-              <BrandPicker
-                label="Button brand"
-                brand={brand}
-                onBrand={onBrand}
-              />
-            </div>
-          )}
-          {reading ? (
-            <div className="bi-reading" data-brand={brand.id}>
-              {index === active && content}
-            </div>
-          ) : (
-            content
-          )}
-        </div>
-      ))}
-    </>
-  );
-}
-
-// Only the Playground is interactive. Describe each example in the caption
-// so the sample controls never compete with the page's real controls.
-function Example({
-  children,
-  caption,
-  title,
-  verdict,
-  inverse,
-}: {
-  children: ReactNode;
-  caption: string;
-  title?: string;
-  verdict?: "Do" | "Don’t";
-  inverse?: boolean;
-}) {
-  const Mark = verdict === "Do" ? CircleCheck : CircleX;
-  return (
-    <figure>
-      <div className="bi-scene" data-inverse={inverse} inert aria-hidden>
-        {children}
-      </div>
-      <figcaption>
-        {verdict && (
-          <strong data-advice={verdict === "Do" ? "do" : "avoid"}>
-            <Mark size={18} aria-hidden />
-            {verdict}
-          </strong>
-        )}
-        {title && <strong>{title}</strong>}
-        {caption}
-      </figcaption>
-    </figure>
-  );
-}
 
 function ButtonHierarchy() {
   return (
@@ -431,7 +279,7 @@ function ButtonStates() {
   );
 }
 
-function Guidelines() {
+export function ButtonGuidelines() {
   return (
     <>
       <ButtonHierarchy />
@@ -659,7 +507,7 @@ function Guidelines() {
   );
 }
 
-function Accessibility({ brand }: { brand: BrandData }) {
+export function ButtonAccessibility({ brand }: { brand: BrandData }) {
   const contrast = brand.contrastPairs.find(
     (pair) =>
       pair.text.path === "color.text-on-brand" &&
