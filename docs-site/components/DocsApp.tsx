@@ -13,9 +13,9 @@ import { SemanticColors } from "@/components/sections/SemanticColors";
 import { SurfaceOrControl } from "@/components/sections/SurfaceOrControl";
 import { Typography } from "@/components/sections/Typography";
 import { filterData, populatedSections } from "@/lib/filter";
-import type { Platform, TokenData } from "@/lib/types";
+import type { Platform, ReferenceData } from "@/lib/types";
 
-export function DocsApp({ data }: { data: TokenData }) {
+export function DocsApp({ data }: { data: ReferenceData }) {
   const surface = useInputMethod();
   const [query, setQuery] = useState("");
   const [platform, setPlatform] = useState<Platform>("css");

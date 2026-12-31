@@ -1,4 +1,4 @@
-import type { Palette, Token, TokenData, TypeGroup } from "./types";
+import type { Palette, ReferenceData, Token, TypeGroup } from "./types";
 
 const includes = (haystack: string | null | undefined, needle: string) =>
   typeof haystack === "string" && haystack.toLowerCase().includes(needle);
@@ -48,7 +48,7 @@ const filterTypography = (groups: TypeGroup[], query: string): TypeGroup[] =>
  * Narrows every collection to tokens matching the search query. Returns the
  * data untouched for an empty query so the common case does no work.
  */
-export function filterData(data: TokenData, rawQuery: string): TokenData {
+export function filterData(data: ReferenceData, rawQuery: string): ReferenceData {
   const query = rawQuery.trim().toLowerCase();
   if (!query) return data;
 
@@ -83,7 +83,7 @@ export function filterData(data: TokenData, rawQuery: string): TokenData {
 }
 
 /** Section ids that still have content after filtering, used to dim the nav. */
-export function populatedSections(data: TokenData): Set<string> {
+export function populatedSections(data: ReferenceData): Set<string> {
   const present = new Set<string>();
   const mark = (id: string, hasContent: boolean) => {
     if (hasContent) present.add(id);
