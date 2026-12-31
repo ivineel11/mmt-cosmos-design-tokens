@@ -1,11 +1,27 @@
 import { expect, test } from "vitest";
 import brands from "../data/cosmos/brands.json";
 import componentUsage from "../data/cosmos/componentUsage.json";
+import tokens from "../data/tokens.json";
+import { all } from "../app/cosmos/catalog";
+import { readSlice } from "../app/cosmos/tokenSlice";
 import { catalogue, searchRows } from "../app/cosmos/explorerData";
 import { matches } from "../app/cosmos/matchToken";
 
 const base = catalogue(brands.find((b) => b.name === "MakeMyTrip"));
 const fill = "color.control-brand";
+
+test("guide slices restore every token and platform snippet in source order", () => {
+  expect(all).toStrictEqual(tokens.all.map((token, order) => ({ ...token, order })));
+});
+
+test("a distinct Kotlin name survives when a chapter and the catalog share a slice", () => {
+  const names = { css: "--gap", js: "tokens.gap", swift: "Space.gap", kotlin: "Spacing.gap" };
+  const records = [{ names }];
+  const restored = readSlice(records);
+  expect(restored[0].names).toEqual(names);
+  expect(restored[0].copy).toEqual({ ...names, css: "var(--gap)" });
+  expect(readSlice(records)).toBe(restored);
+});
 
 test("state layer usage includes shared controls and excludes Storybook comparisons", () => {
   expect(componentUsage["checkbox.bg-selected-default"]).toEqual(["checkbox", "list"]);

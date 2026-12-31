@@ -12,10 +12,11 @@ import { BrandPicker, SectionLinks } from "./FoundationControls";
 import { CopyValue } from "./Specimens";
 import { colourRoles as groups, roleHeading } from "./roleOrder";
 import records from "@/data/cosmos/colours.json";
+import { readSlice } from "./tokenSlice";
 import "./colours.css";
 
 type ColorGroup = (typeof groups)[number];
-export const colourTokens = records as unknown as FlatToken[];
+export const colourTokens = readSlice(records);
 const tokens = new Map(colourTokens.map((token) => [token.path, token]));
 const previewSize = 7;
 const sections = [
