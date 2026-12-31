@@ -56,7 +56,7 @@ jobs:
           if ! node -e 'require("@playwright/test").chromium.launch().then(b => b.close())'; then
             npx playwright install-deps chromium
           fi
-          npm run test:concepts -- --workers=3 --fully-parallel --trace=on-first-retry \
+          npm run test:concepts -- --workers=2 --fully-parallel \
             --grep-invert 'accessibility.spec.ts|visual.spec.ts' --shard=${{ matrix.shard }}
       - name: Run accessibility or screenshot checks with the full font set
         if: matrix.args

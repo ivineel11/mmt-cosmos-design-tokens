@@ -147,14 +147,14 @@ To reproduce a functional browser job on Ubuntu 24.04, select the failed shard. 
 
 ```bash
 npx playwright install --only-shell chromium
-CI=true npm run test:concepts -- --workers=3 --fully-parallel --trace=on-first-retry \
+CI=true npm run test:concepts -- --workers=2 --fully-parallel \
   --grep-invert 'accessibility.spec.ts|visual.spec.ts' --shard=1/8
 ```
 
 ### Debug a failure
 
 - **Unit** — Read the expected and received values in the job log. Check the source tokens and selected brand before changing an expectation. The generated files in `data/` are overwritten on the next run.
-- **Browser** — CI retries a failed functional test or Axe scan once. Functional tests record the retry. Open the trace from `test-results/` or the downloaded GitHub artifact with `npx playwright show-trace path/to/trace.zip`. For a local interactive run, append `--debug` to a focused Playwright command.
+- **Browser** — CI retries a failed functional test or Axe scan once. Open the trace from `test-results/` or the downloaded GitHub artifact with `npx playwright show-trace path/to/trace.zip`. For a local interactive run, append `--debug` to a focused Playwright command.
 - **Accessibility** — The output lists the Axe rule ID, affected selectors and a suggested fix. Check the rendered element, correct the issue and rerun the audit. Automated scans cover the initial page states. Test keyboard navigation, focus order and screen reader announcements manually for changed interactions.
 - **Visual** — Compare the expected, actual and diff images. The tests wait for fonts to settle, request reduced motion and disable animations during capture. A difference affecting more than 0.1% of pixels fails the comparison. Run `npm run test:concepts -- typefaces.spec.ts` to verify the [rendered typefaces](#website-typefaces) before replacing screenshots.
 

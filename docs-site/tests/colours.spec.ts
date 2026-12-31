@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 import records from "../data/tokens.json";
 import { fillRgba } from "./fill-rgba";
 import {
@@ -178,13 +178,6 @@ async function tileOpacity(art: Locator) {
   }, swatch);
 }
 
-async function enableHorizonMotion(page: Page) {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  // ColourHorizon resets the pointer on a media query change. Let the browser
-  // deliver that event before sending the first mouse move or tap.
-  await page.evaluate(() => new Promise(requestAnimationFrame));
-}
-
 test("The spectrum responds locally, settles and respects reduced motion", async ({
   page,
 }) => {
@@ -199,7 +192,7 @@ test("The spectrum responds locally, settles and respects reduced motion", async
   const x = box.x + box.width * swatch.x;
   const y = box.y + box.height * swatch.y;
   await page.mouse.move(x, y);
-  await enableHorizonMotion(page);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.mouse.move(x + 1, y);
   await expect.poll(() => tileOpacity(art)).toBeGreaterThan(resting);
   await page.mouse.move(0, 0);
@@ -232,7 +225,7 @@ test("Tapping a swatch reveals its colour briefly without navigating", async ({
   await expect.poll(() => tileOpacity(art)).toBeGreaterThan(0);
   const resting = await tileOpacity(art);
   const box = (await art.boundingBox())!;
-  await enableHorizonMotion(page);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.touchscreen.tap(
     box.x + box.width * swatch.x,
     box.y + box.height * swatch.y,

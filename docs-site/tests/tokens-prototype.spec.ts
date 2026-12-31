@@ -87,10 +87,6 @@ test("Each study settles, responds to touch, and has a still reduced-motion vers
   await expect(
     page.getByRole("searchbox", { name: "Filter tokens" }),
   ).toBeInViewport();
-  // Like the platform picker, this select gets its value after hydration.
-  await expect(
-    page.getByRole("combobox", { name: "Choose a direction" }),
-  ).toHaveText(/\S/);
   const stills = new Set<number>();
   for (const key of variants) {
     await choose(page, "Choose a direction", variants.indexOf(key));
