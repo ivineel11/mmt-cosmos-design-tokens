@@ -83,7 +83,9 @@ The audit makes three GET requests. It reads local variables and [file nodes](ht
 
 ## Native consumer checks
 
-Run these separately after `npm run build:tokens`. CI runs them on token pipeline changes. The Node checks work without either native SDK.
+Run these separately after `npm run build:tokens`. The Node checks work without either native SDK.
+
+In CI, both native checks wait for the token report job. They run when the PR changes `tokens/`, `dist/`, `build-tokens.mjs`, root `package*.json` files, `scripts/lib/`, `scripts/contracts/` or the Token safety workflow. If Git cannot compare the PR to its merge base, CI runs both checks.
 
 - `npm run test:ios` uses Xcode on macOS to type-check all Swift files and a SwiftUI consumer for iOS 16.
 - `npm run test:android` uses Gradle 8.13 on PATH, JDK 17 and Android SDK 35. Set `ANDROID_HOME` to the SDK directory. The fixture compiles the Kotlin files against AndroidX Compose and loads each brand on the JVM.

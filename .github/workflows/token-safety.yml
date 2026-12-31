@@ -26,12 +26,25 @@ jobs:
     name: Token report and exports
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    outputs:
+      native: ${{ steps.changes.outputs.native }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
+      - name: Check for native or token pipeline changes
+        id: changes
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          # Only skip after a successful, empty diff. Count both sides of renames.
+          if [[ -n "$BASE" ]] && git diff --quiet --no-renames "$BASE"...HEAD -- \
+            tokens dist build-tokens.mjs ':(top,glob)package*.json' \
+            scripts/lib scripts/contracts .github/workflows/token-safety.yml; then
+            echo "native=false" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
@@ -53,6 +66,8 @@ jobs:
 
   ios:
     name: SwiftUI consumer
+    needs: report
+    if: ${{ !cancelled() && needs.report.outputs.native != 'false' }}
     runs-on: macos-latest
     timeout-minutes: 10
     steps:
@@ -61,6 +76,8 @@ jobs:
 
   android:
     name: Compose consumer
+    needs: report
+    if: ${{ !cancelled() && needs.report.outputs.native != 'false' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
