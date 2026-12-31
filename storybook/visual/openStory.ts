@@ -1,10 +1,4 @@
 import { expect, type Page } from "@playwright/test";
-import { readFileSync } from "node:fs";
-
-// Preserve Fontsource's unicode ranges. Rubik puts ₹ in Latin Extended,
-// so serving Latin alone silently substitutes the system currency glyph.
-const rubik = "node_modules/@fontsource-variable/rubik";
-const rubikCss = readFileSync(rubik + "/index.css", "utf8").replaceAll("Rubik Variable", "Rubik");
 
 /** Exercise the percentage fallback with the browser's real fonts and layout. */
 export async function withoutCalcSize(page: Page) {
@@ -22,17 +16,7 @@ export async function withoutCalcSize(page: Page) {
   });
 }
 
-export async function serveRubik(page: Page) {
-  await page.route("https://fonts.googleapis.com/css2?family=Rubik:**", route =>
-    route.fulfill({ contentType: "text/css", body: rubikCss }));
-  await page.route(/^https:\/\/fonts\.googleapis\.com\/files\/rubik-[a-z-]+-wght-normal\.woff2$/, route => route.fulfill({
-    path: rubik + new URL(route.request().url()).pathname,
-    headers: { "Access-Control-Allow-Origin": "*" },
-  }));
-}
-
 export async function openStory(page: Page, id: string, brand: string, args = "") {
-  await serveRubik(page);
   await page.goto(`/iframe.html?id=components-${id}&viewMode=story&globals=brand:${brand}&args=${args}`);
   await expect(page.locator("html")).toHaveAttribute("data-brand", brand);
   const root = page.locator("#storybook-root");

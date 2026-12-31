@@ -6,10 +6,11 @@ const repoRoot = fileURLToPath(new URL("../..", import.meta.url));
 
 const config: StorybookConfig = {
   stories: ["../src/**/*.mdx", "../src/**/*.stories.@(ts|tsx)"],
-  // Share the site’s Lato faces without publishing unrelated site assets.
+  // Vite bundles Rubik through the preview stylesheet. Include both font licences.
   staticDirs: [
     "lato.css", "lato-OFL.txt", "lato-400.woff2", "lato-400-italic.woff2",
     "lato-700.woff2", "lato-800.woff2", "lato-800-extended.woff2", "lato-900.woff2",
+    "rubik-OFL.txt",
   ].map(file => ({ from: `../../docs-site/public/fonts/${file}`, to: `/fonts/${file}` })),
   addons: [
     // GitHub-flavoured Markdown, so MDX pages can use Markdown tables.

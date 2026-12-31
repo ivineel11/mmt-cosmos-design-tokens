@@ -3,6 +3,7 @@ import { addons } from "storybook/preview-api";
 import type { ChannelEvent } from "storybook/internal/channels";
 import { GLOBALS_UPDATED, SET_GLOBALS } from "storybook/internal/core-events";
 import "../../dist/web/tokens.css";
+import "../../docs-site/app/rubik.css";
 import "../src/styles/base.css";
 import { brands, defaultBrand, type BrandId } from "../../dist/web/brands";
 import { cosmosTheme } from "./theme";
