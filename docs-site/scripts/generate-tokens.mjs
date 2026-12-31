@@ -451,9 +451,18 @@ writeGuide("brands", data.brands);
 // Preserve source order when search or the explorer combines the slices.
 const byKind = { colours: [], typography: [], other: [] };
 const typeKinds = new Set(["typography", "fontFamilies", "fontWeights", "fontSizes", "lineHeights"]);
-data.all.forEach((token, order) => {
+data.all.forEach(({ names, copy, ...token }, order) => {
   const kind = token.type === "color" ? "colours" : typeKinds.has(token.type) ? "typography" : "other";
-  byKind[kind].push({ ...token, order });
+  // tokenSlice.ts restores the common case. Keep custom snippets (including
+  // typography and layered shadows) and any distinct Kotlin name verbatim.
+  const { kotlin, ...shared } = names;
+  const standardCopy = copy.css === `var(${names.css})` && copy.js === names.js &&
+    copy.swift === names.swift && copy.kotlin === kotlin;
+  byKind[kind].push({
+    ...token, order,
+    names: kotlin === names.swift ? shared : names,
+    copy: standardCopy ? undefined : copy,
+  });
 });
 for (const [kind, tokens] of Object.entries(byKind)) writeGuide(kind, tokens);
 

@@ -10,6 +10,7 @@ import {
 } from "@/lib/types";
 import typeGroups from "@/data/cosmos/typeGroups.json";
 import typography from "@/data/cosmos/typography.json";
+import { readSlice } from "./tokenSlice";
 import { useTokenFilter, type PlatformProps } from "./useTokenFilter";
 import { BrandPicker, SectionLinks, brands } from "./FoundationControls";
 import { GuideSelect } from "./GuideSelect";
@@ -522,7 +523,7 @@ const groups = [
   ["lineHeights", "Line heights"],
 ];
 
-const typeTokens = typography as unknown as FlatToken[];
+const typeTokens = readSlice(typography);
 export default function TypographyChapter(props: PlatformProps) {
   const [brand, setBrand] = useState(brands[0]);
   const { resolved, content, filter, controls } = useTokenFilter(
