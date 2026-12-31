@@ -17,6 +17,7 @@
     "test:visual": "playwright test"
   },
   "dependencies": {
+    "@fontsource-variable/rubik": "5.3.1",
     "flag-icons": "^7.9.0",
     "libphonenumber-js": "^1.13.19",
     "react": "^19.3.1",
@@ -24,7 +25,6 @@
   },
   "devDependencies": {
     "@figma/code-connect": "^2.2.0",
-    "@fontsource-variable/rubik": "5.3.1",
     "@playwright/test": "1.66.1",
     "@storybook/addon-a11y": "^10.6.1",
     "@storybook/addon-docs": "^10.6.1",

@@ -40,8 +40,8 @@ jobs:
             docs-site/package-lock.json
             storybook/package-lock.json
       - run: npm ci
-      # Playground unit tests import the shared Storybook components too.
-      - run: npm ci --prefix ../storybook
+      # The docs use shared components and fonts, but do not run Storybook.
+      - run: npm ci --omit=dev --prefix ../storybook
       - if: matrix.check == 'Unit'
         run: npm run test:unit
       - if: matrix.check != 'Unit'
