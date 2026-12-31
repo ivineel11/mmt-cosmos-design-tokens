@@ -121,3 +121,5 @@ export type TokenData = {
   /** Every brand, the default first. */
   brands: BrandData[];
 };
+
+export type ReferenceData = Pick<TokenData, "meta" | "primitives" | "semantic" | "contrastPairs">;
