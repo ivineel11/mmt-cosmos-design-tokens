@@ -33,9 +33,27 @@ jobs:
           wait "$site"
           npm run doctor
 
-      - name: Run strict lint, fixture tests and offline Code Connect checks
-        # Keep GitHub annotations at the start of the line.
-        run: |
-          node_modules/.bin/concurrently --raw --success all \
-            "npm run lint -- --max-warnings 0 --fail-on-skip" \
-            "npm run test:lint:fixtures && npm run check:connect"
+      # Findings appear as annotations on the PR diff (GitHub output format is automatic).
+      - name: Lint tokens, generated output, docs and code
+        run: npm run lint -- --max-warnings 0 --fail-on-skip
+
+  fixtures:
+    name: Linter fixtures and Code Connect
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            storybook/package-lock.json
+
+      # These tests use the root and Storybook packages only.
+      - run: npm ci
+      - run: npm ci --prefix storybook
+      - name: Validate Code Connect templates offline
+        run: npm run check:connect
+      - name: Test the linter against fixtures
+        run: npm run test:lint:fixtures
