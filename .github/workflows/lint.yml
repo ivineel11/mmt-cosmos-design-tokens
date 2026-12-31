@@ -24,14 +24,21 @@ jobs:
             storybook/package-lock.json
 
       - name: Install and check all three projects
-        run: npm run setup
+        run: |
+          # Each lockfile has its own node_modules. Check every exit status.
+          npm ci --prefix docs-site &
+          site=$!
+          npm ci --prefix storybook &
+          stories=$!
+          npm ci
+          wait "$site"
+          wait "$stories"
+          npm run doctor
 
-      - name: Validate Code Connect templates offline
-        run: npm run check:connect
-
-      - name: Test the linter against fixtures
-        run: npm run test:lint:fixtures
-
-      # Findings appear as annotations on the PR diff (GitHub output format is automatic).
-      - name: Lint tokens, generated output, docs and code
-        run: npm run lint -- --max-warnings 0 --fail-on-skip
+      - name: Run strict lint, fixture tests and offline Code Connect checks
+        # Keep GitHub annotations at the start of the line.
+        run: |
+          node_modules/.bin/concurrently --raw --success all \
+            "npm run lint -- --max-warnings 0 --fail-on-skip" \
+            "npm run test:lint:fixtures" \
+            "npm run check:connect"
