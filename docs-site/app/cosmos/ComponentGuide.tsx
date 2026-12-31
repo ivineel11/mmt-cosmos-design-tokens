@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import type { BrandData } from "@/lib/types";
 import { directory, type ComponentName } from "./directory";
 import { BrandPicker } from "./FoundationControls";
@@ -32,6 +32,11 @@ export function ComponentGuide({
 }: ComponentGuideProps) {
   const title = directory[topic].title;
   const prefix = topic + "-guide";
+  const params = new URLSearchParams(config);
+  const tab = params.get("tab");
+  // Keep filters and expanded rows when readers return to the Tokens tab.
+  const [visitedTokens, setVisitedTokens] = useState(tab === "tokens");
+  if (tab === "tokens" && !visitedTokens) setVisitedTokens(true);
   const tabs = [
     { name: "Overview", content: overview },
     {
@@ -52,11 +57,9 @@ export function ComponentGuide({
       name: "Tokens",
       heading: "Tokens",
       intro: `Values reflect ${brand.name}. Open a token to see where its value comes from or copy it for your platform.`,
-      content: tokens,
+      content: visitedTokens && tokens,
     },
   ];
-  const params = new URLSearchParams(config);
-  const tab = params.get("tab");
   const active = Math.max(
     0,
     tabs.findIndex(({ name }) => name.toLowerCase() === tab),
