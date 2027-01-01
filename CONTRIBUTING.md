@@ -61,10 +61,10 @@ Use `npm run lint -- --list` for individual rules and `npm run lint -- --only to
 
 ## Component screenshots
 
-Every pull request runs [Storybook](.github/workflows/storybook.yml) in Chromium on Ubuntu 24.04. [The suite](storybook/visual/components.spec.ts) loads the built stories for each generated brand, waits for local fonts and images, and captures variant grids and interactions. When adding a component, add representative stories to the list. Include interactions that show important states beyond the grid.
+Every pull request runs [Storybook](.github/workflows/storybook.yml) in five parallel Chromium shards on Ubuntu 24.04. To reproduce the first shard, run `npm run test:visual --prefix storybook -- --workers=4 --shard=1/5` after building Storybook. [The suite](storybook/visual/components.spec.ts) loads the built stories for each generated brand, waits for local fonts and images, and captures variant grids and interactions. When adding a component, add representative stories to the list. Include interactions that show important states beyond the grid.
 
 1. Run `npm run test:components` from the root. For a focused rerun against the same build, use `npm run test:visual --prefix storybook -- --grep 'button--hierarchies'`.
-2. Inspect expected, actual and diff images in `storybook/playwright-report/index.html` or download the **storybook-visual** artifact on failure. Missing Linux references fail CI too. Check the state, brand, font and crop before accepting a change.
+2. Inspect expected, actual and diff images in `storybook/playwright-report/index.html` or download the failed shard’s **storybook-visual-&lt;shard&gt;** artifact. Missing Linux references fail CI too. Check the state, brand, font and crop before accepting a change.
 3. For an intentional change, rebuild and update only the affected cases with `npm run test:visual --prefix storybook -- --grep 'button--hierarchies' --update-snapshots=changed`. Use `--update-snapshots=missing` for new cases. Review the PNG changes and rerun without the update flag.
 4. Commit approved [references](storybook/visual/snapshots) for macOS and Linux with the change. On a Mac, use the CI artifact for Linux. Copy only reviewed actual images to their matching paths under `linux/<brand>/`. Missing references appear in the artifact under `visual/snapshots/linux/`. Existing references in that directory are unchanged on a mismatch.
 
