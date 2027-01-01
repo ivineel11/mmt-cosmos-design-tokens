@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   lint:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
 
@@ -24,14 +24,36 @@ jobs:
             storybook/package-lock.json
 
       - name: Install and check all three projects
-        run: npm run setup
-
-      - name: Validate Code Connect templates offline
-        run: npm run check:connect
-
-      - name: Test the linter against fixtures
-        run: npm run test:lint:fixtures
+        run: |
+          # Each lockfile has its own node_modules. Check every exit status.
+          npm ci --prefix docs-site --prefer-offline &
+          site=$!
+          npm ci --prefer-offline
+          npm ci --prefix storybook --prefer-offline
+          wait "$site"
+          npm run doctor
 
       # Findings appear as annotations on the PR diff (GitHub output format is automatic).
       - name: Lint tokens, generated output, docs and code
         run: npm run lint -- --max-warnings 0 --fail-on-skip
+
+  fixtures:
+    name: Linter fixtures and Code Connect
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            storybook/package-lock.json
+
+      # These tests use the root and Storybook packages only.
+      - run: npm ci
+      - run: npm ci --prefix storybook
+      - name: Validate Code Connect templates offline
+        run: npm run check:connect
+      - name: Test the linter against fixtures
+        run: npm run test:lint:fixtures
