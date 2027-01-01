@@ -2,9 +2,8 @@ import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type Keyb
 import tokens from "../../../../dist/web/tokens";
 import { Chip } from "../../components/Chip/Chip";
 import { Icon } from "../../components/Icon/Icon";
-import { SegmentedControl } from "../../components/SegmentedControl/SegmentedControl";
 import { Tabs, type TabItem } from "../../components/Tabs/Tabs";
-import { StateLayerBoard, Ratio, type Row } from "./StateLayerBoard";
+import { ModePicker, Ratio, StateLayerBoard, type Mode, type Row } from "./StateLayerBoard";
 import { PreviewSelect } from "./StateLayerPreview";
 import type { Levels, Phase } from "./materialPaint";
 import { kinds, treatments, multiTargetPaint, type Kind, type Treatment } from "./multiTargetPaint";
@@ -13,8 +12,6 @@ import board from "./StateLayerBoard.module.css";
 import controls from "./NestedStateLayers.module.css";
 import styles from "./MultiTargetStateLayers.module.css";
 
-const modes = ["Hover", "Pressed", "Focus", "Live"] as const;
-type Mode = typeof modes[number];
 const destinations = ["Goa", "Delhi"];
 const tabs: TabItem[] = ["Trips", "Stays", "Flights", "Trains", "Cabs"].map((label, index) =>
   ({ label, id: label, badge: { count: [2, 3, 1, 4, 2][index] } }));
@@ -222,18 +219,11 @@ export function MultiTargetStateLayers({ initial }: { initial: Kind }) {
   return (
     <StateLayerBoard kind={kind} kinds={kinds} onKindChange={setKind} columns={treatments} title="Pilot 7 · State layers"
       targetComparison={{ preview: setMode, controls:
-        <div className={controls.states}>
-          <div className={controls.tabs}>
-            <SegmentedControl aria-label="Preview state" items={modes.map(id => ({ id, label: id }))}
-              value={mode} onChange={id => setMode(id as Mode)} />
-          </div>
-          <PreviewSelect className={controls.compact} aria-label="Preview state" value={mode} onChange={e => setMode(e.target.value as Mode)}>
-            {modes.map(id => <option key={id}>{id}</option>)}
-          </PreviewSelect>
-          <span>{mode === "Live" ? instructions[kind] : mode === "Focus"
+        <ModePicker mode={mode} onChange={setMode}>
+          {mode === "Live" ? instructions[kind] : mode === "Focus"
             ? "A 2 px ring marks the target. Choose Live to try keyboard focus."
-            : "Choose Live to try the targets with a pointer or keyboard."}</span>
-        </div> }}
+            : "Choose Live to try the targets with a pointer or keyboard."}
+        </ModePicker> }}
       sample={(row, treatment, levels) => <Sample key={kind + treatment} {...{ kind, row, treatment, mode, levels, other, selected, tab, destination }}
         onSelectedChange={setSelected} onTab={setTab} onDestination={setDestination} />}
       guidance={<div className={controls.notes}>

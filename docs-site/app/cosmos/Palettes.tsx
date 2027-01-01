@@ -251,48 +251,46 @@ export const Palettes = memo(function Palettes({
   const menuOpen = useRef(false);
   const destination = useRef("");
   return (
-    <>
-      <div className="cg-palettes py-[clamp(2.5rem,4vw,5rem)] px-site-gutter @container">
-        <div className="cg-palette-head flex items-center justify-between gap-site-md flex-wrap mb-3.5">
-          <div>
-            <h2 id="cg-palettes" tabIndex={-1}>
-              Palettes
-            </h2>
-            <p>
-              Hover or focus to preview. Select a shade to see its use and copy
-              its value.
-            </p>
-          </div>
-          <GuideSelect
-            value=""
-            label="Jump to palette"
-            onOpenChange={(open) => {
-              menuOpen.current = open;
-            }}
-            onValueChange={(name) => {
-              // Typeahead can select a palette while the menu is closed.
-              if (menuOpen.current) destination.current = name;
-              else scrollToSection("ramp-" + name);
-            }}
-            onCloseAutoFocus={(event) => {
-              // Escape should restore the trigger. A selection should focus the heading.
-              if (!destination.current) return;
-              event.preventDefault();
-              scrollToSection("ramp-" + destination.current);
-              destination.current = "";
-            }}
-          >
-            {groups.map(([name]) => (
-              <SelectItem key={name} value={name}>
-                {name[0].toUpperCase() + name.slice(1)}
-              </SelectItem>
-            ))}
-          </GuideSelect>
+    <div className="cg-palettes py-[clamp(2.5rem,4vw,5rem)] px-site-gutter @container">
+      <div className="cg-palette-head flex items-center justify-between gap-site-md flex-wrap mb-3.5">
+        <div>
+          <h2 id="cg-palettes" tabIndex={-1}>
+            Palettes
+          </h2>
+          <p>
+            Hover or focus to preview. Select a shade to see its use and copy
+            its value.
+          </p>
         </div>
-        {groups.map(([name, steps]) => (
-          <Ramp key={name} name={name} steps={steps} />
-        ))}
+        <GuideSelect
+          value=""
+          label="Jump to palette"
+          onOpenChange={(open) => {
+            menuOpen.current = open;
+          }}
+          onValueChange={(name) => {
+            // Typeahead can select a palette while the menu is closed.
+            if (menuOpen.current) destination.current = name;
+            else scrollToSection("ramp-" + name);
+          }}
+          onCloseAutoFocus={(event) => {
+            // Escape should restore the trigger. A selection should focus the heading.
+            if (!destination.current) return;
+            event.preventDefault();
+            scrollToSection("ramp-" + destination.current);
+            destination.current = "";
+          }}
+        >
+          {groups.map(([name]) => (
+            <SelectItem key={name} value={name}>
+              {name[0].toUpperCase() + name.slice(1)}
+            </SelectItem>
+          ))}
+        </GuideSelect>
       </div>
-    </>
+      {groups.map(([name, steps]) => (
+        <Ramp key={name} name={name} steps={steps} />
+      ))}
+    </div>
   );
 });

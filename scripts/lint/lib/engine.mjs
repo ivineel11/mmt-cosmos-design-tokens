@@ -20,12 +20,11 @@ export function selectRules(rules, { only = [], skip = [], config = { rules: {} 
   });
 }
 
-async function runRule(rule, ctx, extra = {}) {
+async function runRule(rule, ctx) {
   const diagnostics = [];
   let skipped = null;
   const api = {
     ...ctx,
-    ...extra,
     report(d) {
       diagnostics.push({ rule: rule.id, fixable: Boolean(rule.fix), ...d });
     },
@@ -45,7 +44,7 @@ async function runRule(rule, ctx, extra = {}) {
   return { diagnostics, skipped, api };
 }
 
-export async function runLint({ root, rules, config, only = [], skip = [], fix = false, contextOptions }) {
+export async function runLint({ root, rules, config, only = [], skip = [], fix = false }) {
   const selected = selectRules(rules, { only, skip, config });
   const fixed = [];
 
@@ -53,7 +52,7 @@ export async function runLint({ root, rules, config, only = [], skip = [], fix =
     // Fix in registry order with a fresh context each time, because an earlier fix (a
     // rewritten tokens.json, say) changes what a later rule (dist/ freshness) sees.
     for (const rule of selected.filter((r) => r.fix)) {
-      const ctx = createContext(root, contextOptions);
+      const ctx = createContext(root);
       const { diagnostics, skipped, api } = await runRule(rule, ctx);
       if (skipped || diagnostics.length === 0) continue;
       await rule.fix(api, diagnostics);
@@ -61,7 +60,7 @@ export async function runLint({ root, rules, config, only = [], skip = [], fix =
     }
   }
 
-  const ctx = createContext(root, contextOptions);
+  const ctx = createContext(root);
   const diagnostics = [];
   const skipped = [];
   for (const rule of selected) {

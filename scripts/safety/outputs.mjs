@@ -3,7 +3,7 @@
 import ts from "typescript";
 import { property } from "../lib/accessors.mjs";
 
-export function webMembers(read) {
+export function webMembers(read, files = ["tokens", "brands"]) {
   const members = new Map();
   function visit(name, node) {
     if (ts.isAsExpression(node)) return visit(name, node.expression);
@@ -18,7 +18,7 @@ export function webMembers(read) {
       members.set(name, type);
     }
   }
-  for (const file of ["tokens", "brands"]) {
+  for (const file of files) {
     const path = `dist/web/${file}.ts`;
     const text = read(path);
     if (text == null) continue;
@@ -41,10 +41,32 @@ function nativeType(value) {
   return value.match(/\.(dp|sp)$/)?.[1] ?? value.match(/^\w+/)?.[0] ?? "token";
 }
 
+const cssVars = (block) => new Map([...block.matchAll(/^\s*(--[\w-]+)\s*:/gm)].map(([, key]) => [key, "variable"]));
+
+// Releases predating the colour migration have no compatibility files.
+// Keep these separate so aliases cannot satisfy checks for the main modules.
+export function deprecatedOutputs(read) {
+  const css = read("dist/web/deprecated.css") ?? "";
+  const swift = read("dist/ios/CosmosDeprecated.swift") ?? "";
+  const kotlin = read("dist/android/CosmosDeprecated.kt") ?? "";
+  const Swift = new Map();
+  const Kotlin = new Map();
+  for (const [, modifier, key, type] of swift.matchAll(/^\s*(static )?var (\w+): (\w+) \{/gm)) {
+    Swift.set(`${modifier ? "CosmosTokens" : "brand"}.${key}`, type);
+  }
+  for (const [, receiver, key, type] of kotlin.matchAll(/^val (CosmosTokens|CosmosBrand)\.(\w+): (\w+) get\(\)/gm)) {
+    Kotlin.set(`${receiver === "CosmosTokens" ? "CosmosTokens" : "brand"}.${key}`, type);
+  }
+  return {
+    CSS: cssVars(css.replace(/\/\*[\s\S]*?\*\//g, "")),
+    TypeScript: webMembers(read, ["deprecated"]),
+    Swift, Kotlin,
+  };
+}
+
 export function outputs(read) {
   const css = read("dist/web/tokens.css").replace(/\/\*[\s\S]*?\*\//g, "");
   const root = css.match(/:root\s*\{([^}]*)\}/)?.[1] ?? "";
-  const cssVars = (block) => new Map([...block.matchAll(/^\s*(--[\w-]+)\s*:/gm)].map(([, key]) => [key, "variable"]));
   const styles = cssVars(root);
   for (const [, brand, block] of css.matchAll(/\[data-brand="([^"]+)"\]\s*\{([^}]*)\}/g)) {
     for (const key of cssVars(block).keys()) styles.set(`[data-brand="${brand}"] ${key}`, "variable");

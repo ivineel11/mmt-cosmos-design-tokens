@@ -11,21 +11,13 @@ import {
 } from "react";
 import {
   ArrowUpRight,
-  Blend,
   Box,
   ChevronRight,
-  CircleDashed,
-  Clock3,
   Grid2X2,
-  Layers,
   Table2,
   Workflow,
   PanelRightOpen,
-  MoveHorizontal,
-  Palette,
   Search,
-  Shapes,
-  Type,
   X,
 } from "lucide-react";
 import { usePresence } from "../../../storybook/src/components/presence";
@@ -35,7 +27,8 @@ import { GuideSelect } from "./GuideSelect";
 import { CopyValue, ViewLabel } from "./Specimens";
 import { TabLine } from "./TabLine";
 import { ExplorerHeading } from "./LoadingChapter";
-import { ExplorerDetail, Preview } from "./ExplorerDetail";
+import { categoryIcons } from "./categoryIcons";
+import { ExplorerDetail, formatOptions, Preview } from "./ExplorerDetail";
 import {
   catalogue,
   categories,
@@ -53,16 +46,6 @@ import "./explorer.css";
 
 const TokenGraph = lazy(() => import("./TokenGraph"));
 
-const icons: Record<string, typeof Box> = {
-  Colours: Palette,
-  Typography: Type,
-  Spacing: MoveHorizontal,
-  Shape: Shapes,
-  "Icon sizes": CircleDashed,
-  Opacity: Blend,
-  Shadows: Layers,
-  Motion: Clock3,
-};
 const sheetQuery = "(max-width: 56rem)";
 function watchWidth(update: () => void) {
   const width = matchMedia(sheetQuery);
@@ -270,7 +253,7 @@ export default function TokenExplorer({
         All categories<span>{subset.length}</span>
       </button>
       {groups.map(({ name, count, groups: children }) => {
-        const Icon = icons[name] ?? Box;
+        const Icon = categoryIcons[name] ?? Box;
         const expanded = filter === name || filter.startsWith(name + "/");
         return (
           <div key={name}>
@@ -443,11 +426,7 @@ export default function TokenExplorer({
           value={format}
           onValueChange={chooseFormat}
         >
-          {Object.entries(platforms).map(([key, label]) => (
-            <SelectItem key={key} value={key}>
-              {label}
-            </SelectItem>
-          ))}
+          {formatOptions}
         </GuideSelect>
       </div>
       <div className="ex-tierline flex items-center justify-between mbs-site-md">

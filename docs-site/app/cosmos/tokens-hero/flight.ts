@@ -107,7 +107,7 @@ export function cameraFor(
 export type Project = ReturnType<typeof cameraFor>;
 
 export type Side = "above" | "below" | "left" | "right";
-type Endpoint = { position: Position; side: Side };
+type Endpoint = { position: Position; side: Side; x: number; y: number };
 
 export function curveBetween(
   from: Endpoint,
@@ -120,8 +120,7 @@ export function curveBetween(
   const horizontal = Math.abs(dx) > Math.abs(dy);
   const span = horizontal ? dx : dy;
   const rise = horizontal ? dy : dx;
-  // On compact screens the two Chip captions face each other. Take
-  // their dotted connection around the outside of both captions.
+  // Route the dotted connection around captions that face each other.
   const wrap =
     dotted && !horizontal && from.side === "below" && to.side === "above";
 
@@ -155,9 +154,7 @@ export function curveBetween(
       horizontal ? [x + along, y + bend, depth] : [x + bend, y + along, depth],
     );
   }
-  const start = project(from.position),
-    first = handle(from, 1),
-    last = handle(to, -1),
-    end = project(to.position);
-  return `M${start.x} ${start.y} C${first.x} ${first.y} ${last.x} ${last.y} ${end.x} ${end.y}`;
+  const first = handle(from, 1),
+    last = handle(to, -1);
+  return `M${from.x} ${from.y} C${first.x} ${first.y} ${last.x} ${last.y} ${to.x} ${to.y}`;
 }

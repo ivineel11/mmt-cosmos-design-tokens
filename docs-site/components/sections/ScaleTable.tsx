@@ -2,14 +2,8 @@
 
 import type { ReactNode } from "react";
 import { Copyable } from "@/components/Copyable";
-import { Card } from "@/components/Section";
+import { Card, tableHeading } from "@/components/Section";
 import type { Platform, Token } from "@/lib/types";
-
-/**
- * Families with a self-hosted face (app/layout.tsx), keyed by token value. Every other
- * family loads from Google Fonts by name, so each specimen renders in its own typeface.
- */
-const SELF_HOSTED_FACES: Record<string, string> = { Lato: "var(--font-lato)" };
 
 type ScaleTableProps = {
   tokens: Token[];
@@ -23,14 +17,7 @@ const COLUMNS =
 export function ScaleTable({ tokens, platform, preview }: ScaleTableProps) {
   return (
     <Card>
-      <div
-        className={`${COLUMNS} border-b py-3 text-[11px] font-bold tracking-wide uppercase`}
-        style={{
-          borderColor: "var(--color-border)",
-          background: "var(--color-surface)",
-          color: "var(--color-text-tertiary)",
-        }}
-      >
+      <div className={`${COLUMNS} py-3 ${tableHeading}`}>
         <div>Token</div>
         <div>Value</div>
         <div>References</div>
@@ -127,7 +114,7 @@ export const previews = {
   ),
 
   fontFamily: (token: Token) => (
-    <span className="text-lg" style={{ fontFamily: `${SELF_HOSTED_FACES[token.value] ?? `"${token.value}"`}, sans-serif` }}>
+    <span className="text-lg" style={{ fontFamily: `"${token.value}", sans-serif` }}>
       The quick brown fox jumps
     </span>
   ),

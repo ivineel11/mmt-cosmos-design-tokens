@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { useCopyFeedback } from "@/lib/useCopyFeedback";
+import { clamp } from "../clamp";
 import {
   curves,
   defaults,
@@ -55,15 +56,7 @@ export function Inspector({
     }
   };
   function limit(points: Curve) {
-    const clamp = (n: number) => Math.min(1, Math.max(0, n));
-    update({
-      ease: [
-        clamp(points[0]),
-        clamp(points[1]),
-        clamp(points[2]),
-        clamp(points[3]),
-      ],
-    });
+    update({ ease: points.map((n) => clamp(n)) as Curve });
   }
   return (
     <aside

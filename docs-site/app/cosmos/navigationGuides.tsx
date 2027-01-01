@@ -69,6 +69,21 @@ function Cabin({ business = false }) {
   );
 }
 
+const delhiAirport = (
+  <ListItem
+    title="Indira Gandhi International Airport"
+    supportingText="New Delhi"
+    trailing={{ type: "meta", meta: "DEL" }}
+  />
+);
+const groupedAirport = (
+  <div className="bi-stack">
+    <List aria-label="Booking" variant="grouped">
+      {delhiAirport}
+    </List>
+  </div>
+);
+
 export const navigationGuides = {
   list: {
     guidelines: (
@@ -87,11 +102,7 @@ export const navigationGuides = {
             >
               <div className="bi-stack">
                 <List aria-label="Booking">
-                  <ListItem
-                    title="Indira Gandhi International Airport"
-                    supportingText="New Delhi"
-                    trailing={{ type: "meta", meta: "DEL" }}
-                  />
+                  {delhiAirport}
                   <ListItem
                     title="Dabolim Airport"
                     supportingText="Goa"
@@ -146,15 +157,7 @@ export const navigationGuides = {
               verdict="Do"
               caption="Separate the airport, city and code so travellers can scan each column."
             >
-              <div className="bi-stack">
-                <List aria-label="Booking" variant="grouped">
-                  <ListItem
-                    title="Indira Gandhi International Airport"
-                    supportingText="New Delhi"
-                    trailing={{ type: "meta", meta: "DEL" }}
-                  />
-                </List>
-              </div>
+              {groupedAirport}
             </Example>
             <Example
               verdict="Don’t"
@@ -258,17 +261,7 @@ export const navigationGuides = {
       label: "Title on grouped surface",
       foreground: "list.title-default",
       background: "list.bg-grouped",
-      sample: (
-        <div className="bi-stack">
-          <List aria-label="Booking" variant="grouped">
-            <ListItem
-              title="Indira Gandhi International Airport"
-              supportingText="New Delhi"
-              trailing={{ type: "meta", meta: "DEL" }}
-            />
-          </List>
-        </div>
-      ),
+      sample: groupedAirport,
       note: "Check the row title against the grouped surface. Inspect the smaller city name and the airport code separately.",
     },
   },

@@ -91,7 +91,6 @@ export function populatedSections(data: ReferenceData): Set<string> {
 
   mark("primitive-palettes", data.primitives.palettes.length > 0);
   mark("semantic-colors", data.semantic.colorGroups.length > 0);
-  // Static guidance: shown while the surface or fill groups have matches.
   mark("surface-or-control", data.semantic.colorGroups.some((group) => group.id === "surface" || group.id === "control"));
   mark("expressive", data.semantic.expressive.length > 0);
   mark("contrast", data.contrastPairs.length > 0);

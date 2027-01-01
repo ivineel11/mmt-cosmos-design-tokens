@@ -3,8 +3,7 @@ import { Input } from "../../components/Input/Input";
 import { List, ListItem } from "../../components/List/List";
 import { PhoneInput } from "../../components/PhoneInput/PhoneInput";
 import type { CountryCode } from "../../components/PhoneInput/countries";
-import { SegmentedControl } from "../../components/SegmentedControl/SegmentedControl";
-import { Ratio, StateLayerBoard, type Row } from "./StateLayerBoard";
+import { ModePicker, Ratio, StateLayerBoard, type Mode, type Row } from "./StateLayerBoard";
 import { PreviewSelect } from "./StateLayerPreview";
 import type { Levels, Phase } from "./materialPaint";
 import { combinedTargets, nestedPaint, targets, type Child, type Target } from "./nestedPaint";
@@ -14,9 +13,7 @@ import styles from "./NestedStateLayers.module.css";
 const kinds = ["List selection", "Input actions", "Phone input"] as const;
 const controls = ["Checkbox", "Radio button", "Switch"] as const;
 const actions = ["Clear", "Password", "Trailing icon"] as const;
-const modes = ["Hover", "Pressed", "Focus", "Live"] as const;
 type Kind = typeof kinds[number];
-type Mode = typeof modes[number];
 type Hit = { index: number; child: boolean };
 type Props = {
   row: Row;
@@ -153,22 +150,15 @@ export function NestedStateLayers({ initial, compareContrast = false }: { initia
       title={compareContrast ? "Pilot 6.1 · Combined state layers" : "Pilot 6 · Nested state layers"}
       columns={compareContrast ? combinedTargets : targets}
       targetComparison={{ preview: setMode, controls:
-        <div className={styles.states}>
-          <div className={styles.tabs}>
-            <SegmentedControl aria-label="Preview state" items={modes.map(id => ({ id, label: id }))}
-              value={mode} onChange={id => setMode(id as Mode)} />
-          </div>
-          <PreviewSelect className={styles.compact} aria-label="Preview state" value={mode} onChange={e => setMode(e.target.value as Mode)}>
-            {modes.map(id => <option key={id}>{id}</option>)}
-          </PreviewSelect>
-          <span>{!hasChild ? "Type a destination or restore the example to compare Clear."
+        <ModePicker mode={mode} onChange={setMode}>
+          {!hasChild ? "Type a destination or restore the example to compare Clear."
             : mode === "Live" ? kind === "List selection" ? "Hover, press or Tab to a row. Space changes the selection."
               : "Try the field and its action separately. Use Tab to move focus."
             : compareContrast && mode === "Focus" ? "Both rings are 2 px. Choose Live to test keyboard focus."
             : compareContrast && kind !== "List selection" ? "Field colours match in this state. Choose Focus to compare rings."
             : mode === "Focus" ? "One 2 px ring marks the focus target. Switch to Live to try Tab."
-            : "Switch to Live to try hover, press and keyboard focus."}</span>
-        </div> }}
+            : "Switch to Live to try hover, press and keyboard focus."}
+        </ModePicker> }}
       sample={(row, target, levels) => (
         <Sample key={target + child} row={row} target={target} levels={levels} mode={mode} child={child} selected={selected}
           seat={seat} hasChild={hasChild} onSelect={(value, index) => {

@@ -260,8 +260,6 @@
   .cg-frame main {
     @apply border-x-0;
   }
-}
-@media (max-width: 48rem) {
   .cg-frame main:has(.cg-data) .cg-row {
     @apply gap-site-xs;
   }
@@ -315,12 +313,6 @@
 }
 .cg-fields label:has(:disabled) {
   @apply cursor-default text-site-secondary;
-}
-.cg-checks label {
-  @apply min-h-7.5 cursor-pointer;
-}
-.cg-checks input {
-  @apply accent-site-primary size-4;
 }
 .cg-stack,
 .cg-choices {
@@ -398,9 +390,6 @@
   }
   .cg-fields {
     @apply border-l-0 border-t border-t-site-border grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] p-site-md gap-y-2.5 gap-x-site-xl;
-  }
-  .cg-checks {
-    @apply col-span-full;
   }
   .cg-variant-copy {
     @apply grid-cols-[1fr] gap-site-2xs;
@@ -495,9 +484,6 @@
       opacity: 0;
     }
   }
-}
-main[aria-busy] .cg-jump {
-  visibility: hidden;
 }
 .cg-start > .ex-heading,
 main[aria-busy] > .ex-heading {

@@ -108,7 +108,7 @@
   @apply max-w-[60ch] text-site-secondary text-site-lg leading-[1.5];
 }
 .cg-role-more {
-  @apply max-w-full border border-site-border rounded-site-md py-2.5 px-3.5;
+  @apply max-w-full border border-site-border rounded-site-md py-2.5 px-3.5 mbs-site-lg;
 }
 .cg-role-tools input::placeholder {
   @apply text-site-secondary;
@@ -182,9 +182,6 @@
 }
 .cg-detail-code .cg-copy {
   @apply flex-none;
-}
-.cg-role-more {
-  @apply mbs-site-lg;
 }
 .cg-colour-example dl > div {
   @apply grid grid-cols-[8rem_minmax(0,1fr)] gap-site-xs items-center py-site-lg;

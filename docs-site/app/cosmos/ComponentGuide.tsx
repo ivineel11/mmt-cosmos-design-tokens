@@ -3,6 +3,7 @@ import type { BrandData } from "@/lib/types";
 import { directory, type ComponentName } from "./directory";
 import { BrandPicker } from "./FoundationControls";
 import { GuideTabs } from "./GuideTabs";
+import { replaceFilter } from "./replaceFilter";
 import "./component-guide.css";
 
 type ComponentGuideProps = {
@@ -69,12 +70,7 @@ export function ComponentGuide({
     if (index === active) return;
     if (index === 0) params.delete("tab");
     else params.set("tab", tabs[index].name.toLowerCase());
-    history.replaceState(
-      history.state,
-      "",
-      "#" + topic + (params.size ? "?" + params : ""),
-    );
-    window.dispatchEvent(new Event("cosmos:filter"));
+    replaceFilter(topic, params);
   }
 
   return (

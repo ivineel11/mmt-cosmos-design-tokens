@@ -164,6 +164,11 @@
 /* Reduced motion slows the spinner to a third rather than stopping it, so the button still reads as busy. */
 @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: calc(var(--button-spinner-duration) * 3); } }
 
+.root[data-surface="default"][data-intent="default"] { --_ring: var(--button-focus-ring); }
+.root[data-surface="default"][data-intent="destructive"] { --_ring: var(--button-focus-ring-destructive); }
+.root[data-surface="inverse"][data-intent="default"] { --_ring: var(--button-focus-ring-inverse); }
+.root[data-surface="inverse"][data-intent="destructive"] { --_ring: var(--button-focus-ring-inverse-destructive); }
+
 .root[data-surface="default"][data-hierarchy="primary"][data-intent="default"] {
   --_bg-default: var(--button-bg-primary-default);
   --_bg-disabled: var(--button-bg-primary-disabled);
@@ -173,7 +178,6 @@
   --_label-disabled: var(--button-label-primary-disabled);
   --_icon-default: var(--button-icon-primary-default);
   --_icon-disabled: var(--button-icon-primary-disabled);
-  --_ring: var(--button-focus-ring);
 }
 
 .root[data-surface="default"][data-hierarchy="primary"][data-intent="destructive"] {
@@ -185,7 +189,6 @@
   --_label-disabled: var(--button-label-primary-destructive-disabled);
   --_icon-default: var(--button-icon-primary-destructive-default);
   --_icon-disabled: var(--button-icon-primary-destructive-disabled);
-  --_ring: var(--button-focus-ring-destructive);
 }
 
 .root[data-surface="default"][data-hierarchy="secondary"][data-intent="default"] {
@@ -197,7 +200,6 @@
   --_label-disabled: var(--button-label-secondary-disabled);
   --_icon-default: var(--button-icon-secondary-default);
   --_icon-disabled: var(--button-icon-secondary-disabled);
-  --_ring: var(--button-focus-ring);
 }
 
 .root[data-surface="default"][data-hierarchy="secondary"][data-intent="destructive"] {
@@ -209,7 +211,6 @@
   --_label-disabled: var(--button-label-secondary-destructive-disabled);
   --_icon-default: var(--button-icon-secondary-destructive-default);
   --_icon-disabled: var(--button-icon-secondary-destructive-disabled);
-  --_ring: var(--button-focus-ring-destructive);
 }
 
 .root[data-surface="default"][data-hierarchy="tertiary"][data-intent="default"] {
@@ -221,7 +222,6 @@
   --_label-disabled: var(--button-label-tertiary-disabled);
   --_icon-default: var(--button-icon-tertiary-default);
   --_icon-disabled: var(--button-icon-tertiary-disabled);
-  --_ring: var(--button-focus-ring);
 }
 
 .root[data-surface="default"][data-hierarchy="tertiary"][data-intent="destructive"] {
@@ -233,7 +233,6 @@
   --_label-disabled: var(--button-label-tertiary-destructive-disabled);
   --_icon-default: var(--button-icon-tertiary-destructive-default);
   --_icon-disabled: var(--button-icon-tertiary-destructive-disabled);
-  --_ring: var(--button-focus-ring-destructive);
 }
 
 .root[data-surface="default"][data-hierarchy="text"][data-intent="default"] {
@@ -245,7 +244,6 @@
   --_label-disabled: var(--button-label-text-disabled);
   --_icon-default: var(--button-icon-text-default);
   --_icon-disabled: var(--button-icon-text-disabled);
-  --_ring: var(--button-focus-ring);
 }
 
 .root[data-surface="default"][data-hierarchy="text"][data-intent="destructive"] {
@@ -257,7 +255,6 @@
   --_label-disabled: var(--button-label-text-destructive-disabled);
   --_icon-default: var(--button-icon-text-destructive-default);
   --_icon-disabled: var(--button-icon-text-destructive-disabled);
-  --_ring: var(--button-focus-ring-destructive);
 }
 
 .root[data-surface="inverse"][data-hierarchy="primary"][data-intent="default"] {
@@ -269,7 +266,6 @@
   --_label-disabled: var(--button-label-primary-inverse-disabled);
   --_icon-default: var(--button-icon-primary-inverse-default);
   --_icon-disabled: var(--button-icon-primary-inverse-disabled);
-  --_ring: var(--button-focus-ring-inverse);
 }
 
 .root[data-surface="inverse"][data-hierarchy="primary"][data-intent="destructive"] {
@@ -281,7 +277,6 @@
   --_label-disabled: var(--button-label-primary-inverse-destructive-disabled);
   --_icon-default: var(--button-icon-primary-inverse-destructive-default);
   --_icon-disabled: var(--button-icon-primary-inverse-destructive-disabled);
-  --_ring: var(--button-focus-ring-inverse-destructive);
 }
 
 .root[data-surface="inverse"][data-hierarchy="secondary"][data-intent="default"] {
@@ -293,7 +288,6 @@
   --_label-disabled: var(--button-label-secondary-inverse-disabled);
   --_icon-default: var(--button-icon-secondary-inverse-default);
   --_icon-disabled: var(--button-icon-secondary-inverse-disabled);
-  --_ring: var(--button-focus-ring-inverse);
 }
 
 .root[data-surface="inverse"][data-hierarchy="secondary"][data-intent="destructive"] {
@@ -305,7 +299,6 @@
   --_label-disabled: var(--button-label-secondary-inverse-destructive-disabled);
   --_icon-default: var(--button-icon-secondary-inverse-destructive-default);
   --_icon-disabled: var(--button-icon-secondary-inverse-destructive-disabled);
-  --_ring: var(--button-focus-ring-inverse-destructive);
 }
 
 .root[data-surface="inverse"][data-hierarchy="tertiary"][data-intent="default"] {
@@ -319,7 +312,6 @@
   --_label-disabled: var(--button-label-tertiary-inverse-disabled);
   --_icon-default: var(--button-icon-tertiary-inverse-default);
   --_icon-disabled: var(--button-icon-tertiary-inverse-disabled);
-  --_ring: var(--button-focus-ring-inverse);
 }
 
 .root[data-surface="inverse"][data-hierarchy="tertiary"][data-intent="destructive"] {
@@ -333,7 +325,6 @@
   --_label-disabled: var(--button-label-tertiary-inverse-destructive-disabled);
   --_icon-default: var(--button-icon-tertiary-inverse-destructive-default);
   --_icon-disabled: var(--button-icon-tertiary-inverse-destructive-disabled);
-  --_ring: var(--button-focus-ring-inverse-destructive);
 }
 
 .root[data-surface="inverse"][data-hierarchy="text"][data-intent="default"] {
@@ -345,7 +336,6 @@
   --_label-disabled: var(--button-label-text-inverse-disabled);
   --_icon-default: var(--button-icon-text-inverse-default);
   --_icon-disabled: var(--button-icon-text-inverse-disabled);
-  --_ring: var(--button-focus-ring-inverse);
 }
 
 .root[data-surface="inverse"][data-hierarchy="text"][data-intent="destructive"] {
@@ -357,5 +347,4 @@
   --_label-disabled: var(--button-label-text-inverse-destructive-disabled);
   --_icon-default: var(--button-icon-text-inverse-destructive-default);
   --_icon-disabled: var(--button-icon-text-inverse-destructive-disabled);
-  --_ring: var(--button-focus-ring-inverse-destructive);
 }

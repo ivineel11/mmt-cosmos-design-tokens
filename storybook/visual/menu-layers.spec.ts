@@ -43,9 +43,8 @@ for (const brand of Object.keys(brands)) {
       await page.keyboard.press("End");
       const danger = items.last();
       await expect(danger).toBeFocused();
-      const focus = Number(opacity["state-layer-focus"]);
-      const fill = await layerFill(danger, menu["label-destructive-default"], focus, menu.bg);
-      await paint(danger, composite(color["text-primary"], focus, menu["label-destructive-default"]), "color");
+      const fill = await layerFill(danger, menu["label-destructive-default"], focusAmount, menu.bg);
+      await paint(danger, composite(color["text-primary"], focusAmount, menu["label-destructive-default"]), "color");
       await expect(danger).toHaveCSS("outline-width", "2px");
       await paint(danger, ring, "outlineColor");
       expect(contrast(ring, fill)).toBeGreaterThanOrEqual(3);
@@ -62,7 +61,7 @@ for (const brand of Object.keys(brands)) {
     for (const base of [menu.bg, menu["item-bg-open"]]) {
       expect(contrast(ring, layerColor(menu["label-default"], focusAmount, base))).toBeGreaterThanOrEqual(3);
     }
-    await paint(chevron, composite(color["icon-primary"], Number(opacity["state-layer-focus"]), menu["chevron-default"]), "color");
+    await paint(chevron, composite(color["icon-primary"], focusAmount, menu["chevron-default"]), "color");
     await page.keyboard.press("ArrowRight");
     await expect(page.getByRole("menuitem", { name: "Kerala in March" })).toBeFocused();
     await paint(chevron, menu["chevron-default"], "color");

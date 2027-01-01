@@ -101,14 +101,10 @@ function names(parts) {
   };
 }
 
-function copyValues(parts) {
-  const n = names(parts);
-  return { css: `var(${n.css})`, js: n.js, swift: n.swift, kotlin: n.kotlin };
-}
-
 // ----------------------------------------------------------------- build ----
 
 function makeToken(parts, raw) {
+  const platformNames = names(parts);
   const value = resolve(raw.value);
   return {
     path: parts.join("."),
@@ -117,8 +113,8 @@ function makeToken(parts, raw) {
     value: typeof value === "number" ? String(value) : value,
     type: raw.type,
     reference: referenceOf(raw.value),
-    names: names(parts),
-    copy: copyValues(parts),
+    names: platformNames,
+    copy: { ...platformNames, css: `var(${platformNames.css})` },
   };
 }
 
@@ -540,7 +536,10 @@ for (const folder of readdirSync(componentDir, { withFileTypes: true })) {
     const match = /^([A-Z][\w]*)(?:\.module\.css|\.tsx)$/.exec(file);
     if (!match || match[1].endsWith("StateLayers")) continue;
     const component = match[1] === "Tabs" ? "tab" : kebab(match[1]);
-    recordUsage(join(dir, file), () => [component]);
+    // Both orientations use the image class from Chip.module.css.
+    recordUsage(join(dir, file), path =>
+      component === "chip" && path.startsWith("chip.image-radius") ? ["chip", "chip-vertical"] : [component],
+    );
   }
 }
 writeGuide("componentUsage", Object.fromEntries(

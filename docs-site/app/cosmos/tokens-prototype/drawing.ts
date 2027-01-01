@@ -14,8 +14,10 @@ export const amber = colour("amber.300"),
 type Context = CanvasRenderingContext2D;
 
 // Work in the drawing's local coordinates, including for hit testing.
-export function drawing(s: Stage, width: number) {
+export function drawing(s: Stage, fullWidth: number, compactWidth = fullWidth) {
   const c = s.ctx;
+  const compact = c.canvas.clientWidth < 330;
+  const width = compact ? compactWidth : fullWidth;
   const scale = Math.min(1, s.w / width);
   c.scale(scale, scale);
   c.lineCap = "round";
@@ -26,7 +28,8 @@ export function drawing(s: Stage, width: number) {
     c,
     x: (s.pointer?.x ?? 0) / scale,
     y: (s.pointer?.y ?? 0) / scale,
-    compact: c.canvas.clientWidth < 330,
+    compact,
+    width,
     accent: s.dark ? amber : colour("orange.800"),
     pulse: Math.sin(Math.PI * s.tap) ** 2,
   };

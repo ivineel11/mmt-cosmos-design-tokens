@@ -1,3 +1,5 @@
+import { clamp } from "../clamp";
+
 export const pilots = {
   button: {
     title: "Button",
@@ -168,7 +170,6 @@ export function readPreset(x: unknown): Preset {
   };
 }
 
-const clamp = (n: number) => Math.max(0, Math.min(1, n));
 const cubic = (u: number, a: number, b: number) => 3 * u * (1 - u) * ((1 - u) * a + u * b) + u * u * u;
 export function easeAt(t: number, [x1, y1, x2, y2]: Curve) {
   if (t <= 0 || t >= 1) return clamp(t);

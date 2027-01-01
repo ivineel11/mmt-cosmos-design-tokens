@@ -67,7 +67,7 @@ A Dot has no Subtle emphasis. A pale dot is too faint to see against the page, b
 | `intent` | enum | neutral \| brand \| info \| success \| caution \| danger | `danger` for count and dot, `neutral` for text | Maps to Figma `Intent`. |
 | `emphasis` | enum | strong \| subtle | `strong` | Maps to Figma `Emphasis`. Ignored for `type=dot`, which is always strong. |
 | `size` | enum | small \| medium | `small` | Maps to Figma `Size`. |
-| `accessibilityLabel` | string | (string) | derived | What a screen reader says. Defaults to "{count} new" for a count and "New" for a dot. See Accessibility. |
+| `accessibilityLabel` | string | (string) | Unset on web | Optional name for a standalone badge. On the web, screen readers read text badges by default. The host announces counts and dots. See Accessibility. |
 
 ### Figma-only properties
 

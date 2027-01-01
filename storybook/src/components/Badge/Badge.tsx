@@ -15,9 +15,8 @@ export type BadgeProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
   emphasis?: "strong" | "subtle";
   size?: "small" | "medium";
   /**
-   * What a screen reader says. Badges are hidden from assistive tech by default
-   * because the host should carry the meaning ("Notifications, 3 new"); pass this
-   * only when the badge stands alone.
+   * Accessible name for a standalone badge. By default, screen readers read text
+   * badges and skip count and dot badges so the host can announce their meaning.
    */
   accessibilityLabel?: string;
 };

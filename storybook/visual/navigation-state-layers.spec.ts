@@ -1,6 +1,6 @@
 import { expect, test, type Locator } from "@playwright/test";
 import { contrast, formatRatio } from "../../scripts/lib/color.mjs";
-import { openStory } from "./openStory";
+import { openStory, startOpacityDrag } from "./openStory";
 
 const cell = (root: Locator, state: string) => root.locator(`td[data-state="${state}"]`);
 const pair = (root: Locator, name: string) => root.locator(`[data-pair="${name}"]`);
@@ -64,10 +64,7 @@ test("sliders update each phase independently across components and leave the pa
   const before = await palette.allTextContents();
   const hoverBefore = await cell(root, "Hover").locator("small").allTextContents();
   await expect(pair(cell(root, "Pressed"), "Check")).toHaveText(["Check 3.50:1", "Check ↓ 2.72:1", "Check 3.24:1"]);
-  const thumb = (await press.boundingBox())!;
-  await page.mouse.move(thumb.x + thumb.width / 2, thumb.y + thumb.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(thumb.x + 100, thumb.y + thumb.height / 2, { steps: 4 });
+  await startOpacityDrag(press, 4);
   await expect(pair(cell(root, "Pressed"), "Check").last()).not.toHaveText("Check 3.24:1");
   await expect(cell(root, "Hover").locator("small")).toHaveText(hoverBefore);
   await page.mouse.up();

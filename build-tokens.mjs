@@ -207,11 +207,6 @@ function renameNegativeKeys(node) {
   return out;
 }
 
-function tokenValue(token) {
-  if (token === null || typeof token !== "object") return token;
-  return token.$value ?? token.value;
-}
-
 function isTokenLeaf(node) {
   return (
     node !== null &&
@@ -236,7 +231,7 @@ function resolveColorReference(ref, dictionary, stack = new Set()) {
     throw new Error(`Unresolved color reference: {${ref}}`);
   }
 
-  let resolved = `${tokenValue(node)}`;
+  let resolved = `${valueOf(node)}`;
   if (/^\{[^}]+\}$/.test(resolved)) {
     resolved = resolveColorReference(resolved.slice(1, -1), dictionary, stack);
   }
@@ -249,7 +244,7 @@ function resolveGradientString(value, dictionary) {
 
 function resolveGradientColors(node, dictionary = node) {
   if (isTokenLeaf(node)) {
-    const value = tokenValue(node);
+    const value = valueOf(node);
     if (
       typeof value === "string" &&
       value.includes("linear-gradient(") &&
@@ -310,7 +305,7 @@ StyleDictionary.registerPreprocessor({
  */
 function markCommentAnchors(node, path = []) {
   if (isTokenLeaf(node)) {
-    const value = tokenValue(node);
+    const value = valueOf(node);
     if (node.description && value !== null && typeof value === "object") {
       node.commentAnchor = path.join(".");
     }
@@ -455,7 +450,7 @@ function springOf(token) {
     for (const set of Object.values(SOURCE)) {
       let node = set;
       for (const key of ref.split(".")) node = node?.[key];
-      if (isTokenLeaf(node)) return tokenValue(node);
+      if (isTokenLeaf(node)) return valueOf(node);
     }
     throw new Error(`Unresolved spring reference: {${ref}}`);
   };
@@ -522,11 +517,11 @@ function springCss(spring) {
 }
 
 StyleDictionary.registerTransform({
-  name: "mmt/duration/js",
+  name: "mmt/duration/ms",
   type: "value",
   transitive: true,
   filter: isMs,
-  transform: (token) => msOf(token),
+  transform: msOf,
 });
 
 // iOS: SwiftUI animations take seconds as a TimeInterval (Double). Wrapped, because a
@@ -537,15 +532,6 @@ StyleDictionary.registerTransform({
   transitive: true,
   filter: isMs,
   transform: (token) => `TimeInterval(${num(msOf(token) / 1000)})`,
-});
-
-// Android: Compose `tween(durationMillis: Int)` takes whole milliseconds.
-StyleDictionary.registerTransform({
-  name: "mmt/duration/compose",
-  type: "value",
-  transitive: true,
-  filter: isMs,
-  transform: (token) => msOf(token),
 });
 
 // iOS: a CosmosEasing value (Motion.swift) that builds a timing-curve Animation once a
@@ -750,11 +736,6 @@ StyleDictionary.registerTransform({
   transform: (token) => toAndroidColorValue(`${valueOf(token)}`),
 });
 
-// iOS runtime helper: SwiftUI's `.lineSpacing` is additive leading (gap *between* lines),
-// NOT the total line-box height that Figma/CSS/Compose use. This modifier converts a
-// design-token line height into the correct SwiftUI representation so iOS text matches
-// web and Android: spacing = lineHeight - font.lineHeight, plus half-leading padding on
-// the top/bottom so single lines and the first/last line get the same box as the web.
 // Both typefaces use separate glyphs for common and discretionary ligatures.
 // Keep contextual alternates, kerning and other shaping features at their defaults.
 const fontFeatures = '"liga" 0, "dlig" 0';
@@ -922,7 +903,7 @@ const configFor = (tokens, log) => ({
         "mmt/fontWeight/number",
         "name/camel",
         "shadow/css/shorthand",
-        "mmt/duration/js",
+        "mmt/duration/ms",
         "mmt/spring/js",
       ],
       buildPath: `${OUT_DIR}/web/`,
@@ -973,7 +954,7 @@ const configFor = (tokens, log) => ({
         "mmt/fontWeight/number",
         "mmt/dimension/compose",
         "mmt/opacity/compose",
-        "mmt/duration/compose",
+        "mmt/duration/ms",
         "mmt/cubicBezier/compose",
         "mmt/number/compose",
         "mmt/spring/compose",

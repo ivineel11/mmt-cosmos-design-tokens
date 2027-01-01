@@ -1,3 +1,4 @@
+import { choose } from "./choose";
 import { test, expect, type Page } from "@playwright/test";
 import {
   azureCount,
@@ -101,8 +102,7 @@ test("Typography usage follows real component code through groups and Focus", as
   });
   await expect(destination).toBeInViewport({ ratio: 1 });
   await expect(destination).toHaveAttribute("href", "#button");
-  await page.getByRole("combobox", { name: "Brand" }).click();
-  await page.getByRole("option", { name: "Goibibo" }).click();
+  await choose(page, "Brand", "Goibibo");
   await expect(button(page, "fontFamily.rubik")).toBeAttached();
   await expect(components).toHaveCount(8);
   await destination.click();
@@ -239,11 +239,9 @@ test("trace a brand change through the graph, expand a branch and follow a share
   await expect(button(page, "checkbox.state-layer-selected")).toBeAttached();
   await expect(button(page, "slider.track-active")).toBeAttached();
   await expect(button(page, "button.bg-primary-default")).toBeAttached();
-  await expect(
-    page.getByRole("button", {
-      name: /^Show \d+ more uses of color\.control-brand$/,
-    }),
-  ).toHaveCount(0);
+  const selected = canvas(page).locator('[data-node="color.control-brand"]');
+  await expect(selected).toHaveAttribute("data-active", "true");
+  await expect(selected.locator(".tg-more")).toHaveCount(0);
   // The selected role, its source and ten component aliases.
   const initialNodes = 12;
   const nodes = canvas(page).locator(".tg-node");
@@ -288,8 +286,7 @@ test("trace a brand change through the graph, expand a branch and follow a share
   await button(page, "Collapse connections of color.text-brand").click();
   await button(page, "Collapse connections of color.azure.700").click();
   await expect(nodes).toHaveCount(initialNodes);
-  await page.getByRole("combobox", { name: "Brand" }).click();
-  await page.getByRole("option", { name: "Goibibo" }).click();
+  await choose(page, "Brand", "Goibibo");
   await expect(button(page, "color.thunderbird.600")).toContainText("#F45900");
   await expect(button(page, "color.azure.700")).toHaveCount(0);
   await button(page, "Fit view").click();
@@ -303,8 +300,7 @@ test("trace a brand change through the graph, expand a branch and follow a share
     "aria-pressed",
     "true",
   );
-  await page.getByRole("combobox", { name: "Platform" }).click();
-  await page.getByRole("option", { name: "Figma" }).click();
+  await choose(page, "Platform", "Figma");
   await button(page, "Copy link to token").click();
   const url = await page.evaluate(() => navigator.clipboard.readText());
   await page.goto(url);
@@ -462,13 +458,17 @@ test("keyboard navigation returns from details and zooms without a pointer", asy
 
 test.describe("touch controls", () => {
   test.use({ hasTouch: true });
-  test("a brand switch leaves unchanged spacing connections painted", async ({ page }) => {
+  async function selectSpacing(page: Page) {
     await page.setViewportSize({ width: 390, height: 844 });
     await search(page).fill("space.md");
     await page.getByRole("option").first().tap();
-    const wires = canvas(page).locator(".tg-wires");
     await expect(button(page, "space.md")).toHaveAttribute("aria-pressed", "true");
     await page.emulateMedia({ reducedMotion: "no-preference" });
+  }
+
+  test("a brand switch leaves unchanged spacing connections painted", async ({ page }) => {
+    await selectSpacing(page);
+    const wires = canvas(page).locator(".tg-wires");
     await page.getByRole("combobox", { name: "Brand" }).tap();
     await page.getByRole("option", { name: "Goibibo" }).tap();
     expect(await wires.evaluate((svg) => svg.getAnimations().length)).toBe(0);
@@ -476,14 +476,7 @@ test.describe("touch controls", () => {
   test("tap a suggestion, inspect and return to the same graph", async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await search(page).fill("space.md");
-    await page.getByRole("option").first().tap();
-    await expect(button(page, "space.md")).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await selectSpacing(page);
     await button(page, "space.md").tap();
     await expect(page.getByRole("dialog")).toBeVisible();
     const wires = canvas(page).locator(".tg-wires").first();
@@ -653,10 +646,8 @@ test("motion keeps the wires attached while cards move and handles a quick rever
     const end = path
       .getPointAtLength(path.getTotalLength())
       .matrixTransform(path.getScreenCTM()!);
-    const box = stage
-      .querySelector('[data-node="semantic/Colours"]')!
-      .getBoundingClientRect();
     const card = stage.querySelector('[data-node="semantic/Colours"]')!;
+    const box = card.getBoundingClientRect();
     const duration = card.getAnimations()[0]?.effect?.getTiming().duration;
     return {
       duration,

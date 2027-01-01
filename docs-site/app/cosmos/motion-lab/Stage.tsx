@@ -174,6 +174,10 @@ export function Stage({
   const pilot = pilots[c.component];
   const options = [base, ...c.versions];
   const count = options.length;
+  const versionTool =
+    count === 2
+      ? { action: add, icon: <Plus />, label: "Add version" }
+      : { action: remove, icon: <X />, label: "Remove third" };
   return (
     <section
       aria-label="Comparison"
@@ -204,29 +208,16 @@ export function Stage({
           </select>
         </label>
         <div className="ml-spacer flex-1" />
-        {count === 2 ? (
-          <button
-            className="ml-tool"
-            onClick={() => {
-              stop();
-              add();
-            }}
-          >
-            <Plus />
-            Add version
-          </button>
-        ) : (
-          <button
-            className="ml-tool"
-            onClick={() => {
-              stop();
-              remove();
-            }}
-          >
-            <X />
-            Remove third
-          </button>
-        )}
+        <button
+          className="ml-tool"
+          onClick={() => {
+            stop();
+            versionTool.action();
+          }}
+        >
+          {versionTool.icon}
+          {versionTool.label}
+        </button>
         <button
           className="ml-icon"
           onClick={reset}
@@ -249,7 +240,6 @@ export function Stage({
                   "ml-lane relative min-w-0 flex items-center justify-center py-0 px-(--pad) ml-v" +
                   i
                 }
-                data-editing={chosen}
               >
                 <div className="ml-caption flex items-center justify-between absolute top-(--pad) left-(--pad) right-(--pad) gap-[6px]">
                   {i === 0 ? (

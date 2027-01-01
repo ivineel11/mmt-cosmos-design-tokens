@@ -1,3 +1,4 @@
+import { clamp } from "../clamp";
 import { handwriting, reelOutlines } from "./handwriting";
 import type { useReel } from "./useReel";
 
@@ -121,7 +122,6 @@ export function dissolveIcons(
   });
   const radius = bounds.width < 600 ? 0.85 : 1.08;
 
-  const clamp = (t: number) => Math.max(0, Math.min(1, t));
   let frame = 0;
   let start = 0;
   let elapsed = 0;

@@ -12,7 +12,7 @@ export const TOKENS_FILE = "tokens/tokens.json";
 
 const toPosix = (p) => p.split(sep).join("/");
 
-export function createContext(root, { tokensFile = TOKENS_FILE } = {}) {
+export function createContext(root) {
   const cache = new Map();
   const once = (key, compute) => {
     if (!cache.has(key)) cache.set(key, compute());
@@ -33,13 +33,12 @@ export function createContext(root, { tokensFile = TOKENS_FILE } = {}) {
     abs,
     read,
     exists: (rel) => existsSync(abs(rel)),
-    tokensFile,
 
     /** Parsed tokens file: { text, value, locations, duplicates, model } or { error }. */
     tokens: () =>
       once("tokens", () => {
-        const text = read(tokensFile);
-        if (text === null) return { text: null, error: { message: `${tokensFile} is missing` } };
+        const text = read(TOKENS_FILE);
+        if (text === null) return { text: null, error: { message: `${TOKENS_FILE} is missing` } };
         try {
           const parsed = parseJsonWithLocations(text);
           return { text, ...parsed, model: buildTokenModel(parsed.value, parsed.locations) };

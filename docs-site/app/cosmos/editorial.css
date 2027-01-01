@@ -157,8 +157,6 @@
 }
 .cg-frame[data-cover="true"] .cg-data {
   @apply py-[clamp(2.5rem,4vw,5rem)] px-site-gutter;
-}
-.cg-frame[data-cover="true"] .cg-data {
   @apply border-y border-y-site-border;
 }
 .cg-palette-head h2,
@@ -174,9 +172,6 @@
 .cg-palette-head p,
 .cg-reference p {
   @apply text-[1.0625rem] leading-[1.5] mt-site-sm text-site-secondary;
-}
-.cg-palettes .cg-guide-select [data-slot="select-content"] {
-  @apply max-block-[min(22rem,var(--radix-select-content-available-height))];
 }
 .cg-ramp + .cg-ramp {
   margin-block-start: clamp(1.5rem, 2.5vw, 2.25rem);

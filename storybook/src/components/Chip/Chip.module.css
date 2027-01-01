@@ -168,6 +168,9 @@
   vertical-align: middle;
   white-space: nowrap;
   gap: var(--_gap);
+  --_secondary-weight: var(--body-small-regular-font-weight);
+  --_secondary-size: var(--body-small-regular-font-size);
+  --_secondary-line: var(--body-small-regular-line-height);
 }
 /* Keep the row still and centre the unselected label in the available space. */
 .main[data-reserve-check="true"] { padding-inline: calc((var(--_glyph) + var(--_gap)) / 2); }
@@ -184,9 +187,6 @@
   --_label-bold-weight: var(--label-small-bold-font-weight);
   --_label-size: var(--label-small-regular-font-size);
   --_label-line: var(--label-small-regular-line-height);
-  --_secondary-weight: var(--body-small-regular-font-weight);
-  --_secondary-size: var(--body-small-regular-font-size);
-  --_secondary-line: var(--body-small-regular-line-height);
 }
 .root[data-size="medium"] {
   min-height: var(--chip-min-height-md);
@@ -199,9 +199,6 @@
   --_label-bold-weight: var(--label-medium-bold-font-weight);
   --_label-size: var(--label-medium-regular-font-size);
   --_label-line: var(--label-medium-regular-line-height);
-  --_secondary-weight: var(--body-small-regular-font-weight);
-  --_secondary-size: var(--body-small-regular-font-size);
-  --_secondary-line: var(--body-small-regular-line-height);
 }
 .root[data-size="large"] {
   min-height: var(--chip-min-height-lg);

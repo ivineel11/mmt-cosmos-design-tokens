@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { MobileNav } from "@/components/MobileNav";
 import { useInputMethod } from "@/lib/useInputMethod";
 import { PlatformSwitcher } from "@/components/PlatformSwitcher";
@@ -13,7 +13,7 @@ import { SemanticColors } from "@/components/sections/SemanticColors";
 import { SurfaceOrControl } from "@/components/sections/SurfaceOrControl";
 import { Typography } from "@/components/sections/Typography";
 import { filterData, populatedSections } from "@/lib/filter";
-import type { Platform, ReferenceData } from "@/lib/types";
+import type { Platform, ReferenceData, Token } from "@/lib/types";
 
 export function DocsApp({ data }: { data: ReferenceData }) {
   const surface = useInputMethod();
@@ -25,6 +25,25 @@ export function DocsApp({ data }: { data: ReferenceData }) {
   const populated = useMemo(() => populatedSections(filtered), [filtered]);
   const { primitives, semantic } = filtered;
 
+  function scaleTables(roles: Token[], values: Token[], preview: (token: Token) => ReactNode) {
+    return (
+      <>
+        {roles.length > 0 && (
+          <>
+            <SubHeading title="Semantic" />
+            <ScaleTable tokens={roles} platform={platform} preview={preview} />
+          </>
+        )}
+        {values.length > 0 && (
+          <>
+            <SubHeading title="Primitive" />
+            <ScaleTable tokens={values} platform={platform} preview={preview} />
+          </>
+        )}
+      </>
+    );
+  }
+
   return (
     <div className="docs-reference flex" ref={surface}>
       <Sidebar
@@ -33,7 +52,6 @@ export function DocsApp({ data }: { data: ReferenceData }) {
         query={query}
         onQueryChange={setQuery}
         populated={populated}
-        matchCount={populated.size}
       />
 
       <main className="min-w-0 flex-1">
@@ -134,26 +152,7 @@ export function DocsApp({ data }: { data: ReferenceData }) {
               title="Spacing"
               description="Padding, gap, and margin. Semantic t-shirt sizes are the default choice; the primitive scale exists for one-off optical adjustments."
             >
-              {semantic.space.length > 0 && (
-                <>
-                  <SubHeading title="Semantic" />
-                  <ScaleTable
-                    tokens={semantic.space}
-                    platform={platform}
-                    preview={previews.spacing}
-                  />
-                </>
-              )}
-              {primitives.spacing.length > 0 && (
-                <>
-                  <SubHeading title="Primitive" />
-                  <ScaleTable
-                    tokens={primitives.spacing}
-                    platform={platform}
-                    preview={previews.spacing}
-                  />
-                </>
-              )}
+              {scaleTables(semantic.space, primitives.spacing, previews.spacing)}
             </Section>
           )}
 
@@ -163,26 +162,7 @@ export function DocsApp({ data }: { data: ReferenceData }) {
               title="Radius"
               description="Corner rounding from square to fully pill-shaped. Semantic sizes map onto the primitive pixel scale."
             >
-              {semantic.radius.length > 0 && (
-                <>
-                  <SubHeading title="Semantic" />
-                  <ScaleTable
-                    tokens={semantic.radius}
-                    platform={platform}
-                    preview={previews.radius}
-                  />
-                </>
-              )}
-              {primitives.borderRadius.length > 0 && (
-                <>
-                  <SubHeading title="Primitive" />
-                  <ScaleTable
-                    tokens={primitives.borderRadius}
-                    platform={platform}
-                    preview={previews.radius}
-                  />
-                </>
-              )}
+              {scaleTables(semantic.radius, primitives.borderRadius, previews.radius)}
             </Section>
           )}
 
@@ -192,22 +172,7 @@ export function DocsApp({ data }: { data: ReferenceData }) {
               title="Icon size"
               description="Square icon dimensions. Pair icon sizes with the type size they sit beside so optical weight stays balanced."
             >
-              {semantic.icon.length > 0 && (
-                <>
-                  <SubHeading title="Semantic" />
-                  <ScaleTable tokens={semantic.icon} platform={platform} preview={previews.size} />
-                </>
-              )}
-              {primitives.iconSize.length > 0 && (
-                <>
-                  <SubHeading title="Primitive" />
-                  <ScaleTable
-                    tokens={primitives.iconSize}
-                    platform={platform}
-                    preview={previews.size}
-                  />
-                </>
-              )}
+              {scaleTables(semantic.icon, primitives.iconSize, previews.size)}
             </Section>
           )}
 

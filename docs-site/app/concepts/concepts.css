@@ -11,7 +11,6 @@
   --black: var(--color-neutral-950);
   --settle: cubic-bezier(0.19, 1, 0.22, 1);
   --inset: clamp(1.25rem, 4.7vw, 5rem);
-  --hair: 1px;
   --touch: 2.75rem;
   --rule: color-mix(in srgb, currentColor 16%, transparent);
   font-family: var(--font-geist-sans), sans-serif;
@@ -37,8 +36,6 @@
 }
 .cx .tools > * {
   @apply flex items-center justify-center;
-}
-.cx .tools > * {
   @apply size-(--touch) rounded-[50%];
 }
 .cx .tools svg {
@@ -376,9 +373,6 @@
     transform: translateY(0);
   }
 }
-.cx .paused :is(.clouds, .train) {
-  animation-play-state: paused;
-}
 .cx :is(.library, .lab, .demo) {
   @apply my-0 mx-(--inset) py-[clamp(4.5rem,9vw,11rem)] px-0;
 }
@@ -426,12 +420,6 @@
 }
 .cx .brand-switch button[aria-pressed="true"] {
   @apply bg-(--ink) text-(--paper) outline-(--ink);
-}
-.cx .button-stage {
-  transition: background-color 0.32s ease;
-}
-.cx .button-stage {
-  --label-medium-bold-font-family: var(--font-lato);
 }
 .cx .paint :is(button, input) {
   @apply flex items-center justify-center gap-[0.6rem] text-center text-(--black) bg-(--white) rounded-[5rem] py-[0.72rem] px-[1.2rem];
@@ -561,9 +549,7 @@
   }
   .cx .globe {
     @apply relative inset-auto w-[min(100vw,32rem)] left-1/2 mt-[0.9rem] pb-10;
-    translate: none;
     transform: translateX(-50%);
-    animation: none;
   }
   .cx h1 {
     @apply text-[clamp(3.3rem,15vw,6rem)];

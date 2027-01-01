@@ -60,37 +60,71 @@ const onlyComparison = ({
   wide,
 });
 
+// A damaged draft or saved preset must not invalidate its neighbours.
+function storedPreset(entry: unknown) {
+  try {
+    return readPreset(entry);
+  } catch {
+    return null;
+  }
+}
+
+function storedPresets(entries: unknown): Preset[] {
+  return Array.isArray(entries) ? entries.map(storedPreset).filter((p) => p !== null) : [];
+}
+
 function initial(restore: boolean) {
-  const blank = {
+  const state = {
     work: workspace(),
     pilot: "button" as Pilot,
     brand: "mmt" as Brand,
     reduced: false,
     index: 0,
     saved: [] as Preset[],
+    readFailed: false,
   };
-  if (!restore) return blank;
+  if (!restore) return state;
+  let stored;
   try {
-    const stored = localStorage.getItem(storage);
-    if (!stored) return blank;
-    const data = JSON.parse(stored);
-    const last = readPreset(data.current);
-    const work = workspace();
-    for (const entry of (data.work as unknown[]).map(readPreset))
-      work[entry.component] = onlyComparison(entry);
-    work[last.component] = onlyComparison(last);
-    return {
-      work,
-      pilot: last.component,
-      brand: last.brand,
-      reduced: last.reducedMotion,
-      index: last.selected,
-      saved: (data.saved as unknown[]).map(readPreset),
-    };
+    stored = localStorage.getItem(storage);
   } catch {
-    return blank;
+    return { ...state, readFailed: true };
   }
+  if (!stored) return state;
+  let data;
+  try {
+    data = JSON.parse(stored);
+  } catch {
+    return state;
+  }
+  state.saved = storedPresets(data?.saved);
+  for (const entry of storedPresets(data?.work))
+    state.work[entry.component] = onlyComparison(entry);
+  const last = storedPreset(data?.current);
+  if (last) {
+    state.work[last.component] = onlyComparison(last);
+    state.pilot = last.component;
+    state.brand = last.brand;
+    state.reduced = last.reducedMotion;
+    state.index = last.selected;
+  }
+  return state;
 }
+
+const buildPreset = (
+  state: ReturnType<typeof initial>,
+  c: Comparison,
+  name = pilots[c.component].title,
+): Preset => ({
+  ...c,
+  name,
+  selected: c.component === state.pilot ? state.index : 0,
+  format: "cosmos-motion",
+  version: 1,
+  brand: state.brand,
+  reducedMotion: state.reduced,
+  fallback: "instant",
+});
 
 function download(p: Preset) {
   const link = document.createElement("a");
@@ -117,13 +151,14 @@ export default function Lab() {
 }
 function Workspace({ restore }: { restore: boolean }) {
   const [state, set] = useState(() => initial(restore));
+  const initialState = useRef(state);
   const { pilot, index, brand, work, saved, reduced } = state;
   const surface = useInputMethod<HTMLElement>();
   const [notice, setNotice] = useState<{ message: string; visible: boolean }>();
   function notify(message: string) {
     setNotice({ message, visible: true });
   }
-  const [storageError, setStorageError] = useState(false);
+  const [storageError, setStorageError] = useState(state.readFailed);
   const [revision, bump] = useState(0);
   const [dialog, show] = useState<"save" | "remove" | "library" | null>(null);
   const [removeIndex, setRemoveIndex] = useState(0);
@@ -144,28 +179,11 @@ function Workspace({ restore }: { restore: boolean }) {
     edit({
       versions: current.versions.map((item, i) => (i === index ? v : item)),
     });
-  const preset = (title: string): Preset => ({
-    ...current,
-    name: title,
-    selected: index,
-    format: "cosmos-motion",
-    version: 1,
-    brand,
-    reducedMotion: reduced,
-    fallback: "instant",
-  });
+  const preset = (title: string) => buildPreset(state, current, title);
   useEffect(() => {
-    if (!restore) return;
-    const drafts = Object.values(state.work).map((c) => ({
-      ...c,
-      format: "cosmos-motion",
-      name: pilots[c.component].title,
-      version: 1,
-      brand: state.brand,
-      reducedMotion: state.reduced,
-      fallback: "instant",
-      selected: c.component === state.pilot ? state.index : 0,
-    }));
+    // Only edits should write to storage, especially after a failed restore.
+    if (!restore || state.readFailed || state === initialState.current) return;
+    const drafts = Object.values(state.work).map((c) => buildPreset(state, c));
     try {
       localStorage.setItem(
         storage,

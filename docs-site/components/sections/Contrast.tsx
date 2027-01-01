@@ -1,6 +1,6 @@
 "use client";
 
-import { Card } from "@/components/Section";
+import { Card, tableHeading } from "@/components/Section";
 import type { ContrastPair } from "@/lib/types";
 
 const short = (path: string) => path.replace("color.", "");
@@ -9,12 +9,7 @@ export function Contrast({ pairs }: { pairs: ContrastPair[] }) {
   return (
     <Card>
       <div
-        className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1.2fr)_minmax(0,1fr)_88px] gap-4 border-b px-4 py-2.5 text-[11px] font-bold tracking-wide uppercase"
-        style={{
-          borderColor: "var(--color-border)",
-          background: "var(--color-surface)",
-          color: "var(--color-text-tertiary)",
-        }}
+        className={`grid grid-cols-[minmax(0,1.4fr)_minmax(0,1.2fr)_minmax(0,1fr)_88px] gap-4 px-4 py-2.5 ${tableHeading}`}
       >
         <div>Text token</div>
         <div>On background</div>

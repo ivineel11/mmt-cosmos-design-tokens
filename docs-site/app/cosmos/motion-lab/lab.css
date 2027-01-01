@@ -69,10 +69,6 @@
 .ml h3 {
   @apply text-[13px] font-[560] tracking-[-0.01em];
 }
-.ml-logo,
-.ml-guide {
-  @apply flex items-center gap-[8px];
-}
 .ml-tool,
 .ml-icon,
 .ml-choice,
@@ -116,7 +112,7 @@
   grid-area: top;
 }
 .ml-logo {
-  @apply text-[19px] font-[630] tracking-[-0.05em] gap-[9px];
+  @apply flex items-center text-[19px] font-[630] tracking-[-0.05em] gap-[9px];
 }
 .ml-logo svg {
   @apply text-(--accent) size-[30px];
@@ -702,12 +698,8 @@
   .ml-toggle {
     @apply flex-row gap-[14px];
   }
-  .ml-hint,
-  .ml-stage[data-pilot="menu"] .ml-hint {
+  .ml-hint {
     @apply bottom-[5px] top-auto text-[11px] w-full justify-center p-[3px];
-  }
-  .ml-stage[data-pilot="menu"] .ml-target {
-    @apply pb-0;
   }
   .ml-transport {
     @apply pt-0 px-[14px] pb-[16px];

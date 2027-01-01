@@ -1,3 +1,4 @@
+import { choose } from "./choose";
 import { expect, test, type Locator } from "@playwright/test";
 
 const moving = (element: Locator) =>
@@ -165,8 +166,7 @@ test("Changing the platform clears a copy receipt without waiting for its timeou
   const copy = page.locator(".ex-row .cg-copy").first();
   await copy.click();
   await expect(copy).toHaveAttribute("data-copied", "true");
-  await page.getByRole("combobox", { name: "Platform" }).click();
-  await page.getByRole("option", { name: "Figma" }).click();
+  await choose(page, "Platform", "Figma");
   await expect(copy).toHaveAccessibleName("Copy color/text-primary");
   expect(await copy.getAttribute("data-copied")).toBeNull();
 });

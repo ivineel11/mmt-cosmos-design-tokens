@@ -29,11 +29,6 @@
 .board .grid :is(.kit, .pilot):not(:disabled):has(svg) { --_ink: var(--_icon-default); }
 .board .grid .pilot[data-hierarchy="primary"]:not(:disabled) { --_ink: var(--color-control-inverse); }
 
-/* The sliders override the Cosmos values on the pilot buttons only. */
-.grid .pilot {
-  --_layer-hover: var(--opacity-state-layer-hover);
-  --_layer-pressed: var(--opacity-state-layer-pressed);
-}
 .grid .kit {
   --_layer-hover: var(--opacity-state-layer-hover);
   --_layer-pressed: var(--opacity-state-layer-hover);

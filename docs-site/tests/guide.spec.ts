@@ -14,8 +14,7 @@ test("The Cosmos homepage opens the Colours guide and restores Immersive on retu
   await expect(page.locator(".t-tig, .t-gen")).toHaveCount(0);
   await expect(page.locator(".cg-colour-hero h1")).toHaveText("Colours");
   const brand = page.getByRole("combobox", { name: "Colour brand" });
-  await brand.click();
-  await page.getByRole("option", { name: "myBiz" }).click();
+  await choose(page, "Colour brand", "myBiz");
   await header.getByRole("link", { name: "Cosmos" }).click();
   await expect(reel.locator(".reel-glyph")).toHaveText("Cosmos");
   await reel.getByRole("button", { name: "Explore Cosmos" }).click();
@@ -42,8 +41,7 @@ test("Geist direction · token lookup, aliases and platform switch", async ({
   await expect(page.locator("article h2")).toHaveText(
     "button.bg-primary-default",
   );
-  await page.getByRole("combobox", { name: "Platform" }).click();
-  await page.getByRole("option", { name: "Swift" }).click();
+  await choose(page, "Platform", "Swift");
   await expect(page.locator("article code")).toHaveText(
     "CosmosTokens.buttonBgPrimaryDefault",
   );

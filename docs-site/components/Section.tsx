@@ -42,12 +42,5 @@ export function Card({ children }: { children: ReactNode }) {
   );
 }
 
-export function TokenName({ children }: { children: ReactNode }) {
-  return <span className="mono text-xs">{children}</span>;
-}
-
-export function Muted({ children }: { children: ReactNode }) {
-  return (
-    <span className="mono text-[11px] text-site-tertiary">{children}</span>
-  );
-}
+export const tableHeading =
+  "border-b border-(--color-border) bg-(--color-surface) text-(--color-text-tertiary) text-[11px] font-bold tracking-wide uppercase";

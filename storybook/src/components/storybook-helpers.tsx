@@ -1,4 +1,4 @@
-import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
+import { useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 
 /**
  * A labelled grid for variant matrices, like the Figma showcase frames: row labels down
@@ -54,20 +54,38 @@ export function Canvas({ tone = "white", children }: { tone?: "white" | "grey"; 
   );
 }
 
-/**
- * Arrow-key roving focus for a single-choice group (role="radiogroup"). Pass the handler
- * to each radio. Left/Right and Up/Down move and select, wrapping at the ends; disabled items are skipped.
- */
-export function useRovingRadio<T extends string>(ids: readonly T[], value: T, onChange: (id: T) => void, isDisabled: (id: T) => boolean = () => false) {
+export function ServiceAvailability<T extends { id: string }>({ services, gap, children }: {
+  services: T[];
+  gap: string;
+  children: (items: T[]) => ReactNode;
+}) {
+  const [state, setState] = useState("all");
+  const items = services.filter(({ id }) => state !== "loading" && !(state === "removed" && id === "hotels"))
+    .map((item) => ({ ...item, disabled: state === "none" || (state === "limited" && item.id === "hotels") }));
+  return (
+    <div style={{ display: "grid", gap }}>
+      <label>
+        Availability{" "}
+        <select value={state} onChange={(event) => setState(event.target.value)}>
+          <option value="all">All services</option>
+          <option value="limited">Hotels sold out</option>
+          <option value="removed">No hotel listings</option>
+          <option value="none">All sold out</option>
+          <option value="loading">Loading</option>
+        </select>
+      </label>
+      {children(items)}
+    </div>
+  );
+}
+
+/** Arrow keys move focus and selection within a radio group, wrapping at the ends. */
+export function useRovingRadio<T extends string>(ids: readonly T[], value: T, onChange: (id: T) => void) {
   return (event: ReactKeyboardEvent<HTMLElement>) => {
     const step = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
     if (!step) return;
     event.preventDefault();
-    let index = ids.indexOf(value);
-    for (let i = 0; i < ids.length; i += 1) {
-      index = (index + step + ids.length) % ids.length;
-      if (!isDisabled(ids[index])) break;
-    }
+    const index = (ids.indexOf(value) + step + ids.length) % ids.length;
     onChange(ids[index]);
     const group = event.currentTarget.closest('[role="radiogroup"]');
     group?.querySelectorAll<HTMLElement>('[role="radio"]')[index]?.focus();

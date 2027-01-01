@@ -18,9 +18,7 @@ for (const [topic, heading] of Object.entries({
     await expect(page.locator('main:not([aria-busy="true"]) h1')).toHaveText(
       heading,
     );
-    await page.evaluate(async () => {
-      await document.fonts.ready;
-    });
+    await page.evaluate(() => document.fonts.ready);
     const { violations } = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
       .analyze();

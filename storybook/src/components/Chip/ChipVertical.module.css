@@ -60,6 +60,3 @@
   font-size: var(--body-small-regular-font-size);
   line-height: var(--body-small-regular-line-height);
 }
-
-.image { flex: none; width: var(--_image); height: var(--_image); object-fit: cover; border-radius: var(--chip-image-radius); }
-.image[data-shape="square"] { border-radius: var(--chip-image-radius-square); }
