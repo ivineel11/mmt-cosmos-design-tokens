@@ -5,15 +5,6 @@
 .cg-surface:has(+ .cg-comparison) {
   @apply pb-[calc(4.125rem_+_env(safe-area-inset-bottom))];
 }
-.cg-comparison {
-  --cg-page: var(--color-neutral-0);
-  --cg-ink: var(--color-neutral-950);
-  --cg-picked: var(--color-neutral-100);
-  --cg-line: var(--color-neutral-200);
-  --cg-faint: var(--color-neutral-600);
-  --cg-accent: var(--color-blue-700);
-  --cg-face: var(--color-neutral-50);
-}
 .cg-comparison :is(nav, .compare-options, a, button) {
   @apply flex items-center gap-[0.32rem];
 }

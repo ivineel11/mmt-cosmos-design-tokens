@@ -10,6 +10,7 @@ import {
 } from "react";
 import { ChevronRight, LayoutGrid, List, Search, X } from "lucide-react";
 import { directory, type ComponentName } from "./directory";
+import { replaceFilter } from "./replaceFilter";
 
 const viewButton =
   "flex min-h-10 items-center justify-center gap-site-xs border border-transparent px-site-md text-site-secondary aria-pressed:text-site-accent";
@@ -67,13 +68,7 @@ export default function ComponentIndex({
     if (!showGrid) next.set("view", "list");
     if (text) next.set("q", text);
     // Keep Back for the previous page, not every keystroke.
-    history.replaceState(
-      history.state,
-      "",
-      "#Components" + (next.size ? "?" + next : ""),
-    );
-    // replaceState does not emit hashchange. Sync with Guide without closing menus.
-    window.dispatchEvent(new Event("cosmos:filter"));
+    replaceFilter("Components", next);
   }
   function clear() {
     update("", grid);

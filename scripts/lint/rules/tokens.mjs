@@ -1095,9 +1095,9 @@ const primitiveDescriptions = {
       api.report({ file: TOKENS_FILE, message: `scripts/describe-primitives.mjs failed on the current tokens: ${error.message}` });
       return;
     }
-    const want = new Map(buildLeafDescriptions(expected.primitives));
+    const want = buildTokenModel({ primitives: expected.primitives }).byId;
     for (const leaf of t.model.inTier("primitives")) {
-      const w = want.get(leaf.id);
+      const w = want.get(leaf.id)?.description;
       if ((w ?? undefined) === (leaf.description ?? undefined)) continue;
       api.report({
         ...at(leaf, leaf.description ? "description" : "key"),
@@ -1115,15 +1115,6 @@ const primitiveDescriptions = {
     writeFileSync(api.abs(TOKENS_FILE), `${JSON.stringify(json, null, 2)}\n`);
   },
 };
-
-function* buildLeafDescriptions(node, path = []) {
-  if (isLeaf(node)) {
-    yield [path.join("."), node.description];
-    return;
-  }
-  if (!isPlainObject(node)) return;
-  for (const [k, v] of Object.entries(node)) yield* buildLeafDescriptions(v, [...path, k]);
-}
 
 export default [
   jsonSyntax,

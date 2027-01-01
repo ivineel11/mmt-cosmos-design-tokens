@@ -83,7 +83,7 @@ export function ChipVertical({
         }}
       >
         {leading === "icon" && <Icon name={icon} size="var(--_glyph)" className={matchImageHeight ? `${chip.icon} ${styles.matched}` : chip.icon} />}
-        {leading === "image" && image && <img className={styles.image} data-shape={imageShape} src={image} alt="" />}
+        {leading === "image" && image && <img className={chip.image} data-shape={imageShape} src={image} alt="" />}
         <span className={styles.text}>
           <span className={styles.row}>
             <span className={chip.label}>{label}</span>

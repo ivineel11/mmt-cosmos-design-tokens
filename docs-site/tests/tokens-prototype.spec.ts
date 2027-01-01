@@ -5,6 +5,15 @@ const base = "/cosmos/tokens-prototype";
 const url = base + "?round=2";
 const variants = "ABCD";
 
+async function selectVariant(page: Page, art: Locator, key: string) {
+  await page
+    .getByRole("region", { name: "Compare Tokens heroes" })
+    .locator(".tp-choice")
+    .nth(variants.indexOf(key))
+    .click();
+  await expect(art).toHaveAttribute("data-variant", key);
+}
+
 async function filterTokens(page: Page, query: string) {
   // The server renders the input before hydration. The adjacent platform
   // picker populates its selected option only after the toolbar mounts.
@@ -46,15 +55,9 @@ test("All four art directions share the explorer without changing its filter or 
   await filter.press("ArrowRight");
   await expect(page).toHaveURL(/variant=B$/);
   const platform = page.getByRole("combobox", { name: "Platform" });
-  await platform.click();
-  await page.getByRole("option", { name: "Swift" }).click();
+  await choose(page, "Platform", "Swift");
   for (const key of variants) {
-    await page
-      .getByRole("region", { name: "Compare Tokens heroes" })
-      .locator(".tp-choice")
-      .nth(variants.indexOf(key))
-      .click();
-    await expect(art).toHaveAttribute("data-variant", key);
+    await selectVariant(page, art, key);
     await expect(page).toHaveURL(new RegExp("variant=" + key + "$"));
     await expect(filter).toHaveValue("button.radius-md");
     await expect(platform).toContainText("Swift");
@@ -167,12 +170,7 @@ test("Dragging the sculptures bends the stack and turns the knot, then releases 
   const filter = await filterTokens(page, "color.azure.700");
   for (const key of ["B", "D"]) {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page
-      .getByRole("region", { name: "Compare Tokens heroes" })
-      .locator(".tp-choice")
-      .nth(variants.indexOf(key))
-      .click();
-    await expect(art).toHaveAttribute("data-variant", key);
+    await selectVariant(page, art, key);
     await expect(art).toBeDisabled();
     await expect.poll(() => drawing(art)).toBeGreaterThan(0);
     const rest = await drawing(art);
@@ -215,8 +213,7 @@ test("Six automatic mind maps keep the current explorer and have no gesture targ
   const art = page.getByRole("main").locator(".tp-network");
   const filter = await filterTokens(page, "button.radius-md");
   const platform = page.getByRole("combobox", { name: "Platform" });
-  await platform.click();
-  await page.getByRole("option", { name: "Swift" }).click();
+  await choose(page, "Platform", "Swift");
   const keys = "ABCDEF";
   for (const key of keys) {
     await page.locator(".tp-choice").nth(keys.indexOf(key)).click();

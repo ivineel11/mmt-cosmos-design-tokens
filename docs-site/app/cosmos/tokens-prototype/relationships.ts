@@ -167,8 +167,7 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 export const constellation: Study = () => {
   const emphasis = links.map(() => 0);
   return (s) => {
-    const width = s.ctx.canvas.clientWidth < 330 ? 330 : 568;
-    const { c, x, y, pulse, compact } = drawing(s, width);
+    const { c, x, y, pulse, compact, width } = drawing(s, 568, 330);
     const rx = compact ? 121 : 215,
       ry = compact ? 120 : 112;
     const nodes = links.map((t, i) => {

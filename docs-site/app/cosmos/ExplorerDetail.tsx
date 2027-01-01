@@ -17,6 +17,12 @@ import {
   type Row,
 } from "./explorerData";
 
+export const formatOptions = Object.entries(platforms).map(([key, label]) => (
+  <SelectItem key={key} value={key}>
+    {label}
+  </SelectItem>
+));
+
 export function Preview({
   item,
   large = false,
@@ -216,11 +222,7 @@ export function ExplorerDetail({
             value={platform}
             onValueChange={chooseFormat}
           >
-            {Object.entries(platforms).map(([key, label]) => (
-              <SelectItem value={key} key={key}>
-                {label}
-              </SelectItem>
-            ))}
+            {formatOptions}
           </GuideSelect>
         </div>
       ) : (

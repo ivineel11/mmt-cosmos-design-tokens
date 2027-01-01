@@ -6,9 +6,7 @@ for (const route of ["/cosmos", "/cosmos/inter", "/cosmos/geist"]) {
   test(`${route} renders the guide and token typefaces`, async ({ page }) => {
     await page.goto(route + "#TokenExplorer");
     await expect(page.locator(".ex code").first()).toBeVisible();
-    await page.evaluate(async () => {
-      await document.fonts.ready;
-    });
+    await page.evaluate(() => document.fonts.ready);
 
     // Computed CSS lists every fallback, even when the first face is missing.
     const session = await page.context().newCDPSession(page);

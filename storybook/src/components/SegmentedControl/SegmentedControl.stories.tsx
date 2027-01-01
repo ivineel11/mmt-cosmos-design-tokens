@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
 import { ControlStateLayers } from "../../previews/state-layers/ControlStateLayers";
-import { Matrix } from "../storybook-helpers";
+import { Matrix, ServiceAvailability } from "../storybook-helpers";
 import { SegmentedControl, type SegmentItem } from "./SegmentedControl";
 
 const placeholder = (count: number): SegmentItem[] => Array.from({ length: count }, (_, i) => ({ id: `s${i + 1}`, label: "Label" }));
@@ -42,27 +41,11 @@ const services: SegmentItem[] = [
 export const Availability: Story = {
   parameters: { layout: "padded" },
   args: { defaultValue: "hotels", "aria-label": "Travel service" },
-  render: function AvailabilityExample(args) {
-    const [availability, setAvailability] = useState("all");
-    const items = services
-      .filter(({ id }) => availability !== "loading" && !(availability === "removed" && id === "hotels"))
-      .map((item) => ({ ...item, disabled: availability === "none" || (availability === "limited" && item.id === "hotels") }));
-    return (
-      <div style={{ display: "grid", gap: "var(--space-xl)" }}>
-        <label>
-          Availability{" "}
-          <select value={availability} onChange={(event) => setAvailability(event.target.value)}>
-            <option value="all">All services</option>
-            <option value="limited">Hotels sold out</option>
-            <option value="removed">No hotel listings</option>
-            <option value="none">All sold out</option>
-            <option value="loading">Loading</option>
-          </select>
-        </label>
-        <SegmentedControl {...args} items={items} />
-      </div>
-    );
-  },
+  render: (args) => (
+    <ServiceAvailability services={services} gap="var(--space-xl)">
+      {(items) => <SegmentedControl {...args} items={items} />}
+    </ServiceAvailability>
+  ),
 };
 
 /** Two to five segments, with an icon and a disabled segment. */

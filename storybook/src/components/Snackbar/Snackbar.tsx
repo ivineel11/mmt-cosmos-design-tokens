@@ -98,7 +98,6 @@ export function Snackbar({ message, title, appearance = "inverse", intent = "neu
 
   const stacked = layout === "stacked" || (layout === "auto" && Boolean(action) && autoStacked);
 
-  // Esc dismisses the snackbar on screen (the most recent one).
   useEffect(() => {
     if (!onDismiss) return;
     const onKey = (event: KeyboardEvent) => {

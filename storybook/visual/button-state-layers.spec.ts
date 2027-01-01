@@ -1,6 +1,6 @@
 import { expect, test, type Locator } from "@playwright/test";
 import { brands } from "../../dist/web/brands";
-import { openStory } from "./openStory";
+import { openStory, startOpacityDrag } from "./openStory";
 
 function paints(button: Locator) {
   return button.evaluate(node => {
@@ -85,10 +85,7 @@ test("Pilot opacity changes during drag and keyboard input stay independent", as
   await expect(hoverValue).toHaveText("#017EEB · 4.04:1");
   await expect(pressValue).toHaveText("#0176DD · 4.52:1");
 
-  const thumb = (await press.boundingBox())!;
-  await page.mouse.move(thumb.x + thumb.width / 2, thumb.y + thumb.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(thumb.x + 100, thumb.y + thumb.height / 2, { steps: 5 });
+  await startOpacityDrag(press, 5);
   await expect(pressValue).not.toHaveText("#0176DD · 4.52:1");
   await expect(hoverValue).toHaveText("#017EEB · 4.04:1");
   await page.mouse.up();

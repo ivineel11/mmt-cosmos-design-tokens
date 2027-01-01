@@ -11,7 +11,6 @@ type SidebarProps = {
   query: string;
   onQueryChange: (value: string) => void;
   populated: Set<string>;
-  matchCount: number;
 };
 
 /** Highlights the section currently closest to the top of the viewport. */
@@ -92,7 +91,6 @@ export function Sidebar({
   query,
   onQueryChange,
   populated,
-  matchCount,
 }: SidebarProps) {
   const active = useActiveSection(populated);
   const collapse = useRef<HTMLButtonElement>(null);
@@ -117,7 +115,6 @@ export function Sidebar({
       {/* Spacer owns width for main recenter; rail moves on transform/opacity. */}
       <div
         className="sticky top-0 z-20 hidden h-screen shrink-0 overflow-hidden lg:block"
-        data-open={open ? "true" : "false"}
         style={{
           width: open ? "var(--sidebar-width)" : 0,
           transition: keyboard ? "none" : open
@@ -172,7 +169,7 @@ export function Sidebar({
             </div>
             {query.trim() !== "" && (
               <p className="mt-2 text-xs text-site-tertiary">
-                {matchCount} section{matchCount === 1 ? "" : "s"} with matches
+                {populated.size} section{populated.size === 1 ? "" : "s"} with matches
               </p>
             )}
 
@@ -214,7 +211,6 @@ export function Sidebar({
         </aside>
       </div>
 
-      {/* Re-entry control — sits at the edge so the page can reopen the rail. */}
       <button
         type="button"
         ref={expand}

@@ -21,7 +21,6 @@ if (instance.getBoolean("Show destructive item")) parts.push(part("Destructive i
 const { entries, selected } = menuEntries(parts);
 
 const attrs = [
-  str("density", undefined),
   selected && str("selectionMode", "single"),
   selected && str("value", selected),
   selected && expr("onValueChange", "(id) => {}"),

@@ -58,9 +58,7 @@ export default memo(function TokenResults({
             return false;
           return t.set === "component" && t.path.startsWith(family + ".");
         }
-        return (
-          topic === "Tokens" || topic === "TokenExplorer" || t.set === topic
-        );
+        return topic === "Tokens" || t.set === topic;
       }),
     [topic, brand, example, family, prefixes],
   );

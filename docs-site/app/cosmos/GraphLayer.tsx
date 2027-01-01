@@ -171,7 +171,6 @@ export class GraphLayer extends Component<Props, object, Snapshot | null> {
       this.pending = update;
       return;
     }
-    this.pending = null;
     this.stop();
     const layer = this.layer.current!;
     const world = layer.getBoundingClientRect();

@@ -550,9 +550,6 @@
   .cg-tier-flow h3 {
     @apply mt-2.5;
   }
-  .cg-tokens-guide .cg-tier-flow p {
-    @apply mx-0 max-w-none text-pretty;
-  }
   .cg-tier-visual {
     @apply justify-items-start static w-auto h-18;
   }

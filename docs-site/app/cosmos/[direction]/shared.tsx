@@ -11,7 +11,6 @@ export function swatch(tokens: typeof cover.tokens, id: string) {
   const hex = String(primitive.value);
   const label = family[0].toUpperCase() + family.slice(1);
   return {
-    family,
     shade,
     label,
     hex,
@@ -20,13 +19,16 @@ export function swatch(tokens: typeof cover.tokens, id: string) {
   };
 }
 
-export function Explore({ colours }: { colours: boolean }) {
+export function Explore({
+  colours,
+  size = 21,
+}: { colours: boolean; size?: number }) {
   return (
     <button
       className="cg-explore inline-flex items-center gap-3.5 min-h-11 text-[clamp(1rem,1.36vw,1.375rem)] font-[530] text-site-accent whitespace-nowrap"
       onClick={() => scrollToSection(colours ? "cg-colour-tokens" : "cg-index")}
     >
-      {colours ? "Colour tokens" : "Explore Cosmos"} <ArrowDown size={21} />
+      {colours ? "Colour tokens" : "Explore Cosmos"} <ArrowDown size={size} />
     </button>
   );
 }

@@ -89,8 +89,7 @@ export function parseMarkdown(text) {
       rows.push({ line: lines[j].n, cells: splitRow(lines[j].text) });
       j += 1;
     }
-    const heading = [...headings].reverse().find((h) => h.line < head.n) ?? null;
-    tables.push({ line: head.n, headers, rows, heading });
+    tables.push({ line: head.n, headers, rows });
     i = j - 1;
   }
 

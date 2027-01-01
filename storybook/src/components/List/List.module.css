@@ -84,7 +84,6 @@
   line-height: var(--label-small-bold-line-height);
 }
 
-/* ---------------------------------------------------------------- row */
 
 .row {
   --_bg: var(--list-item-bg-default);

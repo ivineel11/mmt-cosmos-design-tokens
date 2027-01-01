@@ -1,7 +1,7 @@
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { brands, type BrandId } from "../../dist/web/brands";
 import tokens from "../../dist/web/tokens";
-import { composite, parseHex } from "../../scripts/lib/color.mjs";
+import { composite } from "../../scripts/lib/color.mjs";
 import { openStory } from "./openStory";
 import { paint } from "./paint";
 
@@ -12,17 +12,6 @@ const focus = Number(tokens.opacity["state-layer-focus"]);
 
 // Native colour-mix keeps fractions between layers. Pilot 6 rounds each
 // composite to the nearest byte, so the final channel can differ by one.
-async function painted(node: Locator, expected: string, pseudo?: string) {
-  const { r, g, b } = parseHex(expected);
-  await expect.poll(() => node.evaluate((element, { pseudo, rgb }) => {
-    const ctx = document.createElement("canvas").getContext("2d")!;
-    ctx.fillStyle = getComputedStyle(element, pseudo).backgroundColor;
-    ctx.fillRect(0, 0, 1, 1);
-    const pixel = ctx.getImageData(0, 0, 1, 1).data;
-    return Math.max(...rgb.map((v, i) => Math.abs(pixel[i] - v)));
-  }, { pseudo, rgb: [r, g, b, 255] })).toBeLessThanOrEqual(1);
-}
-
 for (const brand of Object.keys(brands) as BrandId[]) {
   const ink = brands[brand].tokens;
   test(brand + " mirrors Switch thumbs with the nearest direction regardless of language", async ({ page }) => {
@@ -56,11 +45,11 @@ for (const brand of Object.keys(brands) as BrandId[]) {
       const base = isSwitch ? ink.switchTrackOnDefault : control === radio ? ink.radioBorderSelectedDefault : ink.checkboxBgSelectedDefault;
       const verify = async (amount: number) => {
         const bg = composite(list["title-default"], amount, color.canvas);
-        await painted(row, bg);
-        if (isSwitch) await painted(toggle, composite(color["control-inverse"], amount, base));
+        await paint(row, bg);
+        if (isSwitch) await paint(toggle, composite(color["control-inverse"], amount, base));
         else {
-          await painted(control.locator(".."), composite(base, amount, bg), "::before");
-          await painted(glyph, composite(color["icon-primary"], amount, base), "::after");
+          await paint(control.locator(".."), composite(base, amount, bg), "backgroundColor", undefined, "::before");
+          await paint(glyph, composite(color["icon-primary"], amount, base), "backgroundColor", undefined, "::after");
         }
       };
       await row.hover({ position: { x: 140, y: 20 } });
@@ -89,8 +78,8 @@ for (const brand of Object.keys(brands) as BrandId[]) {
       } else {
         await page.keyboard.press("Space");
         await expect(control).not.toBeChecked();
-        if (isSwitch) await painted(control, composite(color["control-inverse"], focus, tokens.switch["track-off-default"]));
-        else await painted(glyph, tokens.checkbox["border-unselected-default"], "::after");
+        if (isSwitch) await paint(control, composite(color["control-inverse"], focus, tokens.switch["track-off-default"]));
+        else await paint(glyph, tokens.checkbox["border-unselected-default"], "backgroundColor", undefined, "::after");
       }
     }
     for (const row of await root.locator('label[data-disabled="true"]').all()) {
@@ -110,8 +99,8 @@ for (const brand of Object.keys(brands) as BrandId[]) {
       const resting = await field.evaluate(el => getComputedStyle(el).boxShadow);
       const verify = async (amount: number) => {
         const parent = composite(input["label-default"], amount, input["bg-default"]);
-        await painted(field, parent);
-        await painted(surface, composite(input[phone ? "country-code" : "icon-default"], amount, parent));
+        await paint(field, parent);
+        await paint(surface, composite(input[phone ? "country-code" : "icon-default"], amount, parent));
         await expect(field).toHaveCSS("box-shadow", resting);
       };
       await action.hover();

@@ -119,7 +119,6 @@ export function PhoneInput({
   disabled = false,
   readOnly = false,
   ref: forwardedRef,
-  onBlur,
   ...rest
 }: PhoneInputProps) {
   const [countryState, setCountryState] = useState<CountryCode>(defaultCountry);
@@ -213,7 +212,6 @@ export function PhoneInput({
       autoComplete="tel-national"
       value={formatted}
       onChange={onChange}
-      onBlur={onBlur}
       disabled={disabled}
       readOnly={readOnly}
     />

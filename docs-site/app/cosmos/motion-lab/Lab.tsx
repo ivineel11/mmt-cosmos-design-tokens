@@ -111,6 +111,21 @@ function initial(restore: boolean) {
   return state;
 }
 
+const buildPreset = (
+  state: ReturnType<typeof initial>,
+  c: Comparison,
+  name = pilots[c.component].title,
+): Preset => ({
+  ...c,
+  name,
+  selected: c.component === state.pilot ? state.index : 0,
+  format: "cosmos-motion",
+  version: 1,
+  brand: state.brand,
+  reducedMotion: state.reduced,
+  fallback: "instant",
+});
+
 function download(p: Preset) {
   const link = document.createElement("a");
   const url = URL.createObjectURL(
@@ -164,29 +179,11 @@ function Workspace({ restore }: { restore: boolean }) {
     edit({
       versions: current.versions.map((item, i) => (i === index ? v : item)),
     });
-  const preset = (title: string): Preset => ({
-    ...current,
-    name: title,
-    selected: index,
-    format: "cosmos-motion",
-    version: 1,
-    brand,
-    reducedMotion: reduced,
-    fallback: "instant",
-  });
+  const preset = (title: string) => buildPreset(state, current, title);
   useEffect(() => {
     // Only edits should write to storage, especially after a failed restore.
     if (!restore || state.readFailed || state === initialState.current) return;
-    const drafts = Object.values(state.work).map((c) => ({
-      ...c,
-      format: "cosmos-motion",
-      name: pilots[c.component].title,
-      version: 1,
-      brand: state.brand,
-      reducedMotion: state.reduced,
-      fallback: "instant",
-      selected: c.component === state.pilot ? state.index : 0,
-    }));
+    const drafts = Object.values(state.work).map((c) => buildPreset(state, c));
     try {
       localStorage.setItem(
         storage,

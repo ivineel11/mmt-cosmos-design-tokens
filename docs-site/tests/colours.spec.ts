@@ -1,4 +1,4 @@
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import records from "../data/tokens.json";
 import { fillRgba } from "./fill-rgba";
 import {
@@ -178,10 +178,7 @@ async function tileOpacity(art: Locator) {
   }, swatch);
 }
 
-test("The spectrum responds locally, settles and respects reduced motion", async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
+async function spectrumBaseline(page: Page) {
   await page.goto("/cosmos#Colours");
   const art = page.locator(".cg-colour-horizon");
   await expect(art).toBeVisible();
@@ -191,6 +188,14 @@ test("The spectrum responds locally, settles and respects reduced motion", async
   const box = (await art.boundingBox())!;
   const x = box.x + box.width * swatch.x;
   const y = box.y + box.height * swatch.y;
+  return { art, resting, x, y };
+}
+
+test("The spectrum responds locally, settles and respects reduced motion", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const { art, resting, x, y } = await spectrumBaseline(page);
   await page.mouse.move(x, y);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.mouse.move(x + 1, y);
@@ -218,18 +223,9 @@ test("Tapping a swatch reveals its colour briefly without navigating", async ({
     colorScheme: "dark",
     reducedMotion: "reduce",
   });
-  await page.goto("/cosmos#Colours");
-  const art = page.locator(".cg-colour-horizon");
-  await expect(art).toBeVisible();
-  await page.evaluate(() => document.fonts.ready);
-  await expect.poll(() => tileOpacity(art)).toBeGreaterThan(0);
-  const resting = await tileOpacity(art);
-  const box = (await art.boundingBox())!;
+  const { art, resting, x, y } = await spectrumBaseline(page);
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.touchscreen.tap(
-    box.x + box.width * swatch.x,
-    box.y + box.height * swatch.y,
-  );
+  await page.touchscreen.tap(x, y);
   await expect.poll(() => tileOpacity(art)).toBeGreaterThan(resting);
   await expect.poll(() => tileOpacity(art)).toEqual(resting);
   await expect(page).toHaveURL(/#Colours$/);
@@ -502,17 +498,21 @@ test("The narrow role picker stays usable mid-list", async ({ page }) => {
   await expect(page.locator(".cg-role-row").first()).toBeInViewport();
 });
 
-test("Colour tokens group palettes, roles and component names, with scoped search and copy", async ({
-  page,
-  context,
-}) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+async function openColourTokens(page: Page) {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/cosmos#Colours");
   await page
     .getByRole("button", { name: "Colour tokens", exact: true })
     .click();
-  const tiers = page.locator(".cg-token-tiers");
+  return page.locator(".cg-token-tiers");
+}
+
+test("Colour tokens group palettes, roles and component names, with scoped search and copy", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const tiers = await openColourTokens(page);
   const tabs = tiers.getByRole("tab");
   const search = tiers.getByLabel("Filter tokens", { exact: true });
   const platform = tiers.getByRole("combobox", { name: "Platform" });
@@ -603,12 +603,7 @@ for (const width of [1280, 320]) {
     page,
   }) => {
     await page.setViewportSize({ width, height: 740 });
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/cosmos#Colours");
-    await page
-      .getByRole("button", { name: "Colour tokens", exact: true })
-      .click();
-    const tiers = page.locator(".cg-token-tiers");
+    const tiers = await openColourTokens(page);
     const bar = tiers.locator(".cg-tier-bar");
     const component = bar.getByRole("tab", { name: "Component" });
     await bar.getByRole("tab", { name: "Primitive" }).press("End");
@@ -718,12 +713,7 @@ test("The colour reference floats details without moving rows and keeps token li
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/cosmos#Colours");
-  await page
-    .getByRole("button", { name: "Colour tokens", exact: true })
-    .click();
-  const tiers = page.locator(".cg-token-tiers");
+  const tiers = await openColourTokens(page);
   await tiers.getByRole("button", { name: /^Azure/ }).click();
   const rows = tiers.locator(".cg-token-row");
   await rows.first().focus();

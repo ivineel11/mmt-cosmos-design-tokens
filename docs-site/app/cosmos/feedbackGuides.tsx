@@ -34,6 +34,18 @@ function Baggage({ hiddenLimit = false }) {
   );
 }
 
+function CabinBaggage({ light = false }) {
+  return (
+    <TooltipBubble
+      type="rich"
+      title="Cabin baggage"
+      message="One bag fits above your seat."
+      primaryAction={{ label: "Got it" }}
+      surface={light ? "light" : "dark"}
+    />
+  );
+}
+
 export const feedbackGuides = {
   badge: {
     guidelines: (
@@ -406,13 +418,7 @@ export const feedbackGuides = {
               title="Rich · Action"
               caption="Use a titled bubble for a deliberate acknowledgement."
             >
-              <TooltipBubble
-                type="rich"
-                title="Cabin baggage"
-                message="One bag fits above your seat."
-                primaryAction={{ label: "Got it" }}
-                showClose
-              />
+              <CabinBaggage />
             </Example>
           </div>
         </section>
@@ -456,13 +462,7 @@ export const feedbackGuides = {
           title="Dialog"
           caption="Give the rich dialog a title and a reachable Close control."
         >
-          <TooltipBubble
-            type="rich"
-            title="Cabin baggage"
-            message="One bag fits above your seat."
-            primaryAction={{ label: "Got it" }}
-            showClose
-          />
+          <CabinBaggage />
         </Example>
       </div>
     ),
@@ -474,15 +474,7 @@ export const feedbackGuides = {
       label: "Light action label",
       foreground: "tooltip.primary-label-light",
       background: "tooltip.bg-light",
-      sample: (
-        <TooltipBubble
-          type="rich"
-          title="Cabin baggage"
-          message="One bag fits above your seat."
-          primaryAction={{ label: "Got it" }}
-          surface="light"
-        />
-      ),
+      sample: <CabinBaggage light />,
       note: "Compare “Got it” with the light bubble. Check the message and Close icon separately on each surface.",
     },
   },

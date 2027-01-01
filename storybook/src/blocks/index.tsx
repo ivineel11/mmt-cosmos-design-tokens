@@ -109,13 +109,12 @@ type TableProps = {
   tokens: FlatToken[];
   /** Extra visual column, for example a spacing bar or a radius box. */
   preview?: (token: FlatToken) => ReactNode;
-  initialPlatform?: Platform;
 };
 
 /** Name, alias, value and description for a fixed list of tokens. */
-export function TokenRows({ tokens, preview, initialPlatform = "css" }: TableProps) {
+function TokenRows({ tokens, preview }: TableProps) {
   const resolved = useBrandTokens(tokens);
-  const [platform, setPlatform] = useState<Platform>(initialPlatform);
+  const [platform, setPlatform] = useState<Platform>("css");
   const [block, slot] = useHeadingSlot();
   return (
     <Doc ref={block}>
@@ -211,20 +210,20 @@ export function TokenTable({ set }: { set: TokenSet }) {
 // ---------------------------------------------------------------- colour ----
 
 export function Palettes() {
-  const alpha = select("primitives", "color.alpha.");
+  const palettes = [...data.primitives.palettes].sort((a, b) => Number(a.name === "alpha") - Number(b.name === "alpha"));
   return (
     <Doc>
       <div className="doc-palettes">
-        {data.primitives.palettes
-          .filter((palette) => palette.name !== "alpha")
-          .map((palette) => (
+        {palettes.map((palette) => {
+          const alpha = palette.name === "alpha";
+          return (
             <section key={palette.name} className="doc-palette">
               <h4>{palette.name}</h4>
               <div className="doc-ramp">
                 {palette.steps.map((step) => (
-                  <div key={step.path} className="doc-step">
+                  <div key={step.path} className={alpha ? "doc-step doc-checker" : "doc-step"}>
                     <div className="doc-step-fill" style={{ background: cssVar(step) }} />
-                    <div className="doc-step-meta">
+                    <div className="doc-step-meta" style={alpha ? { background: "var(--color-canvas)" } : undefined}>
                       <strong>{step.key}</strong>
                       <div className="mono doc-muted">{step.value}</div>
                     </div>
@@ -232,27 +231,13 @@ export function Palettes() {
                 ))}
               </div>
             </section>
-          ))}
-        <section className="doc-palette">
-          <h4>alpha</h4>
-          <div className="doc-ramp">
-            {alpha.map((step) => (
-              <div key={step.path} className="doc-step doc-checker">
-                <div className="doc-step-fill" style={{ background: cssVar(step) }} />
-                <div className="doc-step-meta" style={{ background: "var(--color-canvas)" }}>
-                  <strong>{step.key}</strong>
-                  <div className="mono doc-muted">{formatValue(step)}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
+          );
+        })}
       </div>
     </Doc>
   );
 }
 
-/** Semantic colours for one role group (bg, surface, fill, text, border, icon). */
 /** showPreview={false} drops the contrast sample column, for roles that are never text, such as surfaces. */
 export function ColorRole({ role, showPreview = true }: { role: string; showPreview?: boolean }) {
   const brand = useBrand();

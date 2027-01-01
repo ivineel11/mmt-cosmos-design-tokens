@@ -27,7 +27,7 @@
   @apply flex items-center;
 }
 .ex-search {
-  @apply h-12 flex-1 gap-site-sm ps-site-md pe-1.5 min-w-0 text-site-secondary;
+  @apply relative h-12 flex-1 gap-site-sm ps-site-md pe-1.5 min-w-0 text-site-secondary;
 }
 .ex-search svg {
   @apply flex-none;
@@ -104,8 +104,6 @@
 }
 .ex-categories h2 {
   @apply text-site-md font-[540] text-site-secondary min-h-[3.6rem] bg-site-canvas sticky top-0 z-1;
-}
-.ex-categories h2 {
   @apply flex items-center;
 }
 .ex-categories button {
@@ -464,9 +462,6 @@
 }
 .ex[data-wide="true"] .ex-top {
   @apply hidden;
-}
-.ex-search {
-  @apply relative;
 }
 .ex-command {
   @apply contents;

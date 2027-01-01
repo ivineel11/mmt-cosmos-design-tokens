@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { MultiTargetStateLayers } from "../../previews/state-layers/MultiTargetStateLayers";
 import { NavigationStateLayers } from "../../previews/state-layers/NavigationStateLayers";
+import { ServiceAvailability } from "../storybook-helpers";
 import { Tabs, type TabItem } from "./Tabs";
 
 const placeholder = (count: number, withIcon = false): TabItem[] =>
@@ -82,26 +83,11 @@ const SECTIONS: TabItem[] = [
 export const Availability: Story = {
   parameters: { layout: "padded" },
   args: { type: "primary", defaultValue: "hotels", "aria-label": "Travel services" },
-  render: function AvailabilityExample(args) {
-    const [state, setState] = useState("all");
-    const items = LOB.filter(({ id }) => state !== "loading" && !(state === "removed" && id === "hotels"))
-      .map((item) => ({ ...item, disabled: state === "none" || (state === "limited" && item.id === "hotels") }));
-    return (
-      <div style={{ display: "grid", gap: "var(--space-md)" }}>
-        <label>
-          Availability{" "}
-          <select value={state} onChange={(event) => setState(event.target.value)}>
-            <option value="all">All services</option>
-            <option value="limited">Hotels sold out</option>
-            <option value="removed">No hotel listings</option>
-            <option value="none">All sold out</option>
-            <option value="loading">Loading</option>
-          </select>
-        </label>
-        <Tabs {...args} items={items} />
-      </div>
-    );
-  },
+  render: (args) => (
+    <ServiceAvailability services={LOB} gap="var(--space-md)">
+      {(items) => <Tabs {...args} items={items} />}
+    </ServiceAvailability>
+  ),
 };
 
 /** Narrow the preview to see how the badge and labels share the available space. */

@@ -1,7 +1,6 @@
 .cell { container: specimen / inline-size; }
 .demo {
   /* Resolve brand aliases inside the row instead of on the shared matrix. */
-  --sample-check: var(--menu-check-default);
   --sample-indicator: var(--tab-indicator-default);
   --first: var(--color-canvas);
   --second: var(--color-canvas);

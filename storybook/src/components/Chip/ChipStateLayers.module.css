@@ -27,9 +27,6 @@
   border-radius: var(--radius-xl) var(--radius-xl) 0 0;
 }
 .board .matrix {
-  --sample-bg: var(--chip-bg-unselected-default);
-  --sample-label: var(--chip-label-unselected-default);
-  --sample-icon: var(--chip-icon-unselected-default);
   --sample-border: var(--chip-border-unselected-default);
   border-top: none;
   border-radius: 0 0 var(--radius-xl) var(--radius-xl);

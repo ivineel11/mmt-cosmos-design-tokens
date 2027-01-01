@@ -333,7 +333,6 @@ test("List links layer over the container and disabled choices stay at rest", as
   for (const kind of ["checkbox", "radio"]) {
     const sample = await openStory(page, kind + "--selection", "mmt");
     const input = sample.locator("input:checked:disabled").first();
-    await expect(input).toBeDisabled();
     const mark = input.locator("+ span");
     const rest = await mark.evaluate(el => getComputedStyle(el, "::after").backgroundColor);
     await interact(input, async () => {

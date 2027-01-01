@@ -1,4 +1,12 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
+
+export async function startOpacityDrag(slider: Locator, steps: number) {
+  const { mouse } = slider.page();
+  const thumb = (await slider.boundingBox())!;
+  await mouse.move(thumb.x + thumb.width / 2, thumb.y + thumb.height / 2);
+  await mouse.down();
+  await mouse.move(thumb.x + 100, thumb.y + thumb.height / 2, { steps });
+}
 
 /** Exercise the percentage fallback with the browser's real fonts and layout. */
 export async function withoutCalcSize(page: Page) {

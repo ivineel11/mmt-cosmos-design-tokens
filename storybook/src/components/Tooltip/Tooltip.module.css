@@ -71,7 +71,6 @@
   line-height: var(--body-small-regular-line-height);
 }
 
-/* ---------------------------------------------------------------- caret */
 
 /* A token-wide square straddles the edge. Only its outer half is visible.
  * Reflecting the bottom caret preserves the half-pixel centre of odd widths. */
@@ -118,7 +117,6 @@
 .bubble:is([data-side="top"], [data-side="bottom"])[data-caret="start"] { --_caret-pos: calc(50% - var(--_caret-distance)); }
 .bubble:is([data-side="top"], [data-side="bottom"])[data-caret="end"] { --_caret-pos: calc(50% + var(--_caret-distance)); }
 
-/* ----------------------------------------------------------------- rich */
 
 /*
  * Padding is split in two. The bubble holds the part every edge shares, and the media and
@@ -256,7 +254,6 @@
 .secondary { --_fill-ink: var(--_secondary); color: var(--_secondary); }
 .close { --_fill-ink: var(--_close); width: var(--tooltip-close-size); height: var(--tooltip-close-size); padding: 0; color: var(--_close); }
 
-/* ------------------------------------------------------------- floating */
 
 .announcement { position: fixed; clip-path: inset(50%); white-space: nowrap; }
 

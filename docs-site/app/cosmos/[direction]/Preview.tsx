@@ -13,21 +13,20 @@ import Tags from "./Tags";
 import "./comparison.css";
 
 const heroes = {
-  split: SplitReel,
-  immersive: ImmersiveReel,
-  altitude: Altitude,
-  departures: Departures,
-  tags: Tags,
-  typography: Cover,
+  split: { label: "Split screen", Hero: SplitReel },
+  immersive: { label: "Immersive", Hero: ImmersiveReel },
+  altitude: { label: "Altitude", Hero: Altitude },
+  departures: { label: "Departures", Hero: Departures },
+  tags: { label: "Travel tags", Hero: Tags },
+  typography: { label: "Typography", Hero: Cover },
 };
 const choices = [
-  { label: "Split screen", path: "/cosmos/split", Hero: SplitReel },
-  { label: "Immersive", path: "/cosmos/immersive", Hero: ImmersiveReel },
-  { label: "Altitude", path: "/cosmos/altitude", Hero: Altitude },
-  { label: "Departures", path: "/cosmos/departures", Hero: Departures },
-  { label: "Travel tags", path: "/cosmos/tags", Hero: Tags },
-  { label: "Typography", path: "/cosmos/typography", Hero: Cover },
-  { label: "Live samples", path: "/cosmos/lab", lab: true },
+  ...Object.entries(heroes).map(([slug, hero]) => ({
+    ...hero,
+    path: "/cosmos/" + slug,
+    lab: false,
+  })),
+  { label: "Live samples", path: "/cosmos/lab", lab: true, Hero: Cover },
 ];
 
 function Comparison() {
@@ -124,6 +123,6 @@ export default function Preview({
   return direction === "compare" ? (
     <Comparison />
   ) : (
-    <Guide Hero={heroes[direction]} />
+    <Guide Hero={heroes[direction].Hero} />
   );
 }

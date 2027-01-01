@@ -231,7 +231,6 @@ function Notifications() {
 
 /** The spec examples with realistic copy. */
 export const Examples: Story = {
-  decorators: [(Story) => <Story />],
   render: () => (
     <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-3xl)", alignItems: "flex-start" }}>
       <div style={{ width: "var(--spacing-320)" }}>

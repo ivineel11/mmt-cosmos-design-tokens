@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { openStory } from "./openStory";
+import { openStory, startOpacityDrag } from "./openStory";
 
 test("Chip layers update all three brands independently of the palette", async ({ page }) => {
   const root = await openStory(page, "chip--state-layers", "mmt");
@@ -13,10 +13,7 @@ test("Chip layers update all three brands independently of the palette", async (
   const before = await palette.allTextContents();
   const frozen = await results("Hover").allTextContents();
   await expect(results("Hover").nth(1)).toHaveText("#FFE4DD · ↓ 2.78:1");
-  const thumb = (await press.boundingBox())!;
-  await page.mouse.move(thumb.x + thumb.width / 2, thumb.y + thumb.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(thumb.x + 100, thumb.y + thumb.height / 2, { steps: 4 });
+  await startOpacityDrag(press, 4);
   await expect(results("Pressed").last()).not.toHaveText("#FFDAD2 · 3.35:1");
   await expect(results("Hover")).toHaveText(frozen);
   await page.mouse.up();

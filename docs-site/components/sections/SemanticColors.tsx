@@ -17,43 +17,33 @@ function Chip({ token, role }: { token: Token; role: string }) {
   const base = `flex h-11 w-11 shrink-0 items-center justify-center rounded-lg${stroked ? " border" : ""}`;
   const border = "var(--color-border)";
 
+  let specimen;
   if (role === "text") {
-    return (
-      <div
-        className={base}
-        style={{ background: "var(--color-surface-secondary)", borderColor: border }}
-      >
-        <span className="text-base font-bold" style={{ color: token.value }}>
-          Ag
-        </span>
-      </div>
+    specimen = (
+      <span className="text-base font-bold" style={{ color: token.value }}>
+        Ag
+      </span>
+    );
+  } else if (role === "border") {
+    specimen = (
+      <span className="block h-6 w-6 rounded-md" style={{ border: `2px solid ${token.value}` }} />
+    );
+  } else if (role === "icon") {
+    specimen = (
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" fill="none" stroke={token.value} strokeWidth="2" />
+        <circle cx="12" cy="12" r="3.5" fill={token.value} />
+      </svg>
     );
   }
 
-  if (role === "border") {
+  if (specimen) {
     return (
       <div
         className={base}
         style={{ background: "var(--color-surface-secondary)", borderColor: border }}
       >
-        <span
-          className="block h-6 w-6 rounded-md"
-          style={{ border: `2px solid ${token.value}` }}
-        />
-      </div>
-    );
-  }
-
-  if (role === "icon") {
-    return (
-      <div
-        className={base}
-        style={{ background: "var(--color-surface-secondary)", borderColor: border }}
-      >
-        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="9" fill="none" stroke={token.value} strokeWidth="2" />
-          <circle cx="12" cy="12" r="3.5" fill={token.value} />
-        </svg>
+        {specimen}
       </div>
     );
   }

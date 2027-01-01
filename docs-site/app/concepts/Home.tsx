@@ -198,7 +198,7 @@ function ComponentDemo() {
           ))}
         </div>
       </div>
-      <div className="button-stage h-[clamp(12rem,20vw,24rem)] rounded-[1.5rem] grid place-items-center bg-(--color-blue-50)">
+      <div className="h-[clamp(12rem,20vw,24rem)] rounded-[1.5rem] grid place-items-center bg-(--color-blue-50)">
         <Button
           size="large"
           hierarchy={(["primary", "secondary", "tertiary"] as const)[variant]}

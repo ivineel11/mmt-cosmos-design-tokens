@@ -56,8 +56,7 @@ test("follow brand references, copy platform syntax, share a selection and retur
   context,
 }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.getByRole("combobox", { name: "Brand" }).click();
-  await page.getByRole("option", { name: "Goibibo" }).click();
+  await choose(page, "Brand", "Goibibo");
   const filter = page.getByLabel("Filter tokens");
   await filter.fill("button.bg-primary-default");
   await expect(page.locator(".ex-value").first()).toHaveText("#F45900");
@@ -73,8 +72,7 @@ test("follow brand references, copy platform syntax, share a selection and retur
   await expect(
     detail.getByRole("link", { name: "checkbox.bg-selected-default" }),
   ).toBeVisible();
-  await page.getByRole("combobox", { name: "Platform" }).click();
-  await page.getByRole("option", { name: "Figma" }).click();
+  await choose(page, "Platform", "Figma");
   await detail
     .getByRole("button", { name: "Copy color/control-brand" })
     .click();

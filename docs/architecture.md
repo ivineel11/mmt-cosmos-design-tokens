@@ -69,7 +69,7 @@ Composite typography tokens expand into four custom properties that all inherit 
 | Transform | `mmt/dimension/compose` (Android) | Converts `px` → `sp` for text metrics, `dp` for layout |
 | Transform | `mmt/opacity/ios` (iOS) | Gives integral opacities one decimal place, so `0` and `1` land as `Double` rather than `Int` and typecheck at `.opacity(_:)` |
 | Transform | `mmt/opacity/compose` (Android) | Opacity → Compose `Float` literal (`0.32f`), which is what `Modifier.alpha()` and `Color.copy(alpha =)` take |
-| Transform | `mmt/duration/ios`, `mmt/duration/compose`, `mmt/duration/js` | Durations: `150ms` → `TimeInterval(0.15)` on iOS, `150` (whole ms) on Android and in `tokens.ts`. CSS keeps `150ms` |
+| Transform | `mmt/duration/ios`, `mmt/duration/ms` | Durations: `150ms` → `TimeInterval(0.15)` on iOS, `150` (whole ms) on Android and in `tokens.ts`. CSS keeps `150ms` |
 | Transform | `cubicBezier/css`, `mmt/cubicBezier/ios`, `mmt/cubicBezier/compose` | Curves: `[0.23, 1, 0.32, 1]` → `cubic-bezier(…)` on web, `CosmosEasing(x1:y1:x2:y2:)` on iOS, `CubicBezierEasing(…)` on Android |
 | Transform | `mmt/spring/css`, `mmt/spring/js`, `mmt/spring/ios`, `mmt/spring/compose` | Springs: `{ duration, bounce }` → a `<settle time> linear(…)` curve on web, a `{ type: "spring", stiffness, damping, mass }` object in `tokens.ts`, `Animation.spring(response:dampingFraction:)` on iOS and `CosmosSpring(dampingRatio, stiffness)` on Android (see [Motion tokens](design-decisions.md#16-motion-tokens)) |
 | Transform | `mmt/number/ios`, `mmt/number/compose` | Plain numbers (the bounce scale) → `Double(…)` and `…f` |

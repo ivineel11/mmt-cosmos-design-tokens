@@ -35,10 +35,7 @@ export const assembly: Study = () => {
   const plane = new Path2D(ICON_PATHS_500.flight);
   let apart = 0;
   return (s) => {
-    const { c, x, y, compact, pulse, accent } = drawing(
-      s,
-      compactWidth(s.ctx.canvas) ? 318 : 542,
-    );
+    const { c, x, y, compact, pulse, accent } = drawing(s, 542, 318);
     const target = Math.max(
       s.hover * clamp(1.45 - Math.hypot(x / 186, y / 125)),
       pulse,
@@ -75,7 +72,6 @@ export const assembly: Study = () => {
       rect(c, 0, 0, width, 2 * height, 2 * radius, "transparent", s.ink, 1.5);
       c.restore();
     }
-    // The fill becomes a swatch. Keep its corner radius and colour intact.
     const swatch = width + (70 - width) * split;
     const sx = split * (left + 35),
       sy = split * 91;
@@ -153,10 +149,6 @@ export const assembly: Study = () => {
   };
 };
 
-function compactWidth(canvas: HTMLCanvasElement) {
-  return canvas.clientWidth < 330;
-}
-
 const md = token("button.radius-md");
 const roles = ["none", "xs", "sm", "md", "lg", "xl", "2xl"].map((k) =>
   token("radius." + k),
@@ -167,10 +159,7 @@ export const geometry: Study = () => {
   let position = chosen,
     previousTap = 1;
   return (s) => {
-    const { c, compact, accent, x } = drawing(
-      s,
-      compactWidth(s.ctx.canvas) ? 324 : 560,
-    );
+    const { c, compact, accent, x } = drawing(s, 560, 324);
     const step = compact ? 40 : 72;
     if (s.tap < previousTap) chosen = (chosen + 1) % roles.length;
     previousTap = s.tap;
@@ -280,10 +269,7 @@ const chain = [source, semantic, md];
 export const cascade: Study = () => {
   let progress = 0;
   return (s) => {
-    const { c, x, compact, accent } = drawing(
-      s,
-      compactWidth(s.ctx.canvas) ? 420 : 592,
-    );
+    const { c, x, compact, accent } = drawing(s, 592, 420);
     const step = compact ? 110 : 188;
     const height = compact ? 70 : 42;
     const travel = s.tap < 1 ? smooth(s.tap) : smooth(s.enter);

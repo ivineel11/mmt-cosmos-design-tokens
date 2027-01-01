@@ -5,7 +5,7 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
-import type { HeroProps } from "./[direction]/shared";
+import { Explore, type HeroProps } from "./[direction]/shared";
 import { ICON_PATHS } from "../../../storybook/src/components/Icon/paths";
 import { Button } from "../../../storybook/src/components/Button/Button";
 import { Switch } from "../../../storybook/src/components/Switch/Switch";
@@ -259,14 +259,7 @@ export function Cover({ lab, colours, tokens }: Props) {
               ? "Try the components behind MakeMyTrip and inspect the tokens that shape them."
               : "MakeMyTrip’s shared language for designing and building travel experiences."}
         </p>
-        <button
-          className="cg-explore inline-flex items-center gap-3.5 min-h-11 text-[clamp(1rem,1.36vw,1.375rem)] font-[530] text-site-accent whitespace-nowrap"
-          onClick={() =>
-            scrollToSection(colours ? "cg-colour-tokens" : "cg-index")
-          }
-        >
-          {colours ? "Colour tokens" : "Explore Cosmos"} <ArrowDown size={22} />
-        </button>
+        <Explore colours={colours} size={22} />
       </div>
       {lab &&
         (colours ? (

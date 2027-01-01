@@ -34,8 +34,7 @@
   @apply fixed z-2 bottom-[calc(env(safe-area-inset-bottom)_+_1.25rem)] inset-x-0 mx-auto w-max max-w-[calc(100%_-_1rem)] grid justify-items-center gap-[0.55rem] text-site-primary;
   font: 490 0.9375rem/1.24 var(--font-guide);
 }
-.tp-instruction,
-.tp-controls {
+.tp-instruction {
   box-shadow:
     0 2px 4px #10082908,
     0 8px 30px #1008290d;

@@ -17,9 +17,7 @@ for (const [device, viewport] of Object.entries({
             "color-scheme",
             /light dark|dark light/,
           );
-          await page.evaluate(async () => {
-            await document.fonts.ready;
-          });
+          await page.evaluate(() => document.fonts.ready);
           await expect(page).toHaveScreenshot(
             `${topic}-${device}-${colorScheme}.png`,
             {

@@ -9,7 +9,8 @@ import { fixture, lint, ofRule, realTokens } from "./helpers.mjs";
 const TOKENS_RULES = "tokens";
 
 describe("token rules on the real tokens.json", () => {
-  it("report nothing", async () => {
+  it("accept the full set, including the radio dot size bound directly to spacing", async () => {
+    assert.equal(realTokens().component.radio["dot-size-md"].value, "{spacing.10}");
     const diagnostics = await lint(fixture(), TOKENS_RULES);
     assert.deepEqual(diagnostics, []);
   });
@@ -164,14 +165,6 @@ describe("each token rule catches the convention it guards", () => {
       }
     });
   }
-});
-
-describe("component tokens may reach a primitive the semantic tier does not alias", () => {
-  it("accepts radio/dot-size-md → spacing.10 and button/border-width → borderWidth.1", async () => {
-    const diagnostics = await lint(fixture(), "tokens/tier-reference");
-    assert.deepEqual(diagnostics, []);
-    assert.equal(realTokens().component.radio["dot-size-md"].value, "{spacing.10}");
-  });
 });
 
 describe("--fix", () => {

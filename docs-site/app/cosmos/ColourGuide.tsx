@@ -45,6 +45,18 @@ function resolve(path: string, brand: BrandData): FlatToken {
   return { ...token, ...brand.tokens[token.set + ":" + path] };
 }
 
+function ContrastSample({ pair }: { pair: ContrastPair }) {
+  return (
+    <span
+      className="cg-contrast-sample"
+      aria-hidden="true"
+      style={{ color: pair.text.value, background: pair.background.value }}
+    >
+      Aa
+    </span>
+  );
+}
+
 export function ColourTokenRow({
   token,
   pair,
@@ -82,16 +94,7 @@ export function ColourTokenRow({
           <>
             {pair && (
               <div className="cg-detail-contrast flex items-center gap-site-sm mbs-site-lg">
-                <span
-                  className="cg-contrast-sample"
-                  aria-hidden="true"
-                  style={{
-                    color: pair.text.value,
-                    background: pair.background.value,
-                  }}
-                >
-                  Aa
-                </span>
+                <ContrastSample pair={pair} />
                 <div>
                   <strong>{pair.ratio.toFixed(2)}:1</strong>
                   <p>
@@ -213,16 +216,7 @@ function RoleList({ group, brand }: { group: ColorGroup; brand: BrandData }) {
             >
               <span className="cg-colour-value flex items-center gap-site-sm">
                 {pair ? (
-                  <span
-                    className="cg-contrast-sample"
-                    aria-hidden="true"
-                    style={{
-                      color: pair.text.value,
-                      background: pair.background.value,
-                    }}
-                  >
-                    Aa
-                  </span>
+                  <ContrastSample pair={pair} />
                 ) : (
                   <i style={{ background: String(token.value) }} />
                 )}

@@ -9,13 +9,12 @@ import {
   type ReactNode,
 } from "react";
 import { Maximize, Minus, Plus, Scan, Minimize } from "lucide-react";
+import { clamp } from "./clamp";
 import { GraphLayer } from "./GraphLayer";
 import type { Scene } from "./graphLayout";
 
 type Point = { x: number; y: number };
 type Camera = Point & { zoom: number };
-const clamp = (n: number, min: number, max: number) =>
-  Math.max(min, Math.min(n, max));
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 const midpoint = (a: Point, b: Point) => ({
   x: (a.x + b.x) / 2,

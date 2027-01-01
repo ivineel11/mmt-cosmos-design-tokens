@@ -1,7 +1,6 @@
 @reference "tailwindcss";
 @reference "../site-theme.css";
 
-/* Hallmark · shape: app screen · genre: modern-minimal · theme: Cosmos · scope: app · v2.0.0 */
 /* The gallery identifies each control by silhouette. The inspector shows the shipped component. */
 .cg-frame[data-components] {
   --inset: max(var(--cg-space), (100% - 72rem) / 2);
@@ -185,16 +184,18 @@
 .ci-reflection {
   display: none;
 }
+.ci-art:is([data-backdrop="rose"], [data-backdrop="violet"]) {
+  --ci-base: color-mix(
+    in srgb,
+    var(--color-indigo-950) 65%,
+    var(--color-neutral-950)
+  );
+}
 .ci-art[data-backdrop="violet"] {
   --ci-light: color-mix(
     in srgb,
     var(--color-violet-400) 58%,
     var(--color-indigo-950)
-  );
-  --ci-base: color-mix(
-    in srgb,
-    var(--color-indigo-950) 65%,
-    var(--color-neutral-950)
   );
   --ci-edge: color-mix(
     in srgb,
@@ -207,11 +208,6 @@
     in srgb,
     var(--color-red-300) 53%,
     var(--color-violet-950)
-  );
-  --ci-base: color-mix(
-    in srgb,
-    var(--color-indigo-950) 65%,
-    var(--color-neutral-950)
   );
   --ci-edge: color-mix(
     in srgb,

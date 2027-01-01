@@ -3,15 +3,7 @@ import {
   ArrowUpRight,
   ChevronsDownUp,
   ChevronRight,
-  Blend,
   Box,
-  CircleDashed,
-  Clock3,
-  Layers,
-  MoveHorizontal,
-  Palette,
-  Shapes,
-  Type,
   CircleDot,
   CircleCheck,
   ToggleRight,
@@ -29,6 +21,7 @@ import {
   Minus,
   Plus,
 } from "lucide-react";
+import { categoryIcons } from "./categoryIcons";
 import { Preview } from "./ExplorerDetail";
 import { directory } from "./directory";
 import { displayValue, tiers, type Row, type Catalogue } from "./explorerData";
@@ -44,14 +37,7 @@ import {
 import "./token-graph.css";
 
 const symbols: Record<string, typeof Box> = {
-  Colours: Palette,
-  Typography: Type,
-  Spacing: MoveHorizontal,
-  Shape: Shapes,
-  "Icon sizes": CircleDashed,
-  Opacity: Blend,
-  Shadows: Layers,
-  Motion: Clock3,
+  ...categoryIcons,
   button: MousePointerClick,
   checkbox: SquareCheck,
   radio: CircleDot,

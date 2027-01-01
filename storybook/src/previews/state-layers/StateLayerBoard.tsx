@@ -8,6 +8,7 @@ import { SegmentedControl } from "../../components/SegmentedControl/SegmentedCon
 import { OpacitySlider, PreviewSelect } from "./StateLayerPreview";
 import ui from "./StateLayerPreview.module.css";
 import styles from "./StateLayerBoard.module.css";
+import controls from "./NestedStateLayers.module.css";
 
 const initialHover = Math.round(Number(tokens.opacity["state-layer-hover"]) * 100);
 const initialPress = Math.round(Number(tokens.opacity["state-layer-pressed"]) * 100);
@@ -18,6 +19,24 @@ export const defaultOpacity = { hover: initialHover, pressed: initialPress, focu
 export type Recipe = "palette" | "layer" | "pilot";
 export type Row = { brand: BrandId; title: string; recipe: Recipe };
 export type Opacity = { hover: number; pressed: number };
+
+const modes = ["Hover", "Pressed", "Focus", "Live"] as const;
+export type Mode = typeof modes[number];
+
+export function ModePicker({ mode, onChange, children }: { mode: Mode; onChange: (mode: Mode) => void; children: ReactNode }) {
+  return (
+    <div className={controls.states}>
+      <div className={controls.tabs}>
+        <SegmentedControl aria-label="Preview state" items={modes.map(id => ({ id, label: id }))}
+          value={mode} onChange={id => onChange(id as Mode)} />
+      </div>
+      <PreviewSelect className={controls.compact} aria-label="Preview state" value={mode} onChange={e => onChange(e.target.value as Mode)}>
+        {modes.map(id => <option key={id}>{id}</option>)}
+      </PreviewSelect>
+      <span>{children}</span>
+    </div>
+  );
+}
 
 export function Ratio({ label, fg, bg, min = 3 }: { label: string; fg: string; bg: string; min?: number }) {
   const ratio = contrast(fg, bg);
