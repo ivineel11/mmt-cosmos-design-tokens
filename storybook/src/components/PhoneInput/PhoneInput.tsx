@@ -58,16 +58,25 @@ function CountrySelect({ country, ...props }: SelectHTMLAttributes<HTMLSelectEle
   );
 }
 
+// The Indian numbering plan includes non-mobile numbers of other lengths.
+const indiaMobileLength = 10;
+const limitMobile = (country: CountryCode, digits: string) =>
+  country === "IN" ? digits.slice(0, indiaMobileLength) : digits;
+
 /** The national significant number: drops a trunk prefix such as the 0 in 07400 for the UK. */
 const nationalOf = (country: CountryCode, digits: string) => {
   if (!digits) return "";
+  // A local mobile can start with 91. An extra keystroke must not turn it into a dial code.
+  if (country === "IN" && digits.startsWith("91") && digits.length < indiaMobileLength + 2)
+    return limitMobile(country, digits);
   const typing = new AsYouType(country);
   typing.input(digits);
-  return typing.getNationalNumber();
+  return limitMobile(country, typing.getNationalNumber());
 };
 
 const isValidNational = (country: CountryCode, national: string) =>
-  !!national && (parsePhoneNumberFromString(`+${getCountryCallingCode(country)}${national}`)?.isValid() ?? false);
+  !!national && (country !== "IN" || national.length === indiaMobileLength)
+    && (parsePhoneNumberFromString(`+${getCountryCallingCode(country)}${national}`)?.isValid() ?? false);
 
 /**
  * Fits what was typed or pasted to the country: a number that already carries the dial code
@@ -116,7 +125,7 @@ export function PhoneInput({
   const [countryState, setCountryState] = useState<CountryCode>(defaultCountry);
   const [digitsState, setDigitsState] = useState(() => nationalOf(countryProp ?? defaultCountry, digitsOf(defaultValue)));
   const country = countryProp ?? countryState;
-  const digits = valueProp !== undefined ? nationalOf(country, digitsOf(valueProp)) : digitsState;
+  const digits = valueProp !== undefined ? nationalOf(country, digitsOf(valueProp)) : limitMobile(country, digitsState);
   const inputRef = useRef<HTMLInputElement>(null);
   useImperativeHandle(forwardedRef, () => inputRef.current!, []);
   const caretDigits = useRef<number | null>(null);
@@ -141,7 +150,7 @@ export function PhoneInput({
     let nextCountry = country;
     if (international?.country) {
       nextCountry = international.country;
-      next = international.nationalNumber;
+      next = limitMobile(nextCountry, international.nationalNumber);
       caret = next.length;
       if (countryProp === undefined) setCountryState(nextCountry);
       if (nextCountry !== country) onCountryChange?.(nextCountry);
@@ -168,9 +177,13 @@ export function PhoneInput({
 
   const pickCountry = (event: ChangeEvent<HTMLSelectElement>) => {
     const next = event.target.value as CountryCode;
-    if (countryProp === undefined) setCountryState(next);
+    const nextDigits = limitMobile(next, digits);
+    if (countryProp === undefined) {
+      setCountryState(next);
+      if (valueProp === undefined) setDigitsState(nextDigits);
+    }
     onCountryChange?.(next);
-    report(next, digits);
+    report(next, nextDigits);
   };
 
   const segment = (

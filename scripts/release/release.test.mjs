@@ -44,6 +44,28 @@ test("changes to generated APIs alone can require a minor or major increment", (
   assert.equal(check("tokens/tokens.json", JSON.stringify(after)), "major");
 });
 
+for (const [path, platform, api, member] of [
+  ["dist/web/deprecated.css", "CSS", ":root,\n[data-brand] {\n  --color-bg: var(--color-canvas);\n}", "--color-bg"],
+  ["dist/web/deprecated.ts", "TypeScript", 'export const deprecatedColor = { "bg": "#FFFFFF" } as const;', "deprecatedColor.bg"],
+  ["dist/web/deprecated.ts", "TypeScript", 'export const deprecatedBrandColor = { mmt: { colorBgFillBrand: "#0088FF" } } as const;', "deprecatedBrandColor.mmt.colorBgFillBrand"],
+  ["dist/ios/CosmosDeprecated.swift", "Swift", "public extension CosmosTokens {\n    static var colorBg: Color { colorCanvas }\n}", "CosmosTokens.colorBg"],
+  ["dist/ios/CosmosDeprecated.swift", "Swift", "public extension CosmosBrand {\n    var colorBgFillBrand: Color { colorControlBrand }\n}", "brand.colorBgFillBrand"],
+  ["dist/android/CosmosDeprecated.kt", "Kotlin", "val CosmosTokens.colorBg: Color get() = colorCanvas", "CosmosTokens.colorBg"],
+  ["dist/android/CosmosDeprecated.kt", "Kotlin", "val CosmosBrand.colorBgFillBrand: Color get() = colorControlBrand", "brand.colorBgFillBrand"],
+]) {
+  test(`removing the deprecated ${platform} member ${member} requires a major release`, () => {
+    const published = p => p === path ? api : files[p];
+    const key = member.split(".").at(-1);
+    const renamed = p => p === path ? api.replace(key, key + "Old") : files[p];
+    const result = classify(published, renamed, [path]);
+    assert.equal(result.bump, "major");
+    assert(result.changes.breaking.some(([name, id, reason]) => name === platform && id === member && reason === "Removed"));
+    assert.equal(classify(published, p => files[p], [path]).bump, "major");
+    assert.equal(classify(p => files[p], published, [path]).bump, "minor");
+    assert.equal(classify(published, p => p === path ? api + "\n" : files[p], [path]).bump, "patch");
+  });
+}
+
 test("prepare, verify, package and migrate in a disposable repository", t => {
   const cwd = mkdtempSync(join(tmpdir(), "cosmos-release-"));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));

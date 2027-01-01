@@ -30,7 +30,52 @@ test("mobile Docs keeps field previews centred and scrolls wide controls inside 
   }
 });
 
+test("a controlled country that stays in Brazil keeps all eleven digits", async ({ page }) => {
+  const root = await openStory(page, "phone-input--playground", "mmt", "country:BR");
+  const country = root.getByRole("combobox");
+  const input = root.getByRole("textbox");
+  await expect(country).toHaveValue("BR");
+  await input.fill("11987654321");
+  await country.selectOption("IN");
+  await expect(country).toHaveValue("BR");
+  expect((await input.inputValue()).replace(/\D/g, "")).toBe("11987654321");
+});
+
 for (const brand of Object.keys(brands) as BrandId[]) {
+  test(`${brand} · Indian mobile numbers stop at ten digits on paste and typing`, async ({ page }) => {
+    const root = await openStory(page, "phone-input--validation", brand);
+    const input = root.getByRole("textbox");
+    const result = root.locator("code");
+    await input.fill("123456789012");
+    expect((await input.inputValue()).replace(/\D/g, "")).toBe("1234567890");
+    await expect(result).toContainText("+911234567890 ·");
+
+    await input.fill("123456789");
+    await expect(result).toContainText("not valid yet");
+    await input.fill("9112345678");
+    await input.pressSequentially("90");
+    await expect(input).toHaveValue("91123 45678");
+    await expect(result).toHaveText("+919112345678 · valid");
+
+    await input.fill("919876543210");
+    await expect(input).toHaveValue("98765 43210");
+    await expect(result).toHaveText("+919876543210 · valid");
+    await input.fill("+91 911234567890");
+    await expect(input).toHaveValue("91123 45678");
+  });
+
+  test(`${brand} · changing to India applies the same limit to the field and reported number`, async ({ page }) => {
+    const root = await openStory(page, "phone-input--validation", brand);
+    const country = root.getByRole("combobox");
+    const input = root.getByRole("textbox");
+    await country.selectOption("BR");
+    await input.fill("11987654321");
+    await expect(root.locator("code")).toHaveText("+5511987654321 · valid");
+    await country.selectOption("IN");
+    expect((await input.inputValue()).replace(/\D/g, "")).toBe("1198765432");
+    await expect(root.locator("code")).toContainText("+911198765432 ·");
+  });
+
   test(`${brand} · Input matches the master width and the phone examples keep their wrapped errors`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     const playground = await openStory(page, "input--playground", brand);

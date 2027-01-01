@@ -45,6 +45,65 @@ test("compare two editable versions, tune DialKit, and move a preset to a fresh 
   }
 });
 
+test("a damaged preset does not erase other presets or drafts on reload", async ({ page }) => {
+  await open(page);
+  await page.getByLabel("Brand", { exact: true }).selectOption("goibibo");
+  await page.getByRole("button", { name: "Save preset" }).click();
+  await page.getByLabel("Preset name").fill("Flight search");
+  await page.getByLabel("Preset name").press("Enter");
+  const preset = page.getByTitle("Flight search", { exact: true });
+  await expect(preset).toBeVisible();
+  await page.evaluate(() => {
+    const key = "cosmos.motion-lab.v1";
+    const data = JSON.parse(localStorage.getItem(key)!);
+    data.saved.unshift({ ...data.saved[0], name: "Damaged", selected: 42 });
+    localStorage.setItem(key, JSON.stringify(data));
+  });
+
+  await page.reload();
+  await expect(preset).toBeVisible();
+  await expect(page.getByTitle("Damaged", { exact: true })).toHaveCount(0);
+  await expect(page.getByLabel("Brand", { exact: true })).toHaveValue("goibibo");
+  await page.getByLabel("Brand", { exact: true }).selectOption("mybiz");
+  await page.reload();
+  await expect(page.getByLabel("Brand", { exact: true })).toHaveValue("mybiz");
+  await preset.click();
+  await expect(page.getByLabel("Brand", { exact: true })).toHaveValue("goibibo");
+});
+
+test("a damaged current record and draft leave the other drafts intact", async ({ page }) => {
+  await open(page);
+  await page.getByLabel("Version name").fill("Fast press");
+  await page.getByLabel("Version name").press("Enter");
+  await page.getByRole("button", { name: "Switch", exact: true }).click();
+  await expect(page.getByRole("switch").first()).toBeVisible();
+  const original = await page.evaluate(() => {
+    const key = "cosmos.motion-lab.v1";
+    const data = JSON.parse(localStorage.getItem(key)!);
+    data.current.selected = 42;
+    data.work.unshift(null);
+    const damaged = JSON.stringify(data);
+    localStorage.setItem(key, damaged);
+    return damaged;
+  });
+  await page.reload();
+  await expect(page.getByLabel("Version name")).toHaveValue("Fast press");
+  expect(await page.evaluate(() => localStorage.getItem("cosmos.motion-lab.v1"))).toBe(original);
+});
+
+test("blocked storage warns before the first save", async ({ page }) => {
+  await page.addInitScript(() => {
+    const get = Storage.prototype.getItem;
+    Storage.prototype.getItem = function (key) {
+      if (key === "cosmos.motion-lab.v1") throw new DOMException("Blocked", "SecurityError");
+      return get.call(this, key);
+    };
+  });
+  await open(page);
+  await page.getByRole("button", { name: "Save preset" }).click();
+  await expect(page.getByRole("dialog")).toContainText("Only available until you leave");
+});
+
 test("repeated saves keep a full confirmation interval", async ({ page }) => {
   await open(page);
   const save = page.getByRole("button", { name: "Save preset" });

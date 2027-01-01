@@ -1,8 +1,9 @@
 import { execFileSync } from "node:child_process";
-import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { compare, compareOutputs } from "./changes.mjs";
 import { render } from "./render.mjs";
+import { snapshot } from "./snapshot.mjs";
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -10,8 +11,8 @@ const { values, positionals } = parseArgs({
 });
 const git = (...args) => execFileSync("git", args, { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
 const base = git("merge-base", "--", positionals[0] ?? "origin/main", "HEAD").trim();
-const old = (path) => git("show", `${base}:${path}`);
-const current = (path) => readFileSync(path, "utf8");
+const old = snapshot(git, base);
+const current = (path) => path.startsWith("dist/") && !existsSync(path) ? undefined : readFileSync(path, "utf8");
 const source = "tokens/tokens.json";
 const changes = compare(JSON.parse(old(source)), JSON.parse(current(source)),
   JSON.parse(current("docs-site/data/cosmos/componentUsage.json")));

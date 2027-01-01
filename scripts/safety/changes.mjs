@@ -3,7 +3,7 @@ import { brandsOf, tokensForBrand } from "../lib/brands.mjs";
 import { backgroundFor, contrast, formatRatio, HEX } from "../lib/color.mjs";
 import { buildTokenModel, referencesIn } from "../lint/lib/tokens.mjs";
 import { checkContrast } from "../lint/rules/tokens.mjs";
-import { outputs } from "./outputs.mjs";
+import { deprecatedOutputs, outputs } from "./outputs.mjs";
 
 const union = (a, b) => new Set([...a.keys(), ...b.keys()]);
 const display = (v) => v === undefined ? "—" : typeof v === "string" ? v : JSON.stringify(v);
@@ -95,9 +95,7 @@ export function compare(before, after, usage = {}) {
   return result;
 }
 
-export function compareOutputs(before, after) {
-  const left = outputs(before);
-  const right = outputs(after);
+function compareMembers(left, right) {
   const breaking = [];
   for (const [platform, names] of Object.entries(left)) {
     for (const [name, type] of names) {
@@ -109,6 +107,14 @@ export function compareOutputs(before, after) {
         "Update imports and usages to the replacement in the PR migration notes."]);
     }
   }
+  return breaking;
+}
+
+export function compareOutputs(before, after) {
+  const breaking = [
+    ...compareMembers(outputs(before), outputs(after)),
+    ...compareMembers(deprecatedOutputs(before), deprecatedOutputs(after)),
+  ];
   const constructors = (read) => [...read("dist/android/CosmosBrand.kt").matchAll(/data class (\w+)\(([^)]*)\)/g)]
     .map(([, name, body]) => [name, body.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s/g, "")]);
   if (!same(constructors(before), constructors(after))) {
