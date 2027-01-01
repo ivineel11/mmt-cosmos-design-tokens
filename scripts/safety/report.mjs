@@ -3,6 +3,7 @@ import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { compare, compareOutputs } from "./changes.mjs";
 import { render } from "./render.mjs";
+import { comparisonPaths, gitSnapshot } from "./snapshot.mjs";
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -10,7 +11,7 @@ const { values, positionals } = parseArgs({
 });
 const git = (...args) => execFileSync("git", args, { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
 const base = git("merge-base", "--", positionals[0] ?? "origin/main", "HEAD").trim();
-const old = (path) => git("show", `${base}:${path}`);
+const old = gitSnapshot(base, [...comparisonPaths, "tokens/retired.json"]);
 const current = (path) => readFileSync(path, "utf8");
 const source = "tokens/tokens.json";
 const changes = compare(JSON.parse(old(source)), JSON.parse(current(source)),

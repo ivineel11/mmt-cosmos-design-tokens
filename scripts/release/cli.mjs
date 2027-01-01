@@ -4,17 +4,15 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import semver from "semver";
 import { render } from "../safety/render.mjs";
+import { comparisonPaths, gitSnapshot } from "../safety/snapshot.mjs";
 import { classify, latestTag, nextVersion, releaseNotes } from "./plan.mjs";
 
 const git = (...args) => execFileSync("git", args, { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 }).trimEnd();
 const read = path => readFileSync(path, "utf8");
 const json = path => JSON.parse(read(path));
-const snapshot = ref => {
-  const cache = new Map();
-  return path => {
-    if (!cache.has(path)) cache.set(path, git("show", ref + ":" + path));
-    return cache.get(path);
-  };
+const snapshot = (ref, paths) => {
+  const file = gitSnapshot(ref, paths);
+  return path => file(path).trimEnd();
 };
 
 function bundle({ tag, notes, changes, previous }) {
@@ -46,20 +44,21 @@ function run() {
   if (git("rev-parse", "--is-shallow-repository") !== "false") throw Error("Fetch complete history and tags first.");
   if (git("status", "--porcelain", "--", "dist", "tokens")) throw Error("Commit token and dist changes before planning a release.");
   const previous = latestTag(git("tag", "--list", "v*").split("\n"));
-  const head = snapshot("HEAD");
+  if (previous) git("merge-base", "--is-ancestor", previous, "HEAD");
+  const diff = previous && git("diff", "--name-only", previous, "HEAD", "--", "tokens/tokens.json", "tokens/retired.json", "dist");
+  const unchangedPlan = previous && !diff && mode === "plan";
+  const head = snapshot("HEAD", previous && !unchangedPlan ? comparisonPaths : ["tokens/tokens.json"]);
   const source = JSON.parse(head("tokens/tokens.json"));
   const pkg = json("package.json");
   const lock = json("package-lock.json");
   const plan = { previous, source };
   let history = "# Cosmos token changelog\n\nEntries are prepared before publication. See [GitHub Releases](https://github.com/ivineel11/mmt-cosmos-design-tokens/releases) for published versions and platform downloads.\n";
   if (previous) {
-    git("merge-base", "--is-ancestor", previous, "HEAD");
-    const before = snapshot(previous);
-    const diff = git("diff", "--name-only", previous, "HEAD", "--", "tokens/tokens.json", "tokens/retired.json", "dist");
-    if (!diff && mode === "plan") {
+    if (unchangedPlan) {
       console.log("No token or platform output changes since " + previous);
       return;
     }
+    const before = snapshot(previous, [...comparisonPaths, "CHANGELOG.md"]);
     plan.files = diff ? diff.split("\n") : [];
     Object.assign(plan, classify(before, head, plan.files));
     history = before("CHANGELOG.md") + "\n";
