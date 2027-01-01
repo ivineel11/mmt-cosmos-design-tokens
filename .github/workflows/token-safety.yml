@@ -22,10 +22,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  report:
-    name: Token report and exports
+  changes:
+    name: Native inputs
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 5
     outputs:
       native: ${{ steps.changes.outputs.native }}
     steps:
@@ -45,6 +45,18 @@ jobs:
             scripts/lib scripts/contracts .github/workflows/token-safety.yml; then
             echo "native=false" >> "$GITHUB_OUTPUT"
           fi
+
+  # Native consumers read the committed exports, not the report artifact.
+  report:
+    name: Token report and exports
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
@@ -66,8 +78,8 @@ jobs:
 
   ios:
     name: SwiftUI consumer
-    needs: report
-    if: ${{ !cancelled() && needs.report.outputs.native != 'false' }}
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.native != 'false' }}
     runs-on: macos-latest
     timeout-minutes: 10
     steps:
@@ -76,8 +88,8 @@ jobs:
 
   android:
     name: Compose consumer
-    needs: report
-    if: ${{ !cancelled() && needs.report.outputs.native != 'false' }}
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.native != 'false' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
