@@ -23,10 +23,14 @@ jobs:
             args: accessibility.spec.ts
           - check: Visual
             args: visual.spec.ts --retries=0
-          - check: Browser-1
-            args: --grep-invert 'accessibility.spec.ts|visual.spec.ts' --shard=1/2
-          - check: Browser-2
-            args: --grep-invert 'accessibility.spec.ts|visual.spec.ts' --shard=2/2
+          - { check: Browser-1, shard: 1/8 }
+          - { check: Browser-2, shard: 2/8 }
+          - { check: Browser-3, shard: 3/8 }
+          - { check: Browser-4, shard: 4/8 }
+          - { check: Browser-5, shard: 5/8 }
+          - { check: Browser-6, shard: 6/8 }
+          - { check: Browser-7, shard: 7/8 }
+          - { check: Browser-8, shard: 8/8 }
     defaults:
       run:
         working-directory: docs-site
@@ -44,10 +48,21 @@ jobs:
       - run: npm ci --omit=dev --prefix ../storybook
       - if: matrix.check == 'Unit'
         run: npm run test:unit
-      - if: matrix.check != 'Unit'
-        run: npx playwright install --with-deps --only-shell chromium
-      - if: matrix.check != 'Unit'
-        run: npm run test:concepts -- --workers=2 ${{ matrix.args }}
+      - name: Run functional tests
+        if: matrix.shard
+        run: |
+          npx playwright install --only-shell chromium
+          # Use the runner's libraries when Chromium can already launch.
+          if ! node -e 'require("@playwright/test").chromium.launch().then(b => b.close())'; then
+            npx playwright install-deps chromium
+          fi
+          npm run test:concepts -- --workers=2 --fully-parallel \
+            --grep-invert 'accessibility.spec.ts|visual.spec.ts' --shard=${{ matrix.shard }}
+      - name: Run accessibility or screenshot checks with the full font set
+        if: matrix.args
+        run: |
+          npx playwright install --with-deps --only-shell chromium
+          npm run test:concepts -- --workers=2 ${{ matrix.args }}
       - uses: actions/upload-artifact@v7
         if: failure() && matrix.check != 'Unit'
         with:

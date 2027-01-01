@@ -143,11 +143,12 @@ See the [website test overview](../CONTRIBUTING.md#website-tests) for setup and 
 
 Vitest regenerates the token data before running. Playwright starts Next.js at `http://127.0.0.1:3077` and reuses an existing server there locally. Stop any stale server before switching branches. To see the current test inventory, run `npm run tokens` followed by `npm run test:concepts -- --list`.
 
-To reproduce a browser job on Ubuntu 24.04, install Chromium and its system dependencies, then select the shard that failed. Change `1/2` to `2/2` for Browser-2.
+To reproduce a functional browser job on Ubuntu 24.04, select the failed shard. For example, use `2/8` for Browser-2. CI distributes individual tests across eight shards. If Chromium cannot launch, run `npx playwright install-deps chromium`. The visual and accessibility jobs always install system dependencies for consistent fonts.
 
 ```bash
-npx playwright install --with-deps chromium
-CI=true npm run test:concepts -- --workers=2 --grep-invert 'accessibility.spec.ts|visual.spec.ts' --shard=1/2
+npx playwright install --only-shell chromium
+CI=true npm run test:concepts -- --workers=2 --fully-parallel \
+  --grep-invert 'accessibility.spec.ts|visual.spec.ts' --shard=1/8
 ```
 
 ### Debug a failure
