@@ -26,6 +26,18 @@ test("a brand override affects only its consumers, including resolved colours an
   assert.match(render(diff, { html: true }), /background:#FFFFFF/);
 });
 
+test("plain text reporting preserves the enforced link floor on every canvas", () => {
+  const head = structuredClone(base);
+  head.semantic.color["text-link"].value = "{color.azure.700}";
+  const pairs = compare(base, head).contrast.filter(([, pair]) => pair.startsWith("color.text-link on "));
+  assert.equal(pairs.length, 6);
+  for (const [, , before, after, floor] of pairs) {
+    assert.doesNotMatch(before, /below floor/);
+    assert.match(after, /\(below floor\)$/);
+    assert.equal(floor, "4.5:1");
+  }
+});
+
 test("an offset change propagates through shadow layers", () => {
   const head = structuredClone(base);
   head.primitives.shadowOffset["1"].value = "2px";
