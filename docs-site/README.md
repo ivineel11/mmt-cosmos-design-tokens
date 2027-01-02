@@ -134,7 +134,8 @@ See the [website test overview](../CONTRIBUTING.md#website-tests) for setup and 
 | --- | --- |
 | All Vitest tests | `npm run test:unit` |
 | Contrast calculations only | `npm run test:unit -- unit/contrast.test.mjs` |
-| All Playwright tests | `npm run test:concepts` |
+| Docs site Playwright tests | `npm run test:concepts` |
+| Baggage pilot on the local test fixture | `npm run test:baggage` |
 | Functional tests only | `npm run test:concepts -- --grep-invert 'accessibility.spec.ts\|visual.spec.ts'` |
 | One browser file | `npm run test:concepts -- explorer.spec.ts` |
 | One test by title | `npm run test:concepts -- -g "Cosmos stays readable"` |
@@ -142,6 +143,10 @@ See the [website test overview](../CONTRIBUTING.md#website-tests) for setup and 
 | Screenshot comparisons | `npm run test:concepts -- visual.spec.ts --retries=0` |
 
 Vitest regenerates the token data before running. Playwright starts Next.js at `http://127.0.0.1:3077` and reuses an existing server there locally. Stop any stale server before switching branches. To see the current test inventory, run `npm run tokens` followed by `npm run test:concepts -- --list`.
+
+The [baggage test](pilot/baggage.spec.ts) runs on bundled Chromium. Run `npx playwright install chromium` once if needed. CI runs it in Browser-1. The default target serves only the reference fixture in `pilot/app` on port 3078. The published site excludes these pages. For a disposable implementation run `BAGGAGE_TARGET=candidate npm run test:baggage`. Set `BAGGAGE_PORT` to use another local port.
+
+The candidate needs `/cosmos/baggage-sample` and `/baggage-policy` in the disposable site's `app` directory. Import `saveBaggage` from `@/pilot/save-baggage` and pass the selected names. This local service fails once, then returns the submitted names. The test checks all four Asha and Sam combinations, the visible Total, a trip to the policy and back, repeat submissions, Retry and the saved receipt. It makes no booking or payment.
 
 To reproduce a functional browser job on Ubuntu 24.04, select the failed shard. For example, use `2/8` for Browser-2. CI distributes individual tests across eight shards. If Chromium cannot launch, run `npx playwright install-deps chromium`. The visual and accessibility jobs always install system dependencies for consistent fonts.
 
