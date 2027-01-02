@@ -3,7 +3,7 @@
  * the build or Figma relies on) and cites it, so a failure explains itself.
  */
 import { writeFileSync } from "node:fs";
-import { composite, contrast, formatRatio, HEX, isFullyTransparent, luminance } from "../../lib/color.mjs";
+import { composite, contrast, formatRatio, HEX, isFullyTransparent, luminance, parseHex } from "../../lib/color.mjs";
 import { normalizeSegment } from "../../lib/accessors.mjs";
 import { opacityProblems } from "../../lib/opacity.mjs";
 import { describePrimitives } from "../../describe-primitives.mjs";
@@ -891,7 +891,7 @@ const AA_GRAPHIC = 3;
  * The azure exception (docs/design-decisions.md → Azure contrast exception). The MakeMyTrip azure.700 is
  * matched to the product primary, and white on it reads at 3.52:1. Following Apple's
  * guidance rather than WCAG 1.4.3, text in a pairing where either side is an azure step
- * needs 3:1, not 4.5:1. It covers brand and info roles; other ramps keep 4.5:1.
+ * needs 3:1. It covers brand and info roles. Inline links always need 4.5:1.
  */
 const AZURE_TEXT_FLOOR = 3;
 
@@ -920,7 +920,7 @@ const COMPONENT_FOREGROUNDS = {
 
 const contrastRule = {
   id: "tokens/contrast",
-  description: "Paired foregrounds meet WCAG AA against their background: text-on-* against the control it names and text-on-surface-* against that surface (4.5:1), and each component's enabled label/description (4.5:1) and icon/dot (3:1) against the fill it sits on, or against both canvases when that fill is transparent. An -inverse component key uses surface-inverse as its canvas, and a fill with a bg-opacity-* companion is blended over the canvas at that opacity first. Disabled states are exempt (WCAG 1.4.3). Text paired with an azure step, or with a brand role in myBiz or Goibibo, needs 3:1 (docs/design-decisions.md → Azure contrast exception), and a few component pairings are accepted below their floor by name.",
+  description: "Inline text-link states always need 4.5:1 on both canvases, or on the inverse surface and control for text-link-inverse. Check text-on-* against the control it names and text-on-surface-* against that surface (4.5:1), and each component's enabled label/description (4.5:1) and icon/dot (3:1) against the fill it sits on, or against both canvases when that fill is transparent. An -inverse component key uses surface-inverse as its canvas, and a fill with a bg-opacity-* companion is blended over the canvas at that opacity first. Disabled states are exempt (WCAG 1.4.3). Other text paired with an azure step, or with a brand role in myBiz or Goibibo, needs 3:1 (docs/design-decisions.md → Azure contrast exception), and a few component pairings are accepted below their floor by name.",
   check(api) {
     const t = load(api);
     if (!t) return;
@@ -944,6 +944,12 @@ export function checkContrast(model, brand, report = () => {}) {
 
   // A component key with an -inverse surface segment sits on the dark canvas instead.
   const inverseCanvases = ["color.surface-inverse"].filter((id) => hex(id));
+  const linkBackgrounds = new Map([
+    ["color.text-link", canvases],
+    ["color.text-link-hover", canvases],
+    ["color.text-link-pressed", canvases],
+    ["color.text-link-inverse", ["color.surface-inverse", "color.control-inverse"]],
+  ]);
 
   const azure = new Set(
     model.inTier("primitives")
@@ -968,26 +974,31 @@ export function checkContrast(model, brand, report = () => {}) {
   const check = (fgLeaf, bgIds, threshold, criterion) => {
     const fg = hex(fgLeaf.id);
     if (!fg) return;
+    const inlineLink = linkBackgrounds.has(fgLeaf.id);
+    const allowTextException = criterion === "1.4.3" && !inlineLink;
     for (const entry of bgIds) {
       const tint = typeof entry === "object" ? entry : null;
       const bgId = tint ? `${tint.id} at ${Math.round(tint.alpha * 100)}% over ${tint.over}` : entry;
       const bg = tint ? hex(tint.id) && hex(tint.over) && composite(hex(tint.id), tint.alpha, hex(tint.over)) : hex(entry);
       if (!bg) continue;
-      const ratio = contrast(fg, bg);
+      const ink = inlineLink && fg.length === 9 ? composite(fg, parseHex(fg).a / 255, bg) : fg;
+      const ratio = contrast(ink, bg);
       let floor = threshold;
       let exception = "azure exception";
-      if (criterion === "1.4.3" && (isAzure(fg) || isAzure(tint ? hex(tint.id) : bg))) floor = Math.min(floor, AZURE_TEXT_FLOOR);
-      else if (criterion === "1.4.3" && brandRoleException && (isBrandRole(fgLeaf.id) || isBrandRole(tint ? tint.id : entry))) {
+      if (allowTextException && (isAzure(fg) || isAzure(tint ? hex(tint.id) : bg))) floor = Math.min(floor, AZURE_TEXT_FLOOR);
+      else if (allowTextException && brandRoleException && (isBrandRole(fgLeaf.id) || isBrandRole(tint ? tint.id : entry))) {
         floor = Math.min(floor, AZURE_TEXT_FLOOR);
         exception = `${brand.name} brand-role exception`;
       }
       if (fgLeaf.tier === "component" && fgLeaf.id in ACCEPTED_BELOW_FLOOR) floor = Math.min(floor, ACCEPTED_BELOW_FLOOR[fgLeaf.id]);
       pairs.push({ foreground: fgLeaf.id, background: bgId, fg, bg, ratio, floor });
       if (ratio < floor) {
+        const name = brand?.name ?? (inlineLink ? brandsOf(model.source)[0].name : null);
+        const hint = inlineLink ? " Choose a higher-contrast inline link. The brand exceptions exclude links (docs/design-decisions.md, Decision 15)." : "";
         report({
           ...at(fgLeaf),
           subject: `${fgLeaf.id} on ${tint ? tint.id : bgId}${brand ? ` in ${brand.id}` : ""}`,
-          message: `${brand ? `In ${brand.name}, ` : ""}${label(fgLeaf)} (${fg}) on ${bgId} (${bg}) is ${formatRatio(ratio)}, below the ${floor}:1 ${floor < threshold ? `floor of the ${exception} (WCAG ${criterion} asks ${threshold}:1)` : `WCAG ${criterion} minimum`}.`,
+          message: `${name ? `In ${name}, ` : ""}${label(fgLeaf)} (${fg}) on ${bgId} (${bg}) is ${formatRatio(ratio)}, below the ${floor}:1 ${floor < threshold ? `floor of the ${exception} (WCAG ${criterion} asks ${threshold}:1)` : `WCAG ${criterion} minimum`}.${hint}`,
         });
       }
     }
@@ -995,6 +1006,10 @@ export function checkContrast(model, brand, report = () => {}) {
 
   for (const leaf of model.inTier("semantic")) {
     if (leaf.path[0] !== "color") continue;
+    if (linkBackgrounds.has(leaf.id)) {
+      check(leaf, linkBackgrounds.get(leaf.id), AA_TEXT, "1.4.3");
+      continue;
+    }
     const key = leaf.path[1];
     const m = /^text-on-(surface-)?([a-z-]+)$/.exec(key);
     if (!m) continue;

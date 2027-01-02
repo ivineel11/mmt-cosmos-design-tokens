@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { buildTokenModel } from "../lib/tokens.mjs";
-import { emittedPaths } from "../rules/tokens.mjs";
+import { checkContrast, emittedPaths } from "../rules/tokens.mjs";
 import { fixture, lint, ofRule, realTokens } from "./helpers.mjs";
 
 const TOKENS_RULES = "tokens";
@@ -13,6 +13,32 @@ describe("token rules on the real tokens.json", () => {
     assert.equal(realTokens().component.radio["dot-size-md"].value, "{spacing.10}");
     const diagnostics = await lint(fixture(), TOKENS_RULES);
     assert.deepEqual(diagnostics, []);
+  });
+});
+
+describe("inline links", () => {
+  it("checks every state on its supported backgrounds at 4.5:1, including azure", () => {
+    const pairs = checkContrast(buildTokenModel(realTokens()), null);
+    for (const state of ["text-link", "text-link-hover", "text-link-pressed", "text-link-inverse"]) {
+      const backgrounds = state === "text-link-inverse"
+        ? ["surface-inverse", "control-inverse"]
+        : ["canvas", "canvas-secondary"];
+      const links = pairs.filter((pair) => pair.foreground === `color.${state}`);
+      assert.deepEqual(links.map((p) => [p.background, p.floor]), backgrounds.map((bg) => [`color.${bg}`, 4.5]));
+      assert.ok(links.every((p) => p.ratio >= p.floor));
+    }
+  });
+
+  it("reports both canvases in every brand when an inline link uses the primary azure", async () => {
+    const root = fixture({ tokens: (j) => { j.semantic.color["text-link"].value = "{color.azure.700}"; } });
+    const hits = await lint(root, "tokens/contrast");
+    assert.equal(hits.length, 6);
+    for (const name of ["MakeMyTrip", "myBiz", "Goibibo"]) {
+      const messages = hits.filter((h) => h.message.includes(name)).map((h) => h.message);
+      assert.ok(messages.some((m) => m.includes("color.canvas (") && m.includes("3.52:1")));
+      assert.ok(messages.some((m) => m.includes("color.canvas-secondary (") && m.includes("3.22:1")));
+      assert.ok(messages.every((m) => m.includes("4.5:1") && m.includes("Decision 15")));
+    }
   });
 });
 
@@ -117,6 +143,11 @@ const cases = [
   ["tokens/contrast", (j) => { j["brands/mybiz"].color["control-brand"].value = "{color.orange.400}"; }, "In myBiz, component.button.label-primary-default"],
   // The azure exception lowers the text floor to 3:1, but not below: azure.500 under white is 2.41:1.
   ["tokens/contrast", (j) => { j.semantic.color["control-brand"].value = "{color.azure.500}"; }, "floor of the azure exception"],
+  // Inline links keep the full text floor even through an alias to a brand role.
+  ["tokens/contrast", (j) => { j["brands/goibibo"].color["text-link-hover"] = { value: "{color.thunderbird.600}", type: "color" }; }, "In Goibibo, semantic.color.text-link-hover"],
+  ["tokens/contrast", (j) => { j.semantic.color["text-link-pressed"].value = "{color.text-brand}"; }, "In myBiz, semantic.color.text-link-pressed"],
+  ["tokens/contrast", (j) => { j.semantic.color["text-link-inverse"].value = "{color.azure.900}"; }, "semantic.color.text-link-inverse"],
+  ["tokens/contrast", (j) => { j.semantic.color["text-link"].value = "{color.alpha.transparent}"; }, "is 1.00:1, below the 4.5:1"],
   // Other ramps keep 4.5:1: a 3.6:1 orange fill under white still fails in the default brand.
   ["tokens/contrast", (j) => { j.semantic.color["control-danger"].value = "{color.orange.600}"; }, "below the 4.5:1 WCAG 1.4.3 minimum"],
   // The myBiz brand-role exception lowers brand text to 3:1, but not below: orange.500 under white is 2.89:1.

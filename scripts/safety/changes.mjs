@@ -9,18 +9,21 @@ const union = (a, b) => new Set([...a.keys(), ...b.keys()]);
 const display = (v) => v === undefined ? "—" : typeof v === "string" ? v : JSON.stringify(v);
 
 function pairs(model, brand) {
-  const checked = checkContrast(model, brand.set ? brand : null);
+  const checked = new Map(checkContrast(model, brand.set ? brand : null)
+    .map((p) => [`${p.foreground} on ${p.background}`, p]));
   // The docs also show plain text on the default or inverse canvas.
   const colors = model.source.semantic.color ?? {};
   for (const key of Object.keys(colors)) {
     if (!key.startsWith("text-") || key.startsWith("text-on-")) continue;
     const foreground = `color.${key}`;
     const background = `color.${backgroundFor(key, colors)}`;
+    const pair = `${foreground} on ${background}`;
+    if (checked.has(pair)) continue; // Keep the lint floor for inline links.
     const fg = model.resolve(foreground).value;
     const bg = model.resolve(background).value;
-    if (HEX.test(fg) && HEX.test(bg)) checked.push({ foreground, background, fg, bg, ratio: contrast(fg, bg) });
+    if (HEX.test(fg) && HEX.test(bg)) checked.set(pair, { foreground, background, fg, bg, ratio: contrast(fg, bg) });
   }
-  return new Map(checked.map((p) => [`${p.foreground} on ${p.background}`, p]));
+  return checked;
 }
 
 function snapshot(source) {
