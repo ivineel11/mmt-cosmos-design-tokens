@@ -17,6 +17,7 @@ import { backgroundFor } from "../../scripts/lib/color.mjs";
 import { contrastRatio } from "./contrast.mjs";
 import { jsAccessor, normalizeSegment } from "../../scripts/lib/accessors.mjs";
 import { brandsOf, tokensForBrand } from "../../scripts/lib/brands.mjs";
+import examples from "../app/cosmos/tokens-hero/examples.json" with { type: "json" };
 
 const CHECK = process.argv.includes("--check");
 const here = dirname(fileURLToPath(import.meta.url));
@@ -558,5 +559,26 @@ writeGuide("typeGroups", typography.map(({ id, title, sizes }) => ({
     size, variants: variants.map(({ path, weightKey }) => ({ path, weightKey })),
   })),
 })));
+
+// The Tokens chapter and its two reels share one set of examples. Include
+// their alias chains for each brand. The cover already has the palette ramps.
+const guidePaths = new Set([
+  ...Object.values(examples.guide),
+  ...examples.scenes.flat(),
+  ...examples.journey.flat(),
+]);
+const byPath = new Map(data.all.map((token) => [token.path, token]));
+// Set iteration also visits newly added references, once per path.
+for (const path of guidePaths) {
+  const token = byPath.get(path);
+  if (!token) throw new Error("Unknown Tokens guide example: " + path);
+  if (token.reference) guidePaths.add(token.reference);
+  for (const brand of data.brands) {
+    const reference = brand.tokens[token.set + ":" + path]?.reference;
+    if (reference) guidePaths.add(reference);
+  }
+}
+writeGuide("guideTokens", data.all.filter((token) => guidePaths.has(token.path))
+  .map(({ path, value, reference, copy }) => ({ path, value, reference, copy })));
 
 console.log(`✓ Generated data/tokens.json — ${data.all.length} tokens documented.`);

@@ -1,19 +1,20 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, Check, ChevronDown, Pause, Play, X } from "lucide-react";
-import { PLATFORMS, type BrandData, type FlatToken } from "@/lib/types";
+import { PLATFORMS, type BrandData } from "@/lib/types";
 import { Badge } from "../../../storybook/src/components/Badge/Badge";
 import { Button } from "../../../storybook/src/components/Button/Button";
 import { Checkbox } from "../../../storybook/src/components/Checkbox/Checkbox";
 import { Icon } from "../../../storybook/src/components/Icon/Icon";
 import { Input } from "../../../storybook/src/components/Input/Input";
-import { all } from "./catalog";
+import cover from "@/data/cosmos/cover.json";
 import { BrandPicker, brands } from "./FoundationControls";
 import TokensHero from "./tokens-hero/TokensHero";
 import { useReducedMotion } from "./useReducedMotion";
 import { scrollToSection } from "./coverHelpers";
 import { CopyValue } from "./Specimens";
 import { TabLine } from "./TabLine";
-import { token } from "./tokens-hero/token";
+import { guide } from "./tokens-hero/examples.json";
+import { guideToken as token } from "./tokens-hero/guideTokens";
 import type { PlatformProps } from "./useTokenFilter";
 import "./colours.css";
 import "./tokens-guide.css";
@@ -28,14 +29,15 @@ const sections = [
   ["cg-practices", "Best practices"],
 ];
 
-const secondary = token("color.text-secondary");
-const button = token("button.bg-primary-default");
+type GuideToken = ReturnType<typeof token>;
+const secondary = token(guide.secondary);
+const button = token(guide.button);
 const fill = token(button.reference!);
-const hoverFill = token("color.control-brand-hover");
-const ring = token(token("checkbox.focus-ring").reference!);
-const gap = token("space.md");
+const hoverFill = token(guide.hover);
+const ring = token(token(guide.focus).reference!);
+const gap = token(guide.gap);
 
-function resolveRole(role: FlatToken, brand: BrandData) {
+function resolveRole(role: GuideToken, brand: BrandData) {
   return brand.tokens["semantic:" + role.path] ?? role;
 }
 
@@ -84,8 +86,8 @@ function Definition() {
 function Tiers({ brand }: { brand: BrandData }) {
   const primitive = token(resolveRole(fill, brand).reference!);
   const prefix = primitive.path.slice(0, primitive.path.lastIndexOf(".") + 1);
-  const palette = all.filter((step) => step.path.startsWith(prefix));
-  const selected = palette.indexOf(primitive);
+  const palette = cover.tokens.filter((step) => step.path.startsWith(prefix));
+  const selected = palette.findIndex((step) => step.path === primitive.path);
   const nearby = palette.slice(Math.max(0, selected - 2), selected + 3);
   return (
     <section aria-labelledby="cg-tiers">
@@ -107,7 +109,7 @@ function Tiers({ brand }: { brand: BrandData }) {
               {nearby.map((step) => (
                 <i
                   key={step.path}
-                  data-selected={step === primitive}
+                  data-selected={step.path === primitive.path}
                   style={{ background: String(step.value) }}
                 />
               ))}
@@ -153,7 +155,7 @@ function BrandExample({
   brand: BrandData;
   onBrand: (brand: BrandData) => void;
 }) {
-  function role(item: FlatToken, label: string) {
+  function role(item: GuideToken, label: string) {
     const { value, reference } = resolveRole(item, brand);
     return (
       <div>
@@ -235,7 +237,7 @@ const states = [
   },
   {
     name: "Pressed",
-    role: token("color.control-brand-pressed"),
+    role: token(guide.pressed),
     description: "Pressed applies while someone holds the button down.",
   },
 ];
@@ -526,9 +528,9 @@ function Workflows({ platform, onPlatform }: PlatformProps) {
 }
 
 const errorParts = [
-  { label: "Message", component: token("input.supporting-error") },
-  { label: "Icon", component: token("input.supporting-icon-error") },
-  { label: "Outline", component: token("input.border-error-default") },
+  { label: "Message", component: token(guide.message) },
+  { label: "Icon", component: token(guide.icon) },
+  { label: "Outline", component: token(guide.outline) },
 ];
 
 function DateExample({ invalid }: { invalid: boolean }) {
@@ -556,7 +558,7 @@ function DateExample({ invalid }: { invalid: boolean }) {
 }
 
 function BestPractices() {
-  const errorText = token("color.text-danger");
+  const errorText = token(guide.error);
   const red = token(errorText.reference!);
   return (
     <section aria-labelledby="cg-practices">
